@@ -270,6 +270,7 @@ export const corsOptions = {
     "X-Content-Range",
     "X-Total-Count",
     "Content-Disposition",
+    "Retry-After",
   ],
 
   // Preflight cache duration (24 hours)

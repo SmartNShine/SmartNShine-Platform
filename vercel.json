@@ -5,6 +5,26 @@
   "framework": "vite",
   "redirects": [
     {
+      "source": "/terms",
+      "destination": "/terms-and-conditions",
+      "permanent": true
+    },
+    {
+      "source": "/ai-interview",
+      "destination": "/interview/preview",
+      "permanent": true
+    },
+    {
+      "source": "/interview/prep",
+      "destination": "/interview/preview",
+      "permanent": true
+    },
+    {
+      "source": "/jobs",
+      "destination": "/job-search",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -39,6 +59,30 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/interview/preview",
+      "destination": "/interview/preview.html"
+    },
+    {
+      "source": "/job-search",
+      "destination": "/job-search.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions.html"
+    },
+    {
+      "source": "/refund-policy",
+      "destination": "/refund-policy.html"
+    },
+    {
+      "source": "/shipping-policy",
+      "destination": "/shipping-policy.html"
+    },
     {
       "source": "/templates",
       "destination": "/templates.html"

@@ -2,6 +2,9 @@ import PDFParser from "pdf-parse/lib/pdf-parse.js";
 import mammoth from "mammoth";
 import * as aiRouter from "../services/aiRouter.service.js";
 import Resume from "../models/Resume.model.js";
+import ATSScan from "../models/ATSScan.model.js";
+import { isValidObjectId } from "mongoose";
+import { snapshotResume } from "../services/resumeTailoring.service.js";
 
 /**
  * Analyze resume against job description
@@ -12,17 +15,20 @@ export const analyzeResume = async (req, res) => {
     const {jobDescription, resumeId, useCareerProfile} = req.body;
     const resumeFile = req.file;
 
-    if (!jobDescription || !jobDescription.trim()) {
+    if (typeof jobDescription !== "string" || !jobDescription.trim()) {
       return res.status(400).json({error: "Job description is required"});
     }
 
     let resumeText = "";
+    let source;
+    let sourceResumeId;
+    const userId = req.user._id || req.user.userId;
 
     // Extract resume text from uploaded file, career profile, or database
     if (useCareerProfile === "true" || useCareerProfile === true) {
       const CareerProfile = (await import("../models/CareerProfile.model.js")).default;
       const {exportProfileToResumeFormat} = await import("../services/career.service.js");
-      const profile = await CareerProfile.findOne({userId: req.user.userId});
+      const profile = await CareerProfile.findOne({userId});
       if (!profile) {
         return res.status(404).json({error: "Career Profile not found"});
       }
@@ -45,14 +51,18 @@ export const analyzeResume = async (req, res) => {
         return res.status(400).json({error: "Unsupported file format"});
       }
     } else if (resumeId) {
-      // Get resume from database
-      const resume = await Resume.findById(resumeId);
+      if (typeof resumeId !== "string" || !isValidObjectId(resumeId)) {
+        return res.status(400).json({error: "Invalid resume ID"});
+      }
+      const resume = await Resume.findOne({_id: resumeId, userId}).lean();
       if (!resume) {
         return res.status(404).json({error: "Resume not found"});
       }
 
       // Convert resume data to text
       resumeText = convertResumeDataToText(resume);
+      source = snapshotResume(resume);
+      sourceResumeId = resume._id;
     } else {
       return res
         .status(400)
@@ -67,7 +77,7 @@ export const analyzeResume = async (req, res) => {
 
     // Get user object for AI routing
     const User = (await import("../models/User.model.js")).default;
-    const user = await User.findById(req.user.userId);
+    const user = req.user.subscription ? req.user : await User.findById(userId);
 
     if (!user) {
       return res.status(401).json({error: "User not found"});
@@ -91,22 +101,62 @@ export const analyzeResume = async (req, res) => {
 
     // AI usage is already tracked by aiRouter.analyzeJobMatch
 
-    res.json(analysis);
-  } catch (error) {
-    console.error("❌ Resume analysis error:", error);
-
-    const isQuota =
-      error.status === 429 ||
-      error.code === "insufficient_quota" ||
-      error.message?.includes("quota") ||
-      error.message?.includes("credit");
-    const statusCode = isQuota ? 429 : (error.status || 500);
-
-    res.status(statusCode).json({
-      error: isQuota
-        ? "AI service is currently rate-limited or credits need refill. Please try again shortly."
-        : (error.message || "Failed to analyze resume"),
+    let scan;
+    let tailoringUnavailable;
+    const uploadedText = !source && resumeFile && ![true, "true"].includes(useCareerProfile) ? resumeText : undefined;
+    if ((source || uploadedText) && jobDescription.length <= 20_000 &&
+        Buffer.byteLength(JSON.stringify(source || uploadedText)) <= 500_000) {
+      try {
+        scan = await ATSScan.create({
+          userId, source, sourceResumeId, uploadedText, jobDescription,
+          presentKeywords: Array.isArray(analysis.present_keywords)
+            ? analysis.present_keywords.filter((item) => typeof item === "string").slice(0, 20)
+            : [],
+          missingKeywords: Array.isArray(analysis.missing_keywords)
+            ? analysis.missing_keywords.filter((item) => typeof item === "string").slice(0, 20)
+            : [],
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        });
+      } catch (error) {
+        console.error("Could not retain ATS tailoring snapshot", error.name);
+        tailoringUnavailable = "Tailoring is temporarily unavailable. Run a new scan to try again.";
+      }
+    } else if (source || uploadedText) {
+      tailoringUnavailable = "This resume or job description is too long for tailoring. Shorten it and run a new scan.";
+    }
+    res.json({
+      ...analysis,
+      scanId: scan?._id || null,
+      scanExpiresAt: scan?.expiresAt || null,
+      tailoringUnavailable,
     });
+  } catch (error) {
+    console.error("❌ Resume analysis error:", {
+      message: error.message,
+      status: error.status,
+      code: error.code,
+      type: error.type,
+      requestId: error.request_id,
+    });
+
+    const quotaIndicators = [error.code, error.type, error.error?.code, error.error?.type];
+    if (quotaIndicators.some((value) => value === "insufficient_quota" || value === "credit_balance_exhausted")) {
+      return res.status(503).json({
+        type: "ATS_PROVIDER_QUOTA_EXCEEDED",
+        error: "ATS analysis is temporarily unavailable because the AI provider's quota is exhausted.",
+      });
+    }
+    if (error.status === 429) {
+      const retryAfter = error.headers?.get?.("retry-after") || error.headers?.["retry-after"];
+      if (typeof retryAfter === "string" && (/^\d+$/.test(retryAfter) || Number.isFinite(Date.parse(retryAfter)))) {
+        res.setHeader("Retry-After", retryAfter);
+      }
+      return res.status(429).json({
+        type: "ATS_PROVIDER_RATE_LIMIT_EXCEEDED",
+        error: "The AI provider is receiving too many requests. Try again shortly.",
+      });
+    }
+    return res.status(500).json({ error: "Failed to analyze resume. Please try again." });
   }
 };
 

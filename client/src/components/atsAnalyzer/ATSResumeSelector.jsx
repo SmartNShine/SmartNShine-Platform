@@ -17,6 +17,7 @@ export default function ATSResumeSelector({
   setUploadedFile,
   handleFileUpload,
   analyzing,
+  retryBlocked,
   handleAnalyze,
   jobDescription,
 }) {
@@ -141,7 +142,7 @@ export default function ATSResumeSelector({
       {/* Primary Analyze CTA Button */}
       <button
         onClick={handleAnalyze}
-        disabled={analyzing || !canAnalyze}
+        disabled={analyzing || retryBlocked || !canAnalyze}
         className="w-full py-4 px-6 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
       >
         {analyzing ? (

@@ -1,8 +1,10 @@
-import {Routes, Route, Navigate} from "react-router-dom";
+import {Routes, Route, Navigate, useLocation} from "react-router-dom";
 import {Toaster} from "react-hot-toast";
 import {lazy, Suspense} from "react";
 import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
+import SEO from "./components/common/SEO";
+import publicSeoRoutes from "./utils/publicSeoRoutes.json";
 import {ProtectedRoute, AdminProtectedRoute, SuperAdminProtectedRoute} from "./components/auth";
 
 // Critical entry page - loaded immediately
@@ -123,11 +125,19 @@ const LoadingFallback = () => (
   </div>
 );
 
+function PublicRouteMetadata() {
+  const { pathname } = useLocation();
+  const canonicalPath = pathname.replace(/\/+$/, "") || "/";
+  const pageMetadata = publicSeoRoutes[canonicalPath];
+  return pageMetadata ? <SEO {...pageMetadata} url={`https://smartnshine.in${canonicalPath}`} /> : null;
+}
+
 function App() {
   return (
     <DarkModeProvider>
       <NavigationBlockerProvider>
         <ScrollToTop />
+        <PublicRouteMetadata />
         {/* Global Premium Theme-Aware Toast Notifications */}
         <Toaster
           position="top-right"

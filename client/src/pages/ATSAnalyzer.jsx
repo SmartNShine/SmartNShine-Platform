@@ -6,8 +6,9 @@ import { resumeAPI } from "@/api/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToggle } from "@/hooks";
 import { useATSScanSession } from "@/hooks/useATSScanSession";
-import { handleApiError } from "@/utils/errorHandler";
-import { Sparkles } from "lucide-react";
+import { getErrorMessage, handleApiError } from "@/utils/errorHandler";
+import { Loader2, Sparkles } from "lucide-react";
+import { TEMPLATE_COMPONENTS } from "@/components/editor/templateConfig";
 import {
   ATSAnalyzerBanner,
   ATSJobDescriptionInput,
@@ -24,6 +25,14 @@ export default function ATSAnalyzer() {
   return <ATSScanner key={owner} user={user} owner={owner} />;
 }
 
+function getScanRetryTime(error) {
+  const header = error.response?.headers?.["retry-after"];
+  if (error.response?.status !== 429 || !header) return 0;
+  const now = Date.now();
+  const time = /^\d+$/.test(header) ? now + Number(header) * 1000 : Date.parse(header);
+  return Number.isFinite(time) && time > now ? time : 0;
+}
+
 function ATSScanner({ user, owner }) {
   const navigate = useNavigate();
   const { state, update, setSource, uploadedFile, missingAttachment } = useATSScanSession(owner);
@@ -33,6 +42,20 @@ function ATSScanner({ user, owner }) {
   const [userResumes, setUserResumes] = useState([]);
   const [loadingResumes, , , setLoadingResumesFalse] = useToggle(true);
   const activeScan = useRef(null);
+  const activeTailoring = useRef(null);
+  const [tailoring, setTailoring] = useState(false);
+  const [tailoringError, setTailoringError] = useState("");
+  const [scanError, setScanError] = useState(null);
+  const retryAt = scanError?.retryAt || 0;
+  const scanErrorApplies = scanError?.type !== "UPLOAD_RATE_LIMIT_EXCEEDED" || Boolean(uploadedFile);
+  const scanRetryBlocked = Boolean(retryAt && scanErrorApplies);
+  const scanExpired = completedScan?.result.scanExpiresAt &&
+    new Date(completedScan.result.scanExpiresAt).getTime() <= Date.now();
+  const inputsChanged = completedScan && (
+    completedScan.jobDescription !== jobDescription ||
+    completedScan.resumeId !== selectedResume ||
+    completedScan.attachmentId !== state.attachment?.id
+  );
 
   const setJobDescription = (value) => update({ jobDescription: value });
   const setSelectedResume = (id) => setSource(id || null);
@@ -41,7 +64,18 @@ function ATSScanner({ user, owner }) {
     showAllImprovements: change(current.showAllImprovements),
   }));
 
-  useEffect(() => () => activeScan.current?.abort(), []);
+  useEffect(() => () => {
+    activeScan.current?.abort();
+    activeTailoring.current?.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setTimeout(() => {
+      setScanError((current) => current?.retryAt === retryAt ? { ...current, retryAt: 0 } : current);
+    }, Math.min(2_147_483_647, Math.max(0, retryAt - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [retryAt]);
 
   // Load user's resumes on mount
   useEffect(() => {
@@ -93,7 +127,7 @@ function ATSScanner({ user, owner }) {
   };
 
   const handleAnalyze = async () => {
-    if (activeScan.current) return;
+    if (activeScan.current || activeTailoring.current || scanRetryBlocked) return;
     if (!user) {
       toast("Please create a free account to run your AI ATS analysis", {
         icon: "✨",
@@ -126,6 +160,7 @@ function ATSScanner({ user, owner }) {
 
     const controller = new AbortController();
     activeScan.current = controller;
+    setScanError(null);
     setAnalyzingTrue();
 
     try {
@@ -140,8 +175,16 @@ function ATSScanner({ user, owner }) {
 
       const response = await resumeAPI.analyzeResume(formData, { signal: controller.signal });
       if (controller.signal.aborted) return;
+      setTailoringError("");
       update({
-        completedScan: { result: response.data, resumeId: selectedResume, jobDescription },
+        completedScan: {
+          result: response.data,
+          resumeId: uploadedFile ? null : selectedResume,
+          attachmentId: uploadedFile ? state.attachment?.id : undefined,
+          sourceLabel: uploadedFile?.name ||
+            userResumes.find((resume) => resume._id === selectedResume)?.resumeTitle,
+          jobDescription,
+        },
         showInputs: false,
         showAllImprovements: false,
         expandedSections: { recommendations: true, strengths: false, keywords: false },
@@ -151,10 +194,51 @@ function ATSScanner({ user, owner }) {
         duration: 2500,
       });
     } catch (error) {
-      if (!controller.signal.aborted) handleApiError(error, "Failed to analyze resume", toast);
+      if (!controller.signal.aborted) {
+        setScanError({
+          message: getErrorMessage(error) || "Failed to analyze resume.",
+          type: error.response?.data?.type,
+          retryAt: getScanRetryTime(error),
+        });
+      }
     } finally {
       activeScan.current = null;
       if (!controller.signal.aborted) setAnalyzingFalse();
+    }
+  };
+
+  const handleCreateTailoredResume = async () => {
+    if (activeScan.current || activeTailoring.current || scanExpired || !analysisResult?.scanId) return;
+    const controller = new AbortController();
+    activeTailoring.current = controller;
+    setTailoring(true);
+    setTailoringError("");
+    try {
+      const { data } = await resumeAPI.tailorScannedResume(analysisResult.scanId, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const { resumeData, review } = data;
+      if (review?.hasChanges === false) {
+        setTailoringError("This scan did not yield a supported content change. Add details from your relevant projects or experience to the original resume, then scan it again.");
+        return;
+      }
+      const templateId = Object.hasOwn(TEMPLATE_COMPONENTS, resumeData.templateId)
+        ? resumeData.templateId : "classic";
+      navigate("/editor", {
+        state: {
+          resumeData: { ...resumeData, templateId },
+          selectedTemplate: templateId,
+          fromATS: true,
+          tailoringOwnerId: user._id || user.id,
+          tailoringReview: review,
+        },
+      });
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setTailoringError(handleApiError(error, "Could not create the tailored resume."));
+      }
+    } finally {
+      activeTailoring.current = null;
+      if (!controller.signal.aborted) setTailoring(false);
     }
   };
 
@@ -168,7 +252,12 @@ function ATSScanner({ user, owner }) {
   };
 
   const handleEditRecommendation = (recommendation) => {
-    const targetResumeId = completedScan?.resumeId || userResumes[0]?._id;
+    const targetResumeId = completedScan?.resumeId;
+    if (!targetResumeId) {
+      if (analysisResult?.scanId && !scanExpired) void handleCreateTailoredResume();
+      else toast.error("Run a new scan to open a draft from the uploaded resume.");
+      return;
+    }
 
     toast.success("Opening Resume Editor with recommendation...", {
       icon: "🎯",
@@ -243,6 +332,15 @@ function ATSScanner({ user, owner }) {
           </div>
         )}
 
+        {scanError && scanErrorApplies && (
+          <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+            <p>{scanError.message}</p>
+            {scanRetryBlocked && (
+              <p className="mt-1">Retry available at {new Date(retryAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}.</p>
+            )}
+          </div>
+        )}
+
         {/* If no analysis result, show the initial input & empty/loading state */}
         {!analysisResult ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -262,6 +360,7 @@ function ATSScanner({ user, owner }) {
                 setUploadedFile={setUploadedFile}
                 handleFileUpload={handleFileUpload}
                 analyzing={analyzing}
+                retryBlocked={scanRetryBlocked}
                 handleAnalyze={handleAnalyze}
                 jobDescription={jobDescription}
               />
@@ -288,7 +387,7 @@ function ATSScanner({ user, owner }) {
                 <button
                   type="button"
                   onClick={() => update({ completedScan: null, showInputs: false })}
-                  disabled={analyzing}
+                  disabled={analyzing || tailoring}
                   className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   Start New Analysis
@@ -298,12 +397,42 @@ function ATSScanner({ user, owner }) {
               <button
                 type="button"
                 onClick={handleAnalyze}
-                disabled={analyzing || !jobDescription.trim() || (!selectedResume && !uploadedFile)}
+                disabled={analyzing || tailoring || scanRetryBlocked || !jobDescription.trim() || (!selectedResume && !uploadedFile)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
               </button>
             </div>
+
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold">Tailor this resume</h2>
+                <p className="text-xs text-gray-600 dark:text-zinc-400">
+                  Create a separate draft using the experience and skills from {completedScan.sourceLabel || "this scan"}.
+                </p>
+                {inputsChanged && (
+                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                    This uses the resume and job description from the displayed scan. Re-run the scan to use your updated inputs.
+                  </p>
+                )}
+                {(scanExpired || !analysisResult.scanId) && (
+                  <p className="mt-1 text-xs text-gray-600 dark:text-zinc-400">
+                    {analysisResult.tailoringUnavailable || "Run a new scan to create a tailored draft."}
+                  </p>
+                )}
+                {tailoringError && <p className="mt-1 text-xs text-red-600 dark:text-red-400" role="alert">{tailoringError}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={handleCreateTailoredResume}
+                disabled={tailoring || analyzing || scanExpired || !analysisResult.scanId}
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-50"
+              >
+                {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  : <Sparkles className="h-4 w-4" aria-hidden="true" />}
+                {tailoring ? "Creating tailored resume…" : "Create Tailored Resume"}
+              </button>
+            </section>
 
             {/* Collapsible Inputs in Output View */}
             {showInputs && (
@@ -323,7 +452,8 @@ function ATSScanner({ user, owner }) {
                     uploadedFile={uploadedFile}
                     setUploadedFile={setUploadedFile}
                     handleFileUpload={handleFileUpload}
-                    analyzing={analyzing}
+                    analyzing={analyzing || tailoring}
+                    retryBlocked={scanRetryBlocked}
                     handleAnalyze={handleAnalyze}
                     jobDescription={jobDescription}
                   />

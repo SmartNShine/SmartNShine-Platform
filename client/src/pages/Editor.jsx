@@ -42,6 +42,7 @@ import DesktopFloatingSectionNav from "@/components/editor/navigation/DesktopFlo
 import EditorFloatingActionRail from "@/components/editor/navigation/EditorFloatingActionRail";
 import EditorMiniScoreBar from "@/components/editor/navigation/EditorMiniScoreBar";
 import AnalysisDrawer from "@/components/editor/panels/AnalysisDrawer";
+import TailoringReview from "@/components/editor/panels/TailoringReview";
 import UnsavedChangesModal from "@/components/editor/modals/UnsavedChangesModal";
 import EditorSectionRenderer from "@/components/editor/sections/EditorSectionRenderer";
 import useResumeDataOperations from "@/components/editor/hooks/useResumeDataOperations";
@@ -284,6 +285,10 @@ const Editor = () => {
     let isMounted = true;
 
     const loadResumeData = async () => {
+      if (location.state?.tailoringOwnerId && location.state.tailoringOwnerId !== userId) {
+        navigate("/ats-analyzer", { replace: true });
+        return;
+      }
       const stateData = location.state?.resumeData;
       const pendingTemplate = sessionStorage.getItem("templatePreSelected");
       const entryTemplate = location.state?.selectedTemplate || (!location.state && pendingTemplate);
@@ -341,7 +346,7 @@ const Editor = () => {
     return () => {
       isMounted = false;
     };
-  }, [location.state, userId, setSelectedTemplate]);
+  }, [location.state, userId, setSelectedTemplate, navigate]);
 
   const resumeAccess = isAdmin ? {} : resumeData?.access || {};
   const isPaidActionLocked = Boolean(
@@ -697,20 +702,17 @@ const Editor = () => {
   const handleApplyTemplate = (templateId) => {
     setSelectedTemplate(templateId);
     const newThemes = TEMPLATE_COLOR_THEMES[templateId] || [];
-    if (newThemes.length > 0) {
-      const exists = newThemes.some(
-        (t) =>
-          t.id === resumeData?.colorTheme ||
-          t.id === resumeData?.selectedTheme
+    setResumeData((previous) => {
+      const hasMatchingTheme = newThemes.some(
+        (theme) => theme.id === previous.colorTheme || theme.id === previous.selectedTheme
       );
-      if (!exists) {
-        setResumeData((prev) => ({
-          ...prev,
-          colorTheme: newThemes[0].id,
-          selectedTheme: newThemes[0].id,
-        }));
-      }
-    }
+      const nextTheme = newThemes[0]?.id;
+      return {
+        ...previous,
+        templateId,
+        ...(!hasMatchingTheme && nextTheme && { colorTheme: nextTheme, selectedTheme: nextTheme }),
+      };
+    });
   };
 
   const scrollToSection = (sectionId) => {
@@ -730,98 +732,6 @@ const Editor = () => {
       return;
     }
     scrollToSection(firstIncompleteSectionId);
-  };
-
-  const handleAutoAddKeywordsToSkills = async (keywordsList) => {
-    if (!keywordsList || !keywordsList.length || !resumeData) return;
-
-    const currentSkills = Array.isArray(resumeData.skills) ? [...resumeData.skills] : [];
-    const cleanKeywords = keywordsList
-      .map((k) => k.trim())
-      .filter((k) => k.length > 0);
-
-    if (!cleanKeywords.length) return;
-
-    let updatedSkills;
-
-    if (
-      currentSkills.length > 0 &&
-      typeof currentSkills[0] === "object" &&
-      currentSkills[0] !== null
-    ) {
-      const firstCat = { ...currentSkills[0] };
-      let existingItems = [];
-      if (Array.isArray(firstCat.items)) {
-        existingItems = [...firstCat.items];
-      } else if (typeof firstCat.items === "string") {
-        existingItems = firstCat.items
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      }
-
-      const existingLower = new Set(existingItems.map((s) => s.toLowerCase()));
-      const newItems = cleanKeywords.filter((k) => !existingLower.has(k.toLowerCase()));
-
-      if (newItems.length === 0) {
-        toast.success("Keywords are already present in your skills list!", {
-          icon: "ℹ️",
-        });
-        return;
-      }
-
-      firstCat.items = [...existingItems, ...newItems];
-      updatedSkills = [firstCat, ...currentSkills.slice(1)];
-    } else if (currentSkills.length > 0 && typeof currentSkills[0] === "string") {
-      const existingLower = new Set(currentSkills.map((s) => s.toLowerCase()));
-      const newItems = cleanKeywords.filter((k) => !existingLower.has(k.toLowerCase()));
-
-      if (newItems.length === 0) {
-        toast.success("Keywords are already present in your skills list!", {
-          icon: "ℹ️",
-        });
-        return;
-      }
-
-      updatedSkills = [...currentSkills, ...newItems];
-    } else {
-      updatedSkills = [
-        {
-          category: "Technical Skills",
-          items: cleanKeywords,
-        },
-      ];
-    }
-
-    const updatedResumeData = {
-      ...resumeData,
-      skills: updatedSkills,
-    };
-
-    setResumeData(updatedResumeData);
-
-    if (user) {
-      const saveResult = await saveResumeAction({
-        dataToSave: updatedResumeData,
-        showSuccessToast: true,
-        showErrorToast: true,
-        requireAuthRedirect: false,
-      });
-
-      if (saveResult?.ok) {
-        toast.success(
-          `Added ${cleanKeywords.length} keywords to Skills & saved resume! ✨`
-        );
-      }
-    }
-
-    setHighlightedSection("skills");
-    setTimeout(() => {
-      scrollToSection("skills");
-    }, 100);
-    setTimeout(() => {
-      setHighlightedSection(null);
-    }, 4000);
   };
 
   const handleJumpToSectionFromAts = (targetSection) => {
@@ -992,13 +902,13 @@ const Editor = () => {
         />
 
         {/* ATS Recommendation Action Banner */}
+        {location.state?.tailoringReview && <TailoringReview review={location.state.tailoringReview} />}
         {atsRecommendation && (
           <div className="mb-3 shrink-0">
             <ATSRecommendationBanner
               recommendation={atsRecommendation}
               onDismiss={() => setAtsRecommendation(null)}
               onJumpToSection={handleJumpToSectionFromAts}
-              onAutoAddKeywords={handleAutoAddKeywordsToSkills}
               onSave={guardedHandleSave}
               onOpenAIAnalysis={() => setIsAnalysisOpen(true)}
               onBackToATS={handleBackToATS}
@@ -1182,6 +1092,7 @@ const Editor = () => {
                 <ResumePreview
                   ref={resumePreviewRef}
                   resumeData={resumeData}
+                  tailoringReview={location.state?.tailoringReview}
                   template={selectedTemplate}
                   onDownload={handleDownloadPDF}
                   onUpdateField={updateField}

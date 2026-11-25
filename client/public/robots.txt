@@ -32,7 +32,7 @@ Allow: /ats-analyzer
 Allow: /pricing
 Allow: /contact
 Allow: /privacy-policy
-Allow: /terms
+Allow: /terms-and-conditions
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/
@@ -62,11 +62,11 @@ Allow: /templates?*
 Allow: /ats-analyzer
 Allow: /job-search
 Allow: /smart-job-match
-Allow: /ai-interview
+Allow: /interview/preview
 Allow: /pricing
 Allow: /contact
 Allow: /privacy-policy
-Allow: /terms
+Allow: /terms-and-conditions
 Allow: /refund-policy
 Allow: /shipping-policy
 
@@ -102,11 +102,11 @@ Allow: /templates?*
 Allow: /ats-analyzer
 Allow: /job-search
 Allow: /smart-job-match
-Allow: /ai-interview
+Allow: /interview/preview
 Allow: /pricing
 Allow: /contact
 Allow: /privacy-policy
-Allow: /terms
+Allow: /terms-and-conditions
 Allow: /refund-policy
 Allow: /shipping-policy
 

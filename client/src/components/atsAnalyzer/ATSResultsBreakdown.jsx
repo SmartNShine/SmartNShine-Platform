@@ -146,11 +146,11 @@ export default function ATSResultsBreakdown({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onEditResume?.(`Add these missing keywords: ${missingKeywords.join(", ")}`)}
+                  onClick={() => onEditResume?.(`Review missing keywords: ${missingKeywords.join(", ")}`)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-rose-500/20 transition-colors hover:bg-rose-700"
                 >
                   <PencilLine className="h-4 w-4" />
-                  Edit Resume to Add Missing Keywords
+                  Review Missing Keywords in Editor
                 </button>
               </div>
             ) : (
