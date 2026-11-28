@@ -309,7 +309,6 @@ export default function InterviewPreviewPage() {
         interviewPhase={phase}
         aiMessage={currentQ.text}
         micFrequencyBins={micFrequencyBins}
-        liveCandidateTranscript={candidateLiveTranscript}
         bargeInNotice={bargeInNotice}
         isMuted={false}
         onToggleMute={toggleLiveMic}
@@ -321,7 +320,6 @@ export default function InterviewPreviewPage() {
         onStopRecording={() => setPhase("processing")}
         onSkipQuestion={() => setTopicIdx((prev) => (prev + 1) % sampleQuestions.length)}
         onEndMeeting={() => alert("End meeting invoked")}
-        onRequestRepeat={() => alert(`Repeating: "${currentQ.text}"`)}
       />
     </div>
   );

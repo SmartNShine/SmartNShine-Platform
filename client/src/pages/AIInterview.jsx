@@ -237,12 +237,6 @@ const AIInterview = () => {
     await session.handleSkipQuestion({ skipConfirm: true });
   };
 
-  const handleRepeat = () => {
-    if (!turnFlow.canRepeat) return;
-    turnFlow.recordRepeat();
-    session.handleRepeatQuestion();
-  };
-
   // 4. Hook for Camera Video Stream
   const camera = useCameraStream({ autoStart: false });
 
@@ -300,6 +294,7 @@ const AIInterview = () => {
       : getAnswerTimeLimitSec(session.currentQuestion),
     isRecording: recording.isRecording,
     hasRecordingDraft: recording.hasRecordingDraft,
+    micEnergyRef: recording.micEnergyRef,
     startRecording: recording.startRecording,
     submitRecording: recording.submitRecording,
     cancelRecording: recording.cancelRecording,
@@ -553,10 +548,8 @@ const AIInterview = () => {
           setAnswer={session.setAnswer}
           isSubmitting={session.isSubmitting}
           micFrequencyBins={recording.micFrequencyBins}
-          liveCandidateTranscript={recording.liveCandidateTranscript}
           user={user}
           onSkip={handleSkip}
-          onRequestRepeat={handleRepeat}
           onAbandon={handleRequestExit}
           onSubmitAnswer={session.handleSubmitAnswer}
           interviewer={INTERVIEWER_VOICES[selectedVoice]}

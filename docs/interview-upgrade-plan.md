@@ -1,6 +1,6 @@
 # AI Interview Upgrade Plan
 
-Status: in progress (Phases 1, 2, 2b, 3 core, 4 core done) · Created 2026-11-23 · Owner: @atharva038
+Status: in progress (Phases 1–4 core + Phase 5 chunked STT done) · Created 2026-11-23 · Owner: @atharva038
 
 Goal: make the live interview feel like a real video call that runs itself —
 the interviewer asks, the candidate gets thinking time, the mic opens on its own,
@@ -107,7 +107,7 @@ answer submitted
       from the intro + resume and opens with a reaction to it. Intro is kept as context for later turns.
 - [x] Next-question payload carries `leadIn` + `isFollowUp`; follow-ups shown with a "Follow-up" tag.
 - [ ] Tune prompts after 10–20 real sessions (follow-up rate target: ~30–40% of turns).
-- [ ] Phase 5 (long-answer STT) directly cuts turn latency — do next.
+- [x] Phase 5 (long-answer STT) — chunked Sarvam; mid-answer streaming still optional.
 
 ### Voice: Shubh only
 - [x] Only the Shubh persona is offered (others sounded poor). Server normalizes `personaUsed` to `shubh`.
@@ -220,13 +220,18 @@ interview asked only technical questions**. Also:
 
 ## Phase 5 — STT for 2–3 minute answers
 
-- [ ] Sarvam sync STT is capped (~30 s). Options:
-  - **A (recommended):** chunk the recording client-side into ≤25 s segments (`MediaRecorder` restarted on a rolling window, or split server-side with ffmpeg), transcribe chunks in parallel with Sarvam, join text.
-  - **B:** Sarvam batch/async STT job API for long audio (check current Sarvam docs + latency).
-  - **C:** keep OpenAI Whisper fallback for long answers (simplest, costs more).
+**Decision (2026-11-28):** server-side **chunked Sarvam** (option A). Stay on Sarvam for Indian
+accents / code-mix; only failed chunks fall back to OpenAI Whisper. Mid-answer streaming deferred.
+
+- [x] Sarvam sync STT is capped (~28 s). Implemented option **A** server-side:
+  - `server/services/sarvam-stt-chunked.service.js` — plan ≤25 s windows with 1 s overlap,
+    `ffmpeg` extract to 16 kHz mono WAV, parallel Sarvam calls, overlap-word join.
+  - Wired into `transcribeInterviewAnswer` (voice-answer) and `POST /api/voice/transcribe`.
+  - Per-chunk Whisper fallback; full-clip Whisper / local Whisper / client Web Speech still last resorts.
 - [ ] Optional: stream chunks *during* the answer so transcription is mostly done when the timer ends → faster next question.
-- [ ] Raise multer upload limit / timeouts to fit 3 min Opus audio (~1–2 MB) — verify `multer.config.js`.
-- [ ] Keep client Web Speech transcript as a last-resort fallback (already wired).
+- [x] Raise multer audio upload limit to 20 MB (`multer.config.js`) for 3 min webm headroom.
+- [x] Keep client Web Speech transcript as a last-resort fallback (already wired).
+- [x] Tests: `server/tests/sarvam-stt-chunked.test.js` (windowing, join, parallel order, chunk Whisper fallback).
 
 ## Phase 6 — Polish & edge cases
 
@@ -278,7 +283,7 @@ interview asked only technical questions**. Also:
 2. **"I'm done" early-finish button** — recommended yes.
 3. **Re-record** in live mode — recommended no (one take, realistic); maybe a "practice mode" toggle later.
 4. **Spoken acknowledgments** — pre-recorded generic transitions only (free) vs. AI-generated contextual bridge via TTS (costs credits, feels smarter).
-5. **Long-answer STT** — chunked Sarvam (A) vs. Whisper fallback (C).
+5. **Long-answer STT** — decided: chunked Sarvam (A); Whisper only for failed chunks / full fallback.
 
 ## Suggested order
 
@@ -286,5 +291,12 @@ interview asked only technical questions**. Also:
 2. Phase 4 server fields (`answerTimeLimitSec`, `totalQuestions`) — unblocks Phase 2.
 3. Phase 2 (auto turn engine).
 4. Phase 3 (pre-recorded clips) — can run in parallel with 2 once clip IDs are agreed.
-5. Phase 5 (long-answer STT) — must land with or right after Phase 2, otherwise every auto-recorded answer pays Whisper.
+5. Phase 5 (long-answer STT) — done (chunked Sarvam). Optional: mid-answer streaming.
 6. Phases 6–7.
+
+## Implementation notes (2026-11-28) — Phase 5 chunked STT
+
+- Threshold: `SARVAM_SYNC_MAX_SEC = 28`. Above that → `planChunkWindows` (25 s chunks, 1 s overlap).
+- Requires `ffmpeg` + `ffprobe` on the server PATH (same as clip generation). Missing ffmpeg → Sarvam path throws and Whisper / local / client fallbacks apply.
+- Provider labels: `sarvam` (short), `sarvam-chunked`, `sarvam-chunked+whisper` (mixed).
+- Env unchanged; no client changes required (`durationSeconds` still preferred; duration is probed when missing).

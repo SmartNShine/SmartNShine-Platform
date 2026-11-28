@@ -505,14 +505,6 @@ export function useInterviewSession({
     }
   };
 
-  const handleRepeatQuestion = () => {
-    const question = currentQuestionRef.current;
-    if (!question?.text || !isInterviewActiveRef.current || interviewPhase !== "waiting") return;
-    setInterviewPhase("asking");
-    // Question audio is cached, so a repeat costs no TTS credits.
-    void speakAndListen(question.text, () => setInterviewPhase("waiting"));
-  };
-
   const handleCompleteInterview = async () => {
     if (isCompletingRef.current) return;
     if (!sessionRef.current?.id) return;
@@ -641,7 +633,6 @@ export function useInterviewSession({
     handleSubmitAnswer,
     handleVoiceSubmit,
     handleSkipQuestion,
-    handleRepeatQuestion,
     handleCompleteInterview,
     handleAbandonInterview,
     resetState,

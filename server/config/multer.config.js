@@ -94,7 +94,8 @@ export const audioUpload = multer({
   storage: audioStorage,
   fileFilter: audioFileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit for audio
+    // 3 min interview answers (webm/opus ~1–2 MB; headroom for uncompressed webm)
+    fileSize: 20 * 1024 * 1024,
   },
 });
 

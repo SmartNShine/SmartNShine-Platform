@@ -6,6 +6,7 @@ import * as interviewStateManager from "../services/interview-state.service.js";
 import { getInterviewAccess, sendInterviewAccessDenied, startInterviewWithAccess } from "../services/interview-access.service.js";
 import * as sarvamService from "../services/sarvam.service.js";
 import {transcribeAudioWithAI} from "../services/openai.service.js";
+import {transcribeWithSarvamChunked} from "../services/sarvam-stt-chunked.service.js";
 import axios from "axios";
 import FormData from "form-data";
 import path from "path";
@@ -1057,31 +1058,64 @@ async function transcribeInterviewAnswer(audioFile, body) {
   const fromClient = clientText.length >= 4 ? { text: clientText, duration, provider: "client-web-speech" } : null;
   if (engine === "browser" && fromClient) return fromClient;
 
+  const whisperFallback = async (buffer, opts = {}) =>
+    transcribeAudioWithAI(buffer, {
+      filename: opts.filename || audio.filename,
+      mimetype: opts.mimetype || audio.mimetype,
+    });
+
   const providers = {
-    sarvam: async () => sarvamService.speechToText(audioFile.buffer, {
-      ...audio, language_code: body.languageCode,
-    }),
+    sarvam: async () => {
+      if (!sarvamService.isAvailable()) {
+        throw new Error("Sarvam STT is not configured");
+      }
+      return transcribeWithSarvamChunked(audioFile.buffer, {
+        ...audio,
+        durationSeconds: duration,
+        language_code: body.languageCode,
+        whisperFallback,
+      });
+    },
     "openai-whisper": async () => ({
-      text: await transcribeAudioWithAI(audioFile.buffer, audio), language: "unknown",
+      text: await whisperFallback(audioFile.buffer, audio),
+      language: "unknown",
+      provider: "openai-whisper",
     }),
     "local-whisper": async () => {
       const url = process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL || "http://localhost:5001";
       const form = new FormData();
       form.append("audio", audioFile.buffer, { filename: audio.filename, contentType: audio.mimetype });
-      const { data } = await axios.post(`${url}/transcribe`, form, { headers: form.getHeaders(), timeout: 25000 });
-      return { text: data.data?.text, language: data.data?.language, languageProbability: data.data?.language_probability };
+      const { data } = await axios.post(`${url}/transcribe`, form, {
+        headers: form.getHeaders(),
+        timeout: Math.max(60000, Math.round((duration || 60) * 1000)),
+      });
+      return {
+        text: data.data?.text,
+        language: data.data?.language,
+        languageProbability: data.data?.language_probability,
+        provider: "local-whisper",
+      };
     },
   };
-  const canUseSarvam = sarvamService.isAvailable() && (duration === null || duration <= 28);
-  const order = canUseSarvam ? ["sarvam", "openai-whisper"] : ["openai-whisper"];
+
+  const order = sarvamService.isAvailable() ? ["sarvam", "openai-whisper"] : ["openai-whisper"];
   if (engine === "local" || engine === "local-whisper") order.unshift("local-whisper");
-  else if (process.env.NODE_ENV !== "production" || process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL) order.push("local-whisper");
+  else if (process.env.NODE_ENV !== "production" || process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL) {
+    order.push("local-whisper");
+  }
 
   for (const provider of order) {
     try {
       const result = await providers[provider]();
       const text = result.text?.trim();
-      if (text) return { ...result, text, provider, duration };
+      if (text) {
+        return {
+          ...result,
+          text,
+          provider: result.provider || provider,
+          duration: result.durationSeconds ?? duration,
+        };
+      }
     } catch (error) {
       console.warn(`Interview transcription via ${provider} failed:`, error.message);
     }
