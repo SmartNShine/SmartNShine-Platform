@@ -13,8 +13,12 @@ import {
 import {checkAIQuota} from "../middleware/aiUsageTracker.middleware.js";
 import { checkSubscription, checkUsageLimit } from "../middleware/subscription.middleware.js";
 import { loadTailoringScan, tailorScannedResume } from "../controllers/atsTailoring.controller.js";
+import { getATSAnalysis, listATSAnalyses } from "../controllers/atsHistory.controller.js";
 
 const router = express.Router();
+
+router.get("/history", authenticateToken, listATSAnalyses);
+router.get("/history/:id", authenticateToken, getATSAnalysis);
 
 // Configure multer for file upload (store in memory)
 const upload = multer({

@@ -3,12 +3,17 @@ import mammoth from "mammoth";
 import * as aiRouter from "../services/aiRouter.service.js";
 import Resume from "../models/Resume.model.js";
 import ATSScan from "../models/ATSScan.model.js";
+import ATSAnalysis, { getJobDescriptionPreview } from "../models/ATSAnalysis.model.js";
 import { isValidObjectId } from "mongoose";
 import { snapshotResume } from "../services/resumeTailoring.service.js";
 
+const analysisStrings = (value) => Array.isArray(value)
+  ? value.filter((item) => typeof item === "string")
+  : [];
+
 /**
  * Analyze resume against job description
- * POST /api/resume/analyze-resume
+ * POST /api/ats/analyze-resume
  */
 export const analyzeResume = async (req, res) => {
   try {
@@ -22,6 +27,7 @@ export const analyzeResume = async (req, res) => {
     let resumeText = "";
     let source;
     let sourceResumeId;
+    let sourceLabel;
     const userId = req.user._id || req.user.userId;
 
     // Extract resume text from uploaded file, career profile, or database
@@ -34,7 +40,9 @@ export const analyzeResume = async (req, res) => {
       }
       const resumeData = exportProfileToResumeFormat(profile);
       resumeText = convertResumeDataToText(resumeData);
+      sourceLabel = "Career Profile";
     } else if (resumeFile) {
+      sourceLabel = resumeFile.originalname || "Uploaded resume";
       // Extract text from uploaded file
       if (resumeFile.mimetype === "application/pdf") {
         const pdfData = await PDFParser(resumeFile.buffer);
@@ -63,6 +71,7 @@ export const analyzeResume = async (req, res) => {
       resumeText = convertResumeDataToText(resume);
       source = snapshotResume(resume);
       sourceResumeId = resume._id;
+      sourceLabel = resume.resumeTitle || "Saved resume";
     } else {
       return res
         .status(400)
@@ -103,18 +112,16 @@ export const analyzeResume = async (req, res) => {
 
     let scan;
     let tailoringUnavailable;
+    const presentKeywords = analysisStrings(analysis.present_keywords);
+    const missingKeywords = analysisStrings(analysis.missing_keywords);
     const uploadedText = !source && resumeFile && ![true, "true"].includes(useCareerProfile) ? resumeText : undefined;
     if ((source || uploadedText) && jobDescription.length <= 20_000 &&
         Buffer.byteLength(JSON.stringify(source || uploadedText)) <= 500_000) {
       try {
         scan = await ATSScan.create({
           userId, source, sourceResumeId, uploadedText, jobDescription,
-          presentKeywords: Array.isArray(analysis.present_keywords)
-            ? analysis.present_keywords.filter((item) => typeof item === "string").slice(0, 20)
-            : [],
-          missingKeywords: Array.isArray(analysis.missing_keywords)
-            ? analysis.missing_keywords.filter((item) => typeof item === "string").slice(0, 20)
-            : [],
+          presentKeywords: presentKeywords.slice(0, 20),
+          missingKeywords: missingKeywords.slice(0, 20),
           expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         });
       } catch (error) {
@@ -124,8 +131,29 @@ export const analyzeResume = async (req, res) => {
     } else if (source || uploadedText) {
       tailoringUnavailable = "This resume or job description is too long for tailoring. Shorten it and run a new scan.";
     }
+    let savedAnalysis;
+    try {
+      savedAnalysis = await ATSAnalysis.create({
+        _id: scan?._id,
+        userId,
+        sourceLabel,
+        jobDescription,
+        jobDescriptionPreview: getJobDescriptionPreview(jobDescription),
+        result: {
+          match_score: Number.isFinite(analysis.match_score) ? analysis.match_score : undefined,
+          eligible: analysis.eligible === true,
+          present_keywords: presentKeywords,
+          missing_keywords: missingKeywords,
+          strengths: analysisStrings(analysis.strengths),
+          improvements: analysisStrings(analysis.improvements),
+        },
+      });
+    } catch (error) {
+      console.error("Could not save ATS analysis history", error.name);
+    }
     res.json({
       ...analysis,
+      analysisId: savedAnalysis?._id || null,
       scanId: scan?._id || null,
       scanExpiresAt: scan?.expiresAt || null,
       tailoringUnavailable,

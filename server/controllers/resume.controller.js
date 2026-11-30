@@ -553,7 +553,15 @@ export const updateResume = async (req, res) => {
   try {
     const userId = req.user._id || req.user.userId;
     const {id} = req.params;
-    const resumeData = {...req.body};
+    const {expectedUpdatedAt, ...resumeData} = req.body;
+    const filter = {_id: id, userId};
+    if (expectedUpdatedAt !== undefined) {
+      if (expectedUpdatedAt !== null &&
+          (typeof expectedUpdatedAt !== "string" || !Number.isFinite(Date.parse(expectedUpdatedAt)))) {
+        return res.status(400).json({error: "Invalid resume version"});
+      }
+      filter.updatedAt = expectedUpdatedAt === null ? null : new Date(expectedUpdatedAt);
+    }
 
     // Strip immutable / version fields that cause VersionError during concurrent autosaves
     delete resumeData._id;
@@ -601,14 +609,16 @@ export const updateResume = async (req, res) => {
       updateFields.achievements = normalizeAchievementsHelper(resumeData.achievements);
     }
 
-    // Execute atomic update without optimistic concurrency lock collisions
     const updatedResume = await Resume.findOneAndUpdate(
-      {_id: id, userId},
+      filter,
       {$set: updateFields},
       {new: true, runValidators: true}
     );
 
     if (!updatedResume) {
+      if (expectedUpdatedAt !== undefined) {
+        return res.status(409).json({error: "This resume changed while you were editing it. Run a new ATS scan to tailor the latest version."});
+      }
       console.error(`❌ [DB SAVE FAILED] Resume ${id} not found for user ${userId}`);
       return res.status(404).json({error: "Resume not found"});
     }

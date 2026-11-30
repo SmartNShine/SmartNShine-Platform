@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import ATSScan from "../models/ATSScan.model.js";
 import Resume from "../models/Resume.model.js";
@@ -8,12 +9,21 @@ import {
   buildTailoredResume,
   collectTailoringEvidence,
   parseScannedResume,
+  snapshotResume,
 } from "../services/resumeTailoring.service.js";
 
 const leaseMs = 2 * 60 * 1000;
-const tailoringVersion = 4;
+const tailoringVersion = 5;
 const missingScan = (res) => res.status(404).json({
   error: "This scan is unavailable or has expired. Run a new scan to tailor your resume.",
+});
+const jsonValue = (value) => JSON.parse(JSON.stringify(value));
+const sendTailoring = (req, res, tailoring) => res.json({
+  ...tailoring,
+  ...(req.tailoringSource && {
+    sourceResumeId: String(req.tailoringSource._id),
+    sourceUpdatedAt: req.tailoringSource.updatedAt ?? null,
+  }),
 });
 
 export async function loadTailoringScan(req, res, next) {
@@ -22,12 +32,18 @@ export async function loadTailoringScan(req, res, next) {
     return res.status(400).json({ error: "Choose a completed ATS scan." });
   }
   try {
-    const userId = req.user.userId;
+    const userId = req.user._id || req.user.userId;
     const scan = await ATSScan.findOne({ _id: scanId, userId, expiresAt: { $gt: new Date() } }).lean();
-    if (!scan || (scan.sourceResumeId && !await Resume.exists({ _id: scan.sourceResumeId, userId }))) {
-      return missingScan(res);
+    if (!scan) return missingScan(res);
+    if (scan.sourceResumeId) {
+      const source = await Resume.findOne({ _id: scan.sourceResumeId, userId }).lean();
+      if (!source) return missingScan(res);
+      if (!isDeepStrictEqual(jsonValue(snapshotResume(source)), jsonValue(scan.source || {}))) {
+        return res.status(409).json({ error: "The saved resume changed after this scan. Run a new scan to tailor the latest version." });
+      }
+      req.tailoringSource = source;
     }
-    if (scan.tailoring?.version === tailoringVersion) return res.json(scan.tailoring);
+    if (scan.tailoring?.version === tailoringVersion) return sendTailoring(req, res, scan.tailoring);
     req.atsScan = scan;
     return next();
   } catch (error) {
@@ -65,14 +81,23 @@ export async function tailorScannedResume(req, res) {
     if (!claimed) {
       const current = await ATSScan.findOne({ ...filter, expiresAt: { $gt: new Date() } }).select("tailoring").lean();
       if (!current) return missingScan(res);
-      if (current.tailoring?.version === tailoringVersion) return res.json(current.tailoring);
-      return res.status(409).json({ error: "A tailored draft is already being generated for this scan. Try again shortly." });
+      if (current.tailoring?.version === tailoringVersion) return sendTailoring(req, res, current.tailoring);
+      return res.status(409).json({ error: "Resume edits are already being generated for this scan. Try again shortly." });
     }
 
-    const input = evidence.map(({ id, label, text }) => ({ id, label: label.slice(0, 160), text: text.slice(0, 900) }));
+    const input = evidence.map(({ id, label, text, path, editable }) =>
+      ({ id, section: path[0], label: label.slice(0, 160), text: text.slice(0, 900), editable }));
     const result = await tailorResume(input, scan.jobDescription, req.user, { evidenceOnly: true });
+    const { resumeData, review } = buildTailoredResume(
+      source, scan.jobDescription, evidence, result.data, scan.missingKeywords, scan.presentKeywords,
+    );
+    const original = jsonValue(source);
     const tailoring = {
-      ...buildTailoredResume(source, scan.jobDescription, evidence, result.data, scan.missingKeywords, scan.presentKeywords),
+      ...(scan.sourceResumeId
+        ? { resumePatch: Object.fromEntries(Object.entries(resumeData).filter(([key, value]) =>
+          key !== "resumeTitle" && !isDeepStrictEqual(value, original[key]))) }
+        : { resumeData }),
+      review,
       version: tailoringVersion,
     };
     const stored = await ATSScan.updateOne({ ...attempt, expiresAt: { $gt: new Date() } }, {
@@ -88,7 +113,7 @@ export async function tailorScannedResume(req, res) {
     } catch (error) {
       console.error("Unable to update tailoring usage counter", error.name);
     }
-    return res.json(tailoring);
+    return sendTailoring(req, res, tailoring);
   } catch (error) {
     console.error("ATS resume tailoring failed", error.name);
     const rateLimited = error.status === 429;

@@ -14,4 +14,6 @@ const schema = new mongoose.Schema({
   expiresAt: { type: Date, required: true, expires: 0 },
 });
 
+schema.index({ userId: 1, _id: -1 });
+
 export default mongoose.model("ATSScan", schema);

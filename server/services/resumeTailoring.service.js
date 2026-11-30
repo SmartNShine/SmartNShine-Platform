@@ -98,23 +98,26 @@ export function parseScannedResume(rawText) {
 
 export function collectTailoringEvidence(source) {
   const evidence = [];
-  const add = (path, text, label) => {
+  const add = (path, text, label, canRewrite = false) => {
     if (typeof text !== "string" || !stripTags(text)) return;
-    evidence.push({ id: `e${evidence.length + 1}`, path, text: stripTags(text), label: String(label) });
+    const editable = canRewrite && text.length <= 900 && !/[<>\r\n]|https?:\/\//i.test(text);
+    evidence.push({ id: `e${evidence.length + 1}`, path, text: stripTags(text), label: String(label), editable });
   };
   add(["summary"], source.summary, "Summary");
   list(source.skills).forEach((group, i) => {
     if (typeof group === "string") add(["skills", i], group, "Skills");
     else list(group?.items).forEach((item, j) => add(["skills", i, "items", j], item, group.category || "Skills"));
   });
-  for (const section of ["experience", "projects"]) {
+  for (const section of ["experience", "projects", "education"]) {
     list(source[section]).forEach((record, i) => {
       if (!record) return;
       const label = record.name || record.title || record.position || record.company || section;
       add([section, i, "heading"], label, label);
-      for (const field of ["description", "summary"]) add([section, i, field], record[field], label);
+      for (const field of ["description", "summary"]) {
+        add([section, i, field], record[field], label, !list(record.bullets).some(Boolean));
+      }
       for (const field of ["bullets", "technologies", "highlights"]) {
-        list(record[field]).forEach((item, j) => add([section, i, field, j], item, label));
+        list(record[field]).forEach((item, j) => add([section, i, field, j], item, label, field !== "technologies"));
       }
     });
   }
@@ -127,7 +130,14 @@ export function collectTailoringEvidence(source) {
           ...list(item.bullets), ...list(item.items).flatMap((entry) => typeof entry === "string"
             ? [entry] : [entry?.title, entry?.description, ...list(entry?.bullets)]),
         ].filter((text) => typeof text === "string").join(" | ");
-      add([section, i], value, label);
+      add([section, i], value, label, section === "achievements" && typeof item === "string");
+      if (section === "customSections") {
+        add([section, i, "content"], item.content, label, true);
+        list(item.items).forEach((entry, j) => {
+          add([section, i, "items", j, "description"], entry?.description, label, true);
+          list(entry?.bullets).forEach((bullet, k) => add([section, i, "items", j, "bullets", k], bullet, label, true));
+        });
+      }
     });
   }
   return evidence;
@@ -151,6 +161,10 @@ function containsPhrase(source, phrase) {
   const pattern = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(^|[^\\p{L}\\p{N}_+#-])${pattern}(?![\\p{L}\\p{N}_+#-]|\\.[\\p{L}\\p{N}])`, "iu").test(source);
 }
+
+const isResumeText = (value) => typeof value === "string" && value.trim() &&
+  !/[<>\u0000-\u001f]/.test(value) && !/https?:\/\//i.test(value);
+const numbersIn = (value) => value.match(/\d+(?:[.,]\d+)*%?/g) || [];
 
 export function buildTailoredResume(source, jobDescription, evidence, proposals, missingKeywords = [], presentKeywords = []) {
   const draft = JSON.parse(JSON.stringify(source));
@@ -200,6 +214,19 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
     .map(cleanSpace);
   const rank = (prefix) => rankings.reduce((score, { id, path }) =>
     prefix.every((segment, i) => path[i] === segment) ? Math.max(score, ranked.get(id)) : score, 0);
+  const unsupported = [...requirements.values()].filter(({ status }) => status !== "direct")
+    .map(({ requirement }) => requirement);
+  const addsUnsupportedTerm = (value, sourceText) => unsupported.some((term) =>
+    containsPhrase(value, term) && !containsPhrase(sourceText, term));
+  const rewrites = new Map();
+  for (const { id, text } of list(proposals?.rewrites).filter(Boolean)) {
+    const entry = byId.get(id);
+    if (!entry?.editable || !isResumeText(text) || rewrites.has(id) ||
+      addsUnsupportedTerm(text, entry.text) ||
+      numbersIn(text).sort().join("|") !== numbersIn(entry.text).sort().join("|")) continue;
+    rewrites.set(id, text.trim());
+  }
+  const evidenceByPath = new Map(evidence.map((entry) => [JSON.stringify(entry.path), entry]));
   const changedText = new Set();
   let reordered = 0;
   const sort = (items, prefix, edit = (item) => item) => {
@@ -213,20 +240,23 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
     });
     return ordered.map(({ value }) => value);
   };
-  let edits = 0;
+  const textChanges = [];
+  const recordEdit = (path, before, after, label) => {
+    textChanges.push({ section: path[0], label, before, after });
+    changedText.add(stripTags(after));
+  };
   const improve = (value, path) => {
-    const revised = rank(path) ? polish(value) : value;
+    const entry = evidenceByPath.get(JSON.stringify(path));
+    const revised = rewrites.get(entry?.id) ?? (rank(path) ? polish(value) : value);
     if (revised !== value) {
-      edits++;
-      changedText.add(stripTags(revised));
+      recordEdit(path, value, revised, entry?.label);
     }
     return revised;
   };
 
-  if (draft.summary) draft.summary = improve(draft.summary, ["summary"]);
   if (Array.isArray(draft.skills)) draft.skills = sort(draft.skills, ["skills"], (group, i) =>
     Array.isArray(group?.items) ? { ...group, items: sort(group.items, ["skills", i, "items"]) } : group);
-  for (const section of ["experience", "projects"]) {
+  for (const section of ["experience", "projects", "education"]) {
     if (!Array.isArray(draft[section])) continue;
     const edit = (record, i) => {
       if (!record) return record;
@@ -241,10 +271,17 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
     };
     draft[section] = section === "projects" ? sort(draft[section], [section], edit) : draft[section].map(edit);
   }
+  for (const entry of evidence.filter(({ editable, id, path }) =>
+    editable && rewrites.has(id) && ["achievements", "customSections"].includes(path[0]))) {
+    const parent = entry.path.slice(0, -1).reduce((record, key) => record[key], draft);
+    const key = entry.path.at(-1);
+    parent[key] = improve(parent[key], entry.path);
+  }
   const existingSkills = new Set(list(draft.skills).flatMap((group) =>
     typeof group === "string" ? [group] : list(group?.items))
     .filter((item) => typeof item === "string").map((item) => item.toLowerCase()));
-  const projectTechnologies = rankings.filter(({ id, path }) => ranked.get(id) === 2 && path[2] === "technologies")
+  const projectTechnologies = rankings.filter(({ id, path }) =>
+    ranked.get(id) === 2 && path[0] === "projects" && path[2] === "technologies")
     .map(({ path }) => source.projects[path[1]].technologies[path[3]]);
   const surfacedSkills = projectTechnologies.filter((item) => {
     const key = item.toLowerCase();
@@ -254,7 +291,18 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
   });
   if (surfacedSkills.length) draft.skills = [...list(draft.skills), { category: "Project Technologies", items: surfacedSkills }];
 
-  // Reuse source terms and complete source excerpts so that the summary adds no new claims.
+  const proposedSummary = proposals?.summary;
+  const summaryEvidence = list(proposedSummary?.evidenceIds).map((id) => byId.get(id));
+  const summarySources = [source.summary || "", ...summaryEvidence.map((entry) => entry?.text || "")].join(" ");
+  const tailoredSummary = isResumeText(proposedSummary?.text) &&
+    summaryEvidence.length && summaryEvidence.every(Boolean) &&
+    summaryEvidence.some(({ id, text }) => ranked.has(id) || confirmedKeywords.some((phrase) => containsPhrase(text, phrase))) &&
+    !addsUnsupportedTerm(proposedSummary.text, summarySources) &&
+    numbersIn(proposedSummary.text).every((number) => numbersIn(summarySources).includes(number))
+    ? proposedSummary.text.trim() : "";
+  if (!tailoredSummary && draft.summary) draft.summary = improve(draft.summary, ["summary"]);
+
+  // Fall back to complete source excerpts when there is no grounded summary rewrite.
   const originalSummary = stripTags(draft.summary || "");
   const summarySkills = [...explicitMatches.values()].map(({ phrase }) => phrase)
     .filter((phrase) => !/[<>]/.test(phrase) && !containsPhrase(originalSummary, phrase)).slice(0, 4);
@@ -265,19 +313,28 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
     (ranked.has(id) || confirmedKeywords.some((phrase) => containsPhrase(text, phrase))))
     .sort((a, b) => (ranked.get(b.id) || 0) - (ranked.get(a.id) || 0))[0];
   const sourceExcerpt = example ? `${example.label}: ${example.text}${/[.!?]$/.test(example.text) ? "" : "."}` : "";
-  const summaryAddition = summarySkills.length ? `Relevant skills include ${summarySkills.join(", ")}.`
-    : sourceExcerpt;
-  if (summaryAddition) {
+  const summaryAddition = tailoredSummary ? "" : summarySkills.length
+    ? `Relevant skills include ${summarySkills.join(", ")}.` : sourceExcerpt;
+  if (tailoredSummary && tailoredSummary !== (source.summary || "")) {
+    draft.summary = tailoredSummary;
+    recordEdit(["summary"], source.summary || "", tailoredSummary, "Summary");
+  } else if (summaryAddition) {
     draft.summary = [summaryAddition, draft.summary].filter(Boolean).join(" ");
+  }
+  if (draft.summary && draft.summary !== source.summary) {
     if (Array.isArray(draft.sectionOrder) && !draft.sectionOrder.includes("summary")) {
       const firstContent = draft.sectionOrder.findIndex((section) => !["layout", "personal"].includes(section));
       draft.sectionOrder.splice(firstContent < 0 ? draft.sectionOrder.length : firstContent, 0, "summary");
     }
   }
 
+  const edits = textChanges.length;
   const hasChanges = Boolean(edits || surfacedSkills.length || reordered || summaryAddition);
   const highlights = [...new Set([
     summaryAddition, surfacedSkills.length ? "Project Technologies" : "", ...changedText,
   ])].filter(Boolean).slice(0, 60);
-  return { resumeData: draft, review: { requirements: [...requirements.values()], edits, surfacedSkills, reordered, summaryAddition, hasChanges, highlights } };
+  return {
+    resumeData: draft,
+    review: { requirements: [...requirements.values()], edits, textChanges, surfacedSkills, reordered, summaryAddition, hasChanges, highlights },
+  };
 }

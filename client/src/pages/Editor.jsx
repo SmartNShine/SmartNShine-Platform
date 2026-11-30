@@ -42,7 +42,6 @@ import DesktopFloatingSectionNav from "@/components/editor/navigation/DesktopFlo
 import EditorFloatingActionRail from "@/components/editor/navigation/EditorFloatingActionRail";
 import EditorMiniScoreBar from "@/components/editor/navigation/EditorMiniScoreBar";
 import AnalysisDrawer from "@/components/editor/panels/AnalysisDrawer";
-import TailoringReview from "@/components/editor/panels/TailoringReview";
 import UnsavedChangesModal from "@/components/editor/modals/UnsavedChangesModal";
 import EditorSectionRenderer from "@/components/editor/sections/EditorSectionRenderer";
 import useResumeDataOperations from "@/components/editor/hooks/useResumeDataOperations";
@@ -76,6 +75,10 @@ const Editor = () => {
   const [aiAddedMessage, setAiAddedMessage] = useState("");
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [originalResumeData, setOriginalResumeData] = useState(null);
+  const [tailoringReview, setTailoringReview] = useState(null);
+  const [tailoringBaseUpdatedAt, setTailoringBaseUpdatedAt] = useState(undefined);
+  const tailoringPending = tailoringBaseUpdatedAt !== undefined &&
+    (originalResumeData?.updatedAt ?? null) === tailoringBaseUpdatedAt;
   const [showPreview, togglePreview] = useToggle(true);
   const isMobile = useMediaQuery("(max-width: 1023px)");
   const [selectedTemplate, setSelectedTemplate] = useLocalStorage(
@@ -233,6 +236,7 @@ const Editor = () => {
     setOriginalResumeData,
     setUpgradeMessage,
     showUpgradeModalTrue,
+    expectedUpdatedAt: tailoringPending ? tailoringBaseUpdatedAt : undefined,
   });
 
   const {
@@ -251,6 +255,7 @@ const Editor = () => {
     user,
     saving,
     locationState: location.state,
+    disableAutoSave: tailoringPending,
   });
 
   useEffect(() => {
@@ -285,10 +290,13 @@ const Editor = () => {
     let isMounted = true;
 
     const loadResumeData = async () => {
-      if (location.state?.tailoringOwnerId && location.state.tailoringOwnerId !== userId) {
+      const { tailoringOwnerId, tailoringPatch, tailoringSourceUpdatedAt, tailoringReview } = location.state || {};
+      if (tailoringOwnerId && tailoringOwnerId !== userId) {
         navigate("/ats-analyzer", { replace: true });
         return;
       }
+      setTailoringReview(null);
+      setTailoringBaseUpdatedAt(undefined);
       const stateData = location.state?.resumeData;
       const pendingTemplate = sessionStorage.getItem("templatePreSelected");
       const entryTemplate = location.state?.selectedTemplate || (!location.state && pendingTemplate);
@@ -308,12 +316,38 @@ const Editor = () => {
           const loadedData = response.data;
           console.log("✅ [EDITOR LOAD] MongoDB resume fetched successfully! Custom sections:", loadedData?.customSections);
 
-          initializeResumeData(loadedData);
+          const loadedUpdatedAt = loadedData.updatedAt ?? null;
+          if (tailoringPatch && loadedUpdatedAt !== tailoringSourceUpdatedAt) {
+            toast.error("The saved resume changed after this scan. Run a new scan to tailor the latest version.");
+            navigate("/ats-analyzer", { replace: true });
+            return;
+          }
+          const hasTailoringEdits = tailoringPatch && Object.keys(tailoringPatch).length > 0;
+          if (hasTailoringEdits && loadedData.access?.canEdit === false) {
+            initializeResumeData(loadedData);
+            toast.error(loadedData.access?.lockReason || "This resume cannot be edited.");
+            return;
+          }
+          initializeResumeData(loadedData, hasTailoringEdits ? tailoringPatch : undefined);
+          if (hasTailoringEdits) setTailoringBaseUpdatedAt(loadedUpdatedAt);
+          if (tailoringReview) {
+            if (loadedData.templateId) setSelectedTemplate(loadedData.templateId);
+            const tailoredOrder = tailoringPatch?.sectionOrder || loadedData.sectionOrder;
+            if (Array.isArray(tailoredOrder)) {
+              setSectionOrder(Array.from(new Set([...tailoredOrder, "customSections"])));
+            }
+          }
+          setTailoringReview(tailoringReview);
           localStorage.setItem("currentResumeId", loadedData._id);
           return;
         } catch (err) {
           if (!isMounted) return;
           console.error("❌ Error loading resume from database, trying fallback:", err);
+          if (tailoringPatch) {
+            toast.error("The saved resume couldn't be opened. Try applying the edits again.");
+            navigate("/ats-analyzer", { replace: true });
+            return;
+          }
           if (stateData) {
             console.log("ℹ️ Using stateData as fallback");
             initializeResumeData(stateData);
@@ -326,16 +360,17 @@ const Editor = () => {
       if (!isMounted) return;
       if (entryTemplate) setSelectedTemplate(entryTemplate);
       initializeResumeData(stateData || { name: "" });
+      setTailoringReview(tailoringReview);
       if (pendingTemplate) {
         sessionStorage.removeItem("templatePreSelected");
         localStorage.removeItem("selectedColorTheme");
       }
     };
 
-    const initializeResumeData = (data) => {
+    const initializeResumeData = (data, patch) => {
       if (!isMounted) return;
       const normalized = normalizeResumeData(data);
-      setResumeData(normalized);
+      setResumeData(patch ? normalizeResumeData({ ...data, ...patch }) : normalized);
       setOriginalResumeData(JSON.parse(JSON.stringify(normalized)));
     };
 
@@ -346,7 +381,7 @@ const Editor = () => {
     return () => {
       isMounted = false;
     };
-  }, [location.state, userId, setSelectedTemplate, navigate]);
+  }, [location.state, userId, setSelectedTemplate, setSectionOrder, navigate]);
 
   const resumeAccess = isAdmin ? {} : resumeData?.access || {};
   const isPaidActionLocked = Boolean(
@@ -572,7 +607,7 @@ const Editor = () => {
     setTimeout(() => setGithubImportSuccessFalse(), 3000);
 
     setTimeout(async () => {
-      if (updatedResumeData && user) {
+      if (updatedResumeData && user && !tailoringPending) {
         logger.log("💾 Auto-saving imported data...", updatedResumeData);
         await saveResumeAction({
           dataToSave: updatedResumeData,
@@ -842,6 +877,7 @@ const Editor = () => {
         isExportLocked={isExportLocked}
         showPreview={showPreview}
         onTogglePreview={isMobile ? handleMobileTogglePreview : togglePreview}
+        tailoringReview={!isMobile ? tailoringReview : null}
       />
 
       {/* ── Main content area: flex column so workspace fills remaining viewport ── */}
@@ -852,6 +888,7 @@ const Editor = () => {
           showPreview={showPreview}
           onTogglePreview={handleMobileTogglePreview}
           onSave={guardedHandleSave}
+          tailoringReview={isMobile ? tailoringReview : null}
           saving={saving}
           autoSaving={autoSaving}
           hasUnsavedChanges={hasUnsavedChanges}
@@ -902,7 +939,6 @@ const Editor = () => {
         />
 
         {/* ATS Recommendation Action Banner */}
-        {location.state?.tailoringReview && <TailoringReview review={location.state.tailoringReview} />}
         {atsRecommendation && (
           <div className="mb-3 shrink-0">
             <ATSRecommendationBanner
@@ -1092,7 +1128,6 @@ const Editor = () => {
                 <ResumePreview
                   ref={resumePreviewRef}
                   resumeData={resumeData}
-                  tailoringReview={location.state?.tailoringReview}
                   template={selectedTemplate}
                   onDownload={handleDownloadPDF}
                   onUpdateField={updateField}

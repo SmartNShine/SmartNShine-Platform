@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import SectionOutlineList from "./SectionOutlineList";
+import TailoringReview from "../panels/TailoringReview";
 
 // Memoized to avoid re-rendering this large mobile-only tree when unrelated editor state changes.
 const MobileActionBar = memo(
@@ -19,6 +20,7 @@ const MobileActionBar = memo(
     showPreview,
     onTogglePreview,
     onSave,
+    tailoringReview,
     saving,
     autoSaving,
     hasUnsavedChanges,
@@ -40,7 +42,7 @@ const MobileActionBar = memo(
       className="lg:hidden fixed bottom-3 left-3 right-3 z-[60] rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md p-2 shadow-xl no-print"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className={`grid gap-1.5 ${tailoringReview ? "grid-cols-5" : "grid-cols-4"}`}>
         <button
           onClick={onToggleSections}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
@@ -61,6 +63,8 @@ const MobileActionBar = memo(
           <Eye className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           <span className="text-[10px] font-semibold">Preview</span>
         </button>
+
+        {tailoringReview && <TailoringReview review={tailoringReview} inActionBar />}
 
         <button
           onClick={onSave}

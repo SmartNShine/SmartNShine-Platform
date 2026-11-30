@@ -9,6 +9,7 @@ import { useATSScanSession } from "@/hooks/useATSScanSession";
 import { getErrorMessage, handleApiError } from "@/utils/errorHandler";
 import { Loader2, Sparkles } from "lucide-react";
 import { TEMPLATE_COMPONENTS } from "@/components/editor/templateConfig";
+import ATSAnalysisHistory from "@/components/atsAnalyzer/ATSAnalysisHistory";
 import {
   ATSAnalyzerBanner,
   ATSJobDescriptionInput,
@@ -38,6 +39,9 @@ function ATSScanner({ user, owner }) {
   const { state, update, setSource, uploadedFile, missingAttachment } = useATSScanSession(owner);
   const { jobDescription, selectedResume, completedScan, showInputs, showAllImprovements, expandedSections } = state;
   const analysisResult = completedScan?.result;
+  const unarchivedScan = analysisResult && !analysisResult.analysisId
+    ? completedScan
+    : state.previousUnarchivedScan;
   const [analyzing, , setAnalyzingTrue, setAnalyzingFalse] = useToggle(false);
   const [userResumes, setUserResumes] = useState([]);
   const [loadingResumes, , , setLoadingResumesFalse] = useToggle(true);
@@ -193,6 +197,9 @@ function ATSScanner({ user, owner }) {
         icon: "✅",
         duration: 2500,
       });
+      if (response.data.analysisId === null) {
+        toast.error("This result is available in this tab. It couldn't be saved to your account history.");
+      }
     } catch (error) {
       if (!controller.signal.aborted) {
         setScanError({
@@ -216,17 +223,19 @@ function ATSScanner({ user, owner }) {
     try {
       const { data } = await resumeAPI.tailorScannedResume(analysisResult.scanId, { signal: controller.signal });
       if (controller.signal.aborted) return;
-      const { resumeData, review } = data;
-      if (review?.hasChanges === false) {
-        setTailoringError("This scan did not yield a supported content change. Add details from your relevant projects or experience to the original resume, then scan it again.");
-        return;
-      }
-      const templateId = Object.hasOwn(TEMPLATE_COMPONENTS, resumeData.templateId)
+      const { resumeData, resumePatch, sourceResumeId, sourceUpdatedAt, review } = data;
+      const templateId = Object.hasOwn(TEMPLATE_COMPONENTS, resumeData?.templateId)
         ? resumeData.templateId : "classic";
       navigate("/editor", {
         state: {
-          resumeData: { ...resumeData, templateId },
-          selectedTemplate: templateId,
+          ...(sourceResumeId ? {
+            resumeId: sourceResumeId,
+            tailoringPatch: resumePatch,
+            tailoringSourceUpdatedAt: sourceUpdatedAt,
+          } : {
+            resumeData: { ...resumeData, templateId },
+            selectedTemplate: templateId,
+          }),
           fromATS: true,
           tailoringOwnerId: user._id || user.id,
           tailoringReview: review,
@@ -234,7 +243,7 @@ function ATSScanner({ user, owner }) {
       });
     } catch (error) {
       if (!controller.signal.aborted) {
-        setTailoringError(handleApiError(error, "Could not create the tailored resume."));
+        setTailoringError(handleApiError(error, "Could not tailor the resume."));
       }
     } finally {
       activeTailoring.current = null;
@@ -303,7 +312,41 @@ function ATSScanner({ user, owner }) {
 
       <div className="workspace-container py-6 sm:py-8 space-y-6">
         {/* Banner */}
-        <ATSAnalyzerBanner />
+        <ATSAnalyzerBanner
+          actions={(user || analysisResult) && (
+            <>
+              {user && <ATSAnalysisHistory unarchivedScan={unarchivedScan} />}
+              {analysisResult && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => update({ showInputs: !showInputs })}
+                    aria-expanded={showInputs}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-800 dark:text-zinc-100 transition-colors cursor-pointer"
+                  >
+                    {showInputs ? "Hide Input Settings" : "Modify Job Description / Resume"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update({ completedScan: null, showInputs: false })}
+                    disabled={analyzing || tailoring}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    Start New Analysis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAnalyze}
+                    disabled={analyzing || tailoring || scanRetryBlocked || !jobDescription.trim() || (!selectedResume && !uploadedFile)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        />
         {missingAttachment && (
           <p role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
             Reattach {state.attachment.name} to scan it again.
@@ -374,41 +417,11 @@ function ATSScanner({ user, owner }) {
         ) : (
           /* Output View: Full-width 2-column layout */
           <div className="space-y-6 animate-in fade-in duration-300">
-            {/* Top Toolbar / Action Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => update({ showInputs: !showInputs })}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-800 dark:text-zinc-100 transition-colors cursor-pointer"
-                >
-                  {showInputs ? "Hide Input Settings" : "Modify Job Description / Resume"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => update({ completedScan: null, showInputs: false })}
-                  disabled={analyzing || tailoring}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
-                >
-                  Start New Analysis
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleAnalyze}
-                disabled={analyzing || tailoring || scanRetryBlocked || !jobDescription.trim() || (!selectedResume && !uploadedFile)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
-              </button>
-            </div>
-
             <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950">
               <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-bold">Tailor this resume</h2>
                 <p className="text-xs text-gray-600 dark:text-zinc-400">
-                  Create a separate draft using the experience and skills from {completedScan.sourceLabel || "this scan"}.
+                  Apply job-specific edits to {completedScan.sourceLabel || "your resume"} and review them in Resume Studio.
                 </p>
                 {inputsChanged && (
                   <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
@@ -417,7 +430,7 @@ function ATSScanner({ user, owner }) {
                 )}
                 {(scanExpired || !analysisResult.scanId) && (
                   <p className="mt-1 text-xs text-gray-600 dark:text-zinc-400">
-                    {analysisResult.tailoringUnavailable || "Run a new scan to create a tailored draft."}
+                    {analysisResult.tailoringUnavailable || "Run a new scan to tailor this resume."}
                   </p>
                 )}
                 {tailoringError && <p className="mt-1 text-xs text-red-600 dark:text-red-400" role="alert">{tailoringError}</p>}
@@ -430,7 +443,7 @@ function ATSScanner({ user, owner }) {
               >
                 {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   : <Sparkles className="h-4 w-4" aria-hidden="true" />}
-                {tailoring ? "Creating tailored resume…" : "Create Tailored Resume"}
+                {tailoring ? "Tailoring resume…" : "Apply Job-Specific Edits"}
               </button>
             </section>
 

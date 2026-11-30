@@ -12,6 +12,7 @@ export const useEditorPersistence = ({
   user,
   saving,
   locationState,
+  disableAutoSave = false,
 }) => {
   const {blockNavigation, unblockNavigation} = useNavigationBlocker();
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -45,7 +46,7 @@ export const useEditorPersistence = ({
 
 
   useEffect(() => {
-    if (!hasUnsavedChanges || !resumeData?._id || saving || autoSaving || !user) {
+    if (disableAutoSave || !hasUnsavedChanges || !resumeData?._id || saving || autoSaving || !user) {
       return;
     }
 
@@ -100,6 +101,7 @@ export const useEditorPersistence = ({
       clearTimeout(autoSaveTimer);
     };
   }, [
+    disableAutoSave,
     hasUnsavedChanges,
     resumeData,
     saving,

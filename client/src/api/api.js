@@ -333,6 +333,12 @@ export const resumeAPI = {
   tailorScannedResume: (scanId, { signal } = {}) =>
     api.post("/ats/tailor-resume", { scanId }, { signal, timeout: 70_000 }),
 
+  listATSAnalyses: ({ before, signal } = {}) =>
+    api.get("/ats/history", { params: { before }, signal, quietErrors: true }),
+
+  getATSAnalysis: (id, { signal } = {}) =>
+    api.get(`/ats/history/${id}`, { signal, quietErrors: true }),
+
   /**
    * Fetch active templates catalog with dynamic SEO and scores
    * @returns {Promise} Axios response with active templates array

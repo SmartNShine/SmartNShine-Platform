@@ -10,6 +10,8 @@ import Feedback from "../models/Feedback.model.js";
 import Settings from "../models/Settings.model.js";
 import Subscription from "../models/Subscription.model.js";
 import InterviewSession from "../models/InterviewSession.model.js";
+import ATSAnalysis from "../models/ATSAnalysis.model.js";
+import ATSScan from "../models/ATSScan.model.js";
 import {getPlanAmount, PLAN_DURATIONS} from "../services/payment.service.js";
 import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
@@ -1238,6 +1240,9 @@ export const deleteUser = async (req, res) => {
 
     // Delete user's AI usage records
     await AIUsage.deleteMany({userId});
+
+    await ATSAnalysis.deleteMany({userId});
+    await ATSScan.deleteMany({userId});
 
     // Delete user
     await User.findByIdAndDelete(userId);

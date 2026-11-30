@@ -102,6 +102,45 @@ test("the summary can highlight transferable work with the original claim and pr
   assert.doesNotMatch(JSON.stringify(result.resumeData), /Kubernetes/);
 });
 
+test("applies role-specific wording to the right fields and includes the applied changes for review", () => {
+  const source = {
+    summary: "Software developer.",
+    experience: [{ title: "Intern", company: "Example", bullets: [
+      "Built Python scripts that cut report preparation time by 20%.",
+      "Helped debug the reporting pipeline.",
+    ] }],
+    projects: [{ name: "Dashboard", bullets: ["Helped write SQL queries for reports."] }],
+    education: [{ degree: "B.Tech", bullets: ["Studied relational database design."] }],
+  };
+  const evidence = collectTailoringEvidence(source);
+  const idOf = (text) => evidence.find((entry) => entry.text === text).id;
+  const firstBulletId = idOf(source.experience[0].bullets[0]);
+  const { resumeData, review } = buildTailoredResume(source, "Build reporting automation using Python and Kubernetes.", evidence, {
+    requirements: [
+      { phrase: "Python", match: "direct", evidenceIds: [firstBulletId] },
+      { phrase: "Kubernetes", match: "missing", evidenceIds: [] },
+    ],
+    summary: { text: "Developer with experience automating reports with Python.", evidenceIds: [firstBulletId] },
+    rewrites: [
+      { id: firstBulletId, text: "Automated report preparation with Python scripts, cutting preparation time by 20%." },
+      { id: idOf(source.experience[0].bullets[1]), text: "Owned the Kubernetes reporting pipeline." },
+      { id: idOf(source.projects[0].bullets[0]), text: "Contributed SQL queries for reporting." },
+      { id: idOf(source.education[0].bullets[0]), text: "Studied relational database design for 10 years." },
+      { id: idOf(source.experience[0].title), text: "Senior engineer" },
+    ],
+  });
+
+  assert.equal(resumeData.summary, "Developer with experience automating reports with Python.");
+  assert.equal(resumeData.experience[0].title, "Intern");
+  assert.equal(resumeData.experience[0].bullets[0], "Automated report preparation with Python scripts, cutting preparation time by 20%.");
+  assert.equal(resumeData.experience[0].bullets[1], source.experience[0].bullets[1]);
+  assert.equal(resumeData.projects[0].bullets[0], "Contributed SQL queries for reporting.");
+  assert.deepEqual(resumeData.education, source.education);
+  assert.deepEqual(review.textChanges.map(({ section }) => section), ["experience", "projects", "summary"]);
+  assert.equal(review.textChanges[0].before, source.experience[0].bullets[0]);
+  assert.equal(review.textChanges[0].after, resumeData.experience[0].bullets[0]);
+});
+
 test("an upload uses its own explicit sections and preserves ambiguous entries", () => {
   const upload = parseScannedResume([
     "Sam Rao", "sam@example.com", "Skills: Python, SQL", "PROJECTS", "",
@@ -133,15 +172,18 @@ test("snapshot and original resume lookups are account- and expiry-scoped", asyn
   const scanId = "000000000000000000000001";
   const userId = "000000000000000000000002";
   const sourceResumeId = "000000000000000000000003";
+  const source = { summary: "Used Python." };
+  const updatedAt = new Date("2026-01-01T00:00:00Z");
+  const tailoring = { version: 5, resumePatch: { summary: "Built tools with Python." } };
   const lookup = t.mock.method(ATSScan, "findOne", (query) => {
     assert.equal(query._id, scanId);
     assert.equal(query.userId, userId);
     assert.ok(query.expiresAt.$gt instanceof Date);
-    return { lean: async () => ({ sourceResumeId, tailoring: { version: 3, resumeData: {} } }) };
+    return { lean: async () => ({ sourceResumeId, source, tailoring }) };
   });
-  const owns = t.mock.method(Resume, "exists", async (query) => {
+  const owns = t.mock.method(Resume, "findOne", (query) => {
     assert.deepEqual(query, { _id: sourceResumeId, userId });
-    return null;
+    return { lean: async () => null };
   });
   const req = { body: { scanId }, user: { userId } };
   const res = response();
@@ -149,15 +191,20 @@ test("snapshot and original resume lookups are account- and expiry-scoped", asyn
   assert.equal(res.statusCode, 404);
   assert.equal(lookup.mock.callCount(), 1);
   assert.equal(owns.mock.callCount(), 1);
-  owns.mock.mockImplementation(async () => ({ _id: sourceResumeId }));
+  owns.mock.mockImplementation(() => ({ lean: async () => ({ ...source, _id: sourceResumeId, updatedAt }) }));
   const cached = response();
   await loadTailoringScan(req, cached, () => assert.fail("Cached tailoring should return without another call"));
-  assert.deepEqual(cached.body, { version: 3, resumeData: {} });
+  assert.deepEqual(cached.body, { ...tailoring, sourceResumeId, sourceUpdatedAt: updatedAt });
 
-  lookup.mock.mockImplementation(() => ({ lean: async () => ({ sourceResumeId, tailoring: { resumeData: {} } }) }));
+  lookup.mock.mockImplementation(() => ({ lean: async () => ({ sourceResumeId, source, tailoring: { version: 4 } }) }));
   const next = t.mock.fn();
   await loadTailoringScan(req, response(), next);
   assert.equal(next.mock.callCount(), 1);
+
+  owns.mock.mockImplementation(() => ({ lean: async () => ({ summary: "Newer resume content." }) }));
+  const stale = response();
+  await loadTailoringScan(req, stale, () => assert.fail("A stale scan cannot edit the saved resume"));
+  assert.equal(stale.statusCode, 409);
 });
 
 test("an in-progress scan does not start a second generation", async (t) => {
