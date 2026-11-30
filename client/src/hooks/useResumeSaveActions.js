@@ -12,6 +12,7 @@ export const useResumeSaveActions = ({
   setOriginalResumeData,
   setUpgradeMessage,
   showUpgradeModalTrue,
+  expectedUpdatedAt,
 }) => {
   const [saving, setSaving] = useState(false);
 
@@ -97,7 +98,10 @@ export const useResumeSaveActions = ({
           delete cleanResume.id;
         }
         const response = isUpdate
-          ? await resumeAPI.update(cleanResume._id, cleanResume)
+          ? await resumeAPI.update(cleanResume._id, {
+            ...cleanResume,
+            ...(expectedUpdatedAt !== undefined && {expectedUpdatedAt}),
+          })
           : await resumeAPI.save(cleanResume);
 
         const savedResume = response.data;
@@ -117,6 +121,10 @@ export const useResumeSaveActions = ({
                   usr: {
                     ...(window.history.state?.usr || {}),
                     resumeData: savedResume,
+                    ...(expectedUpdatedAt !== undefined && {
+                      tailoringPatch: undefined,
+                      tailoringSourceUpdatedAt: undefined,
+                    }),
                   },
                 },
                 ""
@@ -168,6 +176,7 @@ export const useResumeSaveActions = ({
       setOriginalResumeData,
       setUpgradeMessage,
       showUpgradeModalTrue,
+      expectedUpdatedAt,
     ]
   );
 

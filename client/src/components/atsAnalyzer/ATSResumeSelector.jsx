@@ -17,6 +17,7 @@ export default function ATSResumeSelector({
   setUploadedFile,
   handleFileUpload,
   analyzing,
+  retryBlocked,
   handleAnalyze,
   jobDescription,
 }) {
@@ -58,7 +59,7 @@ export default function ATSResumeSelector({
             onChange={(e) => {
               setSelectedResume(e.target.value);
             }}
-            className="w-full h-12 px-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full h-12 px-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all disabled:opacity-40 disabled:cursor-not-allowed [color-scheme:light] dark:[color-scheme:dark] [&>option]:bg-white [&>option]:text-gray-900 dark:[&>option]:bg-zinc-900 dark:[&>option]:text-white"
           >
             <option value="">Choose a saved resume</option>
             {userResumes.map((resume) => (
@@ -141,7 +142,7 @@ export default function ATSResumeSelector({
       {/* Primary Analyze CTA Button */}
       <button
         onClick={handleAnalyze}
-        disabled={analyzing || !canAnalyze}
+        disabled={analyzing || retryBlocked || !canAnalyze}
         className="w-full py-4 px-6 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
       >
         {analyzing ? (

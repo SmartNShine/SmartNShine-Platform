@@ -353,10 +353,11 @@ export async function generateCoverLetter(
 /**
  * Tailor resume with OpenAI
  */
-export async function tailorResume(resumeData, jobDescription, user) {
+export async function tailorResume(resumeData, jobDescription, user, { evidenceOnly = false } = {}) {
   const startTime = Date.now();
   try {
-    const result = await openaiService.tailorResumeWithAI(
+    const tailor = evidenceOnly ? openaiService.tailorResumeEvidenceWithAI : openaiService.tailorResumeWithAI;
+    const result = await tailor(
       resumeData,
       jobDescription
     );

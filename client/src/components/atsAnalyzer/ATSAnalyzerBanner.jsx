@@ -1,8 +1,8 @@
 import { ScanSearch, Zap, Brain, Award } from "lucide-react";
 
-export default function ATSAnalyzerBanner() {
+export default function ATSAnalyzerBanner({ actions }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:py-6 lg:px-8 shadow-xs mb-6">
+    <div className="relative flex flex-col gap-4 overflow-hidden rounded-2xl sm:rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-6 lg:px-8 shadow-xs mb-6">
 
       <div className="relative z-10 space-y-3">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold w-fit">
@@ -34,6 +34,12 @@ export default function ATSAnalyzerBanner() {
           </div>
         </div>
       </div>
+
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 lg:max-w-[55%] lg:shrink-0 lg:justify-end">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

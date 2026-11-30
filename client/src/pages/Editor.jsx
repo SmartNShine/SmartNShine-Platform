@@ -75,6 +75,10 @@ const Editor = () => {
   const [aiAddedMessage, setAiAddedMessage] = useState("");
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [originalResumeData, setOriginalResumeData] = useState(null);
+  const [tailoringReview, setTailoringReview] = useState(null);
+  const [tailoringBaseUpdatedAt, setTailoringBaseUpdatedAt] = useState(undefined);
+  const tailoringPending = tailoringBaseUpdatedAt !== undefined &&
+    (originalResumeData?.updatedAt ?? null) === tailoringBaseUpdatedAt;
   const [showPreview, togglePreview] = useToggle(true);
   const isMobile = useMediaQuery("(max-width: 1023px)");
   const [selectedTemplate, setSelectedTemplate] = useLocalStorage(
@@ -232,6 +236,7 @@ const Editor = () => {
     setOriginalResumeData,
     setUpgradeMessage,
     showUpgradeModalTrue,
+    expectedUpdatedAt: tailoringPending ? tailoringBaseUpdatedAt : undefined,
   });
 
   const {
@@ -250,6 +255,7 @@ const Editor = () => {
     user,
     saving,
     locationState: location.state,
+    disableAutoSave: tailoringPending,
   });
 
   useEffect(() => {
@@ -284,6 +290,13 @@ const Editor = () => {
     let isMounted = true;
 
     const loadResumeData = async () => {
+      const { tailoringOwnerId, tailoringPatch, tailoringSourceUpdatedAt, tailoringReview } = location.state || {};
+      if (tailoringOwnerId && tailoringOwnerId !== userId) {
+        navigate("/ats-analyzer", { replace: true });
+        return;
+      }
+      setTailoringReview(null);
+      setTailoringBaseUpdatedAt(undefined);
       const stateData = location.state?.resumeData;
       const pendingTemplate = sessionStorage.getItem("templatePreSelected");
       const entryTemplate = location.state?.selectedTemplate || (!location.state && pendingTemplate);
@@ -303,12 +316,38 @@ const Editor = () => {
           const loadedData = response.data;
           console.log("✅ [EDITOR LOAD] MongoDB resume fetched successfully! Custom sections:", loadedData?.customSections);
 
-          initializeResumeData(loadedData);
+          const loadedUpdatedAt = loadedData.updatedAt ?? null;
+          if (tailoringPatch && loadedUpdatedAt !== tailoringSourceUpdatedAt) {
+            toast.error("The saved resume changed after this scan. Run a new scan to tailor the latest version.");
+            navigate("/ats-analyzer", { replace: true });
+            return;
+          }
+          const hasTailoringEdits = tailoringPatch && Object.keys(tailoringPatch).length > 0;
+          if (hasTailoringEdits && loadedData.access?.canEdit === false) {
+            initializeResumeData(loadedData);
+            toast.error(loadedData.access?.lockReason || "This resume cannot be edited.");
+            return;
+          }
+          initializeResumeData(loadedData, hasTailoringEdits ? tailoringPatch : undefined);
+          if (hasTailoringEdits) setTailoringBaseUpdatedAt(loadedUpdatedAt);
+          if (tailoringReview) {
+            if (loadedData.templateId) setSelectedTemplate(loadedData.templateId);
+            const tailoredOrder = tailoringPatch?.sectionOrder || loadedData.sectionOrder;
+            if (Array.isArray(tailoredOrder)) {
+              setSectionOrder(Array.from(new Set([...tailoredOrder, "customSections"])));
+            }
+          }
+          setTailoringReview(tailoringReview);
           localStorage.setItem("currentResumeId", loadedData._id);
           return;
         } catch (err) {
           if (!isMounted) return;
           console.error("❌ Error loading resume from database, trying fallback:", err);
+          if (tailoringPatch) {
+            toast.error("The saved resume couldn't be opened. Try applying the edits again.");
+            navigate("/ats-analyzer", { replace: true });
+            return;
+          }
           if (stateData) {
             console.log("ℹ️ Using stateData as fallback");
             initializeResumeData(stateData);
@@ -321,16 +360,17 @@ const Editor = () => {
       if (!isMounted) return;
       if (entryTemplate) setSelectedTemplate(entryTemplate);
       initializeResumeData(stateData || { name: "" });
+      setTailoringReview(tailoringReview);
       if (pendingTemplate) {
         sessionStorage.removeItem("templatePreSelected");
         localStorage.removeItem("selectedColorTheme");
       }
     };
 
-    const initializeResumeData = (data) => {
+    const initializeResumeData = (data, patch) => {
       if (!isMounted) return;
       const normalized = normalizeResumeData(data);
-      setResumeData(normalized);
+      setResumeData(patch ? normalizeResumeData({ ...data, ...patch }) : normalized);
       setOriginalResumeData(JSON.parse(JSON.stringify(normalized)));
     };
 
@@ -341,7 +381,7 @@ const Editor = () => {
     return () => {
       isMounted = false;
     };
-  }, [location.state, userId, setSelectedTemplate]);
+  }, [location.state, userId, setSelectedTemplate, setSectionOrder, navigate]);
 
   const resumeAccess = isAdmin ? {} : resumeData?.access || {};
   const isPaidActionLocked = Boolean(
@@ -567,7 +607,7 @@ const Editor = () => {
     setTimeout(() => setGithubImportSuccessFalse(), 3000);
 
     setTimeout(async () => {
-      if (updatedResumeData && user) {
+      if (updatedResumeData && user && !tailoringPending) {
         logger.log("💾 Auto-saving imported data...", updatedResumeData);
         await saveResumeAction({
           dataToSave: updatedResumeData,
@@ -697,20 +737,17 @@ const Editor = () => {
   const handleApplyTemplate = (templateId) => {
     setSelectedTemplate(templateId);
     const newThemes = TEMPLATE_COLOR_THEMES[templateId] || [];
-    if (newThemes.length > 0) {
-      const exists = newThemes.some(
-        (t) =>
-          t.id === resumeData?.colorTheme ||
-          t.id === resumeData?.selectedTheme
+    setResumeData((previous) => {
+      const hasMatchingTheme = newThemes.some(
+        (theme) => theme.id === previous.colorTheme || theme.id === previous.selectedTheme
       );
-      if (!exists) {
-        setResumeData((prev) => ({
-          ...prev,
-          colorTheme: newThemes[0].id,
-          selectedTheme: newThemes[0].id,
-        }));
-      }
-    }
+      const nextTheme = newThemes[0]?.id;
+      return {
+        ...previous,
+        templateId,
+        ...(!hasMatchingTheme && nextTheme && { colorTheme: nextTheme, selectedTheme: nextTheme }),
+      };
+    });
   };
 
   const scrollToSection = (sectionId) => {
@@ -730,98 +767,6 @@ const Editor = () => {
       return;
     }
     scrollToSection(firstIncompleteSectionId);
-  };
-
-  const handleAutoAddKeywordsToSkills = async (keywordsList) => {
-    if (!keywordsList || !keywordsList.length || !resumeData) return;
-
-    const currentSkills = Array.isArray(resumeData.skills) ? [...resumeData.skills] : [];
-    const cleanKeywords = keywordsList
-      .map((k) => k.trim())
-      .filter((k) => k.length > 0);
-
-    if (!cleanKeywords.length) return;
-
-    let updatedSkills;
-
-    if (
-      currentSkills.length > 0 &&
-      typeof currentSkills[0] === "object" &&
-      currentSkills[0] !== null
-    ) {
-      const firstCat = { ...currentSkills[0] };
-      let existingItems = [];
-      if (Array.isArray(firstCat.items)) {
-        existingItems = [...firstCat.items];
-      } else if (typeof firstCat.items === "string") {
-        existingItems = firstCat.items
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      }
-
-      const existingLower = new Set(existingItems.map((s) => s.toLowerCase()));
-      const newItems = cleanKeywords.filter((k) => !existingLower.has(k.toLowerCase()));
-
-      if (newItems.length === 0) {
-        toast.success("Keywords are already present in your skills list!", {
-          icon: "ℹ️",
-        });
-        return;
-      }
-
-      firstCat.items = [...existingItems, ...newItems];
-      updatedSkills = [firstCat, ...currentSkills.slice(1)];
-    } else if (currentSkills.length > 0 && typeof currentSkills[0] === "string") {
-      const existingLower = new Set(currentSkills.map((s) => s.toLowerCase()));
-      const newItems = cleanKeywords.filter((k) => !existingLower.has(k.toLowerCase()));
-
-      if (newItems.length === 0) {
-        toast.success("Keywords are already present in your skills list!", {
-          icon: "ℹ️",
-        });
-        return;
-      }
-
-      updatedSkills = [...currentSkills, ...newItems];
-    } else {
-      updatedSkills = [
-        {
-          category: "Technical Skills",
-          items: cleanKeywords,
-        },
-      ];
-    }
-
-    const updatedResumeData = {
-      ...resumeData,
-      skills: updatedSkills,
-    };
-
-    setResumeData(updatedResumeData);
-
-    if (user) {
-      const saveResult = await saveResumeAction({
-        dataToSave: updatedResumeData,
-        showSuccessToast: true,
-        showErrorToast: true,
-        requireAuthRedirect: false,
-      });
-
-      if (saveResult?.ok) {
-        toast.success(
-          `Added ${cleanKeywords.length} keywords to Skills & saved resume! ✨`
-        );
-      }
-    }
-
-    setHighlightedSection("skills");
-    setTimeout(() => {
-      scrollToSection("skills");
-    }, 100);
-    setTimeout(() => {
-      setHighlightedSection(null);
-    }, 4000);
   };
 
   const handleJumpToSectionFromAts = (targetSection) => {
@@ -932,6 +877,7 @@ const Editor = () => {
         isExportLocked={isExportLocked}
         showPreview={showPreview}
         onTogglePreview={isMobile ? handleMobileTogglePreview : togglePreview}
+        tailoringReview={!isMobile ? tailoringReview : null}
       />
 
       {/* ── Main content area: flex column so workspace fills remaining viewport ── */}
@@ -942,6 +888,7 @@ const Editor = () => {
           showPreview={showPreview}
           onTogglePreview={handleMobileTogglePreview}
           onSave={guardedHandleSave}
+          tailoringReview={isMobile ? tailoringReview : null}
           saving={saving}
           autoSaving={autoSaving}
           hasUnsavedChanges={hasUnsavedChanges}
@@ -998,7 +945,6 @@ const Editor = () => {
               recommendation={atsRecommendation}
               onDismiss={() => setAtsRecommendation(null)}
               onJumpToSection={handleJumpToSectionFromAts}
-              onAutoAddKeywords={handleAutoAddKeywordsToSkills}
               onSave={guardedHandleSave}
               onOpenAIAnalysis={() => setIsAnalysisOpen(true)}
               onBackToATS={handleBackToATS}

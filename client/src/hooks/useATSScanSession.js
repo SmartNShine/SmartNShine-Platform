@@ -8,6 +8,7 @@ const defaultState = {
   selectedResume: null,
   attachment: null,
   completedScan: null,
+  previousUnarchivedScan: null,
   showInputs: false,
   showAllImprovements: false,
   expandedSections: { recommendations: true, strengths: true, keywords: true },
@@ -71,10 +72,14 @@ export function useATSScanSession(owner) {
   const uploadedFile = fileEntry?.id === attachmentId ? fileEntry?.file : null;
 
   const update = useCallback((changes) => {
+    const previousScan = current.current.completedScan;
     const next = {
       ...current.current,
       ...(typeof changes === "function" ? changes(current.current) : changes),
     };
+    if (previousScan?.result && !previousScan.result.analysisId && previousScan !== next.completedScan) {
+      next.previousUnarchivedScan = previousScan;
+    }
     current.current = next;
     setState(next);
     try {

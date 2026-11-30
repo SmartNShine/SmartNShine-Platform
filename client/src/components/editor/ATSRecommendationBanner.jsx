@@ -1,13 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   Sparkles,
-  Zap,
   ArrowRight,
   Save,
-  CheckCircle2,
   X,
   Bot,
-  ExternalLink,
   Target,
   FileCheck,
 } from "lucide-react";
@@ -26,12 +23,11 @@ export const parseRecommendationDetails = (recommendation) => {
   const text = recommendation.trim();
   let keywords = [];
 
-  // Extract missing keywords if formatted like "Add these missing keywords: a, b, c"
-  const kwMatch = text.match(/(?:missing keywords|keywords):\s*([^.]+)/i);
+  const kwMatch = text.match(/(?:missing keywords|keywords):\s*([^\n]+)/i);
   if (kwMatch && kwMatch[1]) {
     keywords = kwMatch[1]
       .split(/[,;\n]/)
-      .map((k) => k.replace(/^[•\-+*\s]+/, "").trim())
+      .map((k) => k.replace(/^[•\-+*\s]+/, "").trim().replace(/\.$/, ""))
       .filter((k) => k.length > 0 && k.length < 60);
   }
 
@@ -54,7 +50,7 @@ export const parseRecommendationDetails = (recommendation) => {
   } else if (/award|achievement|honor|competition/i.test(lower)) {
     targetSection = "achievements";
   } else if (/contact|email|phone|linkedin|location|address/i.test(lower)) {
-    targetSection = "contact";
+    targetSection = "personal";
   }
 
   const sectionName = SECTION_META[targetSection]?.label || "Resume Content";
@@ -71,31 +67,16 @@ export default function ATSRecommendationBanner({
   recommendation,
   onDismiss,
   onJumpToSection,
-  onAutoAddKeywords,
   onSave,
   onOpenAIAnalysis,
   onBackToATS,
   saving = false,
 }) {
-  const [applied, setApplied] = useState(false);
-  const [applyingKeywords, setApplyingKeywords] = useState(false);
-
   const parsed = useMemo(() => {
     return parseRecommendationDetails(recommendation);
   }, [recommendation]);
 
   if (!recommendation) return null;
-
-  const handleApplyKeywords = async () => {
-    if (!parsed.keywords.length || applyingKeywords) return;
-    setApplyingKeywords(true);
-    try {
-      await onAutoAddKeywords?.(parsed.keywords);
-      setApplied(true);
-    } finally {
-      setApplyingKeywords(false);
-    }
-  };
 
   return (
     <div className="mb-4 sm:mb-6 rounded-2xl bg-gradient-to-r from-blue-900/90 via-indigo-900/90 to-purple-900/90 text-white p-4 sm:p-5 shadow-xl border border-blue-400/30 relative overflow-hidden backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300">
@@ -139,17 +120,20 @@ export default function ATSRecommendationBanner({
             {parsed.keywords.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap pt-1">
                 <span className="text-[11px] font-bold text-blue-200">
-                  Detected Keywords ({parsed.keywords.length}):
+                  Terms to review ({parsed.keywords.length}):
                 </span>
                 {parsed.keywords.map((kw, i) => (
                   <span
                     key={i}
                     className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-500/25 border border-blue-400/30 text-[11px] font-semibold text-blue-100"
                   >
-                    +{kw}
+                    {kw}
                   </span>
                 ))}
               </div>
+            )}
+            {parsed.keywords.length > 0 && (
+              <p className="text-xs text-blue-100">Add a term only if it describes work or skills you can substantiate.</p>
             )}
           </div>
         </div>
@@ -157,37 +141,6 @@ export default function ATSRecommendationBanner({
         {/* Action Buttons Row */}
         <div className="flex items-center justify-between gap-2.5 flex-wrap pt-1">
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Quick-add keywords if available */}
-            {parsed.keywords.length > 0 && (
-              <button
-                type="button"
-                onClick={handleApplyKeywords}
-                disabled={applyingKeywords || applied}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  applied
-                    ? "bg-emerald-600 text-white border border-emerald-400/40"
-                    : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white border border-blue-300/30 active:scale-95"
-                }`}
-              >
-                {applied ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-200" />
-                    Keywords Added &amp; Saved
-                  </>
-                ) : applyingKeywords ? (
-                  <>
-                    <Zap className="w-4 h-4 animate-spin text-amber-300" />
-                    Adding &amp; Saving...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="w-4 h-4 text-amber-300" />
-                    Auto-Add Keywords &amp; Save
-                  </>
-                )}
-              </button>
-            )}
-
             {/* Jump & Edit Section Button */}
             <button
               type="button"
