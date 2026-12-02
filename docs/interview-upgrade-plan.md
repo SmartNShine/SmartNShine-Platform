@@ -1,6 +1,6 @@
 # AI Interview Upgrade Plan
 
-Status: in progress (Phases 1–4 core + Phase 5 chunked STT done) · Created 2026-11-23 · Owner: @atharva038
+Status: in progress (Phases 1–4 core + Phase 5 chunked STT + scoring v1 done) · Created 2026-11-23 · Owner: @atharva038
 
 Goal: make the live interview feel like a real video call that runs itself —
 the interviewer asks, the candidate gets thinking time, the mic opens on its own,

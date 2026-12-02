@@ -575,6 +575,13 @@ export const completeSession = async (req, res) => {
       summary: reportData.summary || "Interview completed.",
       detailedFeedback: reportData.detailedFeedback || "",
       overallFeedback: reportData.summary || reportData.detailedFeedback || "Great effort! Review the detailed breakdown below.",
+      performanceNotes: reportData.performanceNotes || {
+        abuseFlags: [],
+        essayLikeAnswers: 0,
+        avgFillersPerAnswer: 0,
+        policyCapCount: 0,
+        hasConductIssue: false,
+      },
       metrics: {
         totalQuestions: session.totalQuestions || 10,
         answeredQuestions,
@@ -1034,12 +1041,22 @@ export const submitVoiceAnswer = async (req, res) => {
     }
 
     const text = transcription.text;
-    const request = text.split(/\s+/).length < 12 && (
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
+    // Short clarification commands only — keep the threshold tight so real answers aren't misclassified.
+    const request = wordCount > 0 && wordCount <= 8 && (
       /^(repeat\b|can you repeat\b|please repeat\b|say that again\b|what was the question\b)/i.test(text) ? "repeat" :
       /^(clarify\b|can you clarify\b|what do you mean\b|i don.t understand\b)/i.test(text) ? "clarify" : null
     );
     if (session.mode === "live" && request) {
       return res.json({ success: true, data: { transcription, questionRequest: request } });
+    }
+
+    if (text.trim().length < 10) {
+      return res.status(422).json({
+        success: false,
+        error: "No clear speech detected. Please record your answer again.",
+        code: "NO_SPEECH",
+      });
     }
 
     const turn = await saveInterviewTurn(session, questionNumber, { answer: text, answerMode: "voice", transcription });

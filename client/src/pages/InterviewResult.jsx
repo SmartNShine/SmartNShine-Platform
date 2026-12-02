@@ -53,6 +53,7 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
+import { IntegrityTimeline } from "@/components/interview/proctoring/IntegrityTimeline";
 
 const typeIcons = {
   "resume-based": FileText,
@@ -417,6 +418,12 @@ ${result.overallFeedback}
                     </span>
                   </div>
                 </div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                  Performance
+                </p>
+                <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                  Content score — separate from integrity
+                </p>
 
                 {result.comparisonData && (
                   <div className="flex items-center justify-center gap-1 text-xs">
@@ -484,7 +491,45 @@ ${result.overallFeedback}
               </span>
             </div>
           </div>
+
+          {result.performanceNotes?.hasConductIssue && (
+            <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+              <p className="font-semibold">Policy / conduct note</p>
+              <p className="mt-1 text-xs leading-relaxed text-amber-800/90 dark:text-amber-100/80">
+                One or more answers triggered a conduct or empty-answer score cap.
+                {result.performanceNotes.abuseFlags?.length
+                  ? ` ${result.performanceNotes.abuseFlags.join(" · ")}`
+                  : ""}{" "}
+                This affects the performance score only — integrity monitoring is listed separately below.
+              </p>
+            </div>
+          )}
         </div>
+
+        {/* Integrity lane — does not change overallScore */}
+        {(result.proctoringAudit || session.proctoringSummary) && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Integrity notes</h2>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Monitoring signals for review. They do not rewrite your performance score.
+                </p>
+              </div>
+            </div>
+            <IntegrityTimeline
+              proctoringAudit={result.proctoringAudit || {
+                integrityScore: session.proctoringSummary?.integrityScore ?? 100,
+                flagCounts: session.proctoringSummary?.flagCounts || {},
+                verdict: session.proctoringSummary?.verdict || "VERIFIED_CLEAN",
+                events: session.proctoringEvents || [],
+              }}
+              videoRecordingUrl={result.videoRecordingUrl || session.videoRecordingUrl}
+              sessionId={session._id || session.id || sessionId}
+            />
+          </div>
+        )}
 
         {/* Visual Analytics & Graphs Section */}
         <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">

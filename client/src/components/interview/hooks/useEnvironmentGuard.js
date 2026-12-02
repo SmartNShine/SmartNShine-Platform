@@ -131,16 +131,22 @@ export function useEnvironmentGuard({ active, level, cameraStream, getMicStream,
   }, [active, log]);
 
   // Fullscreen (proctored): exiting is logged with how long they stayed out.
+  // Only prompt after we have confirmed fullscreen at least once, then lost it —
+  // never on first paint during the monitoring → interview handoff.
   useEffect(() => {
     if (!active || !proctored) {
       setFullscreenLost(false);
       return;
     }
-    let exitedAt = isFullscreen() ? null : Date.now();
-    setFullscreenLost(!isFullscreen());
+    let exitedAt = null;
+    let armed = isFullscreen();
+    const startedAt = Date.now();
+    const HANDOFF_GRACE_MS = 2500;
+    setFullscreenLost(false);
+
     const onChange = () => {
       if (isFullscreen()) {
-        if (exitedAt) {
+        if (armed && exitedAt) {
           const durationMs = Date.now() - exitedAt;
           log({
             eventType: "FULLSCREEN_EXIT",
@@ -149,16 +155,30 @@ export function useEnvironmentGuard({ active, level, cameraStream, getMicStream,
             meta: { durationSec: Math.round(durationMs / 1000) },
           });
         }
+        armed = true;
         exitedAt = null;
         setFullscreenLost(false);
-      } else {
+        return;
+      }
+      // Ignore early churn while the interview UI mounts after the start click.
+      if (!armed || Date.now() - startedAt < HANDOFF_GRACE_MS) return;
+      exitedAt = Date.now();
+      setFullscreenLost(true);
+    };
+
+    // If start flow somehow opened the interview without fullscreen, recover after grace.
+    const fallbackTimer = setTimeout(() => {
+      if (!armed && !isFullscreen()) {
+        armed = true;
         exitedAt = Date.now();
         setFullscreenLost(true);
       }
-    };
+    }, HANDOFF_GRACE_MS);
+
     document.addEventListener("fullscreenchange", onChange);
     document.addEventListener("webkitfullscreenchange", onChange);
     return () => {
+      clearTimeout(fallbackTimer);
       document.removeEventListener("fullscreenchange", onChange);
       document.removeEventListener("webkitfullscreenchange", onChange);
     };

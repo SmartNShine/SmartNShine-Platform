@@ -42,7 +42,7 @@ function installStubAudio() {
   return oscillators;
 }
 
-test("playAnswerBeep schedules a double tone without throwing", async () => {
+test("playAnswerBeep schedules a long loud double tone without throwing", async () => {
   const oscillators = installStubAudio();
   const { playAnswerBeep } = await import(`../studioSounds.js?t=${Date.now()}`);
   await playAnswerBeep();

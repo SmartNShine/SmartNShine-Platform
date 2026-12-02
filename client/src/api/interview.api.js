@@ -138,6 +138,7 @@ export const submitVoiceAnswer = async (
   // Use fetch API directly for FormData - axios has issues with multipart
   const token = localStorage.getItem("token");
   const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  const signal = typeof options === "object" ? options?.signal : undefined;
 
   const response = await fetch(
     `${baseUrl}/interview/sessions/${sessionId}/voice-answer`,
@@ -147,10 +148,21 @@ export const submitVoiceAnswer = async (
         Authorization: `Bearer ${token}`,
       },
       body: formData,
+      signal,
     }
   );
 
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    if (signal?.aborted) {
+      const abortError = new Error("Voice answer request aborted");
+      abortError.name = "AbortError";
+      throw abortError;
+    }
+    throw new Error("Failed to submit voice answer");
+  }
 
   if (!response.ok) {
     throw new Error(data.error || "Failed to submit voice answer");
@@ -283,6 +295,7 @@ export const transcribeAudioOnly = async (audioFile, options = {}) => {
     headers: {
       "Content-Type": "multipart/form-data",
     },
+    signal: options.signal,
   });
 
   return response.data;

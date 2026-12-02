@@ -146,6 +146,16 @@ const interviewQuestionSchema = new mongoose.Schema({
     },
     depthAndTradeoffs: Number,
     evidenceAndGrounding: Number,
+    communicationSignal: Number,
+    toneScore: Number,
+    abuseLevel: {
+      type: String,
+      enum: ["none", "mild", "severe"],
+      default: "none",
+    },
+    deliveryFlags: [{ type: String }],
+    policyFlags: [{ type: String }],
+    signals: { type: mongoose.Schema.Types.Mixed },
   },
   cognitiveLevel: {
     type: Number,

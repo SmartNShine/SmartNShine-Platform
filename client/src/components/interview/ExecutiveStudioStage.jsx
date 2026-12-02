@@ -156,7 +156,7 @@ export const ExecutiveStudioStage = ({
     isInterviewerSpeaking ? { text: `${interviewerName} is speaking` } :
     isTextMode ? null :
     stage === "thinking" ? {
-      text: "Prepare your answer. You'll hear a beep, then your mic opens automatically.",
+      text: "Take a moment to prepare. You'll hear a beep, then your mic opens automatically.",
       icon: true,
     } :
     stage === "starting" ? { text: "Beep — opening your microphone", dots: true } :
@@ -171,7 +171,7 @@ export const ExecutiveStudioStage = ({
           : "You're live — speak naturally. We'll transcribe from your audio when you finish.",
     } :
     stage === "retry" ? { text: hasRecordingDraft
-      ? "Your answer didn't go through. Send it again or record a new one."
+      ? "Recording kept — send it again, or record a new answer."
       : "We didn't catch any audio. Let's try that again." } :
     stage === "mic-error" ? { text: "We couldn't reach your microphone. Check it and try again." } :
     null;

@@ -6,6 +6,7 @@
 
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
+import { summarizeSessionPerformanceNotes } from "./interview-evaluator.service.js";
 
 function parseReportResponse(responseText, fallback = {}) {
   try {
@@ -32,6 +33,8 @@ export async function generateExecutiveReport(session, user) {
   const experienceLevel = session.experienceLevel || "mid";
 
   // Summarize questions and evaluations
+  const performanceNotes = summarizeSessionPerformanceNotes(session.questions || []);
+
   const qaSummary = session.questions.map((q) => ({
     number: q.questionNumber,
     question: q.questionText,
@@ -40,6 +43,10 @@ export async function generateExecutiveReport(session, user) {
     cognitiveLevel: q.cognitiveLevel || 2,
     answer: q.userAnswer || q.transcribedText || "(Skipped)",
     score: q.evaluation?.score || 0,
+    toneScore: q.evaluation?.toneScore ?? null,
+    abuseLevel: q.evaluation?.abuseLevel || q.evaluation?.signals?.abuse?.level || "none",
+    deliveryFlags: q.evaluation?.deliveryFlags || [],
+    policyFlags: q.evaluation?.policyFlags || [],
     strengths: q.evaluation?.strengths || [],
     weaknesses: q.evaluation?.weaknesses || [],
     missingKeywords: q.evaluation?.missingKeywords || [],
@@ -68,6 +75,11 @@ REPORT OBJECTIVES:
 3. Generate a personalized 14-Day Growth Roadmap with targeted topics and resources.
 4. Provide Resume Optimization Suggestions based on projects/technologies demonstrated.
 5. Language Policy Assessment: English is the mandatory interview language. If candidate answers contained non-English responses, reflect this in Communication Signal deductions, weaknesses, and hiring recommendations.
+6. Tone & delivery: use toneScore / deliveryFlags / essay-like notes for Communication Signal. Do NOT invent camera cheating or change scores based on proctoring — integrity is a separate lane.
+7. Conduct: if policyFlags or abuseLevel indicate gaming/abuse, keep scores low (already capped per question) and mention a neutral "conduct / policy" note in weaknesses. Hiring recommendation should primarily follow content quality; only treat severe conduct as a hard no-hire signal.
+
+SESSION PERFORMANCE NOTES (server heuristics):
+${JSON.stringify(performanceNotes)}
 
 OUTPUT FORMAT (JSON ONLY):
 {
@@ -179,18 +191,30 @@ Generate the complete executive report JSON.`;
       } catch (_) {}
     }
 
-    return parsed;
+    return { ...parsed, performanceNotes };
   } catch (error) {
     console.error("❌ Error generating executive report:", error.message);
     const evaluatedQuestions = session.questions.filter((q) => q.evaluation?.score > 0);
     const scores = evaluatedQuestions.map((q) => q.evaluation.score);
     const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 75;
+    const weaknesses = evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5);
+    if (performanceNotes.hasConductIssue) {
+      weaknesses.unshift("One or more answers triggered a conduct/policy score cap. Review those responses.");
+    }
 
     return {
       overallScore: avgScore,
       grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : "C",
       performanceLevel: avgScore >= 80 ? "Good" : "Average",
-      hiringRecommendation: { recommendation: avgScore >= 75 ? "hire" : "maybe", confidence: 70, reasoning: "Consistent effort demonstrated." },
+      hiringRecommendation: {
+        recommendation: performanceNotes.hasConductIssue && avgScore <= 25
+          ? "no-hire"
+          : avgScore >= 75 ? "hire" : "maybe",
+        confidence: 70,
+        reasoning: performanceNotes.hasConductIssue
+          ? "Content scores reflect interview answers; one or more responses also hit a conduct/policy cap. Integrity monitoring is reported separately."
+          : "Consistent effort demonstrated. Integrity monitoring is reported separately and did not change this content score.",
+      },
       radarCompetencies: {
         technicalDepth: { score: avgScore, summary: "Solid baseline understanding." },
         architecturalTradeoffs: { score: avgScore - 5, summary: "Focus on comparing architectural options." },
@@ -207,7 +231,7 @@ Generate the complete executive report JSON.`;
       },
       topicBreakdown: [],
       strengths: evaluatedQuestions.flatMap((q) => q.evaluation?.strengths || []).slice(0, 5),
-      weaknesses: evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5),
+      weaknesses,
       missedKeywords: [],
       resumeImprovements: ["Include quantitative production impact in resume bullet points."],
       practiceAreas: ["System Design Trade-offs", "Production Incident Triage"],
@@ -217,6 +241,7 @@ Generate the complete executive report JSON.`;
       ],
       summary: "Interview completed. Review individual question feedback for detailed metrics.",
       detailedFeedback: "Solid technical performance with consistent engagement throughout the session.",
+      performanceNotes,
     };
   }
 }

@@ -136,8 +136,10 @@ export function useInterviewRecording({
     if (!draft || submittingRef.current || !isInterviewActiveRef.current) return;
     submittingRef.current = true;
     try {
-      const accepted = await voiceSubmitRef.current(draft.blob, draft.transcript, draft.durationSeconds);
-      if (accepted && draftRef.current === draft) {
+      // Only clear the draft when a turn was actually persisted (or intro accepted).
+      // Failures, aborts, and question re-asks return false so the user can retry.
+      const persisted = await voiceSubmitRef.current(draft.blob, draft.transcript, draft.durationSeconds);
+      if (persisted === true && draftRef.current === draft) {
         draftRef.current = null;
         setHasRecordingDraft(false);
       }

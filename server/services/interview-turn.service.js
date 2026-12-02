@@ -6,7 +6,10 @@
 
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
-import { analyzeAnswerSignals } from "./interview-evaluator.service.js";
+import {
+  analyzeAnswerSignals,
+  applyScoreHardCaps,
+} from "./interview-evaluator.service.js";
 import {
   evaluateTurnProgression,
   COGNITIVE_LEVELS,
@@ -125,7 +128,7 @@ CURRENT INTERVIEW STATUS:
 - Current Question #${currentQuestion.questionNumber}: "${currentQuestion.questionText}"
 - Category: ${currentQuestion.category}
 - Target Depth: Cognitive Level ${currentCognitiveLevel}
-- Signals: Word count=${signals.wordCount}, Buzzwords=${signals.detectedBuzzwords.join(", ") || "none"}, HasMetrics=${signals.hasConcreteMetrics}, Language=${signals.isNonEnglishAnswer ? "Non-English/Code-Mixed (PENALIZE)" : "English"}
+- Signals: Word count=${signals.wordCount}, Buzzwords=${signals.detectedBuzzwords.join(", ") || "none"}, HasMetrics=${signals.hasConcreteMetrics}, Language=${signals.isNonEnglishAnswer ? "Non-English/Code-Mixed (PENALIZE)" : "English"}, Fillers=${signals.delivery?.fillerCount ?? 0}, EssayLike=${signals.delivery?.essayLike ? "yes" : "no"}, Abuse=${signals.abuse?.level || "none"}
 
 NEXT QUESTION OBJECTIVE (if not final question):
 - Planned Syllabus Target: ${nextTargetTopic.category} (${nextTargetTopic.phase})
@@ -140,6 +143,12 @@ CRITICAL LANGUAGE COMPLIANCE POLICY (ENGLISH MANDATORY):
     2. Add to "weaknesses": "Answer was delivered in non-English / unauthorized language. English is mandatory for this interview."
     3. In "feedback", explicitly state: "Marks were deducted because the response was not delivered in English."
     4. In "improvementTips", include: "Practice articulating technical solutions strictly in English."
+
+TONE / DELIVERY / CONDUCT (content lane only — do NOT invent camera cheating):
+- Score toneScore (0-100) for professionalism and spoken interview delivery.
+- Set abuseLevel to "none" | "mild" | "severe" based on the answer text only.
+- If the answer reads like a pasted essay (markdown lists, very long sentences, zero fillers), note it in deliveryFlags and lower communicationSignal modestly; still grade content on merit.
+- Empty, spam, or abusive answers should score very low; the server will hard-cap them.
 
 ${rubricNote}
 
@@ -163,6 +172,9 @@ OUTPUT FORMAT (JSON ONLY):
     "depthAndTradeoffs": 75,
     "evidenceAndGrounding": 70,
     "communicationSignal": 85,
+    "toneScore": 82,
+    "abuseLevel": "none",
+    "deliveryFlags": [],
     "strengths": ["Specific strength with candidate quote", "Another solid point"],
     "weaknesses": ["Specific technical gap or unaddressed trade-off"],
     "missingKeywords": ["keyword1", "keyword2"],
@@ -196,8 +208,34 @@ CANDIDATE'S ACTUAL ANSWER TO QUESTION #${currentQuestion.questionNumber}:
 "${answerText}"
 ${detectedLanguage && detectedLanguage !== "unknown" ? `[STT Auto-Detected Language: ${detectedLanguage}]` : ""}
 ${signals.isNonEnglishAnswer ? `[System Language Flag: Non-English response detected - apply language penalty]` : ""}
+${signals.abuse?.level && signals.abuse.level !== "none" ? `[Abuse heuristic: ${signals.abuse.level}]` : ""}
+${signals.abuse?.gaming ? `[Gaming heuristic: empty/spam answer]` : ""}
+${signals.delivery?.essayLike ? `[Delivery heuristic: essay-like / possibly scripted]` : ""}
 
 Process this turn completely and output strictly the required JSON structure.`;
+
+  const buildEvaluation = (raw = {}) => applyScoreHardCaps({
+    score: raw.score ?? 70,
+    relevance: raw.communicationSignal ?? raw.clarity ?? 75,
+    technicalAccuracy: raw.technicalAccuracy ?? 75,
+    clarity: raw.communicationSignal ?? raw.clarity ?? 75,
+    confidence: signals.wordCount >= 25 ? 80 : 65,
+    roleFit: raw.technicalAccuracy ?? 75,
+    depthAndTradeoffs: raw.depthAndTradeoffs ?? 70,
+    evidenceAndGrounding: raw.evidenceAndGrounding ?? 70,
+    communicationSignal: raw.communicationSignal ?? 75,
+    toneScore: raw.toneScore ?? raw.communicationSignal ?? 75,
+    abuseLevel: raw.abuseLevel || signals.abuse?.level || "none",
+    deliveryFlags: raw.deliveryFlags || [],
+    strengths: raw.strengths || ["Well articulated answer."],
+    weaknesses: raw.weaknesses || [],
+    missingKeywords: raw.missingKeywords || [],
+    suggestedAnswer: raw.suggestedAnswer || "",
+    improvementTips: raw.improvementTips || [],
+    feedback: raw.feedback || "Response evaluated successfully.",
+    starBreakdown: raw.starBreakdown || null,
+    hasVagueClaim: Boolean(raw.hasVagueClaim),
+  }, signals);
 
   try {
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
@@ -212,6 +250,9 @@ Process this turn completely and output strictly the required JSON structure.`;
         depthAndTradeoffs: 70,
         evidenceAndGrounding: 70,
         communicationSignal: 80,
+        toneScore: 80,
+        abuseLevel: "none",
+        deliveryFlags: [],
         strengths: ["Clear and relevant response."],
         weaknesses: ["Could provide deeper trade-off analysis."],
         missingKeywords: [],
@@ -259,24 +300,7 @@ Process this turn completely and output strictly the required JSON structure.`;
     } catch (_) {}
 
     return {
-      evaluation: {
-        score: parsed.evaluation?.score || 70,
-        relevance: parsed.evaluation?.communicationSignal || 75,
-        technicalAccuracy: parsed.evaluation?.technicalAccuracy || 75,
-        clarity: parsed.evaluation?.communicationSignal || 75,
-        confidence: signals.wordCount >= 25 ? 80 : 65,
-        roleFit: parsed.evaluation?.technicalAccuracy || 75,
-        depthAndTradeoffs: parsed.evaluation?.depthAndTradeoffs || 70,
-        evidenceAndGrounding: parsed.evaluation?.evidenceAndGrounding || 70,
-        strengths: parsed.evaluation?.strengths || ["Well articulated answer."],
-        weaknesses: parsed.evaluation?.weaknesses || [],
-        missingKeywords: parsed.evaluation?.missingKeywords || [],
-        suggestedAnswer: parsed.evaluation?.suggestedAnswer || "",
-        improvementTips: parsed.evaluation?.improvementTips || [],
-        feedback: parsed.evaluation?.feedback || "Response evaluated successfully.",
-        starBreakdown: parsed.evaluation?.starBreakdown || null,
-        signals,
-      },
+      evaluation: buildEvaluation(parsed.evaluation),
       turnDecision: parsed.turnDecision || TURN_DECISIONS.ADVANCE_SYLLABUS,
       decisionReason: parsed.decisionReason || "",
       nextQuestion: parsed.nextQuestion
@@ -289,25 +313,22 @@ Process this turn completely and output strictly the required JSON structure.`;
     };
   } catch (error) {
     console.error("❌ Error in unified interview turn execution:", error.message);
-    const responseTime = Date.now() - startTime;
 
-    // Graceful fallback
+    // Graceful fallback — still apply hard caps for abuse/gaming
     return {
-      evaluation: {
+      evaluation: buildEvaluation({
         score: 75,
         technicalAccuracy: 75,
         depthAndTradeoffs: 70,
         evidenceAndGrounding: 70,
         communicationSignal: 75,
-        confidence: 75,
-        relevance: 75,
-        roleFit: 75,
+        toneScore: 75,
+        abuseLevel: signals.abuse?.level || "none",
         strengths: ["Answer recorded and evaluated."],
         weaknesses: [],
         improvementTips: ["Continue providing practical examples from your experience."],
         feedback: "Your response has been captured. Keep up the solid momentum!",
-        signals,
-      },
+      }),
       turnDecision: TURN_DECISIONS.ADVANCE_SYLLABUS,
       decisionReason: "Fallback resilient progression.",
       nextQuestion: isFinalQuestion

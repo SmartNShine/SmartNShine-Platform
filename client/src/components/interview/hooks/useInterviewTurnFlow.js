@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ANSWER_WARNING_SEC, SILENCE_NUDGE_SEC, THINK_TIME_SEC } from "../constants";
-import { playAnswerBeep, playWarningTick } from "../studioSounds";
+import { playAnswerBeep, playPrepCue, playWarningTick, stopPrepCue } from "../studioSounds";
 
 /**
  * Drives a spoken interview turn without manual record buttons:
  *
  *   interviewer finishes speaking (phase "waiting")
- *     → thinking  (THINK_TIME_SEC countdown, mic pre-warmed)
- *     → beep, then answering (mic records automatically)
+ *     → thinking  (THINK_TIME_SEC countdown, female prep cue + mic pre-warmed)
+ *     → long loud beep, then answering (mic records automatically)
  *     → submitting (auto at 0, or early via finishNow)
  *
  * Stages: idle | thinking | starting | answering | submitting | retry | mic-error
@@ -71,6 +71,7 @@ export function useInterviewTurnFlow({
     pausedRemainingMsRef.current = null;
     heardSpeechRef.current = false;
     warningPlayedRef.current = false;
+    stopPrepCue();
     setIsPaused(false);
     setRemainingSec(0);
     setSilenceNudge(false);
@@ -91,6 +92,7 @@ export function useInterviewTurnFlow({
 
     // Beep before the recorder starts so the cue is not in the answer audio.
     if (stageNow === "thinking") {
+      stopPrepCue();
       await playAnswerBeep();
     }
     if (runIdRef.current !== runId) return;
@@ -142,6 +144,7 @@ export function useInterviewTurnFlow({
     heardSpeechRef.current = false;
     warningPlayedRef.current = false;
     startCountdown(THINK_TIME_SEC);
+    void playPrepCue();
     void latest.current.prepareMic?.();
   }, [enabled, interviewPhase, turnKey, isRecording, hasRecordingDraft, reset, setStage, startCountdown]);
 
@@ -200,6 +203,7 @@ export function useInterviewTurnFlow({
         pausedRemainingMsRef.current = Math.max(0, deadlineRef.current - Date.now());
         deadlineRef.current = 0;
       }
+      stopPrepCue();
       setIsPaused(true);
     } else {
       if (pausedRemainingMsRef.current !== null) {

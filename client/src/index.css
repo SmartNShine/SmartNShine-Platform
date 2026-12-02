@@ -177,6 +177,37 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Slim dark scrollbar — transparent track, soft thumb (always-dark panels) */
+  .scrollbar-dark {
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   /* Hide scrollbar completely */
   .scrollbar-hide::-webkit-scrollbar {
     display: none !important;
