@@ -23,13 +23,19 @@ import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interv
 import { isAdaptiveTurnsEnabled, planOpeningQuestion } from "../services/interview-conversation.service.js";
 import { createTurnToken, timingAnomalyFor, verifyTurnToken } from "../services/interview-integrity.service.js";
 import { normalizeProctoringLevel } from "../services/proctoring-events.js";
+import { applyStrictReportScoring, computeOverallScore, gradeFor } from "../services/interview-scoring.service.js";
 import {
-  getLastFrameAt, markFrameAccepted, resolveScreenSharePolicy, screenFramePath, validateScreenFrame, writeScreenFrame,
+  getLastFrameAt, markFrameAccepted, parseFrameImage, resolveScreenSharePolicy, screenFramePath, validateScreenFrame,
+  writeScreenFrame,
 } from "../services/screen-share.service.js";
+import {
+  analyzeScreenFrame, eventsForAnalysis, filterCooldown, isBlockingCheck, sessionAnalysisState, shouldAnalyzeFrame,
+  takePrecheckBudget,
+} from "../services/screen-analysis.service.js";
 import User from "../models/User.model.js";
 
-// v2 adds the screen-capture line (security plan S1.5).
-const PROCTORING_CONSENT_VERSION = "2026-11-23.2";
+// v2 adds the screen-capture line (security plan S1.5); v3 adds the AI screen check and score cap.
+const PROCTORING_CONSENT_VERSION = "2026-11-23.3";
 
 // Screen sharing is mandatory only for TPO-assigned assessments (not linked to sessions yet).
 const isScreenShareRequired = () => false;
@@ -496,29 +502,29 @@ export const completeSession = async (req, res) => {
       reportData = await interviewService.generateReport(session, req.user);
     } catch (reportErr) {
       console.error("⚠️ Error generating LLM report, using fallback evaluation:", reportErr.message);
-      const evaluatedQuestions = session.questions.filter(
-        (q) => q.evaluation && typeof q.evaluation.score === "number"
-      );
-      const scores = evaluatedQuestions.map((q) => q.evaluation.score);
-      const avgScore = scores.length
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : 70;
-
+      const evaluatedQuestions = session.questions.filter((q) => q.evaluation && !q.skipped);
       reportData = {
-        overallScore: avgScore,
-        grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : "C",
-        skillBreakdown: [],
         topicBreakdown: [],
         strengths: evaluatedQuestions.flatMap((q) => q.evaluation?.strengths || []).slice(0, 5),
         weaknesses: evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5),
         missedKeywords: [],
         resumeImprovements: [],
         practiceAreas: [],
-        summary: "Interview session completed successfully.",
-        detailedFeedback: "Performance evaluated across all answered questions.",
-        hiringRecommendation: avgScore >= 75 ? "Hire" : "Needs Practice",
+        summary: "The detailed report could not be generated. Your score comes from the feedback on each question.",
+        detailedFeedback: "",
       };
     }
+
+    // Event requests may have arrived while answers/report generation were running.
+    const auditSession = await InterviewSession.findById(sessionId)
+      .select("proctoringSummary proctoringEvents screenShare proctoringLevel").lean();
+
+    // Strict scoring: the score, grade and recommendation are decided in code, not by the model.
+    reportData = applyStrictReportScoring(reportData, {
+      questions: session.questions,
+      proctoringSummary: auditSession?.proctoringSummary,
+    });
+    const finalScore = reportData.overallScore;
 
     // Calculate metrics
     const answeredQuestions = session.questions.filter(
@@ -543,23 +549,18 @@ export const completeSession = async (req, res) => {
     }).sort({createdAt: -1});
 
     // Calculate percentile
-    let percentile = 75;
+    let percentile = null;
     try {
-      percentile = await InterviewResult.calculatePercentile(
-        session.role,
-        reportData.overallScore
-      );
+      percentile = await InterviewResult.calculatePercentile(session.role, finalScore);
     } catch (_) {}
 
     // Create result document
-    // Event requests may have arrived while answers/report generation were running.
-    const auditSession = await InterviewSession.findById(sessionId)
-      .select("proctoringSummary proctoringEvents screenShare proctoringLevel").lean();
     const result = new InterviewResult({
       userId,
       sessionId: session._id,
-      overallScore: reportData.overallScore || 70,
-      grade: reportData.overallScore >= 80 ? "A" : reportData.overallScore >= 60 ? "B" : "C",
+      overallScore: finalScore,
+      grade: reportData.grade,
+      scoring: reportData.scoring,
       radarCompetencies: reportData.radarCompetencies || {},
       studyRoadmap: reportData.studyRoadmap || [],
       skillBreakdown: reportData.skillBreakdown || [],
@@ -585,13 +586,13 @@ export const completeSession = async (req, res) => {
       comparisonData: {
         previousScore: previousResult?.overallScore,
         scoreChange: previousResult
-          ? (reportData.overallScore || 70) - previousResult.overallScore
+          ? finalScore - previousResult.overallScore
           : null,
         percentileRank: percentile,
         trend: previousResult
-          ? (reportData.overallScore || 70) > previousResult.overallScore
+          ? finalScore > previousResult.overallScore
             ? "improving"
-            : (reportData.overallScore || 70) < previousResult.overallScore
+            : finalScore < previousResult.overallScore
             ? "declining"
             : "stable"
           : null,
@@ -699,17 +700,14 @@ export const getResult = async (req, res) => {
       const evaluatedQuestions = session.questions.filter(
         (q) => q.evaluation && typeof q.evaluation.score === "number"
       );
-      const scores = evaluatedQuestions.map((q) => q.evaluation.score);
-      const avgScore = scores.length
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : 0;
+      const { overallScore: avgScore, counted } = computeOverallScore(session.questions);
 
       result = {
         _id: `partial-${session._id}`,
         sessionId: session._id,
         userId: session.userId,
         overallScore: avgScore,
-        grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : avgScore > 0 ? "C" : "N/A",
+        grade: counted ? gradeFor(avgScore) : "N/A",
         status: session.status,
         skillScores: [],
         strengths: evaluatedQuestions
@@ -1213,12 +1211,76 @@ export const uploadScreenFrame = async (req, res) => {
       { new: true, projection: { "screenShare.frames": { $slice: -1 } } }
     );
     if (!updated) return res.status(409).json({ success: false, error: "Session is no longer active" });
-    res.status(201).json({ success: true, data: { frameId: String(updated.screenShare.frames[0]._id) } });
+    const frameId = String(updated.screenShare.frames[0]._id);
+
+    // Vision check: another meeting sharing this screen, or meeting / chat / AI apps open.
+    const analysisState = sessionAnalysisState(sessionId);
+    const frameIndex = session.screenShare?.frames?.length || 0;
+    let check;
+    if (shouldAnalyzeFrame({ reason: frame.reason, frameIndex, analyzedCount: analysisState.analyzed })) {
+      analysisState.analyzed += 1;
+      const task = checkScreenFrame({ sessionId, userId, frame, frameId, analysisState });
+      if (isBlockingCheck(frame.reason)) check = await task;
+      else void task;
+    }
+    res.status(201).json({ success: true, data: { frameId, ...(check ? { check } : {}) } });
   } catch (error) {
     console.error("Screen frame upload error:", error.message);
     res.status(500).json({ success: false, error: "Failed to store screen frame" });
   }
 };
+
+/**
+ * Check the shared screen on the monitoring screen, before the session exists.
+ * The image is analysed and discarded (not stored); nothing is logged.
+ * POST /api/interview/screen-check  { imageData }
+ * → { checked, issues[] }  (checked=false: the check could not run; the client must not block on it)
+ */
+export const precheckScreen = async (req, res) => {
+  try {
+    const userId = req.user.userId || req.user._id;
+    const image = parseFrameImage(req.body?.imageData);
+    if (!image.ok) return res.status(image.status).json({ success: false, error: image.error });
+    if (!takePrecheckBudget(userId)) {
+      return res.status(429).json({ success: false, error: "Too many screen checks. Wait a few minutes and try again." });
+    }
+    try {
+      const analysis = await analyzeScreenFrame(image.buffer, image.ext);
+      const { issues } = eventsForAnalysis(analysis);
+      return res.json({ success: true, data: { checked: true, issues } });
+    } catch (error) {
+      console.warn("Screen pre-check failed:", error.message);
+      return res.json({ success: true, data: { checked: false, issues: [] } });
+    }
+  } catch (error) {
+    console.error("Screen pre-check error:", error.message);
+    res.status(500).json({ success: false, error: "Failed to check the screen" });
+  }
+};
+
+/**
+ * Run the vision check on a stored frame. Start and recheck frames only report issues to the
+ * candidate (so they can fix them); every other frame logs what it finds as evidence.
+ * @returns {Promise<{ checked: boolean, issues: string[] }>}
+ */
+async function checkScreenFrame({ sessionId, userId, frame, frameId, analysisState }) {
+  try {
+    const analysis = await analyzeScreenFrame(frame.buffer, frame.ext);
+    const { issues, events } = eventsForAnalysis(analysis, {
+      timestampSeconds: frame.timestampSeconds, frameId, reason: frame.reason,
+    });
+    if (!isBlockingCheck(frame.reason)) {
+      for (const event of filterCooldown(events, analysisState)) {
+        await appendProctoringEvent(sessionId, normalizeProctoringEvent(event), { userId });
+        logger.proctor(sessionId, event.eventType, event.details, { severity: event.severity, confidence: event.confidence });
+      }
+    }
+    return { checked: true, issues };
+  } catch (error) {
+    console.warn("Screen frame vision check failed:", error.message);
+    return { checked: false, issues: [] };
+  }
+}
 
 /**
  * Record a change in the screen share (stopped, resumed, surface).

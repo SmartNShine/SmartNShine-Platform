@@ -14,12 +14,21 @@ export const isVirtualDeviceLabel = (label = "") => VIRTUAL_DEVICE_PATTERN.test(
 
 export const isFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 
+/** Resolves true once in fullscreen. Needs a click: browsers refuse it otherwise. */
 export function requestInterviewFullscreen() {
   const root = document.documentElement;
   const request = root.requestFullscreen || root.webkitRequestFullscreen;
   if (!request || isFullscreen()) return Promise.resolve(isFullscreen());
-  return Promise.resolve(request.call(root, { navigationUI: "hide" })).then(() => true).catch(() => false);
+  try {
+    return Promise.resolve(request.call(root, { navigationUI: "hide" })).then(() => true, () => false);
+  } catch {
+    return Promise.resolve(false);
+  }
 }
+
+/** False when the browser says the last click has expired; null when it can't tell. */
+export const hasUserActivation = () =>
+  typeof navigator.userActivation?.isActive === "boolean" ? navigator.userActivation.isActive : null;
 
 export function exitInterviewFullscreen() {
   if (!isFullscreen()) return;
@@ -136,7 +145,8 @@ export function useEnvironmentGuard({ active, level, cameraStream, getMicStream,
       setFullscreenLost(false);
       return;
     }
-    let exitedAt = isFullscreen() ? null : Date.now();
+    // Not in fullscreen at the start (request refused) asks to enter it but is not an exit.
+    let exitedAt = null;
     setFullscreenLost(!isFullscreen());
     const onChange = () => {
       if (isFullscreen()) {

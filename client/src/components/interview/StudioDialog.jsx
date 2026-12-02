@@ -17,6 +17,8 @@ const TONES = {
 /**
  * Confirmation dialog for the dark interview studio. The safe action is focused
  * by default so Enter never ends or skips by accident; Esc and the backdrop cancel.
+ * Set `escapeCancels={false}` when the cancel action needs a real click
+ * (fullscreen and screen-share requests reject a keypress).
  */
 export const StudioDialog = ({
   open,
@@ -29,6 +31,7 @@ export const StudioDialog = ({
   onConfirm,
   onCancel,
   loading = false,
+  escapeCancels = true,
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -40,14 +43,14 @@ export const StudioDialog = ({
     const previous = document.activeElement;
     cancelRef.current?.focus();
     const onKey = (event) => {
-      if (event.key === "Escape" && !loading) onCancel?.();
+      if (event.key === "Escape" && !loading && escapeCancels) onCancel?.();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [open, loading, onCancel]);
+  }, [open, loading, onCancel, escapeCancels]);
 
   return createPortal(
     <AnimatePresence>

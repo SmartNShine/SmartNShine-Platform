@@ -147,6 +147,14 @@ router.post(
 );
 
 // Screen sharing (proctored mode, security plan S1.5)
+// Pre-start check on the monitoring screen: meeting share / other apps (image not stored).
+router.post(
+  "/screen-check",
+  authenticateToken,
+  interviewScreenFrameLimiter,
+  interviewController.precheckScreen
+);
+
 router.post(
   "/sessions/:sessionId/proctoring/screen-frame",
   authenticateToken,

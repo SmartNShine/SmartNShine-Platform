@@ -56,7 +56,8 @@ export function requestScreenShare() {
 
 export const stopScreenShare = (stream) => stream?.getTracks?.().forEach((track) => track.stop());
 
-async function grabFrame(stream, videoRef) {
+/** One still frame of a live share as a small webp/jpeg data URL, or null. */
+export async function grabFrame(stream, videoRef = { current: null }) {
   const track = stream?.getVideoTracks?.()[0];
   if (!track || track.readyState !== "live") return null;
   let source = null;
@@ -128,7 +129,8 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
     if (id) updateScreenShareStatus(id, payload).catch(() => {});
   }, []);
 
-  const captureAndUpload = useCallback(async (reason) => {
+  /** @returns {Promise<{ frameId: string, check?: { checked: boolean, issues: string[] } } | null>} */
+  const uploadFrame = useCallback(async (reason) => {
     const { active: isActive, sessionId: id, interviewStartTime: startedAt } = runtimeRef.current;
     if (!isActive || !id || !streamRef.current) return null;
     const wait = lastUploadAtRef.current + MIN_UPLOAD_GAP_MS - Date.now();
@@ -145,9 +147,41 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
         reason,
         timestampSeconds: Math.max(0, Math.round((Date.now() - (startedAt || Date.now())) / 1000)),
       });
-      return response?.data?.frameId || null;
+      return response?.data || null;
     } catch { return null; }
   }, []);
+
+  const captureAndUpload = useCallback(async (reason) => (await uploadFrame(reason))?.frameId || null, [uploadFrame]);
+
+  // Screen check (server vision): another meeting sharing this screen, or meeting/chat/AI apps open.
+  // Only the first frame and rechecks ask the candidate; later findings are logged for review.
+  const [screenIssues, setScreenIssues] = useState(null);
+  const [isCheckingScreen, setIsCheckingScreen] = useState(false);
+  const initialCheckDoneRef = useRef(false);
+  const runScreenCheck = useCallback(async (reason) => {
+    setIsCheckingScreen(true);
+    const data = await uploadFrame(reason);
+    setIsCheckingScreen(false);
+    // Check unavailable (no frame, API down): don't block the candidate on our failure.
+    const issues = data?.check?.checked ? data.check.issues : [];
+    setScreenIssues(issues.length ? issues : null);
+    return issues.length === 0;
+  }, [uploadFrame]);
+
+  /** "I've closed them" button. */
+  const recheckScreen = useCallback(() => runScreenCheck("recheck"), [runScreenCheck]);
+
+  /** Continue with the flagged apps still open (optional share only): recorded for review. */
+  const continueWithScreenIssues = useCallback(() => {
+    if (required) return;
+    log({
+      eventType: "OTHER_APP_VISIBLE",
+      severity: "medium",
+      details: `Continued with apps the screen check flagged: ${(screenIssues || []).join(" ").slice(0, 200)}`,
+      meta: { continuedAnyway: true },
+    });
+    setScreenIssues(null);
+  }, [required, log, screenIssues]);
 
   const handleEnded = useCallback(() => {
     streamRef.current = null;
@@ -159,14 +193,20 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
     postStatus({ status: "off" });
   }, [postStatus]);
 
-  /** Take ownership of a stream returned by `requestScreenShare()`. */
-  const adopt = useCallback((result) => {
+  /**
+   * Take ownership of a stream returned by `requestScreenShare()`.
+   * @param {object} result
+   * @param {{ checked?: boolean, acknowledgedIssues?: string[] }} [options] checked: the monitoring
+   *   screen already ran the screen check; acknowledgedIssues: the candidate started despite its findings
+   */
+  const adopt = useCallback((result, { checked = false, acknowledgedIssues = null } = {}) => {
     if (streamRef.current && streamRef.current !== result?.stream) stopScreenShare(streamRef.current);
     streamRef.current = result?.stream || null;
     videoRef.current = null;
     result?.stream?.getVideoTracks()[0]?.addEventListener("ended", handleEnded, { once: true });
     setStatus(result?.status || "off");
-    if (initialStatusRef.current == null) initialStatusRef.current = result || { status: "off" };
+    if (checked) initialCheckDoneRef.current = true;
+    if (initialStatusRef.current == null) initialStatusRef.current = { ...(result || { status: "off" }), acknowledgedIssues };
   }, [handleEnded]);
 
   /** Dialog button after "Stop sharing": must run inside the click. */
@@ -210,6 +250,14 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
     if (!initial || initial.reported) return;
     initial.reported = true;
     const timer = setTimeout(() => {
+      if (initial.acknowledgedIssues?.length) {
+        log({
+          eventType: "OTHER_APP_VISIBLE",
+          severity: "medium",
+          details: `Started with apps the screen check flagged: ${initial.acknowledgedIssues.join(" ").slice(0, 200)}`,
+          meta: { continuedAnyway: true, source: "precheck" },
+        });
+      }
       if (isPartialScreenShare(initial.status)) {
         log({
           eventType: "SCREEN_SHARE_PARTIAL",
@@ -230,10 +278,15 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
   // Periodic frames.
   useEffect(() => {
     if (!active || !sessionId || shareLost) return;
-    void captureAndUpload("periodic");
+    if (!initialCheckDoneRef.current && streamRef.current) {
+      initialCheckDoneRef.current = true;
+      void runScreenCheck("initial");
+    } else {
+      void captureAndUpload("periodic");
+    }
     const timer = setInterval(() => void captureAndUpload("periodic"), PERIODIC_MS);
     return () => clearInterval(timer);
-  }, [active, sessionId, shareLost, captureAndUpload]);
+  }, [active, sessionId, shareLost, captureAndUpload, runScreenCheck]);
 
   // Stop sharing when the interview ends or the page unmounts.
   useEffect(() => {
@@ -267,11 +320,17 @@ export function useScreenShare({ active, sessionId, interviewStartTime, required
     videoRef.current = null;
     initialStatusRef.current = null;
     stoppedAtRef.current = null;
+    initialCheckDoneRef.current = false;
+    setScreenIssues(null);
+    setIsCheckingScreen(false);
     setStatus("off");
     setShareLost(false);
   }, []);
 
-  return { status, shareLost, adopt, reshare, continueWithoutShare, onAwayStart, takeAwayFrameId, stop };
+  return {
+    status, shareLost, adopt, reshare, continueWithoutShare, onAwayStart, takeAwayFrameId, stop,
+    screenIssues, isCheckingScreen, recheckScreen, continueWithScreenIssues,
+  };
 }
 
 export default useScreenShare;

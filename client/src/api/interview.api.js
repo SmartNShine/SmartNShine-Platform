@@ -59,7 +59,15 @@ export const sendProctoringHeartbeat = async (sessionId, payload, signal) => {
 
 // Screen sharing (proctored mode, security plan S1.5)
 export const uploadScreenFrame = async (sessionId, payload) => {
-  const response = await api.post(`/interview/sessions/${sessionId}/proctoring/screen-frame`, payload, { timeout: 10000, quietErrors: true });
+  // Start and recheck frames wait for the server's vision check (up to ~8 s).
+  const blocking = payload?.reason === "initial" || payload?.reason === "recheck";
+  const response = await api.post(`/interview/sessions/${sessionId}/proctoring/screen-frame`, payload, { timeout: blocking ? 15000 : 10000, quietErrors: true });
+  return response.data;
+};
+
+/** Monitoring screen, before the session exists. → { checked, issues[] } */
+export const precheckScreen = async (imageData) => {
+  const response = await api.post("/interview/screen-check", { imageData }, { timeout: 15000, quietErrors: true });
   return response.data;
 };
 

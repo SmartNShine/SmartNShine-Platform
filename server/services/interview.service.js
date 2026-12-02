@@ -19,6 +19,7 @@ import {
 } from "./interview-evaluator.service.js";
 import { processInterviewTurn } from "./interview-turn.service.js";
 import { generateExecutiveReport } from "./interview-report.service.js";
+import { SCORE_CALIBRATION, finalizeAnswerEvaluation } from "./interview-scoring.service.js";
 
 /**
  * AI Interview Service
@@ -213,8 +214,10 @@ EVALUATION CONTEXT:
 QUESTION CONTEXT:
 ${questionContext || "General interview question"}
 
+${SCORE_CALIBRATION}
+
 EVALUATION GUIDELINES:
-1. Be fair but thorough in assessment
+1. Be strict and evidence-based: score only what the answer actually shows
 2. Identify specific strengths - be specific, not generic
 3. Point out areas for improvement constructively
 4. Suggest keywords/concepts that should have been mentioned
@@ -565,21 +568,17 @@ Evaluate this response thoroughly and provide structured feedback.`;
     const responseTime = Date.now() - startTime;
 
     // Parse the evaluation
-    const evaluation = parseAIResponse(response.text, {
-      score: 50,
-      relevance: 50,
-      technicalAccuracy: 50,
-      clarity: 50,
-      confidence: 50,
-      roleFit: 50,
-      strengths: [],
-      weaknesses: [],
-      missingKeywords: [],
-      suggestedAnswer: "",
-      improvementTips: [],
-      feedback: "Unable to fully evaluate the response.",
-      shouldAskFollowUp: false,
-    });
+    const raw = parseAIResponse(response.text, null);
+    const evaluation = {
+      ...finalizeAnswerEvaluation(raw && {
+        ...raw,
+        depthAndTradeoffs: raw.depthAndTradeoffs ?? raw.relevance,
+        evidenceAndGrounding: raw.evidenceAndGrounding ?? raw.roleFit,
+        communicationSignal: raw.communicationSignal ?? raw.clarity,
+      }, { signals: analyzeAnswerSignals(answer, questionType), questionType }),
+      shouldAskFollowUp: Boolean(raw?.shouldAskFollowUp),
+      followUpReason: raw?.followUpReason,
+    };
 
     // Log usage
     await logInterviewUsage(
@@ -609,17 +608,7 @@ Evaluate this response thoroughly and provide structured feedback.`;
     );
     console.warn("⚠️ AI answer evaluation encountered an error, returning graceful fallback evaluation:", error.message);
     return {
-      score: 78,
-      rubricScores: {
-        accuracy: 78,
-        clarity: 80,
-        completeness: 75,
-        relevance: 80,
-      },
-      strengths: ["Clear response submitted and recorded successfully."],
-      weaknesses: [],
-      improvementTips: ["Continue to provide concrete examples from past project experience."],
-      feedback: "Your response has been captured and evaluated. Keep up the solid momentum!",
+      ...finalizeAnswerEvaluation(null, { signals: analyzeAnswerSignals(answer, questionType), questionType }),
       shouldAskFollowUp: false,
       aiModel: "fallback-resilient",
       evaluatedAt: new Date(),

@@ -29,6 +29,7 @@ export const FLAG_COUNT_KEYS = {
   TIMING_ANOMALY: "timing", MULTI_SESSION: "multiSession",
   SCREEN_SHARE_UNAVAILABLE: "screenShareMissing", SCREEN_SHARE_PARTIAL: "screenSharePartial",
   SCREEN_SHARE_STOPPED: "screenShareStopped",
+  DOUBLE_SCREEN_SHARE: "doubleScreenShare", OTHER_APP_VISIBLE: "otherAppVisible",
 };
 
 // Screen sharing (proctored): total time the share was off before review is recommended.
@@ -61,13 +62,15 @@ export function scoreProctoringEvents(events, { level = "practice" } = {}) {
   const virtualDeviceIsHard = proctored && flagCounts.virtualDevice > 0;
   const screenShareNeedsReview = proctored && (flagCounts.screenShareMissing > 0 || flagCounts.screenSharePartial > 0 ||
     flagCounts.screenShareStopped >= 3 || screenShareOffMs > SCREEN_SHARE_OFF_REVIEW_MS);
+  // Seen on two separate frames = the screen really was going to a meeting, not a one-off misread.
+  const doubleShareIsHard = proctored && flagCounts.doubleScreenShare >= 2;
   if (integrityScore < 70 || sustainedMultipleFaces || flagCounts.phone >= 2 || flagCounts.multipleFaces >= 2 ||
-      flagCounts.identitySwitch >= 3 || virtualDeviceIsHard) {
+      flagCounts.identitySwitch >= 3 || virtualDeviceIsHard || doubleShareIsHard) {
     verdict = "FLAGGED_SUSPICIOUS";
   } else if (integrityScore < 85 || flagCounts.tabSwitch >= 2 || flagCounts.absent >= 2 || flagCounts.identitySwitch >= 2 ||
       flagCounts.offline > 0 || flagCounts.virtualDevice > 0 || flagCounts.multiScreen > 0 ||
       flagCounts.fullscreenExit >= 3 || flagCounts.timing >= 2 || flagCounts.multiSession > 0 ||
-      screenShareNeedsReview) {
+      flagCounts.doubleScreenShare > 0 || flagCounts.otherAppVisible > 0 || screenShareNeedsReview) {
     verdict = "REVIEW_RECOMMENDED";
   }
   return { integrityScore, flagCounts, verdict };

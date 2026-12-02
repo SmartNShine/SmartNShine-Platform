@@ -271,6 +271,43 @@ the screen, so proctored mode is desktop-only.
 - Still open in S0–S2: per-session event cap, audio-duration cross-check, signed heartbeat counters /
   `PROCTORING_DEGRADED`, offline > 2 min rule in proctored mode.
 
+### Implementation notes — start flow, screen check, strict scoring (2026-11-23)
+
+- **Start flow**: the screen is shared on the Monitoring screen, not on Start. The steps are: tick consent →
+  "Share your screen" (picker) → pre-start screen check (`POST /api/interview/screen-check`; the image is analysed
+  and not stored, with 15 checks per user per hour) → "Start interview". Flagged apps block Start until a recheck
+  passes; in optional-share mode the candidate can tick "Start anyway", which is logged as `OTHER_APP_VISIBLE`.
+  A window/tab share shows "Share entire screen". Start is a fresh click, so fullscreen opens directly. The
+  "Enter fullscreen to begin" dialog remains only as a fallback if the browser still refuses.
+- `StudioDialog escapeCancels={false}` on the fullscreen / share dialogs: Esc is not a user gesture, so
+  fullscreen and share requests made from it were always rejected.
+- Starting out of fullscreen shows the dialog but is not logged as `FULLSCREEN_EXIT`; only real exits are.
+- **Screen check** (`server/services/screen-analysis.service.js`): GPT-4o (low-detail image) checks a frame for
+  a meeting app presenting the screen (Meet / Zoom / Teams bars), meeting windows, and chat / AI-assistant windows.
+  It runs on the first frame (`initial`), on `recheck`, on every away / resume frame, and on one periodic frame
+  in 4 (≈ once a minute). There are at most 40 checks per session, and anything below 0.6 confidence is ignored.
+  - `initial` / `recheck` are awaited and only return issues to the candidate. A blocking "Close other apps"
+    dialog pauses the timer. Continuing anyway logs `OTHER_APP_VISIBLE`.
+  - Other frames log `DOUBLE_SCREEN_SHARE` (high, 15) / `OTHER_APP_VISIBLE` (medium, 6), once per type per 45 s.
+  - Verdict: one double-share or any other-app sighting → review; two double-share sightings (proctored) → flagged.
+  - A browser cannot see another tab's or app's screen share, so this is evidence for review, not proof.
+    It can miss a share that shows no on-screen indicator.
+  - Consent version → `2026-11-23.3` (screen images go to OpenAI; a flagged interview has its score capped).
+- **Strict scoring** (`server/services/interview-scoring.service.js`, version `strict-v1`). Every rule only lowers a score:
+  - Per answer: the headline is the lower of the model's score and its own weighted dimensions (accuracy 35,
+    depth 25, evidence 25, communication 15). Caps apply for <8 / <25 / <50 words (10 / 35 / 60), non-English
+    (40), buzzwords without substance (50), and missing STAR action / result (50 / 65). 81+ needs evidence and
+    depth ≥ 75. Cap reasons are added to `weaknesses`.
+  - AI failure → a conservative estimate (≤ 45, `scoringMethod: "estimate"`). The old fallbacks of 75 / 78 are
+    gone, as is the `|| 70` that turned a 0 into 70.
+  - Overall: a cognitive-level-weighted mean of every answered **and skipped** question (skips = 0), computed in
+    code. The model is told the number and may not change it. Competency scores stay ≤ overall + 15.
+  - Recommendation: < 40 strong-no-hire, < 60 no-hire, < 75 maybe, ≥ 75 hire, ≥ 88 with no answer below 70
+    strong-hire. The model's recommendation can only make it stricter.
+  - Integrity: `FLAGGED_SUSPICIOUS` caps the score at 40 and the recommendation at no-hire.
+    `REVIEW_RECOMMENDED` caps the recommendation at maybe.
+  - Tests: `server/tests/interview-scoring.test.js`, `server/tests/screen-analysis.test.js`.
+
 ## 7. Event catalog (target)
 
 | Event | Family | Levels | Severity | Weight (draft) | Hard evidence? |
@@ -297,6 +334,8 @@ the screen, so proctored mode is desktop-only.
 | SCREEN_SHARE_UNAVAILABLE | env | proctored | medium | 4 | no |
 | SCREEN_SHARE_PARTIAL | env | proctored | low | 3 | no |
 | SCREEN_SHARE_STOPPED (+duration) | env | proctored | medium | 6 × duration factor | no |
+| DOUBLE_SCREEN_SHARE | server (vision) | proctored | high | 15 | yes, when seen on ≥ 2 frames |
+| OTHER_APP_VISIBLE | server (vision) | proctored | medium | 6 | no |
 | COPY_ATTEMPT / PASTE_ATTEMPT | env | both | low/medium | 2 / 5 | no |
 | TIMING_ANOMALY | server | both | medium | 8 | no |
 | DELIVERY_ANOMALY | server | both | medium | 6 | no |

@@ -14,6 +14,7 @@ import {
   TURN_DECISIONS,
 } from "./interview-difficulty.service.js";
 import { calculateCompetencyCoverage } from "./interview-syllabus.service.js";
+import { SCORE_CALIBRATION, finalizeAnswerEvaluation } from "./interview-scoring.service.js";
 
 /**
  * Parse AI response safely with resilient fallbacks
@@ -143,6 +144,8 @@ CRITICAL LANGUAGE COMPLIANCE POLICY (ENGLISH MANDATORY):
 
 ${rubricNote}
 
+${SCORE_CALIBRATION}
+
 TURN DECISION LOGIC:
 - If candidate's answer was vague / dropped buzzwords without substance -> Ask a DIRECT targeted DRILL-DOWN follow-up probe on their claim.
 - If candidate's answer was exceptionally strong -> Introduce a PRODUCTION SCALE or EDGE-CASE constraint.
@@ -155,14 +158,14 @@ RULES FOR THE NEXT QUESTION:
 3. DO NOT recite long resume summaries or preface with robot speak.
 4. Test real engineering depth, trade-offs, and failure recovery.
 
-OUTPUT FORMAT (JSON ONLY):
+OUTPUT FORMAT (JSON ONLY — the numbers below are placeholders, not typical values):
 {
   "evaluation": {
-    "score": 78,
-    "technicalAccuracy": 80,
-    "depthAndTradeoffs": 75,
-    "evidenceAndGrounding": 70,
-    "communicationSignal": 85,
+    "score": 0,
+    "technicalAccuracy": 0,
+    "depthAndTradeoffs": 0,
+    "evidenceAndGrounding": 0,
+    "communicationSignal": 0,
     "strengths": ["Specific strength with candidate quote", "Another solid point"],
     "weaknesses": ["Specific technical gap or unaddressed trade-off"],
     "missingKeywords": ["keyword1", "keyword2"],
@@ -205,20 +208,9 @@ Process this turn completely and output strictly the required JSON structure.`;
       maxTokens: 1400,
     });
 
+    // Unparseable reply: no evaluation, so the strict scorer falls back to a conservative estimate.
     const parsed = parseTurnResponse(response.text, {
-      evaluation: {
-        score: 75,
-        technicalAccuracy: 75,
-        depthAndTradeoffs: 70,
-        evidenceAndGrounding: 70,
-        communicationSignal: 80,
-        strengths: ["Clear and relevant response."],
-        weaknesses: ["Could provide deeper trade-off analysis."],
-        missingKeywords: [],
-        suggestedAnswer: "A more comprehensive answer would balance latency with operational cost.",
-        improvementTips: ["Cite specific production metrics and architectural trade-offs."],
-        feedback: "Solid foundation. Keep backing your claims with concrete examples.",
-      },
+      evaluation: null,
       turnDecision: TURN_DECISIONS.ADVANCE_SYLLABUS,
       decisionReason: "Progressing along the interview syllabus.",
       nextQuestion: isFinalQuestion
@@ -260,21 +252,7 @@ Process this turn completely and output strictly the required JSON structure.`;
 
     return {
       evaluation: {
-        score: parsed.evaluation?.score || 70,
-        relevance: parsed.evaluation?.communicationSignal || 75,
-        technicalAccuracy: parsed.evaluation?.technicalAccuracy || 75,
-        clarity: parsed.evaluation?.communicationSignal || 75,
-        confidence: signals.wordCount >= 25 ? 80 : 65,
-        roleFit: parsed.evaluation?.technicalAccuracy || 75,
-        depthAndTradeoffs: parsed.evaluation?.depthAndTradeoffs || 70,
-        evidenceAndGrounding: parsed.evaluation?.evidenceAndGrounding || 70,
-        strengths: parsed.evaluation?.strengths || ["Well articulated answer."],
-        weaknesses: parsed.evaluation?.weaknesses || [],
-        missingKeywords: parsed.evaluation?.missingKeywords || [],
-        suggestedAnswer: parsed.evaluation?.suggestedAnswer || "",
-        improvementTips: parsed.evaluation?.improvementTips || [],
-        feedback: parsed.evaluation?.feedback || "Response evaluated successfully.",
-        starBreakdown: parsed.evaluation?.starBreakdown || null,
+        ...finalizeAnswerEvaluation(parsed.evaluation, { signals, questionType: currentQuestion.questionType }),
         signals,
       },
       turnDecision: parsed.turnDecision || TURN_DECISIONS.ADVANCE_SYLLABUS,
@@ -291,21 +269,10 @@ Process this turn completely and output strictly the required JSON structure.`;
     console.error("❌ Error in unified interview turn execution:", error.message);
     const responseTime = Date.now() - startTime;
 
-    // Graceful fallback
+    // AI unavailable: a conservative estimate, never a made-up passing score.
     return {
       evaluation: {
-        score: 75,
-        technicalAccuracy: 75,
-        depthAndTradeoffs: 70,
-        evidenceAndGrounding: 70,
-        communicationSignal: 75,
-        confidence: 75,
-        relevance: 75,
-        roleFit: 75,
-        strengths: ["Answer recorded and evaluated."],
-        weaknesses: [],
-        improvementTips: ["Continue providing practical examples from your experience."],
-        feedback: "Your response has been captured. Keep up the solid momentum!",
+        ...finalizeAnswerEvaluation(null, { signals, questionType: currentQuestion.questionType }),
         signals,
       },
       turnDecision: TURN_DECISIONS.ADVANCE_SYLLABUS,

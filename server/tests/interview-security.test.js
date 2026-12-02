@@ -9,6 +9,9 @@ import {
   answerTimeBudgetSec, createTurnToken, timingAnomalyFor, verifyTurnToken,
 } from "../services/interview-integrity.service.js";
 
+// Turn tokens are signed with JWT_SECRET; tests need a real-length secret (no built-in fallback).
+process.env.JWT_SECRET ||= "test-only-jwt-secret-for-interview-tests-0123456789";
+
 test("event catalog drives the model enum, weights and flag counters", () => {
   const enumValues = InterviewSession.schema.path("proctoringEvents").schema.path("eventType").enumValues;
   assert.deepEqual([...enumValues].sort(), [...PROCTORING_EVENT_TYPES].sort());

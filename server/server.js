@@ -64,6 +64,7 @@ import {
 import {notifySystemError} from "./services/adminNotification.service.js";
 import {startCleanupJob} from "./services/interview-cleanup.service.js";
 import {startProctoringWatchdog} from "./services/proctoring.service.js";
+import {assertRequiredSecrets, getSessionSecret} from "./utils/requiredSecrets.js";
 
 // =========================================
 // ENVIRONMENT VALIDATION
@@ -79,6 +80,14 @@ if (missingEnvVars.length > 0) {
     console.error(`   - ${envVar}`);
   });
   console.error("\n💡 Please check your .env file");
+  process.exit(1);
+}
+
+// JWT_SECRET / SESSION_SECRET must be real, long secrets (no built-in fallbacks).
+try {
+  assertRequiredSecrets();
+} catch (error) {
+  console.error(`❌ ${error.message}`);
   process.exit(1);
 }
 
@@ -153,7 +162,7 @@ const mongoConnectPromise = mongoose.connect(
 app.use(
   session({
     secret:
-      process.env.SESSION_SECRET || "your-session-secret-change-in-production",
+      getSessionSecret(),
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
@@ -162,7 +171,7 @@ app.use(
       ),
       touchAfter: 24 * 3600, // lazy session update (in seconds)
       crypto: {
-        secret: process.env.SESSION_SECRET || "session-encryption-secret",
+        secret: getSessionSecret(),
       },
     }),
     cookie: {
@@ -211,32 +220,18 @@ mongoConnectPromise
     console.log("✅ MongoDB connected successfully");
     console.log("📊 Connected to database:", mongoose.connection.name);
 
-  // Synchronize API keys with MongoDB Settings so all dev/prod devices share the verified working key
+    // Security: API keys live only in each server's own environment, never in the database.
+    // Remove any copies an older version of this server stored in Settings.aiApiKeys.
     try {
-      const settings = await Settings.getSettings();
-      const envKey = process.env.OPENAI_API_KEY?.trim();
-      const dbKey = settings?.aiApiKeys?.openaiApiKey?.trim();
-      const dbAdminKey = settings?.aiApiKeys?.openaiAdminKey?.trim();
-
-      if (envKey && envKey.startsWith("sk-") && !envKey.includes("YOUR_") && envKey !== dbKey) {
-        if (!settings.aiApiKeys) settings.aiApiKeys = {};
-        settings.aiApiKeys.openaiApiKey = envKey;
-        if (process.env.OPENAI_ADMIN_KEY?.trim()) {
-          settings.aiApiKeys.openaiAdminKey = process.env.OPENAI_ADMIN_KEY.trim();
-        }
-        await settings.save();
-        console.log(`🔑 [CONFIG] Synced and updated MongoDB Atlas with active OpenAI API Key (...${envKey.slice(-6)})`);
-      } else if (dbKey && dbKey.startsWith("sk-")) {
-        process.env.OPENAI_API_KEY = dbKey;
-        if (dbAdminKey) {
-          process.env.OPENAI_ADMIN_KEY = dbAdminKey;
-        }
-        console.log(
-          `🔑 [CONFIG] Active OpenAI Key enforced from MongoDB Atlas (...${dbKey.slice(-6)})`
-        );
+      const purge = await Settings.collection.updateMany(
+        {aiApiKeys: {$exists: true}},
+        {$unset: {aiApiKeys: ""}}
+      );
+      if (purge.modifiedCount > 0) {
+        console.log("🔐 [SECURITY] Removed stored API keys from MongoDB Settings");
       }
-    } catch (syncErr) {
-      console.warn("⚠️  Settings key synchronization notice:", syncErr.message);
+    } catch (purgeErr) {
+      console.warn("⚠️  Could not remove stored API keys from Settings:", purgeErr.message);
     }
 
     app.listen(PORT, () => {

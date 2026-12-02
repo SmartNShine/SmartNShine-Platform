@@ -1,0 +1,5429 @@
+# SmartNShine OpenAPI 3.0 (sanitized)
+# Paths, methods, and field names only. Example values and servers discarded.
+# Generated from server route/controller definitions.
+openapi: 3.0.3
+info:
+  title: SmartNShine API
+  version: 1.0.0
+  description: Sanitized OpenAPI for SmartNShine. Paths, methods, and field names only. No example values or server addresses.
+tags:
+- name: Auth
+- name: Resume
+- name: ATS
+- name: Contact
+- name: Feedback
+- name: GitHub
+- name: Voice
+- name: Subscription
+- name: Interview
+- name: Portfolio
+- name: Career
+- name: CareerApplications
+- name: Logs
+- name: Admin
+- name: SuperAdmin
+- name: TPO
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/auth/oauth-status:
+    get:
+      summary: OAuth configuration status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+  /api/auth/register:
+    post:
+      summary: Register user
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                role:
+                  type: string
+  /api/auth/login:
+    post:
+      summary: Login
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /api/auth/forgot-password:
+    post:
+      summary: Forgot password
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+  /api/auth/reset-password:
+    post:
+      summary: Reset password
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                newPassword:
+                  type: string
+                password:
+                  type: string
+  /api/auth/google:
+    get:
+      summary: Google OAuth initiate
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      parameters:
+      - name: origin
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/auth/google/callback:
+    get:
+      summary: Google OAuth callback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+  /api/auth/github:
+    get:
+      summary: GitHub OAuth initiate
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      parameters:
+      - name: origin
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/auth/github/callback:
+    get:
+      summary: GitHub OAuth callback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+  /api/auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Auth
+      security:
+      - BearerAuth: []
+  /api/resume/templates/public:
+    get:
+      summary: Public resume templates
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+  /api/resume/upload:
+    post:
+      summary: Upload resume file
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                resume:
+                  type: string
+                  format: binary
+  /api/resume/enhance:
+    post:
+      summary: Enhance content
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                sectionType:
+                  type: string
+                resumeData:
+                  type: string
+                customPrompt:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/generate-summary:
+    post:
+      summary: Generate summary
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+                content:
+                  type: string
+                sectionType:
+                  type: string
+                customPrompt:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/categorize-skills:
+    post:
+      summary: Categorize skills
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                skills:
+                  type: array
+                  items:
+                    type: string
+  /api/resume/segregate-achievements:
+    post:
+      summary: Segregate achievements
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                achievements:
+                  type: array
+                  items:
+                    type: string
+                resumeId:
+                  type: string
+  /api/resume/tailor:
+    post:
+      summary: Tailor resume to JD
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+                jobDescription:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/compress:
+    post:
+      summary: Compress resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/bullet-rewrites:
+    post:
+      summary: Bullet rewrites
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                sectionType:
+                  type: string
+                context:
+                  type: string
+                resumeData:
+                  type: string
+                customInstruction:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/process-custom-section:
+    post:
+      summary: Process custom section
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                title:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/save:
+    post:
+      summary: Save resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                resumeTitle:
+                  type: string
+                templateId:
+                  type: string
+                name:
+                  type: string
+                contact:
+                  type: string
+                summary:
+                  type: string
+                experience:
+                  type: array
+                  items:
+                    type: object
+                education:
+                  type: array
+                  items:
+                    type: object
+                skills:
+                  type: array
+                  items:
+                    type: string
+                projects:
+                  type: array
+                  items:
+                    type: object
+                certifications:
+                  type: array
+                  items:
+                    type: object
+                achievements:
+                  type: array
+                  items:
+                    type: string
+                customSections:
+                  type: array
+                  items:
+                    type: object
+  /api/resume/track-download:
+    post:
+      summary: Track resume download
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeId:
+                  type: string
+  /api/resume/export-pdf:
+    post:
+      summary: Export resume PDF
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+                template:
+                  type: string
+                resumeId:
+                  type: string
+  /api/resume/pdf-session/{token}:
+    get:
+      summary: Get PDF export session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/resume/list:
+    get:
+      summary: List resumes
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+  /api/resume/{id}:
+    get:
+      summary: Get resume by id
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Update resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                resumeTitle:
+                  type: string
+                templateId:
+                  type: string
+                name:
+                  type: string
+                contact:
+                  type: string
+                summary:
+                  type: string
+                experience:
+                  type: array
+                  items:
+                    type: object
+                education:
+                  type: array
+                  items:
+                    type: object
+                skills:
+                  type: array
+                  items:
+                    type: string
+                projects:
+                  type: array
+                  items:
+                    type: object
+                certifications:
+                  type: array
+                  items:
+                    type: object
+                achievements:
+                  type: array
+                  items:
+                    type: string
+                customSections:
+                  type: array
+                  items:
+                    type: object
+    delete:
+      summary: Delete resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Resume
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/ats/analyze-resume:
+    post:
+      summary: Analyze resume vs JD
+      responses:
+        '200':
+          description: OK
+      tags:
+      - ATS
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                resumeFile:
+                  type: string
+                  format: binary
+                jobDescription:
+                  type: string
+                resumeId:
+                  type: string
+                useCareerProfile:
+                  type: string
+  /api/ats/match-score:
+    post:
+      summary: Calculate match score
+      responses:
+        '200':
+          description: OK
+      tags:
+      - ATS
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+                jobDescription:
+                  type: string
+  /api/ats/analyze-skills:
+    post:
+      summary: Analyze skills
+      responses:
+        '200':
+          description: OK
+      tags:
+      - ATS
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeData:
+                  type: string
+  /api/contact:
+    post:
+      summary: Submit contact (auth)
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                subject:
+                  type: string
+                message:
+                  type: string
+                phone:
+                  type: string
+                company:
+                  type: string
+                category:
+                  type: string
+    get:
+      summary: List contacts
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+  /api/contact/public:
+    post:
+      summary: Submit contact (public)
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                subject:
+                  type: string
+                message:
+                  type: string
+                phone:
+                  type: string
+                company:
+                  type: string
+                category:
+                  type: string
+  /api/contact/stats/summary:
+    get:
+      summary: Contact stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+  /api/contact/{id}:
+    get:
+      summary: Get contact
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: Update contact
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                notes:
+                  type: string
+    delete:
+      summary: Delete contact
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Contact
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/feedback:
+    post:
+      summary: Submit feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                title:
+                  type: string
+                description:
+                  type: string
+                priority:
+                  type: string
+                category:
+                  type: string
+                browserInfo:
+                  type: string
+                deviceInfo:
+                  type: string
+                pageUrl:
+                  type: string
+                screenshot:
+                  type: string
+  /api/feedback/my-feedback:
+    get:
+      summary: My feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+  /api/feedback/stats:
+    get:
+      summary: Feedback stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+  /api/feedback/{id}:
+    get:
+      summary: Get feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: Update feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                priority:
+                  type: string
+                category:
+                  type: string
+    delete:
+      summary: Delete feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/feedback/{id}/upvote:
+    post:
+      summary: Upvote feedback
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Feedback
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/github/{username}:
+    get:
+      summary: GitHub profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - GitHub
+      parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/voice/health:
+    get:
+      summary: Voice service health
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+  /api/voice/tts/health:
+    get:
+      summary: TTS health
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+  /api/voice/transcribe/health:
+    get:
+      summary: Transcribe health
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+      security:
+      - BearerAuth: []
+  /api/voice/transcribe:
+    post:
+      summary: Transcribe audio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                durationSeconds:
+                  type: string
+                languageCode:
+                  type: string
+                clientTranscript:
+                  type: string
+  /api/voice/tts/voices:
+    get:
+      summary: List TTS voices
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+      security:
+      - BearerAuth: []
+  /api/voice/tts/synthesize:
+    post:
+      summary: Synthesize speech
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                speaker:
+                  type: string
+                language:
+                  type: string
+                voiceRef:
+                  type: string
+                engine:
+                  type: string
+                voiceEngine:
+                  type: string
+  /api/voice/tts/test:
+    post:
+      summary: Test TTS
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Voice
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                preset:
+                  type: string
+                customText:
+                  type: string
+                speaker:
+                  type: string
+                engine:
+                  type: string
+                language:
+                  type: string
+                voiceRef:
+                  type: string
+  /api/subscription/pricing:
+    get:
+      summary: Pricing plans
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+  /api/subscription/create-order:
+    post:
+      summary: Create payment order
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tier:
+                  type: string
+                plan:
+                  type: string
+                resumeId:
+                  type: string
+  /api/subscription/verify-payment:
+    post:
+      summary: Verify payment
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderId:
+                  type: string
+                paymentId:
+                  type: string
+                signature:
+                  type: string
+                tier:
+                  type: string
+                plan:
+                  type: string
+                resumeId:
+                  type: string
+  /api/subscription/cancel:
+    post:
+      summary: Cancel subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+  /api/subscription/renew:
+    post:
+      summary: Renew subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentId:
+                  type: string
+                orderId:
+                  type: string
+  /api/subscription/status:
+    get:
+      summary: Subscription status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+  /api/subscription/history:
+    get:
+      summary: Subscription history
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+  /api/subscription/usage:
+    get:
+      summary: Usage stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+  /api/subscription/compare:
+    get:
+      summary: Compare plans
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+  /api/subscription/ai-config:
+    get:
+      summary: AI config
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+  /api/subscription/ai-preference:
+    post:
+      summary: Update AI preference
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Subscription
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider:
+                  type: string
+                preference:
+                  type: string
+                model:
+                  type: string
+  /api/interview/config:
+    get:
+      summary: Interview config options
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+  /api/interview/access:
+    get:
+      summary: Interview access
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+  /api/interview/sessions:
+    post:
+      summary: Create interview session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                interviewType:
+                  type: string
+                role:
+                  type: string
+                experienceLevel:
+                  type: string
+                mode:
+                  type: string
+                resumeId:
+                  type: string
+                jobDescription:
+                  type: string
+                targetSkills:
+                  type: array
+                  items:
+                    type: string
+                totalQuestions:
+                  type: string
+                interviewDuration:
+                  type: string
+                voiceEngineUsed:
+                  type: string
+                personaUsed:
+                  type: string
+                interviewLanguage:
+                  type: string
+                proctoringLevel:
+                  type: string
+                proctoringConsent:
+                  type: string
+                screenShare:
+                  type: string
+  /api/interview/sessions/{sessionId}/start:
+    post:
+      summary: Start session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}/answer:
+    post:
+      summary: Submit text answer
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+                questionNumber:
+                  type: string
+                answerMode:
+                  type: string
+                turnToken:
+                  type: string
+  /api/interview/sessions/{sessionId}/voice-answer:
+    post:
+      summary: Submit voice answer
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                questionNumber:
+                  type: string
+                turnToken:
+                  type: string
+                durationSeconds:
+                  type: string
+                languageCode:
+                  type: string
+                clientTranscript:
+                  type: string
+  /api/interview/sessions/{sessionId}/skip:
+    post:
+      summary: Skip question
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questionNumber:
+                  type: string
+                turnToken:
+                  type: string
+  /api/interview/sessions/{sessionId}/introduction:
+    post:
+      summary: Submit introduction
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                introduction:
+                  type: string
+  /api/interview/sessions/{sessionId}/complete:
+    post:
+      summary: Complete session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}/proctoring/heartbeat:
+    post:
+      summary: Proctoring heartbeat
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                detectorHealthy:
+                  type: string
+                detectorVersion:
+                  type: string
+  /api/interview/sessions/{sessionId}/proctoring/event:
+    post:
+      summary: Proctoring event
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                eventType:
+                  type: string
+                severity:
+                  type: string
+                timestampSeconds:
+                  type: string
+                details:
+                  type: string
+                snapshotData:
+                  type: string
+  /api/interview/screen-check:
+    post:
+      summary: Precheck screen share
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                imageData:
+                  type: string
+                reason:
+                  type: string
+                timestampSeconds:
+                  type: string
+  /api/interview/sessions/{sessionId}/proctoring/screen-frame:
+    post:
+      summary: Upload screen frame
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                imageData:
+                  type: string
+                reason:
+                  type: string
+                timestampSeconds:
+                  type: string
+  /api/interview/sessions/{sessionId}/proctoring/screen-share:
+    post:
+      summary: Update screen share status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                stoppedMs:
+                  type: string
+  /api/interview/sessions/{sessionId}/screen-frames/{frameId}:
+    get:
+      summary: Get screen frame
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: frameId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}/video-recording:
+    post:
+      summary: Upload video recording
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                video:
+                  type: string
+                  format: binary
+  /api/interview/sessions/{sessionId}/abandon:
+    post:
+      summary: Abandon session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}/pause:
+    post:
+      summary: Pause session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}/resume:
+    post:
+      summary: Resume session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/sessions/{sessionId}:
+    get:
+      summary: Get session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/results/{sessionId}:
+    get:
+      summary: Get interview result
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/interview/history:
+    get:
+      summary: Interview history
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/interview/stats:
+    get:
+      summary: Interview stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Interview
+      security:
+      - BearerAuth: []
+  /api/portfolio/public/{slug}/resume:
+    get:
+      summary: Download public portfolio resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/public/{slug}:
+    get:
+      summary: Public portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/public/{slug}/view:
+    post:
+      summary: Track public view
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/public/{slug}/resume-download:
+    post:
+      summary: Track resume download
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/public/{slug}/contact-click:
+    post:
+      summary: Track contact click
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/public/{slug}/project-click:
+    post:
+      summary: Track project click
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  type: string
+  /api/portfolio/upload-image:
+    post:
+      summary: Upload portfolio image
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                oldImageUrl:
+                  type: string
+  /api/portfolio/delete-image:
+    post:
+      summary: Delete portfolio image
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                imageUrl:
+                  type: string
+  /api/portfolio/from-resume/{resumeId}:
+    post:
+      summary: Create portfolio from resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: resumeId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                themeId:
+                  type: string
+                themeAccent:
+                  type: string
+                title:
+                  type: string
+  /api/portfolio:
+    post:
+      summary: Create blank portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                themeId:
+                  type: string
+                themeAccent:
+                  type: string
+    get:
+      summary: List portfolios
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+  /api/portfolio/{id}:
+    get:
+      summary: Get portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Update portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                slug:
+                  type: string
+                tagline:
+                  type: string
+                professionalTitle:
+                  type: string
+                about:
+                  type: string
+                location:
+                  type: string
+                profileImage:
+                  type: string
+                heroImage:
+                  type: string
+                themeId:
+                  type: string
+                themeAccent:
+                  type: string
+                colorPreset:
+                  type: string
+                fontPreset:
+                  type: string
+                contact:
+                  type: string
+                socialLinks:
+                  type: string
+                skills:
+                  type: string
+                experience:
+                  type: string
+                education:
+                  type: string
+                certifications:
+                  type: string
+                achievements:
+                  type: string
+                customSections:
+                  type: string
+                sections:
+                  type: string
+                sectionOrder:
+                  type: string
+                seo:
+                  type: string
+                settings:
+                  type: string
+    delete:
+      summary: Delete portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/{id}/sync-resume:
+    post:
+      summary: Sync portfolio with resume
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeId:
+                  type: string
+  /api/portfolio/{id}/publish:
+    post:
+      summary: Publish portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/{id}/unpublish:
+    post:
+      summary: Unpublish portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/{id}/ai/about:
+    post:
+      summary: AI generate about
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/{id}/ai/project-description:
+    post:
+      summary: AI improve project description
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  type: string
+                project:
+                  type: string
+  /api/portfolio/{id}/ai/seo:
+    post:
+      summary: AI generate SEO
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/portfolio/{id}/projects:
+    post:
+      summary: Create portfolio project
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                role:
+                  type: string
+                technologies:
+                  type: string
+                highlights:
+                  type: string
+                links:
+                  type: string
+                images:
+                  type: string
+                order:
+                  type: string
+                featured:
+                  type: string
+  /api/portfolio/{id}/projects/{projectId}:
+    put:
+      summary: Update portfolio project
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                role:
+                  type: string
+                technologies:
+                  type: string
+                highlights:
+                  type: string
+                links:
+                  type: string
+                images:
+                  type: string
+                order:
+                  type: string
+                featured:
+                  type: string
+    delete:
+      summary: Delete portfolio project
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Portfolio
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/career/profile:
+    get:
+      summary: Get career profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+    put:
+      summary: Update career profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                headline:
+                  type: string
+                summary:
+                  type: string
+                skills:
+                  type: string
+                experience:
+                  type: string
+                education:
+                  type: string
+                projects:
+                  type: string
+                certifications:
+                  type: string
+                achievements:
+                  type: string
+                preferences:
+                  type: string
+                targetRoles:
+                  type: string
+  /api/career/profile/ai-structure:
+    post:
+      summary: AI structure profile section
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                section:
+                  type: string
+                rawText:
+                  type: string
+  /api/career/profile/import-resume:
+    post:
+      summary: Import resume into career profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeId:
+                  type: string
+                selectedSections:
+                  type: array
+                  items:
+                    type: string
+  /api/career/profile/export-resume-format:
+    get:
+      summary: Export career profile as resume format
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+  /api/career/qa:
+    get:
+      summary: List Q&A items
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+  /api/career/qa/generate:
+    post:
+      summary: Generate Q&A answer
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+                category:
+                  type: string
+                answerLength:
+                  type: string
+                answerTone:
+                  type: string
+                jobDescription:
+                  type: string
+                selectedProject:
+                  type: string
+  /api/career/qa/save:
+    post:
+      summary: Save Q&A answer
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                qaId:
+                  type: string
+                question:
+                  type: string
+                category:
+                  type: string
+                aiDraft:
+                  type: string
+                savedAnswer:
+                  type: string
+                answerLength:
+                  type: string
+                answerTone:
+                  type: string
+                relatedProjects:
+                  type: string
+                relatedExperience:
+                  type: string
+                jobContext:
+                  type: string
+                isStarred:
+                  type: string
+  /api/career/qa/toggle-star:
+    post:
+      summary: Toggle Q&A star
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                qaId:
+                  type: string
+                question:
+                  type: string
+                category:
+                  type: string
+  /api/career/qa/{id}:
+    delete:
+      summary: Delete Q&A item
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/career/qa/job-questions:
+    post:
+      summary: Generate job questions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jobDescription:
+                  type: string
+  /api/career/qa/project-questions:
+    post:
+      summary: Generate project questions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Career
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                project:
+                  type: string
+  /api/career-applications/submit:
+    post:
+      summary: Submit career application
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                phone:
+                  type: string
+                location:
+                  type: string
+                timezone:
+                  type: string
+                roleId:
+                  type: string
+                roleTitle:
+                  type: string
+                department:
+                  type: string
+                experienceLevel:
+                  type: string
+                availability:
+                  type: string
+                startDate:
+                  type: string
+                workingStyle:
+                  type: string
+                linkedinUrl:
+                  type: string
+                portfolioUrl:
+                  type: string
+                githubUrl:
+                  type: string
+                otherUrl:
+                  type: string
+                bestProjectUrl:
+                  type: string
+                bestProjectDesc:
+                  type: string
+                whyJoin:
+                  type: string
+                scrappyStory:
+                  type: string
+                first30DaysPlan:
+                  type: string
+                marketInsight:
+                  type: string
+                roleSpecificAnswer:
+                  type: string
+                universityOrOrg:
+                  type: string
+                customRolePitch:
+                  type: string
+                coverNote:
+                  type: string
+                resumeName:
+                  type: string
+                resumeSize:
+                  type: string
+                resumeData:
+                  type: string
+                additionalNotes:
+                  type: string
+                source:
+                  type: string
+  /api/career-applications:
+    get:
+      summary: List career applications
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: department
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: roleId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/career-applications/{id}:
+    get:
+      summary: Get career application
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      summary: Delete career application
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/career-applications/{id}/status:
+    patch:
+      summary: Update application status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+  /api/career-applications/{id}/notes:
+    patch:
+      summary: Add founder note
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                author:
+                  type: string
+  /api/career-applications/{id}/rating:
+    patch:
+      summary: Update application rating
+      responses:
+        '200':
+          description: OK
+      tags:
+      - CareerApplications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: string
+  /api/logs/client:
+    post:
+      summary: Ingest client log
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Logs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                level:
+                  type: string
+                tag:
+                  type: string
+                message:
+                  type: string
+                meta:
+                  type: string
+  /api/logs/admin:
+    get:
+      summary: Get system logs
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Logs
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: level
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sessionId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: stream
+        in: query
+        required: false
+        schema:
+          type: string
+    delete:
+      summary: Clear system logs
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Logs
+      security:
+      - BearerAuth: []
+  /api/super-admin/auth/login:
+    post:
+      summary: Super admin login
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+  /api/super-admin/auth/verify:
+    get:
+      summary: Verify super admin session
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+  /api/super-admin/auth/change-password:
+    post:
+      summary: Change super admin password
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+  /api/super-admin/env:
+    get:
+      summary: Get env variables
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+    post:
+      summary: Update env variables
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                variables:
+                  type: string
+  /api/super-admin/env/raw:
+    post:
+      summary: Update raw env
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rawContent:
+                  type: string
+  /api/super-admin/env/test-key:
+    post:
+      summary: Test API key
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service:
+                  type: string
+                apiKey:
+                  type: string
+                secondaryKey:
+                  type: string
+                extraKey:
+                  type: string
+  /api/super-admin/env/backups:
+    get:
+      summary: List env backups
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+  /api/super-admin/env/restore:
+    post:
+      summary: Restore env backup
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+  /api/super-admin/system/status:
+    get:
+      summary: System status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - SuperAdmin
+      security:
+      - BearerAuth: []
+  /api/admin/search:
+    get:
+      summary: Admin global search
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/admin/dashboard/stats:
+    get:
+      summary: Dashboard stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/notifications:
+    get:
+      summary: Admin notifications
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/notifications/stats:
+    get:
+      summary: Notification stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/notifications/read-all:
+    patch:
+      summary: Mark all notifications read
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/notifications/{id}/read:
+    patch:
+      summary: Mark notification read
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/notifications/{id}/archive:
+    patch:
+      summary: Archive notification
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/notifications/{id}:
+    delete:
+      summary: Delete notification
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/users:
+    get:
+      summary: List users
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/admin/users/{userId}:
+    get:
+      summary: User details
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      summary: Delete user
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/users/{userId}/subscription/activate:
+    post:
+      summary: Activate subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tier:
+                  type: string
+                plan:
+                  type: string
+                durationDays:
+                  type: string
+                amount:
+                  type: string
+                currency:
+                  type: string
+                autoRenew:
+                  type: string
+                notes:
+                  type: string
+  /api/admin/users/{userId}/subscription/extend:
+    post:
+      summary: Extend subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: string
+                reason:
+                  type: string
+  /api/admin/users/{userId}/subscription/cancel:
+    post:
+      summary: Cancel user subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+  /api/admin/users/{userId}/subscription/downgrade:
+    post:
+      summary: Downgrade user subscription
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+  /api/admin/users/{userId}/status:
+    patch:
+      summary: Update user status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+  /api/admin/users/{userId}/role:
+    patch:
+      summary: Update user role
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+  /api/admin/ai-analytics:
+    get:
+      summary: AI analytics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/openai-credits:
+    get:
+      summary: OpenAI credit status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/openai-credits/refill:
+    post:
+      summary: Refill OpenAI credits
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountUsd:
+                  type: string
+                isReset:
+                  type: string
+                notes:
+                  type: string
+  /api/admin/openai-credits/set-balance:
+    post:
+      summary: Set OpenAI balance
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exactBalanceUsd:
+                  type: string
+                notes:
+                  type: string
+  /api/admin/openai-credits/settings:
+    post:
+      summary: OpenAI credit settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                alertThresholdUsd:
+                  type: string
+                autoAlertEnabled:
+                  type: string
+                notes:
+                  type: string
+  /api/admin/openai-credits/check:
+    post:
+      summary: Check OpenAI quota health
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/send-email:
+    post:
+      summary: Send custom admin email
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                toEmail:
+                  type: string
+                userName:
+                  type: string
+                subject:
+                  type: string
+                badgeText:
+                  type: string
+                heading:
+                  type: string
+                bodyMessage:
+                  type: string
+                cardTitle:
+                  type: string
+                cardMessage:
+                  type: string
+                buttonText:
+                  type: string
+                buttonUrl:
+                  type: string
+                noteBox:
+                  type: string
+                themeAccent:
+                  type: string
+                sendCopyAdmin:
+                  type: string
+  /api/admin/contacts:
+    get:
+      summary: Admin contacts
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/contacts/statistics:
+    get:
+      summary: Contact statistics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/contacts/{id}/status:
+    patch:
+      summary: Update contact status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                notes:
+                  type: string
+  /api/admin/contacts/{id}:
+    delete:
+      summary: Delete contact message
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/logs:
+    get:
+      summary: Admin logs
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/templates/stats:
+    get:
+      summary: Template stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/templates/sync-defaults:
+    post:
+      summary: Sync default templates
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/templates/generate-seo:
+    post:
+      summary: Generate template SEO
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                category:
+                  type: string
+                description:
+                  type: string
+                tags:
+                  type: string
+  /api/admin/templates:
+    get:
+      summary: List templates
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+    post:
+      summary: Create template
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateId:
+                  type: string
+                name:
+                  type: string
+                category:
+                  type: string
+                description:
+                  type: string
+                emoji:
+                  type: string
+                atsScore:
+                  type: string
+                tier:
+                  type: string
+                badge:
+                  type: string
+                tags:
+                  type: string
+                isActive:
+                  type: string
+                isFeatured:
+                  type: string
+                seo:
+                  type: string
+  /api/admin/templates/{templateId}:
+    put:
+      summary: Update template
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                category:
+                  type: string
+                description:
+                  type: string
+                emoji:
+                  type: string
+                atsScore:
+                  type: string
+                tier:
+                  type: string
+                badge:
+                  type: string
+                tags:
+                  type: string
+                isActive:
+                  type: string
+                isFeatured:
+                  type: string
+                seo:
+                  type: string
+    delete:
+      summary: Delete template
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/templates/{templateId}/status:
+    patch:
+      summary: Update template status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isActive:
+                  type: string
+  /api/admin/portfolios/stats:
+    get:
+      summary: Portfolio admin stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/portfolios/generate-seo:
+    post:
+      summary: Generate portfolio SEO
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                role:
+                  type: string
+                skills:
+                  type: string
+                themeName:
+                  type: string
+                bio:
+                  type: string
+  /api/admin/portfolios:
+    get:
+      summary: List admin portfolios
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/portfolios/{portfolioId}/status:
+    patch:
+      summary: Update portfolio status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: portfolioId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+  /api/admin/portfolios/{portfolioId}:
+    delete:
+      summary: Delete admin portfolio
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: portfolioId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/feedback:
+    get:
+      summary: Admin feedback list
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/feedback/statistics:
+    get:
+      summary: Feedback statistics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/feedback/{id}/status:
+    patch:
+      summary: Update feedback status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                adminResponse:
+                  type: string
+                adminNotes:
+                  type: string
+  /api/admin/feedback/{id}:
+    delete:
+      summary: Delete feedback admin
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/ai-quota/users:
+    get:
+      summary: User quota status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/ai-quota/users/{userId}:
+    get:
+      summary: User quota details
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/ai-quota/users/{userId}/tier:
+    patch:
+      summary: Update user tier
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tier:
+                  type: string
+  /api/admin/ai-quota/users/{userId}/reset-daily:
+    post:
+      summary: Reset daily quota
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/ai-extraction-usage:
+    get:
+      summary: AI extraction usage
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/users/{userId}/reset-extraction-counter:
+    post:
+      summary: Reset extraction counter
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/interviews/stats:
+    get:
+      summary: Interview admin stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/interviews:
+    get:
+      summary: All interview sessions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/interviews/pricing-config:
+    get:
+      summary: Interview pricing config
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+    patch:
+      summary: Update interview pricing config
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sarvamSttRatePerMinuteInr:
+                  type: string
+                sarvamTtsRatePerThousandCharsInr:
+                  type: string
+                llmInputTokenRatePerMillionInr:
+                  type: string
+                llmOutputTokenRatePerMillionInr:
+                  type: string
+                usdToInrExchangeRate:
+                  type: string
+                creditsPerLiveInterview:
+                  type: string
+                creditsPerTextInterview:
+                  type: string
+  /api/admin/interviews/{sessionId}:
+    get:
+      summary: Interview session detail
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/questions:
+    get:
+      summary: List admin questions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+    post:
+      summary: Create admin question
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+                category:
+                  type: string
+                difficulty:
+                  type: string
+                tags:
+                  type: string
+                hint:
+                  type: string
+                recommendedLength:
+                  type: string
+                recommendedTone:
+                  type: string
+                isActive:
+                  type: string
+                order:
+                  type: string
+  /api/admin/questions/{id}:
+    put:
+      summary: Update admin question
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+                category:
+                  type: string
+                difficulty:
+                  type: string
+                tags:
+                  type: string
+                hint:
+                  type: string
+                recommendedLength:
+                  type: string
+                recommendedTone:
+                  type: string
+                isActive:
+                  type: string
+                order:
+                  type: string
+    delete:
+      summary: Delete admin question
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/questions/{id}/toggle-status:
+    patch:
+      summary: Toggle question status
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/admin/settings:
+    get:
+      summary: Get settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+    patch:
+      summary: Update settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                siteName:
+                  type: string
+                maintenanceMode:
+                  type: string
+                features:
+                  type: string
+                aiQuota:
+                  type: string
+                rateLimits:
+                  type: string
+                promotion:
+                  type: string
+  /api/admin/settings/stats:
+    get:
+      summary: System stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/settings/reset:
+    post:
+      summary: Reset settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/settings/ai-quota:
+    patch:
+      summary: Update AI quota limits
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tier:
+                  type: string
+                daily:
+                  type: string
+                monthly:
+                  type: string
+  /api/admin/settings/features/{feature}:
+    patch:
+      summary: Toggle feature
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: feature
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: string
+  /api/admin/settings/rate-limits:
+    patch:
+      summary: Update rate limits
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                windowMs:
+                  type: string
+                max:
+                  type: string
+  /api/admin/settings/promotion:
+    patch:
+      summary: Update promotion settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: string
+                title:
+                  type: string
+                message:
+                  type: string
+                discountPercent:
+                  type: string
+                startDate:
+                  type: string
+                endDate:
+                  type: string
+                bannerText:
+                  type: string
+  /api/admin/settings/promotion/toggle:
+    patch:
+      summary: Toggle promotion
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: string
+  /api/admin/institutions:
+    post:
+      summary: Create institution
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                institutionName:
+                  type: string
+                shortName:
+                  type: string
+                institutionEmail:
+                  type: string
+                contactPhone:
+                  type: string
+                website:
+                  type: string
+                address:
+                  type: string
+                emailDomain:
+                  type: string
+                tpoName:
+                  type: string
+                tpoEmail:
+                  type: string
+                tpoPassword:
+                  type: string
+                tpoDesignation:
+                  type: string
+                tpoPhone:
+                  type: string
+                departments:
+                  type: string
+                studentLimit:
+                  type: string
+    get:
+      summary: List institutions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+  /api/admin/institutions/{id}:
+    patch:
+      summary: Patch institution
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                studentLimit:
+                  type: string
+                status:
+                  type: string
+    delete:
+      summary: Delete institution
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/auth/login:
+    post:
+      summary: TPO login
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /api/tpo/students/accept-invite:
+    post:
+      summary: Accept student invite
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+  /api/tpo/students/consent:
+    post:
+      summary: Give student consent
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                institutionId:
+                  type: string
+  /api/tpo/announcements/{id}/read:
+    post:
+      summary: Mark announcement read
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/announcements/for-student/{studentId}:
+    get:
+      summary: Student announcements
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/auth/profile:
+    get:
+      summary: TPO profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+    put:
+      summary: Update TPO profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                designation:
+                  type: string
+                phone:
+                  type: string
+  /api/tpo/auth/invite-tpo:
+    post:
+      summary: Invite TPO
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                designation:
+                  type: string
+                phone:
+                  type: string
+  /api/tpo/students:
+    get:
+      summary: List students
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/students/invite:
+    post:
+      summary: Invite student
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                name:
+                  type: string
+                rollNumber:
+                  type: string
+                departmentId:
+                  type: string
+                batchId:
+                  type: string
+  /api/tpo/students/bulk-import:
+    post:
+      summary: Bulk import students
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                students:
+                  type: array
+                  items:
+                    type: object
+                defaultDepartmentId:
+                  type: string
+                defaultBatchId:
+                  type: string
+  /api/tpo/students/{studentId}:
+    get:
+      summary: Student profile
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Update student dept/batch
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                departmentId:
+                  type: string
+                batchId:
+                  type: string
+                rollNumber:
+                  type: string
+  /api/tpo/students/{studentId}/deactivate:
+    put:
+      summary: Deactivate student
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+  /api/tpo/students/{studentId}/reactivate:
+    put:
+      summary: Reactivate student
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/students/{studentId}/activity:
+    get:
+      summary: Student activity
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/analytics/resume:
+    get:
+      summary: Resume analytics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/analytics/resume/{studentId}:
+    get:
+      summary: Student resume analytics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/analytics/interview:
+    get:
+      summary: Interview analytics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/analytics/interview/{studentId}:
+    get:
+      summary: Student interview analytics
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/analytics/skill-gaps:
+    get:
+      summary: Skill gap analysis
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/readiness:
+    get:
+      summary: Institution readiness
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/readiness/{studentId}:
+    get:
+      summary: Student readiness
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/readiness/refresh:
+    post:
+      summary: Refresh readiness
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/assignments:
+    post:
+      summary: Create assignment
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                type:
+                  type: string
+                targetType:
+                  type: string
+                targetBatchIds:
+                  type: string
+                targetDepartmentIds:
+                  type: string
+                targetStudentIds:
+                  type: string
+                startDate:
+                  type: string
+                dueDate:
+                  type: string
+                requirements:
+                  type: string
+                sendReminders:
+                  type: string
+                reminderDaysBefore:
+                  type: string
+    get:
+      summary: List assignments
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/assignments/{assignmentId}:
+    get:
+      summary: Get assignment
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Update assignment
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                dueDate:
+                  type: string
+                status:
+                  type: string
+    delete:
+      summary: Delete assignment
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/assignments/{assignmentId}/submissions:
+    get:
+      summary: Assignment submissions
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/assignments/{assignmentId}/stats:
+    get:
+      summary: Assignment stats
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/assignments/{assignmentId}/submissions/{userId}:
+    put:
+      summary: Mark submission reviewed
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tpoNotes:
+                  type: string
+  /api/tpo/students/{studentId}/assignments:
+    get:
+      summary: Student assignments
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/announcements:
+    post:
+      summary: Create announcement
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                type:
+                  type: string
+                targetType:
+                  type: string
+                targetBatchIds:
+                  type: string
+                targetDepartmentIds:
+                  type: string
+                targetStudentIds:
+                  type: string
+                relatedAssignmentId:
+                  type: string
+                expiresAt:
+                  type: string
+                isPinned:
+                  type: string
+                priority:
+                  type: string
+    get:
+      summary: List announcements
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/tpo/announcements/{id}:
+    get:
+      summary: Get announcement
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Update announcement
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                type:
+                  type: string
+                targetType:
+                  type: string
+                targetBatchIds:
+                  type: string
+                targetDepartmentIds:
+                  type: string
+                targetStudentIds:
+                  type: string
+                relatedAssignmentId:
+                  type: string
+                expiresAt:
+                  type: string
+                isPinned:
+                  type: string
+                priority:
+                  type: string
+                status:
+                  type: string
+    delete:
+      summary: Delete announcement
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/announcements/{id}/pin:
+    put:
+      summary: Pin announcement
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/reports/overview:
+    get:
+      summary: Reports overview
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/department-readiness:
+    get:
+      summary: Department readiness report
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/batch-performance:
+    get:
+      summary: Batch performance report
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/skill-gaps:
+    get:
+      summary: Skill gaps report
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/assignment-completion:
+    get:
+      summary: Assignment completion report
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/students/{studentId}:
+    get:
+      summary: Student progress report
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/reports/export/students:
+    get:
+      summary: Export students CSV
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/reports/export/readiness:
+    get:
+      summary: Export readiness CSV
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+  /api/tpo/settings:
+    get:
+      summary: Institution settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+    put:
+      summary: Update institution settings
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                departments:
+                  type: string
+                batches:
+                  type: string
+                name:
+                  type: string
+                settings:
+                  type: string
+  /api/tpo/settings/departments:
+    post:
+      summary: Add department
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                code:
+                  type: string
+                description:
+                  type: string
+                type:
+                  type: string
+  /api/tpo/settings/departments/{deptId}:
+    delete:
+      summary: Remove department
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: deptId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/tpo/settings/batches:
+    post:
+      summary: Add batch
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                startYear:
+                  type: string
+                endYear:
+                  type: string
+                departmentId:
+                  type: string
+  /api/tpo/settings/batches/{batchId}:
+    delete:
+      summary: Remove batch
+      responses:
+        '200':
+          description: OK
+      tags:
+      - TPO
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string

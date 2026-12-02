@@ -146,6 +146,9 @@ const interviewQuestionSchema = new mongoose.Schema({
     },
     depthAndTradeoffs: Number,
     evidenceAndGrounding: Number,
+    // Strict scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
+    scoringMethod: String,
+    scoreCaps: [String],
   },
   cognitiveLevel: {
     type: Number,
@@ -412,6 +415,8 @@ const interviewSessionSchema = new mongoose.Schema(
         screenShareMissing: { type: Number, default: 0 },
         screenSharePartial: { type: Number, default: 0 },
         screenShareStopped: { type: Number, default: 0 },
+        doubleScreenShare: { type: Number, default: 0 },
+        otherAppVisible: { type: Number, default: 0 },
       },
       verdict: {
         type: String,

@@ -38,6 +38,9 @@ export const PROCTORING_EVENTS = {
   // Server-side
   TIMING_ANOMALY: { family: "server", levels: BOTH, severity: "medium", weight: 8, label: "Answer took longer than allowed" },
   PROCTORING_OFFLINE: { family: "server", levels: BOTH, severity: "high", weight: 10, label: "Proctoring offline" },
+  // Found by the vision check on screen frames (screen-analysis.service.js).
+  DOUBLE_SCREEN_SHARE: { family: "server", levels: PROCTORED, severity: "high", weight: 15, label: "Screen also shared to a meeting" },
+  OTHER_APP_VISIBLE: { family: "server", levels: PROCTORED, severity: "medium", weight: 6, label: "Meeting, chat or AI app on screen" },
 };
 
 export const PROCTORING_EVENT_TYPES = Object.keys(PROCTORING_EVENTS);
@@ -48,7 +51,8 @@ export const PROCTORING_EVENT_TYPES = Object.keys(PROCTORING_EVENTS);
 // declined: picker cancelled · off: not requested (practice) or never started.
 export const SCREEN_SHARE_STATUSES = ["monitor", "window", "browser", "unknown", "unavailable", "declined", "off"];
 export const SCREEN_SHARE_OK = new Set(["monitor", "unknown"]);
-export const SCREEN_FRAME_REASONS = ["periodic", "tab_hidden", "window_blur", "share_resumed"];
+// initial: first frame of the interview · recheck: candidate says they closed the flagged apps.
+export const SCREEN_FRAME_REASONS = ["periodic", "tab_hidden", "window_blur", "share_resumed", "initial", "recheck"];
 export const MAX_SCREEN_FRAMES = 400;
 export const MAX_SCREEN_FRAME_BYTES = 250 * 1024;
 export const SCREEN_FRAME_MIN_INTERVAL_MS = 4000;

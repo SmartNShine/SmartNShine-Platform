@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import jwt from "jsonwebtoken";
@@ -6,7 +7,96 @@ import nodemailer from "nodemailer";
 import Razorpay from "razorpay";
 import OpenAI from "openai";
 import axios from "axios";
-import Settings from "../models/Settings.model.js";
+import {getSuperAdminJwtSecret} from "../utils/requiredSecrets.js";
+
+// ==========================================
+// Secret masking: secret values never leave the server.
+// The panel gets "••••••<last 4>"; when a masked value comes back on save / test,
+// the server keeps the real value it already has.
+// ==========================================
+/** Constant-time string comparison (no timing leak on password checks). */
+const safeEqual = (a, b) => {
+  const bufA = Buffer.from(String(a ?? ""));
+  const bufB = Buffer.from(String(b ?? ""));
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+};
+
+const MASK_PREFIX = "••••••";
+const SENSITIVE_KEY_RE = /SECRET|KEY|PASSWORD|TOKEN|AUTH|MONGODB_URI|DATABASE_URL|CREDENTIAL/i;
+
+const isSensitiveKey = (key) =>
+  Boolean(VARIABLE_METADATA[key]?.isSensitive) || SENSITIVE_KEY_RE.test(key);
+
+export const maskSecret = (value) => {
+  if (!value) return "";
+  const str = String(value);
+  return str.length <= 8 ? MASK_PREFIX : `${MASK_PREFIX}${str.slice(-4)}`;
+};
+
+export const isMaskedValue = (value) => typeof value === "string" && value.startsWith(MASK_PREFIX);
+
+/** A masked value sent back by the client means "unchanged": drop it. */
+const unmaskInput = (value) => (isMaskedValue(value) ? undefined : value);
+
+/** Parse a .env text into {key: value}. */
+const parseEnvContent = (content) => {
+  const map = {};
+  for (const line of content.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const equalIdx = trimmed.indexOf("=");
+    if (equalIdx <= 0) continue;
+    const key = trimmed.slice(0, equalIdx).trim();
+    let value = trimmed.slice(equalIdx + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    } else {
+      const commentIdx = value.indexOf(" #");
+      if (commentIdx >= 0) value = value.slice(0, commentIdx).trim();
+    }
+    map[key] = value;
+  }
+  return map;
+};
+
+/** Replace sensitive values in raw .env text with their masked form. */
+const maskRawEnv = (content) =>
+  content
+    .split("\n")
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return line;
+      const equalIdx = line.indexOf("=");
+      if (equalIdx <= 0) return line;
+      const key = line.slice(0, equalIdx).trim();
+      if (!isSensitiveKey(key)) return line;
+      const value = parseEnvContent(line)[key];
+      return value ? `${line.slice(0, equalIdx)}=${maskSecret(value)}` : line;
+    })
+    .join("\n");
+
+/** Put the real values back wherever the raw text still holds a masked one. */
+const unmaskRawEnv = (content, existing) =>
+  content
+    .split("\n")
+    .map((line) => {
+      const equalIdx = line.indexOf("=");
+      if (equalIdx <= 0 || line.trim().startsWith("#")) return line;
+      const key = line.slice(0, equalIdx).trim();
+      const value = line.slice(equalIdx + 1).trim().replace(/^["']|["']$/g, "");
+      if (!isMaskedValue(value)) return line;
+      const real = existing[key] ?? process.env[key];
+      if (!real) return null; // masked placeholder with nothing behind it: drop the line
+      const formatted = real.includes(" ") || real.includes("#") ? `"${real}"` : real;
+      return `${line.slice(0, equalIdx)}=${formatted}`;
+    })
+    .filter((line) => line !== null)
+    .join("\n");
+
+const readEnvFile = () => {
+  const envPath = getEnvPath();
+  return fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf-8") : "";
+};
 
 // Helper: Determine .env file location
 export const getEnvPath = () => {
@@ -327,18 +417,24 @@ export const superAdminLogin = async (req, res) => {
       });
     }
 
-    const currentSuperPassword =
-      process.env.SUPER_ADMIN_PASSWORD || "SmartNShine@SuperAdmin2026!";
-    const isDefault = !process.env.SUPER_ADMIN_PASSWORD;
+    // No built-in default password: the panel stays locked until SUPER_ADMIN_PASSWORD is set.
+    const currentSuperPassword = process.env.SUPER_ADMIN_PASSWORD;
+    if (!currentSuperPassword || currentSuperPassword.length < 12) {
+      return res.status(503).json({
+        success: false,
+        error: "Super Admin panel is disabled. Set SUPER_ADMIN_PASSWORD (12+ characters) in the server environment.",
+      });
+    }
+    const isDefault = false;
 
-    if (password !== currentSuperPassword) {
+    if (!safeEqual(password, currentSuperPassword)) {
       return res.status(401).json({
         success: false,
         error: "Incorrect Super Admin password. Please check and try again.",
       });
     }
 
-    const secret = process.env.JWT_SECRET || "smartnshine-super-admin-secret-2026";
+    const secret = getSuperAdminJwtSecret();
     const token = jwt.sign(
       {
         role: "super-admin",
@@ -375,7 +471,7 @@ export const verifySuperAdminSession = async (req, res) => {
       role: "super-admin",
       authenticatedAt: req.superAdmin?.authenticatedAt,
     },
-    isDefaultPassword: !process.env.SUPER_ADMIN_PASSWORD,
+    isDefaultPassword: false,
   });
 };
 
@@ -386,17 +482,17 @@ export const changeSuperAdminPassword = async (req, res) => {
   try {
     const {newPassword, currentPassword} = req.body;
 
-    if (!newPassword || newPassword.length < 8) {
+    if (!newPassword || newPassword.length < 12) {
       return res.status(400).json({
         success: false,
-        error: "New password must be at least 8 characters long",
+        error: "New password must be at least 12 characters long",
       });
     }
 
-    const activePassword =
-      process.env.SUPER_ADMIN_PASSWORD || "SmartNShine@SuperAdmin2026!";
+    const activePassword = process.env.SUPER_ADMIN_PASSWORD;
 
-    if (currentPassword && currentPassword !== activePassword) {
+    // The current password is always required (a stolen session token alone cannot change it).
+    if (!activePassword || !safeEqual(currentPassword, activePassword)) {
       return res.status(401).json({
         success: false,
         error: "Current password is incorrect",
@@ -498,7 +594,7 @@ export const getEnvVariables = async (req, res) => {
       }
     });
 
-    // Also include any process.env keys present in VARIABLE_METADATA if not in .env
+    // Also include any process.env keys present in VARIABLE_METADATA if not in .env (masked below)
     Object.keys(VARIABLE_METADATA).forEach((key) => {
       if (!(key in parsedMap) && process.env[key]) {
         parsedMap[key] = process.env[key];
@@ -515,13 +611,15 @@ export const getEnvVariables = async (req, res) => {
         icon: "sliders",
       };
 
+      const sensitive = isSensitiveKey(key);
       const item = {
         key,
-        value: parsedMap[key] || "",
+        // Secrets are never sent to the browser, only "••••••<last 4>".
+        value: sensitive ? maskSecret(parsedMap[key]) : parsedMap[key] || "",
         category: meta.category,
         label: meta.label,
         description: meta.description,
-        isSensitive: meta.isSensitive,
+        isSensitive: sensitive,
         testable: meta.testable || null,
         icon: meta.icon || "sliders",
         isSet: Boolean(parsedMap[key]),
@@ -544,7 +642,7 @@ export const getEnvVariables = async (req, res) => {
       totalVariables: allVariables.length,
       categories: categoriesMap,
       variables: allVariables,
-      rawContent,
+      rawContent: maskRawEnv(rawContent),
     });
   } catch (error) {
     console.error("Get env variables error:", error);
@@ -560,14 +658,19 @@ export const getEnvVariables = async (req, res) => {
  */
 export const updateEnvVariables = async (req, res) => {
   try {
-    const {variables} = req.body;
+    const {variables: rawVariables} = req.body;
 
-    if (!variables || typeof variables !== "object") {
+    if (!rawVariables || typeof rawVariables !== "object") {
       return res.status(400).json({
         success: false,
         error: "Invalid request payload. Expected 'variables' object.",
       });
     }
+
+    // Masked values coming back from the panel mean "unchanged": keep the real value.
+    const variables = Object.fromEntries(
+      Object.entries(rawVariables).filter(([, value]) => !isMaskedValue(value))
+    );
 
     // Safety checks: do not allow clearing critical variables
     const criticalKeys = ["MONGODB_URI", "JWT_SECRET"];
@@ -644,27 +747,7 @@ export const updateEnvVariables = async (req, res) => {
       process.env[key] = variables[key];
     });
 
-    // 4. Synchronize critical AI API keys into shared MongoDB Settings so all dev/prod environments share them
-    try {
-      const settings = await Settings.getSettings();
-      let changed = false;
-      if (variables.OPENAI_API_KEY && variables.OPENAI_API_KEY.trim().startsWith("sk-")) {
-        if (!settings.aiApiKeys) settings.aiApiKeys = {};
-        settings.aiApiKeys.openaiApiKey = variables.OPENAI_API_KEY.trim();
-        changed = true;
-      }
-      if (variables.OPENAI_ADMIN_KEY && variables.OPENAI_ADMIN_KEY.trim().startsWith("sk-")) {
-        if (!settings.aiApiKeys) settings.aiApiKeys = {};
-        settings.aiApiKeys.openaiAdminKey = variables.OPENAI_ADMIN_KEY.trim();
-        changed = true;
-      }
-      if (changed) {
-        await settings.save();
-        console.log("✅ [SUPER ADMIN] Synchronized AI API Keys to shared MongoDB Settings");
-      }
-    } catch (dbErr) {
-      console.warn("⚠️ [SUPER ADMIN] Could not sync keys to MongoDB Settings:", dbErr.message);
-    }
+    // API keys stay in this server's environment only; they are never copied into the database.
 
     console.log(
       `✅ [SUPER ADMIN] Successfully updated ${
@@ -692,13 +775,23 @@ export const updateEnvVariables = async (req, res) => {
  */
 export const updateRawEnv = async (req, res) => {
   try {
-    const {rawContent} = req.body;
-
-    if (typeof rawContent !== "string") {
+    if (typeof req.body.rawContent !== "string") {
       return res.status(400).json({
         success: false,
         error: "rawContent must be a string",
       });
+    }
+
+    // The panel only ever sees masked secrets; restore the real values before writing.
+    const rawContent = unmaskRawEnv(req.body.rawContent, parseEnvContent(readEnvFile()));
+    const parsedNew = parseEnvContent(rawContent);
+    for (const key of ["MONGODB_URI", "JWT_SECRET"]) {
+      if (!parsedNew[key]?.trim()) {
+        return res.status(400).json({
+          success: false,
+          error: `Critical variable '${key}' cannot be empty as it would crash the server.`,
+        });
+      }
     }
 
     // 1. Create backup
@@ -747,7 +840,11 @@ export const updateRawEnv = async (req, res) => {
  * Test specific API key / service
  */
 export const testApiKey = async (req, res) => {
-  const {service, apiKey, secondaryKey} = req.body;
+  const {service} = req.body;
+  // Masked values mean "test the key the server already has".
+  const apiKey = unmaskInput(req.body.apiKey);
+  const secondaryKey = unmaskInput(req.body.secondaryKey);
+  const extraKey = unmaskInput(req.body.extraKey);
   const startTime = Date.now();
 
   try {
@@ -945,7 +1042,7 @@ export const testApiKey = async (req, res) => {
       case "cloudinary": {
         const cloudName = (apiKey || process.env.CLOUDINARY_CLOUD_NAME || "").trim();
         const apiSecret = (secondaryKey || process.env.CLOUDINARY_API_SECRET || "").trim();
-        const keyId = (req.body.extraKey || process.env.CLOUDINARY_API_KEY || "").trim();
+        const keyId = (extraKey || process.env.CLOUDINARY_API_KEY || "").trim();
 
         if (!cloudName) {
           return res.status(400).json({

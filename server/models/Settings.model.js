@@ -196,17 +196,7 @@ const settingsSchema = new mongoose.Schema(
       },
     },
 
-    // AI API Keys stored in MongoDB for seamless synchronization across all environments
-    aiApiKeys: {
-      openaiApiKey: {
-        type: String,
-        default: "",
-      },
-      openaiAdminKey: {
-        type: String,
-        default: "",
-      },
-    },
+    // NOTE: API keys must never be stored here. They live only in each server's environment.
 
     // OpenAI Credit & Account Balance Tracking Settings
     openaiCredits: {

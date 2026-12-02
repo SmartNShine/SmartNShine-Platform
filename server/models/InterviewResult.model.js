@@ -179,6 +179,8 @@ const interviewResultSchema = new mongoose.Schema(
         screenShareMissing: { type: Number, default: 0 },
         screenSharePartial: { type: Number, default: 0 },
         screenShareStopped: { type: Number, default: 0 },
+        doubleScreenShare: { type: Number, default: 0 },
+        otherAppVisible: { type: Number, default: 0 },
       },
       verdict: {
         type: String,
@@ -249,6 +251,13 @@ const interviewResultSchema = new mongoose.Schema(
         max: 100,
       },
       reasoning: String,
+    },
+    // How the score was decided (interview-scoring.service.js); absent on older results.
+    scoring: {
+      version: String,
+      answeredCount: Number,
+      skippedCount: Number,
+      notes: [String],
     },
     // Flag for premium features
     isPremiumAnalysis: {

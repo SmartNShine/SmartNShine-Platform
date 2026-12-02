@@ -11,9 +11,11 @@ import {
   useScreenShare,
   requestScreenShare,
   stopScreenShare,
+  grabFrame,
   isFullScreenShare,
-  isPartialScreenShare,
+  isScreenShareSupported,
 } from "@/components/interview/hooks/useScreenShare";
+import { precheckScreen } from "@/api/interview.api";
 import {
   INTERVIEWER_VOICES,
   SetupStep,
@@ -30,6 +32,8 @@ import {
   useEnvironmentGuard,
   requestInterviewFullscreen,
   exitInterviewFullscreen,
+  isFullscreen,
+  hasUserActivation,
   getAnswerTimeLimitSec,
   CONVERSATION_PHASES,
   INTRO_ANSWER_TIME_SEC,
@@ -121,6 +125,9 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   );
 }
 
+// Pre-start screen check. state: idle | checking | ok | issues | unavailable (check couldn't run; not blocking)
+const IDLE_SCREEN_CHECK = { state: "idle", issues: [] };
+
 const AIInterview = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -131,8 +138,13 @@ const AIInterview = () => {
   const isExitModalOpen = Boolean(exitSessionId);
   const [isSkipDialogOpen, setIsSkipDialogOpen] = useState(false);
   const [isAbandoning, setIsAbandoning] = useState(false);
-  // { previous, resolve } while asking to share the entire screen instead of a window/tab.
-  const [partialShare, setPartialShare] = useState(null);
+  // Monitoring screen (proctored): the share made before Start, and its screen check.
+  const [pendingShare, setPendingShare] = useState(null); // { stream, status } | null
+  const pendingShareRef = useRef(null);
+  const [screenCheck, setScreenCheck] = useState(IDLE_SCREEN_CHECK);
+  const [acceptScreenIssues, setAcceptScreenIssues] = useState(false);
+  // { resolve } while asking for one click to enter fullscreen (the share picker used up the first one).
+  const [fullscreenGate, setFullscreenGate] = useState(null);
   // Setup → monitoring check (camera, system check, consent, screen share) → interview.
   const [isMonitoringCheckOpen, setIsMonitoringCheckOpen] = useState(false);
 
@@ -287,7 +299,8 @@ const AIInterview = () => {
   });
 
   // Freeze the turn countdown while a dialog is open, fullscreen was left or the share stopped.
-  const isTimerFrozen = isExitModalOpen || isSkipDialogOpen || environment.fullscreenLost || screenShare.shareLost;
+  const isTimerFrozen = isExitModalOpen || isSkipDialogOpen || environment.fullscreenLost || screenShare.shareLost ||
+    Boolean(screenShare.screenIssues);
   // 9. Automatic spoken turn: think time → auto-record → timed answer → auto-submit
   const isWarmUpTurn = session.conversationPhase === CONVERSATION_PHASES.WARM_UP;
   const turnFlow = useInterviewTurnFlow({
@@ -322,28 +335,99 @@ const AIInterview = () => {
     screenShare.stop();
   }, [session.step]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A window or tab was shared: ask once more for the entire screen (a new click).
-  const askForEntireScreen = (previous) => new Promise((resolve) => setPartialShare({ previous, resolve }));
-  const handleShareEntireScreen = () => {
-    const pending = partialShare;
-    if (!pending) return;
-    requestScreenShare().then((result) => {
-      setPartialShare(null);
-      if (!result.stream) return pending.resolve(pending.previous); // picker cancelled: keep the first share
-      stopScreenShare(pending.previous.stream);
-      pending.resolve(result);
+  // Monitoring screen (proctored): the screen is shared and checked there, before Start.
+  const clearPendingShare = () => {
+    stopScreenShare(pendingShareRef.current?.stream);
+    pendingShareRef.current = null;
+    setPendingShare(null);
+    setScreenCheck(IDLE_SCREEN_CHECK);
+    setAcceptScreenIssues(false);
+  };
+
+  // Vision check of the shared screen: another meeting presenting it, or meeting/chat/AI apps open.
+  const runScreenPrecheck = async (stream) => {
+    if (!stream) return;
+    setScreenCheck({ state: "checking", issues: [] });
+    await new Promise((resolve) => setTimeout(resolve, 800)); // let the share picker close first
+    const imageData = await grabFrame(stream);
+    if (pendingShareRef.current?.stream !== stream) return;
+    if (!imageData) {
+      setScreenCheck({ state: "unavailable", issues: [] });
+      return;
+    }
+    try {
+      const response = await precheckScreen(imageData);
+      if (pendingShareRef.current?.stream !== stream) return;
+      const { checked, issues = [] } = response?.data || {};
+      setScreenCheck(!checked ? { state: "unavailable", issues: [] } : issues.length ? { state: "issues", issues } : { state: "ok", issues: [] });
+    } catch (error) {
+      if (pendingShareRef.current?.stream !== stream) return;
+      if (error?.response?.status === 429) toast.error(error.response.data?.error || "Too many screen checks. Try again shortly.");
+      setScreenCheck({ state: "unavailable", issues: [] });
+    }
+  };
+
+  // "Share your screen" button: the picker must open inside this click.
+  const handleShareScreen = async () => {
+    const result = await requestScreenShare();
+    if (!result.stream) {
+      if (result.status === "declined") toast.error("Screen sharing was cancelled. Choose \"Entire screen\" to continue.");
+      else toast.error("Screen sharing isn't available here. Use Chrome or Edge on a computer.");
+      return;
+    }
+    stopScreenShare(pendingShareRef.current?.stream);
+    result.stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      if (pendingShareRef.current?.stream !== result.stream) return; // already handed to the interview
+      pendingShareRef.current = null;
+      setPendingShare(null);
+      setScreenCheck(IDLE_SCREEN_CHECK);
+    }, { once: true });
+    pendingShareRef.current = result;
+    setPendingShare(result);
+    setAcceptScreenIssues(false);
+    void runScreenPrecheck(result.stream);
+  };
+
+  // Leaving the monitoring screen (back, or the page closes) ends a share that never started.
+  useEffect(() => {
+    if (session.step === "setup" && isMonitoringCheckOpen) return;
+    if (pendingShareRef.current) clearPendingShare();
+  }, [session.step, isMonitoringCheckOpen]);
+  useEffect(() => () => stopScreenShare(pendingShareRef.current?.stream), []);
+
+  // Fullscreen needs a recent click. Try straight away; if the click has expired, ask for one more.
+  const ensureFullscreen = async () => {
+    if (isFullscreen()) return true;
+    if (hasUserActivation() !== false && (await requestInterviewFullscreen())) return true;
+    return new Promise((resolve) => setFullscreenGate({ resolve }));
+  };
+  const handleEnterFullscreen = () => {
+    const gate = fullscreenGate;
+    if (!gate) return;
+    requestInterviewFullscreen().then((entered) => {
+      if (!entered) {
+        toast.error("Your browser blocked fullscreen. Allow it for this site, then try again.");
+        return;
+      }
+      setFullscreenGate(null);
+      gate.resolve(true);
     });
   };
-  const handleKeepPartialShare = () => {
-    const pending = partialShare;
-    if (!pending) return;
-    setPartialShare(null);
-    if (SCREEN_SHARE_REQUIRED) {
-      stopScreenShare(pending.previous.stream);
-      pending.resolve({ stream: null, status: "declined", reason: "cancelled" });
-    } else {
-      pending.resolve(pending.previous);
-    }
+  const handleCancelFullscreen = () => {
+    const gate = fullscreenGate;
+    if (!gate) return;
+    setFullscreenGate(null);
+    gate.resolve(false);
+  };
+  const handleRecheckScreen = async () => {
+    const clear = await screenShare.recheckScreen();
+    if (clear) toast.success("Screen check passed. Back to your interview.");
+    else toast.error("Still detected. Close it, stop any other screen share, then check again.");
+  };
+  const handleReturnToFullscreen = () => {
+    environment.returnToFullscreen().then((entered) => {
+      if (!entered) toast.error("Your browser blocked fullscreen. Allow it for this site, then try again.");
+    });
   };
 
   // Setup "Launch": validate the configuration, then open the monitoring check.
@@ -358,7 +442,8 @@ const AIInterview = () => {
     window.scrollTo({ top: 0 });
   };
 
-  // Fullscreen and the screen-share picker must be requested inside the click itself (browser rule).
+  // Start (proctored): the screen is already shared and checked on the monitoring screen,
+  // so this click is free for fullscreen, which then opens immediately.
   const handleStart = async () => {
     if (session.access?.canStart === false) {
       closeMonitoringCheck();
@@ -374,17 +459,30 @@ const AIInterview = () => {
       if (await session.handleStartInterview() !== true) closeMonitoringCheck();
       return;
     }
-    void requestInterviewFullscreen();
-    let share = await requestScreenShare();
-    if (isPartialScreenShare(share.status)) share = await askForEntireScreen(share);
-    if (SCREEN_SHARE_REQUIRED && !isFullScreenShare(share.status)) {
-      stopScreenShare(share.stream);
-      exitInterviewFullscreen();
+    const share = pendingShareRef.current;
+    if (isScreenShareSupported() && !share) {
+      toast.error("Share your entire screen first.");
+      return;
+    }
+    if (SCREEN_SHARE_REQUIRED && !isFullScreenShare(share?.status)) {
       toast.error("This assessment needs your entire screen shared. Use Chrome or Edge on a computer and choose \"Entire screen\".");
       return;
     }
-    screenShare.adopt(share);
-    const started = await session.handleStartInterview({ screenShare: { status: share.status } });
+    if (screenCheck.state === "checking" || (screenCheck.state === "issues" && !acceptScreenIssues)) return;
+    if (!(await ensureFullscreen())) {
+      toast.error("Proctored interviews run in fullscreen. Press Start again when you're ready.");
+      return;
+    }
+    const handover = share || { stream: null, status: "unavailable", reason: "unsupported" };
+    pendingShareRef.current = null; // the interview owns the stream now
+    setPendingShare(null);
+    screenShare.adopt(handover, {
+      checked: screenCheck.state === "ok" || screenCheck.state === "issues",
+      acknowledgedIssues: screenCheck.state === "issues" ? screenCheck.issues : null,
+    });
+    setScreenCheck(IDLE_SCREEN_CHECK);
+    setAcceptScreenIssues(false);
+    const started = await session.handleStartInterview({ screenShare: { status: handover.status } });
     if (started !== true) {
       closeMonitoringCheck();
     }
@@ -586,6 +684,14 @@ const AIInterview = () => {
           isSubmitting={session.isSubmitting}
           onBack={closeMonitoringCheck}
           onBegin={handleStart}
+          screenShare={{
+            status: pendingShare?.status || null,
+            check: screenCheck,
+            acceptIssues: acceptScreenIssues,
+          }}
+          onShareScreen={handleShareScreen}
+          onRecheckScreen={() => void runScreenPrecheck(pendingShareRef.current?.stream)}
+          onAcceptScreenIssues={setAcceptScreenIssues}
           cameraStream={camera.stream}
           getMicStream={recording.getMicStream}
           cameraVideoRef={camera.attachVideoRef}
@@ -730,8 +836,36 @@ const AIInterview = () => {
         description="This is a proctored interview, so it runs in fullscreen. Your timer is paused, and the time spent outside fullscreen is recorded for review."
         cancelLabel="Return to fullscreen"
         confirmLabel="End interview"
-        onCancel={() => void environment.returnToFullscreen()}
+        onCancel={handleReturnToFullscreen}
         onConfirm={handleRequestExit}
+        escapeCancels={false}
+      />
+
+      <StudioDialog
+        open={Boolean(screenShare.screenIssues) && !environment.fullscreenLost && !screenShare.shareLost && !isExitModalOpen && session.step === "interview"}
+        tone="caution"
+        icon={<ShieldIcon className="h-5 w-5" />}
+        title="Close other apps to continue"
+        description={`${(screenShare.screenIssues || []).join(" ")} Your timer is paused.${SCREEN_SHARE_REQUIRED ? "" : " If you continue anyway, the review will note it."}`}
+        cancelLabel={screenShare.isCheckingScreen ? "Checking…" : "I've closed them, check again"}
+        confirmLabel={SCREEN_SHARE_REQUIRED ? "End interview" : "Continue anyway"}
+        onCancel={() => { if (!screenShare.isCheckingScreen) void handleRecheckScreen(); }}
+        onConfirm={() => (SCREEN_SHARE_REQUIRED ? handleRequestExit() : screenShare.continueWithScreenIssues())}
+        loading={screenShare.isCheckingScreen}
+        escapeCancels={false}
+      />
+
+      <StudioDialog
+        open={Boolean(fullscreenGate)}
+        tone="caution"
+        icon={<ShieldIcon className="h-5 w-5" />}
+        title="Enter fullscreen to begin"
+        description="Proctored interviews run in fullscreen. Your screen share is ready; one more click starts fullscreen and the interview."
+        cancelLabel="Enter fullscreen"
+        confirmLabel="Cancel"
+        onCancel={handleEnterFullscreen}
+        onConfirm={handleCancelFullscreen}
+        escapeCancels={false}
       />
 
       <StudioDialog
@@ -746,20 +880,7 @@ const AIInterview = () => {
         confirmLabel={SCREEN_SHARE_REQUIRED ? "End interview" : "Continue without sharing"}
         onCancel={() => void screenShare.reshare()}
         onConfirm={SCREEN_SHARE_REQUIRED ? handleRequestExit : screenShare.continueWithoutShare}
-      />
-
-      <StudioDialog
-        open={Boolean(partialShare)}
-        tone="caution"
-        icon={<ShieldIcon className="h-5 w-5" />}
-        title="Share your entire screen"
-        description={SCREEN_SHARE_REQUIRED
-          ? "You shared a single window or tab. This assessment needs the entire screen: choose \"Entire screen\" in the next prompt."
-          : "You shared a single window or tab. Proctored interviews need the entire screen: choose \"Entire screen\" in the next prompt. If you continue with this window, the review will note it."}
-        cancelLabel="Share entire screen"
-        confirmLabel={SCREEN_SHARE_REQUIRED ? "Cancel" : "Continue with this window"}
-        onCancel={handleShareEntireScreen}
-        onConfirm={handleKeepPartialShare}
+        escapeCancels={false}
       />
 
       <StudioDialog

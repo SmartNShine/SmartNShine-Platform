@@ -982,6 +982,36 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
 }
 
 /**
+ * Ask GPT-4o about one image. `detail: "low"` keeps each call to a fixed, small token cost.
+ * @param {string} systemPrompt
+ * @param {string} userPrompt
+ * @param {string} imageDataUrl  data:image/...;base64,...
+ * @returns {Promise<{ text: string, tokenUsage: object }>}
+ */
+export async function analyzeImageWithAI(systemPrompt, userPrompt, imageDataUrl, options = {}) {
+  const client = getOpenAIClient();
+  if (!client) throw new Error("OpenAI API key not configured");
+  const { maxTokens = 300, detail = "low", timeoutMs = 8000 } = options;
+  const completion = await client.chat.completions.create({
+    model: MODEL,
+    temperature: 0,
+    max_tokens: maxTokens,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: userPrompt },
+          { type: "image_url", image_url: { url: imageDataUrl, detail } },
+        ],
+      },
+    ],
+  }, { timeout: timeoutMs, maxRetries: 0 });
+  return { text: completion.choices[0]?.message?.content || "", tokenUsage: extractTokenUsage(completion) };
+}
+
+/**
  * Tailor full resume content to match a specific job description using GPT-4o
  * @param {Object} resumeData - Original resume data
  * @param {string} jobDescription - Target job description

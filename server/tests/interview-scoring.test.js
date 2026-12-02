@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeAnswerSignals } from "../services/interview-evaluator.service.js";
+import {
+  applyStrictReportScoring, computeOverallScore, estimateAnswerScore, finalizeAnswerEvaluation, recommendationFor,
+} from "../services/interview-scoring.service.js";
+
+const words = (n, extra = "") => `${Array.from({ length: n }, (_, i) => `word${i}`).join(" ")} ${extra}`.trim();
+const strongRaw = {
+  score: 92, technicalAccuracy: 92, depthAndTradeoffs: 90, evidenceAndGrounding: 88, communicationSignal: 90,
+  strengths: ["Named the index type and why"], weaknesses: [],
+};
+
+test("a score of 0 stays 0 (no || fallback inflation)", () => {
+  const evaluation = finalizeAnswerEvaluation(
+    { score: 0, technicalAccuracy: 0, depthAndTradeoffs: 0, evidenceAndGrounding: 0, communicationSignal: 0 },
+    { signals: analyzeAnswerSignals(words(80)) },
+  );
+  assert.equal(evaluation.score, 0);
+  assert.equal(evaluation.scoringMethod, "ai");
+});
+
+test("headline can't exceed the weighted dimensions", () => {
+  const evaluation = finalizeAnswerEvaluation(
+    { score: 85, technicalAccuracy: 60, depthAndTradeoffs: 55, evidenceAndGrounding: 50, communicationSignal: 70 },
+    { signals: analyzeAnswerSignals(words(120)) },
+  );
+  assert.ok(evaluation.score <= 59, `got ${evaluation.score}`);
+});
+
+test("short answers are capped however the model scored them", () => {
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals("I don't know") }).score, 10);
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(20)) }).score, 35);
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(40)) }).score, 60);
+  const capped = finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(20)) });
+  assert.ok(capped.weaknesses.some((w) => /too short/i.test(w)));
+  assert.ok(capped.technicalAccuracy <= capped.score + 15, "dimensions follow the cap");
+});
+
+test("non-English and buzzword answers are capped", () => {
+  const hinglish = analyzeAnswerSignals(`${words(80)} maine kuch nahi kiya lekin accha tha`);
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: hinglish }).score, 40);
+  const vague = { ...analyzeAnswerSignals(words(60)), isVagueOrFluffy: true };
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: vague }).score, 50);
+});
+
+test("81+ requires evidence and depth", () => {
+  const raw = { ...strongRaw, evidenceAndGrounding: 60 };
+  assert.equal(finalizeAnswerEvaluation(raw, { signals: analyzeAnswerSignals(words(150)) }).score, 80);
+  assert.ok(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(150)) }).score > 85);
+});
+
+test("behavioral answers without action or result are capped", () => {
+  const signals = analyzeAnswerSignals(words(150));
+  const noResult = { ...strongRaw, starBreakdown: { situation: "x", task: "y", action: "I led it", result: "(Missing)" } };
+  assert.equal(finalizeAnswerEvaluation(noResult, { signals, questionType: "behavioral" }).score, 65);
+  const noAction = { ...strongRaw, starBreakdown: { situation: "x", task: "y", action: "(Missing)", result: "z" } };
+  assert.equal(finalizeAnswerEvaluation(noAction, { signals, questionType: "behavioral" }).score, 50);
+  // Technical questions ignore STAR.
+  assert.ok(finalizeAnswerEvaluation(noAction, { signals, questionType: "technical" }).score > 85);
+});
+
+test("a failed AI call gives a low estimate, never a passing score", () => {
+  const evaluation = finalizeAnswerEvaluation(null, { signals: analyzeAnswerSignals(words(300, "40% 200ms")) });
+  assert.equal(evaluation.scoringMethod, "estimate");
+  assert.ok(evaluation.score <= 45);
+  assert.equal(estimateAnswerScore(analyzeAnswerSignals("")), 0);
+});
+
+const q = (score, extra = {}) => ({ userAnswer: "answer", evaluation: { score }, cognitiveLevel: 2, ...extra });
+
+test("overall: skipped questions count as 0, unreached ones are left out", () => {
+  const totals = computeOverallScore([q(80), q(80), { skipped: true, evaluation: { score: 0 } }, { questionText: "never reached" }]);
+  assert.equal(totals.overallScore, 53);
+  assert.equal(totals.counted, 3);
+  assert.equal(computeOverallScore([]).overallScore, 0);
+});
+
+test("overall ignores the model's own number", () => {
+  const report = applyStrictReportScoring({ overallScore: 95, hiringRecommendation: { recommendation: "strong-hire" } }, {
+    questions: [q(62), q(58), q(65)],
+  });
+  assert.equal(report.overallScore, 62);
+  assert.equal(report.hiringRecommendation.recommendation, "maybe");
+  assert.equal(report.grade, "C");
+});
+
+test("recommendation thresholds, and the model can only make it stricter", () => {
+  assert.equal(recommendationFor(30, { counted: 5 }), "strong-no-hire");
+  assert.equal(recommendationFor(55, { counted: 5 }), "no-hire");
+  assert.equal(recommendationFor(70, { counted: 5 }), "maybe");
+  assert.equal(recommendationFor(80, { counted: 5, lowest: 60 }), "hire");
+  assert.equal(recommendationFor(90, { counted: 5, lowest: 60 }), "hire", "one weak answer blocks strong-hire");
+  assert.equal(recommendationFor(90, { counted: 5, lowest: 75 }), "strong-hire");
+  const report = applyStrictReportScoring({ hiringRecommendation: { recommendation: "no-hire" } }, { questions: [q(80), q(82), q(84)] });
+  assert.equal(report.hiringRecommendation.recommendation, "no-hire");
+});
+
+test("integrity verdict caps score and recommendation", () => {
+  const questions = [q(90), q(88), q(92)];
+  const flagged = applyStrictReportScoring({}, { questions, proctoringSummary: { verdict: "FLAGGED_SUSPICIOUS" } });
+  assert.equal(flagged.overallScore, 40);
+  assert.equal(flagged.hiringRecommendation.recommendation, "no-hire");
+  const review = applyStrictReportScoring({}, { questions, proctoringSummary: { verdict: "REVIEW_RECOMMENDED" } });
+  assert.equal(review.overallScore, 90);
+  assert.equal(review.hiringRecommendation.recommendation, "maybe");
+});
+
+test("competency scores stay within 15 of the overall score", () => {
+  const report = applyStrictReportScoring({
+    radarCompetencies: { technicalDepth: { score: 95, summary: "x" } },
+    skillBreakdown: { communication: { score: 99, feedback: "x" } },
+    topicBreakdown: [{ skillName: "SQL", score: 100 }],
+  }, { questions: [q(50), q(50)] });
+  assert.equal(report.radarCompetencies.technicalDepth.score, 65);
+  assert.equal(report.skillBreakdown.communication.score, 65);
+  assert.equal(report.topicBreakdown[0].score, 65);
+  assert.equal(report.radarCompetencies.technicalDepth.summary, "x");
+});
+
+test("legacy string recommendations are normalised to the schema object", () => {
+  const report = applyStrictReportScoring({ hiringRecommendation: "Hire" }, { questions: [q(50)] });
+  assert.deepEqual(Object.keys(report.hiringRecommendation).sort(), ["confidence", "reasoning", "recommendation"]);
+  assert.equal(report.hiringRecommendation.recommendation, "no-hire");
+});

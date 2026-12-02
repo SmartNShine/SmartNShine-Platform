@@ -7,10 +7,11 @@
  */
 
 import crypto from "crypto";
+import { getJwtSecret } from "../utils/requiredSecrets.js";
 import { normalizeProctoringEvent } from "./proctoring-scoring.js";
 import { INTRO_ANSWER_TIME_SEC, THINK_TIME_SEC, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
 
-const tokenSecret = () => `${process.env.JWT_SECRET || "smartnshine-dev-secret"}:interview-turn`;
+const tokenSecret = () => `${getJwtSecret()}:interview-turn`;
 
 export function createTurnToken(sessionId, questionNumber) {
   return crypto

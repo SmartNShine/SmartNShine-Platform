@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import {getSuperAdminJwtSecret} from "../utils/requiredSecrets.js";
 
 /**
  * Middleware to verify dedicated Super Admin JWT token
@@ -16,7 +17,7 @@ export const authenticateSuperAdmin = (req, res, next) => {
       });
     }
 
-    const secret = process.env.JWT_SECRET || "smartnshine-super-admin-secret-2026";
+    const secret = getSuperAdminJwtSecret();
 
     jwt.verify(token, secret, (err, decoded) => {
       if (err) {
