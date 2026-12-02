@@ -74,6 +74,8 @@ export const CONVERSATION_PHASES = {
 export const THINK_TIME_SEC = 10;
 export const INTRO_ANSWER_TIME_SEC = 90;
 export const ANSWER_WARNING_SEC = 30;
+/** Show "we can't hear you" if no speech energy in the first N seconds of answering. */
+export const SILENCE_NUDGE_SEC = 20;
 const ANSWER_TIME_BY_DIFFICULTY = { easy: 120, medium: 150, hard: 180 };
 
 export function getAnswerTimeLimitSec(question) {

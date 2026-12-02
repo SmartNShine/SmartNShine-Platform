@@ -15,6 +15,8 @@ import {
 } from "./interview-difficulty.service.js";
 import {
   analyzeAnswerSignals,
+  applyScoreHardCaps,
+  summarizeSessionPerformanceNotes,
   buildEvaluatorPrompt,
 } from "./interview-evaluator.service.js";
 import { processInterviewTurn } from "./interview-turn.service.js";
@@ -875,6 +877,9 @@ export {
   calculateCompetencyCoverage,
   evaluateTurnProgression,
   generateExecutiveReport,
+  analyzeAnswerSignals,
+  applyScoreHardCaps,
+  summarizeSessionPerformanceNotes,
   ROLE_ONTOLOGIES,
   COGNITIVE_LEVELS,
   TURN_DECISIONS,

@@ -147,6 +147,14 @@ const interviewResultSchema = new mongoose.Schema(
     detailedFeedback: {
       type: String,
     },
+    // Content-lane notes (tone/abuse). Integrity stays in proctoringAudit.
+    performanceNotes: {
+      abuseFlags: [{ type: String }],
+      essayLikeAnswers: { type: Number, default: 0 },
+      avgFillersPerAnswer: { type: Number, default: 0 },
+      policyCapCount: { type: Number, default: 0 },
+      hasConductIssue: { type: Boolean, default: false },
+    },
     // Performance Metrics
     metrics: {
       totalQuestions: {type: Number, default: 0},

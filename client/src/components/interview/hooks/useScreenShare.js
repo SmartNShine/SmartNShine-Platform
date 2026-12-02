@@ -18,6 +18,49 @@ export const isPartialScreenShare = (status) => status === "window" || status ==
 export const isScreenShareSupported = () => Boolean(navigator.mediaDevices?.getDisplayMedia);
 
 /**
+ * Live read of an active display-media stream for the monitoring handoff:
+ * still sharing, which surface, roughly full-display, extra monitors.
+ */
+export function inspectScreenShare(stream, status = "unknown") {
+  const extendedDisplay = typeof window.screen?.isExtended === "boolean" ? window.screen.isExtended : null;
+  const track = stream?.getVideoTracks?.()[0];
+  if (!track || track.readyState !== "live") {
+    return {
+      live: false,
+      status: "off",
+      surface: null,
+      coversDisplay: false,
+      extendedDisplay,
+      width: null,
+      height: null,
+    };
+  }
+  const settings = track.getSettings?.() || {};
+  const reported = settings.displaySurface;
+  const surface = ["monitor", "window", "browser"].includes(reported)
+    ? reported
+    : ["monitor", "window", "browser", "unknown"].includes(status)
+      ? status
+      : "unknown";
+  const screenW = window.screen?.width || 0;
+  const screenH = window.screen?.height || 0;
+  const coversDisplay = surface === "monitor" || (
+    surface === "unknown"
+    && Number(settings.width) >= screenW * 0.85
+    && Number(settings.height) >= screenH * 0.85
+  );
+  return {
+    live: true,
+    status: surface,
+    surface,
+    coversDisplay,
+    extendedDisplay,
+    width: settings.width || null,
+    height: settings.height || null,
+  };
+}
+
+/**
  * Ask for the entire screen. Must be called synchronously inside a click handler
  * (before any await) so the browser sees the user gesture.
  *

@@ -128,7 +128,7 @@ cd chatterbox-service && bash start.sh
 
 ### Voice Pipeline (Priority Chain)
 - **TTS**: Chatterbox (port 5002) → Browser Web Speech API fallback
-- **STT**: Whisper (port 5001) via server proxy
+- **STT**: Sarvam (chunked >28 s) → OpenAI Whisper / local Whisper (port 5001) → client Web Speech
 - **ElevenLabs**: DISABLED (payment issues) - all endpoints return 503
 
 ### Key Files
@@ -168,5 +168,5 @@ only when actively needed.
 
 ## Known Issues
 - TTS: Sarvam (prod) → Chatterbox (local) → browser Web Speech fallback
-- STT: Whisper local service (port 5001) via server proxy
-- Interview: Sarvam STT skipped for answers > 28 s, so 2–3 min spoken answers fall back to OpenAI Whisper (see docs/interview-upgrade-plan.md Phase 5)
+- STT: Sarvam Saaras (prod, chunked for >28 s answers) → OpenAI Whisper / local Whisper fallback → client Web Speech
+- Interview Phase 5: long answers are split server-side (ffmpeg, ≤25 s / 1 s overlap) and transcribed in parallel on Sarvam; failed chunks use Whisper (`sarvam-stt-chunked.service.js`)

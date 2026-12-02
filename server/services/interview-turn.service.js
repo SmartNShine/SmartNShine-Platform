@@ -6,7 +6,10 @@
 
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
-import { analyzeAnswerSignals } from "./interview-evaluator.service.js";
+import {
+  analyzeAnswerSignals,
+  applyScoreHardCaps,
+} from "./interview-evaluator.service.js";
 import {
   evaluateTurnProgression,
   COGNITIVE_LEVELS,
@@ -126,7 +129,7 @@ CURRENT INTERVIEW STATUS:
 - Current Question #${currentQuestion.questionNumber}: "${currentQuestion.questionText}"
 - Category: ${currentQuestion.category}
 - Target Depth: Cognitive Level ${currentCognitiveLevel}
-- Signals: Word count=${signals.wordCount}, Buzzwords=${signals.detectedBuzzwords.join(", ") || "none"}, HasMetrics=${signals.hasConcreteMetrics}, Language=${signals.isNonEnglishAnswer ? "Non-English/Code-Mixed (PENALIZE)" : "English"}
+- Signals: Word count=${signals.wordCount}, Buzzwords=${signals.detectedBuzzwords.join(", ") || "none"}, HasMetrics=${signals.hasConcreteMetrics}, Language=${signals.isNonEnglishAnswer ? "Non-English/Code-Mixed (PENALIZE)" : "English"}, Fillers=${signals.delivery?.fillerCount ?? 0}, EssayLike=${signals.delivery?.essayLike ? "yes" : "no"}, Abuse=${signals.abuse?.level || "none"}
 
 NEXT QUESTION OBJECTIVE (if not final question):
 - Planned Syllabus Target: ${nextTargetTopic.category} (${nextTargetTopic.phase})
@@ -141,6 +144,12 @@ CRITICAL LANGUAGE COMPLIANCE POLICY (ENGLISH MANDATORY):
     2. Add to "weaknesses": "Answer was delivered in non-English / unauthorized language. English is mandatory for this interview."
     3. In "feedback", explicitly state: "Marks were deducted because the response was not delivered in English."
     4. In "improvementTips", include: "Practice articulating technical solutions strictly in English."
+
+TONE / DELIVERY / CONDUCT (content lane only — do NOT invent camera cheating):
+- Score toneScore (0-100) for professionalism and spoken interview delivery.
+- Set abuseLevel to "none" | "mild" | "severe" based on the answer text only.
+- If the answer reads like a pasted essay (markdown lists, very long sentences, zero fillers), note it in deliveryFlags and lower communicationSignal modestly; still grade content on merit.
+- Empty, spam, or abusive answers should score very low; the server will hard-cap them.
 
 ${rubricNote}
 
@@ -166,6 +175,9 @@ OUTPUT FORMAT (JSON ONLY — the numbers below are placeholders, not typical val
     "depthAndTradeoffs": 0,
     "evidenceAndGrounding": 0,
     "communicationSignal": 0,
+    "toneScore": 0,
+    "abuseLevel": "none",
+    "deliveryFlags": [],
     "strengths": ["Specific strength with candidate quote", "Another solid point"],
     "weaknesses": ["Specific technical gap or unaddressed trade-off"],
     "missingKeywords": ["keyword1", "keyword2"],
@@ -199,8 +211,16 @@ CANDIDATE'S ACTUAL ANSWER TO QUESTION #${currentQuestion.questionNumber}:
 "${answerText}"
 ${detectedLanguage && detectedLanguage !== "unknown" ? `[STT Auto-Detected Language: ${detectedLanguage}]` : ""}
 ${signals.isNonEnglishAnswer ? `[System Language Flag: Non-English response detected - apply language penalty]` : ""}
+${signals.abuse?.level && signals.abuse.level !== "none" ? `[Abuse heuristic: ${signals.abuse.level}]` : ""}
+${signals.abuse?.gaming ? `[Gaming heuristic: empty/spam answer]` : ""}
+${signals.delivery?.essayLike ? `[Delivery heuristic: essay-like / possibly scripted]` : ""}
 
 Process this turn completely and output strictly the required JSON structure.`;
+
+  const scoreTurn = (raw) => applyScoreHardCaps(
+    finalizeAnswerEvaluation(raw, { signals, questionType: currentQuestion.questionType }),
+    signals,
+  );
 
   try {
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
@@ -251,10 +271,7 @@ Process this turn completely and output strictly the required JSON structure.`;
     } catch (_) {}
 
     return {
-      evaluation: {
-        ...finalizeAnswerEvaluation(parsed.evaluation, { signals, questionType: currentQuestion.questionType }),
-        signals,
-      },
+      evaluation: scoreTurn(parsed.evaluation),
       turnDecision: parsed.turnDecision || TURN_DECISIONS.ADVANCE_SYLLABUS,
       decisionReason: parsed.decisionReason || "",
       nextQuestion: parsed.nextQuestion
@@ -267,14 +284,10 @@ Process this turn completely and output strictly the required JSON structure.`;
     };
   } catch (error) {
     console.error("❌ Error in unified interview turn execution:", error.message);
-    const responseTime = Date.now() - startTime;
 
-    // AI unavailable: a conservative estimate, never a made-up passing score.
+    // AI unavailable: a conservative estimate, then the same conduct caps. Never a made-up passing score.
     return {
-      evaluation: {
-        ...finalizeAnswerEvaluation(null, { signals, questionType: currentQuestion.questionType }),
-        signals,
-      },
+      evaluation: scoreTurn(null),
       turnDecision: TURN_DECISIONS.ADVANCE_SYLLABUS,
       decisionReason: "Fallback resilient progression.",
       nextQuestion: isFinalQuestion

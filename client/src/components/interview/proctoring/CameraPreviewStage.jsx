@@ -8,6 +8,8 @@ export const CameraPreviewStage = ({
   isInitializing,
   onRetryCamera,
   showGuideOval = false,
+  /** pending | ok | warn | bad — tints the setup guide oval */
+  guideStatus = "pending",
   layout = "center-stage", // "center-stage" | "pip" | "split" | "setup"
   userName = "Candidate",
 }) => {
@@ -84,9 +86,29 @@ export const CameraPreviewStage = ({
       {/* Guide Oval Overlay for Setup Check */}
       {showGuideOval && isCameraActive && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          <div className="w-32 h-44 sm:w-40 sm:h-52 rounded-[50%] border-2 border-dashed border-emerald-400/40 flex items-center justify-center">
-            <span className="text-[10px] text-emerald-300/70 font-medium bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
-              Center Face Here
+          <div
+            className={`w-32 h-44 sm:w-40 sm:h-52 rounded-[50%] border-2 border-dashed flex items-center justify-center transition-colors duration-300 ${
+              guideStatus === "ok"
+                ? "border-emerald-400/55"
+                : guideStatus === "bad"
+                  ? "border-rose-400/55"
+                  : guideStatus === "warn"
+                    ? "border-amber-400/50"
+                    : "border-sky-400/40"
+            }`}
+          >
+            <span
+              className={`text-[10px] font-medium bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full ${
+                guideStatus === "ok"
+                  ? "text-emerald-300/80"
+                  : guideStatus === "bad"
+                    ? "text-rose-300/80"
+                    : guideStatus === "warn"
+                      ? "text-amber-300/80"
+                      : "text-sky-300/75"
+              }`}
+            >
+              {guideStatus === "ok" ? "Looking good" : guideStatus === "bad" ? "Fix camera view" : "Center Face Here"}
             </span>
           </div>
         </div>

@@ -6,6 +6,7 @@ import {audioUpload} from "../config/multer.config.js";
 import * as sarvamService from "../services/sarvam.service.js";
 import * as chatterboxService from "../services/chatterbox.service.js";
 import {transcribeAudioWithAI} from "../services/openai.service.js";
+import {transcribeWithSarvamChunked} from "../services/sarvam-stt-chunked.service.js";
 import FormData from "form-data";
 import axios from "axios";
 
@@ -243,36 +244,45 @@ router.post(
       let provider = "none";
       let detectedLanguage = "unknown";
       let languageProbability = null;
+      let chunkCount = null;
 
-      // Longer clips go directly to the long-form transcription provider.
       const durationSeconds = Number(req.body.durationSeconds);
-      if (sarvamService.isAvailable() && !(durationSeconds > 28)) {
+      const audioMeta = {
+        filename: audioFile.originalname || "audio.webm",
+        mimetype: audioFile.mimetype || "audio/webm",
+      };
+
+      // Sarvam (chunked for answers longer than ~28s sync limit)
+      if (sarvamService.isAvailable()) {
         try {
-          const sarvamResult = await sarvamService.speechToText(audioFile.buffer, {
-            filename: audioFile.originalname || "audio.webm",
-            mimetype: audioFile.mimetype || "audio/webm",
-            model: "saaras:v4",
+          const sarvamResult = await transcribeWithSarvamChunked(audioFile.buffer, {
+            ...audioMeta,
+            durationSeconds: Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds : null,
             language_code: sarvamService.normalizeSttLanguage(req.body.languageCode),
-            mode: "transcribe",
+            whisperFallback: process.env.OPENAI_API_KEY
+              ? (buffer, opts = {}) =>
+                  transcribeAudioWithAI(buffer, {
+                    filename: opts.filename || audioMeta.filename,
+                    mimetype: opts.mimetype || audioMeta.mimetype,
+                  })
+              : null,
           });
           if (sarvamResult?.text) {
             transcribedText = sarvamResult.text;
-            provider = "sarvam";
-            detectedLanguage = sarvamResult.language;
-            languageProbability = sarvamResult.languageProbability;
+            provider = sarvamResult.provider || "sarvam";
+            detectedLanguage = sarvamResult.language || "unknown";
+            languageProbability = sarvamResult.languageProbability ?? null;
+            chunkCount = sarvamResult.chunkCount ?? null;
           }
         } catch (sarvamErr) {
           console.warn("⚠️ Sarvam STT failed in /api/voice/transcribe:", sarvamErr.message);
         }
       }
 
-      // 2. Try OpenAI Whisper Cloud Fallback
+      // 2. Try OpenAI Whisper Cloud Fallback (full clip)
       if (!transcribedText && process.env.OPENAI_API_KEY) {
         try {
-          transcribedText = await transcribeAudioWithAI(audioFile.buffer, {
-            filename: audioFile.originalname || "audio.webm",
-            mimetype: audioFile.mimetype || "audio/webm",
-          });
+          transcribedText = await transcribeAudioWithAI(audioFile.buffer, audioMeta);
           if (transcribedText) {
             provider = "openai-whisper";
           }
@@ -321,6 +331,7 @@ router.post(
           provider,
           language: detectedLanguage,
           languageProbability,
+          chunkCount,
           wordCount: cleanedText ? cleanedText.split(/\s+/).filter(Boolean).length : 0,
         },
       });

@@ -149,6 +149,16 @@ const interviewQuestionSchema = new mongoose.Schema({
     // Strict scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
     scoringMethod: String,
     scoreCaps: [String],
+    communicationSignal: Number,
+    toneScore: Number,
+    abuseLevel: {
+      type: String,
+      enum: ["none", "mild", "severe"],
+      default: "none",
+    },
+    deliveryFlags: [{ type: String }],
+    policyFlags: [{ type: String }],
+    signals: { type: mongoose.Schema.Types.Mixed },
   },
   cognitiveLevel: {
     type: Number,

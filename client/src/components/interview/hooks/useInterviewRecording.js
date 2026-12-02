@@ -12,7 +12,6 @@ export function useInterviewRecording({
 }) {
   const [isRecording, setIsRecording] = useState(false);
   const [hasRecordingDraft, setHasRecordingDraft] = useState(false);
-  const [liveCandidateTranscript, setLiveCandidateTranscript] = useState("");
   const [micFrequencyBins, setMicFrequencyBins] = useState(quietBins);
   const [audioInputLevel, setAudioInputLevel] = useState(0);
   const [audioDevices, setAudioDevices] = useState([]);
@@ -22,6 +21,8 @@ export function useInterviewRecording({
   const micRequestRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
+  /** Latest average mic band level (0–~50). Used for silence nudge, not UI. */
+  const micEnergyRef = useRef(0);
   const captureRef = useRef(null);
   const startingRef = useRef(false);
   const isFinalizingRef = useRef(false);
@@ -61,6 +62,8 @@ export function useInterviewRecording({
         const values = data.subarray(index * bandSize, (index + 1) * bandSize);
         return values.reduce((sum, value) => sum + value, 0) / bandSize;
       });
+      const avgBand = bands.reduce((sum, value) => sum + value, 0) / bands.length;
+      micEnergyRef.current = avgBand;
       setAudioInputLevel(Math.min(100, Math.round(bands.reduce((sum, value) => sum + value, 0) / 6.4)));
       if (captureRef.current) {
         setMicFrequencyBins(bands.map((value) => value < 5 ? 3 : Math.round(3 + value * 48 / 255)));
@@ -133,11 +136,12 @@ export function useInterviewRecording({
     if (!draft || submittingRef.current || !isInterviewActiveRef.current) return;
     submittingRef.current = true;
     try {
-      const accepted = await voiceSubmitRef.current(draft.blob, draft.transcript, draft.durationSeconds);
-      if (accepted && draftRef.current === draft) {
+      // Only clear the draft when a turn was actually persisted (or intro accepted).
+      // Failures, aborts, and question re-asks return false so the user can retry.
+      const persisted = await voiceSubmitRef.current(draft.blob, draft.transcript, draft.durationSeconds);
+      if (persisted === true && draftRef.current === draft) {
         draftRef.current = null;
         setHasRecordingDraft(false);
-        setLiveCandidateTranscript("");
       }
     } finally {
       submittingRef.current = false;
@@ -189,8 +193,8 @@ export function useInterviewRecording({
       captureRef.current = capture;
       draftRef.current = null;
       setHasRecordingDraft(false);
-      setLiveCandidateTranscript("");
       setIsRecording(true);
+      // Silent browser STT — kept as last-resort fallback text only (never shown live).
       startRecognition(capture);
       return true;
     } catch (error) {
@@ -216,7 +220,6 @@ export function useInterviewRecording({
       if (captureRef.current !== capture) return;
       const currentText = Array.from(event.results, (result) => result[0].transcript).join(" ").trim();
       capture.transcript = [completedText, currentText].filter(Boolean).join(" ");
-      setLiveCandidateTranscript(capture.transcript);
     };
     recognition.onerror = ({ error }) => {
       if (error !== "no-speech") mayRestart = false;
@@ -251,7 +254,6 @@ export function useInterviewRecording({
   const discardDraft = () => {
     draftRef.current = null;
     setHasRecordingDraft(false);
-    setLiveCandidateTranscript("");
   };
 
   // Abort an in-progress capture without submitting it; the mic stays open.
@@ -283,7 +285,7 @@ export function useInterviewRecording({
   };
 
   return {
-    isRecording, hasRecordingDraft, micFrequencyBins, liveCandidateTranscript, isFinalizingRef,
+    isRecording, hasRecordingDraft, micFrequencyBins, micEnergyRef, isFinalizingRef,
     startRecording, submitRecording, cancelRecording, discardDraft, cleanupAudioStreams,
     getMicStream: () => streamRef.current,
     audioDevices, selectedAudioDeviceId, switchAudioDevice, audioInputLevel, startMicPreview,

@@ -9,6 +9,7 @@ import AIUsage from "../models/AIUsage.model.js";
 import {
   SCORE_CALIBRATION, computeOverallScore, gradeFor, performanceLevelFor, recommendationFor,
 } from "./interview-scoring.service.js";
+import { summarizeSessionPerformanceNotes } from "./interview-evaluator.service.js";
 
 /** Report used when the AI report fails: built only from the stored answer scores, nothing invented. */
 function buildFallbackReport(session) {
@@ -77,6 +78,8 @@ export async function generateExecutiveReport(session, user) {
   const experienceLevel = session.experienceLevel || "mid";
 
   // Summarize questions and evaluations
+  const performanceNotes = summarizeSessionPerformanceNotes(session.questions || []);
+
   const qaSummary = session.questions.map((q) => ({
     number: q.questionNumber,
     question: q.questionText,
@@ -86,6 +89,10 @@ export async function generateExecutiveReport(session, user) {
     answer: q.userAnswer || q.transcribedText || "(Skipped)",
     skipped: Boolean(q.skipped),
     score: q.evaluation?.score || 0,
+    toneScore: q.evaluation?.toneScore ?? null,
+    abuseLevel: q.evaluation?.abuseLevel || q.evaluation?.signals?.abuse?.level || "none",
+    deliveryFlags: q.evaluation?.deliveryFlags || [],
+    policyFlags: q.evaluation?.policyFlags || [],
     strengths: q.evaluation?.strengths || [],
     weaknesses: q.evaluation?.weaknesses || [],
     missingKeywords: q.evaluation?.missingKeywords || [],
@@ -118,6 +125,11 @@ REPORT OBJECTIVES:
 4. Provide Resume Optimization Suggestions based on projects/technologies demonstrated.
 5. Language Policy Assessment: English is the mandatory interview language. If candidate answers contained non-English responses, reflect this in Communication Signal deductions, weaknesses, and hiring recommendations.
 6. STRICTNESS: you are a bar raiser, not a coach. Skipped questions count as 0. Do not round up, do not reward effort, and do not describe a weak answer as "solid" or "good". Every strength must point to something the candidate actually said.
+7. Tone & delivery: use toneScore / deliveryFlags / essay-like notes for Communication Signal. Do NOT invent camera cheating or change scores based on proctoring — integrity is a separate lane.
+8. Conduct: if policyFlags or abuseLevel indicate gaming/abuse, keep scores low (already capped per question) and mention a neutral "conduct / policy" note in weaknesses. Hiring recommendation should primarily follow content quality; only treat severe conduct as a hard no-hire signal.
+
+SESSION PERFORMANCE NOTES (server heuristics):
+${JSON.stringify(performanceNotes)}
 
 ${SCORE_CALIBRATION}
 
@@ -203,10 +215,17 @@ Generate the complete executive report JSON.`;
       } catch (_) {}
     }
 
-    return parsed;
+    return { ...parsed, performanceNotes };
   } catch (error) {
     console.error("❌ Error generating executive report:", error.message);
-    return buildFallbackReport(session);
+    const fallback = buildFallbackReport(session);
+    if (performanceNotes.hasConductIssue) {
+      fallback.weaknesses = [
+        "One or more answers triggered a conduct/policy score cap. Review those responses.",
+        ...(fallback.weaknesses || []),
+      ].slice(0, 5);
+    }
+    return { ...fallback, performanceNotes };
   }
 }
 
