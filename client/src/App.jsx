@@ -3,7 +3,7 @@ import {Toaster} from "react-hot-toast";
 import {lazy, Suspense} from "react";
 import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
-import {ProtectedRoute, AdminProtectedRoute, SuperAdminProtectedRoute} from "./components/auth";
+import {ProtectedRoute, AdminProtectedRoute} from "./components/auth";
 
 // Critical entry page - loaded immediately
 import LandingPage from "./pages/LandingPage";
@@ -85,10 +85,6 @@ const InterviewHistory = lazy(() => import("./pages/InterviewHistory"));
 const InterviewResult = lazy(() => import("./pages/InterviewResult"));
 const InterviewPreviewPage = lazy(() => import("./pages/InterviewPreviewPage"));
 const PdfRender = lazy(() => import("./pages/PdfRender"));
-const SuperAdminLogin = lazy(() => import("./pages/superAdmin/SuperAdminLogin"));
-const SuperAdminEnvPanel = lazy(
-  () => import("./pages/superAdmin/SuperAdminEnvPanel")
-);
 const TechPortfolioTemplate = lazy(() => import("./pages/TechPortfolioTemplate"));
 const SmartNShinePortfolioTemplate = lazy(() => import("./pages/SmartNShinePortfolioTemplate"));
 const MagazinePortfolioTemplate = lazy(() => import("./pages/MagazinePortfolioTemplate"));
@@ -440,25 +436,6 @@ function App() {
               <Route path="leaderboard" element={<TPOLeaderboard />} />
               <Route path="settings" element={<TPOSettings />} />
             </Route>
-
-            {/* Super Admin Control Panel Routes */}
-            <Route path="/super-admin/login" element={<SuperAdminLogin />} />
-            <Route
-              path="/super-admin"
-              element={
-                <SuperAdminProtectedRoute>
-                  <SuperAdminEnvPanel />
-                </SuperAdminProtectedRoute>
-              }
-            />
-            <Route
-              path="/super-admin/env"
-              element={
-                <SuperAdminProtectedRoute>
-                  <SuperAdminEnvPanel />
-                </SuperAdminProtectedRoute>
-              }
-            />
 
             {/* 404 Catch-All Route at top level */}
             <Route path="*" element={<NotFound />} />
