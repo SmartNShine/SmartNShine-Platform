@@ -23,9 +23,6 @@ const read = (name) => {
 
 export const getJwtSecret = () => read("JWT_SECRET");
 
-/** Super-admin tokens use a separate derived secret, so a normal user/TPO token can never pass as one. */
-export const getSuperAdminJwtSecret = () => `${getJwtSecret()}:super-admin`;
-
 export const getSessionSecret = () => read("SESSION_SECRET");
 
 /** Call once at startup: fail fast instead of running with guessable secrets. */

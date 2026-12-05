@@ -871,7 +871,7 @@ export default function PortfolioEditor() {
     } catch (err) {
       console.error("Cloudinary upload failed:", err);
       toast.error(
-        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please check credentials in Super Admin.",
+        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please contact support.",
         { id: toastId }
       );
     } finally {
@@ -911,7 +911,7 @@ export default function PortfolioEditor() {
     } catch (err) {
       console.error("Cloudinary upload failed:", err);
       toast.error(
-        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please check credentials in Super Admin.",
+        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please contact support.",
         { id: toastId }
       );
     } finally {
@@ -948,7 +948,7 @@ export default function PortfolioEditor() {
     } catch (err) {
       console.error("Cloudinary upload failed:", err);
       toast.error(
-        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please check credentials in Super Admin.",
+        err.response?.data?.error || err.message || "Failed to upload to Cloudinary. Please contact support.",
         { id: toastId }
       );
     } finally {
@@ -988,7 +988,7 @@ export default function PortfolioEditor() {
     } catch (err) {
       console.error("Cloudinary upload failed:", err);
       toast.error(
-        err.response?.data?.error || err.message || "Failed to upload favicon to Cloudinary. Please check credentials in Super Admin.",
+        err.response?.data?.error || err.message || "Failed to upload favicon to Cloudinary. Please contact support.",
         { id: toastId }
       );
     } finally {

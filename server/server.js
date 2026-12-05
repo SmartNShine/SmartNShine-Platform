@@ -48,7 +48,6 @@ import interviewRoutes from "./routes/interview.routes.js";
 import portfolioRoutes from "./routes/portfolio.routes.js";
 import careerRoutes from "./routes/career.routes.js";
 import careerApplicationRoutes from "./routes/careerApplication.routes.js";
-import superAdminRoutes from "./routes/superAdmin.routes.js";
 import tpoRoutes from "./routes/tpo.routes.js";
 import logRoutes from "./routes/log.routes.js";
 import Template from "./models/Template.model.js";
@@ -291,7 +290,6 @@ app.use("/api/interview", interviewRoutes); // AI Interview routes
 app.use("/api/portfolio", portfolioRoutes); // Portfolio builder routes
 app.use("/api/career", careerRoutes); // Career profile & personalized Q&A routes
 app.use("/api/career-applications", careerApplicationRoutes); // Founding team career application submissions & admin routes
-app.use("/api/super-admin", superAdminRoutes); // Super Admin panel & environment management routes
 app.use("/api/tpo", tpoRoutes); // Institutional TPO Dashboard routes
 app.use("/api/logs", logRoutes); // Centralized Observability & Agent Logs routes
 
