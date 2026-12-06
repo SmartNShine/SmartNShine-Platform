@@ -10,8 +10,8 @@ console.log("=".repeat(60));
 const apiKey = process.env.OPENAI_API_KEY;
 const adminKey = process.env.OPENAI_ADMIN_KEY;
 
-console.log("✓ OPENAI_API_KEY:", apiKey ? `${apiKey.substring(0, 15)}... (len: ${apiKey.length})` : "MISSING");
-console.log("✓ OPENAI_ADMIN_KEY:", adminKey ? `${adminKey.substring(0, 15)}... (len: ${adminKey.length})` : "MISSING");
+console.log("✓ OPENAI_API_KEY:", apiKey ? "CONFIGURED" : "MISSING");
+console.log("✓ OPENAI_ADMIN_KEY:", adminKey ? "CONFIGURED" : "MISSING");
 
 // Test 1: Check chat completion with API Key
 if (apiKey) {
@@ -30,7 +30,6 @@ if (apiKey) {
     console.error("   Status:", error.status);
     console.error("   Code:", error.code);
     console.error("   Type:", error.type);
-    console.error("   Message:", error.message);
   }
 }
 
@@ -64,12 +63,10 @@ if (keyForOrg) {
       console.log(`✅ Organization API Connected! Org: ${orgName}`);
       console.log(`   Total Usage Cost in last 30 days: $${totalCostUsd.toFixed(4)} USD`);
     } else {
-      const errBody = await costRes.text();
       console.log(`⚠️ Organization Costs API status: ${costRes.status}`);
-      console.log(`   Response: ${errBody}`);
     }
   } catch (err) {
-    console.error("❌ Organization API fetch error:", err.message);
+    console.error("❌ Organization API fetch error:", err.name);
   }
 }
 

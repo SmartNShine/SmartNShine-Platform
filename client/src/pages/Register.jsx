@@ -5,6 +5,7 @@ import {parseValidationErrors} from "@/utils/errorHandler";
 import {useToggle} from "@/hooks";
 import {registerSchema, validateWithSchema} from "@/utils/validation";
 import {config} from "@/utils/constants";
+import {trackSignUp} from "@/utils/metaPixel";
 import {
   Mail,
   Lock,
@@ -75,7 +76,8 @@ const Register = () => {
     setLoadingTrue();
 
     try {
-      await register(name, email, password);
+      const data = await register(name, email, password);
+      trackSignUp(data?.user?._id || data?.user?.id, "email");
       navigate(fromPath, {replace: true, state: fromState});
     } catch (err) {
       if (
