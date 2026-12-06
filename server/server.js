@@ -96,12 +96,7 @@ if (process.env.OPENAI_API_KEY) {
   if (apiKey.length < 20) {
     console.error("❌ OPENAI_API_KEY appears to be invalid (too short)");
   } else {
-    console.log(
-      `✅ OPENAI_API_KEY is present (${apiKey.substring(
-        0,
-        7
-      )}...${apiKey.substring(apiKey.length - 4)})`
-    );
+    console.log("✅ OPENAI_API_KEY is configured");
   }
 } else {
   console.warn("⚠️  OPENAI_API_KEY not configured - set OPENAI_API_KEY in .env");
