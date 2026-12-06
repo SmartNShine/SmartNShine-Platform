@@ -1,3 +1,4 @@
+import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 
 const aiUsageSchema = new mongoose.Schema(
@@ -15,7 +16,7 @@ const aiUsageSchema = new mongoose.Schema(
     },
     aiModel: {
       type: String,
-      enum: ["gpt4o", "gemini", "hybrid"],
+      enum: [...OPENAI_MODEL_IDS, "gemini", "hybrid"],
       required: true,
     },
     feature: {

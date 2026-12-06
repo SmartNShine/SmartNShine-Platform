@@ -19,6 +19,7 @@ import {
   processCustomSectionWithAI,
 } from "../services/openai.service.js";
 import {trackAIUsage} from "../middleware/aiUsageTracker.middleware.js";
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 import {getResumeAccess} from "../middleware/subscription.middleware.js";
 
 /**
@@ -373,7 +374,10 @@ export const generateSummary = async (req, res) => {
       "ai_suggestions",
       tokenUsage?.totalTokens || 0,
       responseTime,
-      "success"
+      "success",
+      null,
+      "openai",
+      OPENAI_LUNA_MODEL
     );
 
     // Increment AI generation counter
@@ -400,7 +404,9 @@ export const generateSummary = async (req, res) => {
         0,
         0,
         "error",
-        error.message
+        error.message,
+        "openai",
+        OPENAI_LUNA_MODEL
       );
     }
 
@@ -773,7 +779,10 @@ export const categorizeSkills = async (req, res) => {
       "ai_suggestions",
       tokenUsage?.totalTokens || 0,
       responseTime,
-      "success"
+      "success",
+      null,
+      "openai",
+      OPENAI_LUNA_MODEL
     );
 
     // Increment AI generation counter
@@ -799,7 +808,9 @@ export const categorizeSkills = async (req, res) => {
         0,
         0,
         "error",
-        error.message
+        error.message,
+        "openai",
+        OPENAI_LUNA_MODEL
       );
     }
 

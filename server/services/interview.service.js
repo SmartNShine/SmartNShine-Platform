@@ -1,3 +1,4 @@
+import {OPENAI_LUNA_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
 import {
@@ -428,7 +429,7 @@ function parseAIResponse(responseText, fallbackStructure = {}) {
  */
 function selectAIService(user) {
   // Always use OpenAI for faster and better interview responses
-  return "gpt4o";
+  return OPENAI_LUNA_MODEL;
 }
 
 /**
@@ -446,6 +447,7 @@ export async function generateQuestion(config, user) {
     const userPrompt = buildQuestionPrompt(config);
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.7,
       maxTokens: 800,
     });
@@ -563,6 +565,7 @@ ${answer}
 Evaluate this response thoroughly and provide structured feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.3, // Lower temperature for more consistent evaluation
       maxTokens: 1200,
     });
@@ -656,6 +659,7 @@ Generate a natural follow-up question that digs deeper into what the candidate m
 Make it conversational, like a real interviewer probing for more details.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.7,
       maxTokens: 600,
     });
@@ -746,6 +750,7 @@ QUESTIONS ANSWERED: ${session.questions.filter((q) => q.userAnswer).length}/${
 Generate a comprehensive interview performance report with actionable feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.4,
       maxTokens: 2000,
     });
@@ -801,7 +806,7 @@ Generate a comprehensive interview performance report with actionable feedback.`
 async function logInterviewUsage(
   userId,
   action,
-  aiModel = "gpt4o",
+  aiModel = OPENAI_LUNA_MODEL,
   tokenUsage = {},
   responseTime = 0,
   success = true,
@@ -811,10 +816,10 @@ async function logInterviewUsage(
     await AIUsage.create({
       userId,
       aiProvider: "openai",
-      aiModel: "gpt4o",
+      aiModel,
       feature: "ai_interview",
       tokensUsed: tokenUsage?.totalTokens || 0,
-      cost: calculateCost(tokenUsage, "gpt4o"),
+      cost: estimateOpenAICost(aiModel, tokenUsage.promptTokens || 0, tokenUsage.completionTokens || tokenUsage.candidatesTokens || 0),
       responseTime,
       status: success ? "success" : "error",
       errorMessage,
@@ -823,22 +828,6 @@ async function logInterviewUsage(
   } catch (error) {
     console.error("Failed to log interview usage:", error.message);
   }
-}
-
-/**
- * Calculate cost based on token usage
- */
-function calculateCost(tokenUsage, aiModel = "gpt4o") {
-  if (!tokenUsage?.totalTokens) return 0;
-
-  // Approximate costs per 1000 tokens for GPT-4o
-  const rate = {input: 0.005, output: 0.015};
-  const inputCost = ((tokenUsage.promptTokens || 0) / 1000) * rate.input;
-  const outputCost =
-    ((tokenUsage.completionTokens || tokenUsage.candidatesTokens || 0) / 1000) *
-    rate.output;
-
-  return inputCost + outputCost;
 }
 
 /**

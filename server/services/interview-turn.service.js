@@ -1,3 +1,4 @@
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
  * Unified Interview Turn Decision Engine
  * Executes answer evaluation, cognitive ladder progression, turn decision,
@@ -224,6 +225,7 @@ Process this turn completely and output strictly the required JSON structure.`;
 
   try {
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: OPENAI_LUNA_MODEL,
       temperature: 0.4,
       maxTokens: 1400,
     });
@@ -255,10 +257,11 @@ Process this turn completely and output strictly the required JSON structure.`;
         await AIUsage.create({
           userId,
           aiProvider: "openai",
-          aiModel: "gpt4o",
-          feature: "ai_interview_turn",
+          aiModel: OPENAI_LUNA_MODEL,
+          feature: "ai_interview",
+          countTowardsQuota: false,
           tokensUsed: response.tokenUsage?.totalTokens || 0,
-          cost: (response.tokenUsage?.totalTokens || 0) * 0.00002,
+          cost: response.cost?.amount || 0,
           responseTime,
           status: "success",
           metadata: {

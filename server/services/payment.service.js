@@ -40,7 +40,7 @@ export const PRICING = {
     plan: "free",
     features: [
       "1 Active resume per month",
-      "OpenAI GPT-4o AI model",
+      "OpenAI GPT-5.4 AI model",
       "3 Core ATS templates",
       "Master Career Profile Hub",
       "5 Career Q&A interview questions",
@@ -54,7 +54,7 @@ export const PRICING = {
     plan: "one-time",
     features: [
       "1 Dedicated resume (21-day pass)",
-      "OpenAI GPT-4o AI rewriting",
+      "OpenAI GPT-5.4 AI rewriting",
       "All 11 ATS-Certified templates",
       "1 Deep ATS diagnostic scan",
       "1 Live Portfolio website",
@@ -73,7 +73,7 @@ export const PRICING = {
     plan: "monthly",
     features: [
       "Unlimited resumes & exports",
-      "OpenAI GPT-4o Premium AI model",
+      "OpenAI GPT-5.4 Premium AI model",
       "All 11 ATS-Certified templates",
       "Unlimited ATS diagnostic scans",
       "Unlimited Public Portfolio websites",

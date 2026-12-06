@@ -1,3 +1,4 @@
+import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 
 /**
@@ -245,7 +246,7 @@ const interviewResultSchema = new mongoose.Schema(
     // AI Model used for analysis
     aiModel: {
       type: String,
-      enum: ["gemini", "gpt4o"],
+      enum: [...OPENAI_MODEL_IDS, "gemini"],
     },
     // Hiring Recommendation
     hiringRecommendation: {

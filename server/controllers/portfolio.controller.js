@@ -538,9 +538,7 @@ const trackPortfolioAIUsage = async ({
     tokenUsage?.totalTokens || 0,
     Date.now() - startTime,
     status,
-    errorMessage,
-    "openai",
-    "gpt4o"
+    errorMessage
   );
 
   if (status === "success") {

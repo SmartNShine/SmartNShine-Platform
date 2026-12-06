@@ -1,3 +1,4 @@
+import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
 
 // ============================================
@@ -13,12 +14,6 @@ import AIUsage from "../models/AIUsage.model.js";
 // - User tier-based limits (free/one-time/pro)
 // - Admin bypass capability
 //
-// OpenAI GPT-4o Pricing:
-// - Input: $0.0025 per 1K tokens
-// - Output: $0.010 per 1K tokens
-// - Average cost per request: ~$0.01 (estimated)
-// ============================================
-
 // Configuration: User tier limits
 const QUOTA_LIMITS = {
   free: {
@@ -38,24 +33,6 @@ const QUOTA_LIMITS = {
     daily: Infinity, // Unlimited for admins
     monthly: Infinity,
   },
-};
-
-// Estimated token costs (OpenAI GPT-4o pricing)
-const TOKEN_COSTS = {
-  inputTokenPer1K: 0.0025,
-  outputTokenPer1K: 0.010,
-};
-
-/**
- * Calculate cost based on token usage
- * @param {number} inputTokens - Number of input tokens
- * @param {number} outputTokens - Number of output tokens
- * @returns {number} Total cost in dollars
- */
-const calculateCost = (inputTokens = 0, outputTokens = 0) => {
-  const inputCost = (inputTokens / 1000) * TOKEN_COSTS.inputTokenPer1K;
-  const outputCost = (outputTokens / 1000) * TOKEN_COSTS.outputTokenPer1K;
-  return inputCost + outputCost;
 };
 
 /**
@@ -326,14 +303,14 @@ export const trackAIUsage = async (
   status = "success",
   errorMessage = null,
   aiProvider = "openai",
-  aiModel = "gpt4o"
+  aiModel = OPENAI_STANDARD_MODEL
 ) => {
   try {
     // Calculate cost based on token usage
     // For simplicity, assuming 60% input, 40% output token split
     const estimatedInputTokens = Math.floor(tokensUsed * 0.6);
     const estimatedOutputTokens = Math.floor(tokensUsed * 0.4);
-    const cost = calculateCost(estimatedInputTokens, estimatedOutputTokens);
+    const cost = estimateOpenAICost(aiModel, estimatedInputTokens, estimatedOutputTokens);
 
     // Create usage record
     const usageRecord = await AIUsage.create({
@@ -441,5 +418,8 @@ export const getQuotaStatus = async (userId, userRole) => {
 // Export configuration for testing/monitoring
 export const config = {
   QUOTA_LIMITS,
-  TOKEN_COSTS,
+  TOKEN_COSTS: {
+    input: estimateOpenAICost(OPENAI_STANDARD_MODEL, 1000, 0),
+    output: estimateOpenAICost(OPENAI_STANDARD_MODEL, 0, 1000),
+  },
 };

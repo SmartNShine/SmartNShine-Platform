@@ -82,7 +82,7 @@ const sampleResumeData = {
     },
     {
       category: "AI & ML Architecture",
-      items: ["OpenAI GPT-4o", "LangChain", "Vector Embeddings", "vLLM", "Prompt Engineering"],
+      items: ["OpenAI GPT-5.4", "LangChain", "Vector Embeddings", "vLLM", "Prompt Engineering"],
     },
   ],
   skillsList: ["TypeScript", "React", "Node.js", "Python", "AWS", "Kubernetes", "PostgreSQL", "Docker", "Redis", "Kafka"],
@@ -713,7 +713,7 @@ export default function Templates() {
                 Built-in AI Bullet Optimization
               </h3>
               <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
-                Pair your chosen template with our GPT-4o AI engine to enhance bullet points, add action verbs, and match job descriptions.
+                Pair your chosen template with our GPT-5.4 AI engine to enhance bullet points, add action verbs, and match job descriptions.
               </p>
             </div>
           </div>

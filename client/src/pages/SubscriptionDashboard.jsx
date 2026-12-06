@@ -474,7 +474,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                           <li>🤖 Unlimited AI Requests</li>
                           <li>📄 Unlimited resumes</li>
-                          <li>🎯 Premium AI Models (GPT-4o)</li>
+                          <li>🎯 Premium AI Models (GPT-5.4)</li>
                           <li>💎 Priority Support</li>
                         </ul>
                       </div>
@@ -630,7 +630,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                           <li>🤖 150 AI Requests (21-day period)</li>
                           <li>📄 1 Resume</li>
-                          <li>🎯 Premium AI Models (GPT-4o)</li>
+                          <li>🎯 Premium AI Models (GPT-5.4)</li>
                           <li>⚡ Full Feature Access</li>
                         </ul>
                       </div>
@@ -765,13 +765,13 @@ const SubscriptionDashboard = ({embedded = false}) => {
               </span>
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              Powered by <span className="font-bold text-gray-900 dark:text-white">OpenAI GPT-4o</span> — Enterprise-grade reasoning, recruiter-calibrated STAR achievements, and deep ATS analysis.
+              Powered by <span className="font-bold text-gray-900 dark:text-white">OpenAI GPT-5.4</span> — Enterprise-grade reasoning, recruiter-calibrated STAR achievements, and deep ATS analysis.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-              OpenAI GPT-4o
+              OpenAI GPT-5.4
             </span>
           </div>
         </div>

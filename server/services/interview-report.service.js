@@ -1,3 +1,4 @@
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
  * Executive Interview Report Service
  * Generates comprehensive multi-dimensional competency radar reports,
@@ -191,6 +192,7 @@ Generate the complete executive report JSON.`;
 
   try {
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: OPENAI_LUNA_MODEL,
       temperature: 0.3,
       maxTokens: 2200,
     });
@@ -204,10 +206,11 @@ Generate the complete executive report JSON.`;
         await AIUsage.create({
           userId: user._id,
           aiProvider: "openai",
-          aiModel: "gpt4o",
-          feature: "ai_interview_report",
+          aiModel: OPENAI_LUNA_MODEL,
+          feature: "ai_interview",
+          countTowardsQuota: false,
           tokensUsed: response.tokenUsage?.totalTokens || 0,
-          cost: (response.tokenUsage?.totalTokens || 0) * 0.00003,
+          cost: response.cost?.amount || 0,
           responseTime,
           status: "success",
           metadata: { action: "executive_report" },

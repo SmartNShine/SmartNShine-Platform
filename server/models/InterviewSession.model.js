@@ -1,3 +1,4 @@
+import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 import {
   PROCTORING_EVENT_TYPES,
@@ -329,7 +330,7 @@ const interviewSessionSchema = new mongoose.Schema(
     // AI Configuration
     aiModel: {
       type: String,
-      enum: ["gemini", "gpt4o"],
+      enum: [...OPENAI_MODEL_IDS, "gemini"],
       default: "gemini",
     },
     difficultyProgression: {

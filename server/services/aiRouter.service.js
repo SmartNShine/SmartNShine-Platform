@@ -1,15 +1,19 @@
+import {
+  OPENAI_STANDARD_MODEL as AI_MODEL,
+  OPENAI_ADVANCED_MODEL,
+  OPENAI_LUNA_MODEL,
+} from "../config/openaiModels.js";
 import * as openaiService from "./openai.service.js";
 import UsageLog from "../models/UsageLog.model.js";
 import AIUsage from "../models/AIUsage.model.js";
 import {notifyAIFailure} from "./adminNotification.service.js";
 
 /**
- * AI Router Service (OpenAI GPT-4o Exclusively)
+ * AI Router Service (OpenAI models)
  * Routes all AI requests directly to OpenAI
  * Tracks usage and costs for analytics
  */
 
-const AI_MODEL = "gpt4o";
 const AI_PROVIDER = "openai";
 
 /**
@@ -50,7 +54,7 @@ async function logUsage(
     await UsageLog.logUsage({
       userId,
       action,
-      aiModel: AI_MODEL,
+      aiModel,
       tokensUsed: {
         input: tokenUsage.promptTokens || 0,
         output: tokenUsage.candidatesTokens || tokenUsage.completionTokens || 0,
@@ -67,7 +71,7 @@ async function logUsage(
     await AIUsage.create({
       userId,
       aiProvider: AI_PROVIDER,
-      aiModel: AI_MODEL,
+      aiModel,
       feature,
       tokensUsed: tokenUsage.totalTokens || 0,
       cost: cost?.amount || 0,
@@ -85,7 +89,7 @@ async function logUsage(
         userId,
         feature,
         aiProvider: AI_PROVIDER,
-        aiModel: AI_MODEL,
+        aiModel,
         error: metadata.error || "AI request failed",
       });
     }
@@ -194,7 +198,7 @@ export async function generateSummary(resumeData, user) {
     await logUsage(
       user._id,
       "summary_generated",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       result.tokenUsage,
       result.cost || {amount: 0, currency: "USD"},
       true,
@@ -203,14 +207,14 @@ export async function generateSummary(resumeData, user) {
 
     return {
       ...result,
-      aiModel: AI_MODEL,
+      aiModel: OPENAI_LUNA_MODEL,
     };
   } catch (error) {
     const responseTime = Date.now() - startTime;
     await logUsage(
       user._id,
       "summary_generated",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       {promptTokens: 0, candidatesTokens: 0, totalTokens: 0},
       {amount: 0, currency: "USD"},
       false,
@@ -232,7 +236,7 @@ export async function categorizeSkills(skillsText, user) {
     await logUsage(
       user._id,
       "skills_categorized",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       result.tokenUsage,
       result.cost || {amount: 0, currency: "USD"},
       true,
@@ -241,14 +245,14 @@ export async function categorizeSkills(skillsText, user) {
 
     return {
       ...result,
-      aiModel: AI_MODEL,
+      aiModel: OPENAI_LUNA_MODEL,
     };
   } catch (error) {
     const responseTime = Date.now() - startTime;
     await logUsage(
       user._id,
       "skills_categorized",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       {promptTokens: 0, candidatesTokens: 0, totalTokens: 0},
       {amount: 0, currency: "USD"},
       false,
@@ -263,7 +267,7 @@ export async function categorizeSkills(skillsText, user) {
  */
 export async function analyzeJobMatch(resumeText, jobDescription, user) {
   const startTime = Date.now();
-  console.log("🤖 Calling OpenAI GPT-4o for resume-job match analysis...");
+  console.log("🤖 Calling OpenAI for resume-job match analysis...");
 
   try {
     const result = await openaiService.analyzeResumeJobMatch(
@@ -276,7 +280,7 @@ export async function analyzeJobMatch(resumeText, jobDescription, user) {
     await logUsage(
       user._id,
       "job_match",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       result.tokenUsage,
       result.cost || {amount: 0, currency: "USD"},
       true,
@@ -285,14 +289,14 @@ export async function analyzeJobMatch(resumeText, jobDescription, user) {
 
     return {
       ...result,
-      aiModel: AI_MODEL,
+      aiModel: OPENAI_LUNA_MODEL,
     };
   } catch (error) {
     const responseTime = Date.now() - startTime;
     await logUsage(
       user._id,
       "job_match",
-      AI_MODEL,
+      OPENAI_LUNA_MODEL,
       {promptTokens: 0, candidatesTokens: 0, totalTokens: 0},
       {amount: 0, currency: "USD"},
       false,
@@ -303,7 +307,7 @@ export async function analyzeJobMatch(resumeText, jobDescription, user) {
 }
 
 /**
- * Generate cover letter with OpenAI GPT-4o
+ * Generate cover letter with OpenAI
  */
 export async function generateCoverLetter(
   resumeData,
@@ -365,20 +369,20 @@ export async function tailorResume(resumeData, jobDescription, user) {
     await logUsage(
       user._id,
       "resume_tailor",
-      AI_MODEL,
+      OPENAI_ADVANCED_MODEL,
       result.tokenUsage || {totalTokens: 0},
       result.cost || {amount: 0, currency: "USD"},
       true,
       {responseTime}
     );
 
-    return {...result, aiModel: AI_MODEL};
+    return {...result, aiModel: OPENAI_ADVANCED_MODEL};
   } catch (error) {
     const responseTime = Date.now() - startTime;
     await logUsage(
       user._id,
       "resume_tailor",
-      AI_MODEL,
+      OPENAI_ADVANCED_MODEL,
       {promptTokens: 0, candidatesTokens: 0, totalTokens: 0},
       {amount: 0, currency: "USD"},
       false,

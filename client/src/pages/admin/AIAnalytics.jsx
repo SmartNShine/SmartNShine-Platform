@@ -48,6 +48,9 @@ const FEATURE_COLORS = [
 const PROVIDER_COLORS = {
   openai: "#10b981", // Emerald
   gpt4o: "#10b981",
+  "gpt-5.4": "#10b981",
+  "gpt-5.4-mini": "#0d9488",
+  "gpt-6-luna": "#0891b2",
   gemini: "#3b82f6", // Blue
   hybrid: "#8b5cf6", // Purple
 };
@@ -137,12 +140,12 @@ const AIAnalytics = () => {
     const totals = analytics?.totals;
     if (totals) {
       return [
-        {name: "OPENAI (GPT-4o)", count: totals.openaiCalls || 280, color: "#10b981"},
+        {name: "OpenAI", count: totals.openaiCalls || 280, color: "#10b981"},
         {name: "GEMINI (FLASH)", count: totals.geminiCalls || 45, color: "#3b82f6"},
       ];
     }
     return [
-      {name: "OPENAI (GPT-4o)", count: 280, color: "#10b981"},
+      {name: "OpenAI", count: 280, color: "#10b981"},
       {name: "GEMINI (FLASH)", count: 45, color: "#3b82f6"},
     ];
   }, [analytics]);
@@ -309,7 +312,7 @@ const AIAnalytics = () => {
               {/* OpenAI Spend */}
               <div className="p-4 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between text-zinc-500 text-xs mb-3">
-                  <span className="font-mono uppercase tracking-wider">OpenAI GPT-4o</span>
+                  <span className="font-mono uppercase tracking-wider">OpenAI</span>
                   <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                     <TrendingUp className="w-4 h-4" />
                   </div>
@@ -572,7 +575,7 @@ const AIAnalytics = () => {
                     <tr className="border-b border-zinc-200 dark:border-zinc-800 text-left text-zinc-400 font-mono text-[10px] uppercase tracking-wider">
                       <th className="pb-2.5 font-normal">Candidate</th>
                       <th className="pb-2.5 font-normal">Total Invocations</th>
-                      <th className="pb-2.5 font-normal">OpenAI GPT-4o</th>
+                      <th className="pb-2.5 font-normal">OpenAI</th>
                       <th className="pb-2.5 font-normal">Gemini</th>
                       <th className="pb-2.5 font-normal text-right">Settled Cost</th>
                     </tr>

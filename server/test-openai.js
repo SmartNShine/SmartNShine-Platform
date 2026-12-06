@@ -1,3 +1,4 @@
+import {OPENAI_STANDARD_MODEL, getOpenAIChatOptions} from "./config/openaiModels.js";
 import dotenv from "dotenv";
 import OpenAI from "openai";
 
@@ -15,13 +16,12 @@ console.log("✓ OPENAI_ADMIN_KEY:", adminKey ? "CONFIGURED" : "MISSING");
 
 // Test 1: Check chat completion with API Key
 if (apiKey) {
-  console.log("\n🧪 1. Testing Chat Completion with OPENAI_API_KEY (gpt-4o-mini & gpt-4o)...");
+  console.log("\n🧪 1. Testing Chat Completion with OPENAI_API_KEY and", OPENAI_STANDARD_MODEL);
   try {
     const openai = new OpenAI({ apiKey });
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      ...getOpenAIChatOptions(OPENAI_STANDARD_MODEL, 16),
       messages: [{ role: "user", content: "Hi" }],
-      max_tokens: 5,
     });
     console.log("✅ Chat Completion Success! Model responded:", completion.choices[0].message.content);
     console.log("   Tokens used:", completion.usage?.total_tokens);

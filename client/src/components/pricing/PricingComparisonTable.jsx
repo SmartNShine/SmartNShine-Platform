@@ -28,9 +28,9 @@ export function PricingComparisonTable() {
         {
           name: "AI Model Quality",
           free: "OpenAI Standard",
-          oneTime: "OpenAI GPT-4o",
-          pro: "OpenAI GPT-4o Priority",
-          campus: "Enterprise GPT-4o Priority",
+          oneTime: "OpenAI GPT-5.4",
+          pro: "OpenAI GPT-5.4 Priority",
+          campus: "Enterprise GPT-5.4 Priority",
         },
         {
           name: "Resume PDF/DOCX Parser",
@@ -272,7 +272,7 @@ export function PricingFAQ() {
     },
     {
       q: "What is included with the Pro Unlimited plan?",
-      a: "Pro unlocks unrestricted access to our OpenAI GPT-4o rewrite engine, unlimited ATS diagnostic scans, all 11 executive resume templates, unlimited public portfolio websites with live URLs, full Career Q&A Studio answer bank, and priority PDF rendering.",
+      a: "Pro unlocks unrestricted access to our OpenAI GPT-5.4 rewrite engine, unlimited ATS diagnostic scans, all 11 executive resume templates, unlimited public portfolio websites with live URLs, full Career Q&A Studio answer bank, and priority PDF rendering.",
     },
     {
       q: "How does the One-Time Pass work?",

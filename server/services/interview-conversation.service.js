@@ -1,3 +1,10 @@
+import {
+  OPENAI_LUNA_MODEL,
+  OPENAI_MODEL_IDS,
+  estimateOpenAICost,
+  getInterviewTurnModel,
+  getOpenAIChatOptions,
+} from "../config/openaiModels.js";
 /**
  * Interview Conversation Service
  *
@@ -26,8 +33,6 @@ const FOLLOW_UP_KINDS = {
 };
 // Reactions must stay neutral: the candidate should not hear a grade mid-interview.
 const GRADING_PHRASES = /\b(great|excellent|perfect|awesome|fantastic|correct|incorrect|wrong|good job|well done|nice answer|good answer)\b/i;
-
-const turnModel = () => process.env.INTERVIEW_TURN_MODEL || "gpt-4o-mini";
 
 export function isAdaptiveTurnsEnabled() {
   return process.env.INTERVIEW_ADAPTIVE_TURNS !== "false" && Boolean(getOpenAIClient());
@@ -198,7 +203,7 @@ function buildUserPrompt(session, { question, answer, topic, opening }) {
   return parts.filter((part) => part !== null).join("\n");
 }
 
-async function logUsage(userId, usage, responseTime, error) {
+async function logUsage(userId, model, usage, responseTime, error) {
   if (!userId) return;
   const promptTokens = usage?.prompt_tokens || 0;
   const completionTokens = usage?.completion_tokens || 0;
@@ -206,15 +211,14 @@ async function logUsage(userId, usage, responseTime, error) {
     await AIUsage.create({
       userId,
       aiProvider: "openai",
-      aiModel: "gpt4o",
+      aiModel: OPENAI_MODEL_IDS.includes(model) ? model : OPENAI_LUNA_MODEL,
       feature: "ai_interview",
       tokensUsed: promptTokens + completionTokens,
-      // gpt-4o-mini list price per 1K tokens; approximate for other models.
-      cost: (promptTokens / 1000) * 0.00015 + (completionTokens / 1000) * 0.0006,
+      cost: estimateOpenAICost(model, promptTokens, completionTokens),
       responseTime,
       status: error ? (error.name === "APIConnectionTimeoutError" ? "timeout" : "error") : "success",
       errorMessage: error?.message || null,
-      metadata: { action: "interview_turn_plan", model: turnModel() },
+      metadata: { action: "interview_turn_plan", model },
     });
   } catch (logError) {
     console.error("Failed to log interview turn usage:", logError.message);
@@ -225,21 +229,21 @@ async function requestPlan(systemPrompt, userPrompt, userId) {
   const client = getOpenAIClient();
   if (!client) return null;
   const startedAt = Date.now();
+  const model = getInterviewTurnModel();
   try {
     const completion = await client.chat.completions.create({
-      model: turnModel(),
+      ...getOpenAIChatOptions(model, 300),
       temperature: 0.6,
-      max_tokens: 300,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
       ],
     }, { timeout: TURN_TIMEOUT_MS, maxRetries: 0 });
-    void logUsage(userId, completion.usage, Date.now() - startedAt);
+    void logUsage(userId, model, completion.usage, Date.now() - startedAt);
     return JSON.parse(completion.choices[0]?.message?.content || "null");
   } catch (error) {
-    void logUsage(userId, null, Date.now() - startedAt, error);
+    void logUsage(userId, model, null, Date.now() - startedAt, error);
     console.warn("⚠️ Interview turn planning failed, using syllabus fallback:", error.message);
     return null;
   }

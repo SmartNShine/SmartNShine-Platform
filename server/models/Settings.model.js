@@ -74,7 +74,7 @@ const settingsSchema = new mongoose.Schema(
         type: [String],
         default: [
           "1 Dedicated 21-day single resume boost",
-          "GPT-4o Enhanced AI bullet rewriting",
+          "GPT-5.4 Enhanced AI bullet rewriting",
           "All 11 ATS-Certified templates",
           "Deep ATS compatibility scan",
           "1-Click live public portfolio website",

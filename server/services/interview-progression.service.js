@@ -88,7 +88,7 @@ export function getFallbackQuestion(session, plan) {
 
 export async function prepareNextInterviewQuestion(session, user) {
   // Adaptive turns plan the next question from the answer; pre-generating one
-  // before the answer would be a wasted GPT-4o call.
+  // before the answer would be a wasted OpenAI call.
   if (isAdaptiveTurnsEnabled()) return;
   const currentNumber = session.questions.length;
   if (currentNumber >= session.totalQuestions || session.preparedQuestion?.questionNumber === currentNumber + 1) return;

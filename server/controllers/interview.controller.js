@@ -1,3 +1,4 @@
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
 import Resume from "../models/Resume.model.js";
@@ -949,7 +950,7 @@ function convertResumeToText(resume) {
 }
 
 function selectAIModel(user) {
-  return "gpt4o";
+  return OPENAI_LUNA_MODEL;
 }
 
 function isPremiumUser(user) {

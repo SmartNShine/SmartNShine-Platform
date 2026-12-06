@@ -1,3 +1,4 @@
+import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
 import Subscription from "../models/Subscription.model.js";
 import UsageLog from "../models/UsageLog.model.js";
@@ -768,13 +769,13 @@ export async function getAIConfig(req, res) {
     const user = req.user;
     const tier = user.subscription?.tier || "free";
 
-    const aiModel = "gpt4o";
+    const aiModel = OPENAI_STANDARD_MODEL;
     const config = {
       tier: paymentService.normalizeTier(tier),
       aiModel,
       isHybrid: false,
       provider: "openai",
-      description: "OpenAI GPT-4o - State of the art AI engine",
+      description: "OpenAI GPT-5.4 models",
     };
 
     res.json({
@@ -792,7 +793,7 @@ export async function getAIConfig(req, res) {
 
 /**
  * Update AI model preference (DEPRECATED - kept for API compatibility)
- * All operations now use OpenAI GPT-4o exclusively
+ * AI features use OpenAI models selected by the server.
  */
 export async function updateAIPreference(req, res) {
   try {
@@ -801,8 +802,8 @@ export async function updateAIPreference(req, res) {
 
     res.json({
       success: true,
-      message: "OpenAI GPT-4o is the active AI engine for all features",
-      aiModel: "gpt4o",
+      message: "SmartNShine uses OpenAI GPT-5.4 models",
+      aiModel: OPENAI_STANDARD_MODEL,
       tier,
       provider: "openai",
     });

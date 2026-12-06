@@ -11,9 +11,9 @@ export const row1Faqs = [
   {
     id: "02",
     q: "How does the AI bullet enhancement and STAR rewriter work?",
-    a: "SmartNShine uses state-of-the-art OpenAI GPT-4o to transform raw bullets into quantified STAR achievements with verified action verbs and recruiter-tested impact metrics.",
+    a: "SmartNShine uses state-of-the-art OpenAI GPT-5.4 to transform raw bullets into quantified STAR achievements with verified action verbs and recruiter-tested impact metrics.",
     tag: "AI Bullet Engine",
-    takeaway: "✓ OpenAI GPT-4o STAR rewriter",
+    takeaway: "✓ OpenAI GPT-5.4 STAR rewriter",
     tagColor: "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
     indicatorColor: "bg-purple-500",
   },

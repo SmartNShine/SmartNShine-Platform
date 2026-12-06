@@ -387,7 +387,7 @@ export default function OpenAICreditTracker({onRefreshNeeded}) {
           <div className="mt-3">
             <div className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              GPT-4o Omnimodel
+              OpenAI GPT models
             </div>
             <div className="text-xs text-zinc-600 dark:text-zinc-300 mt-2 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />

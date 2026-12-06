@@ -1519,7 +1519,7 @@ export default function TemplateManagement() {
                     <div>
                       <h4 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-1.5">
                         <Sparkles className="w-4 h-4 text-orange-500" />
-                        <span>AI SEO Copywriter (GPT-4o)</span>
+                        <span>AI SEO Copywriter (GPT-5.4 mini)</span>
                       </h4>
                       <p className="text-xs text-gray-600 dark:text-zinc-400 mt-0.5">
                         Auto-crafts Google #1 Meta Titles, high-CTR Descriptions, targeted search terms, and FAQ Schema.

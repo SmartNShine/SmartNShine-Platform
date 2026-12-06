@@ -73,7 +73,7 @@ export const analyzeResume = async (req, res) => {
       return res.status(401).json({error: "User not found"});
     }
 
-    // Analyze resume vs job description using AI Router (OpenAI GPT-4o)
+    // Analyze resume vs job description using AI Router
     console.log(
       `🤖 Analyzing resume against job description with AI Router (User tier: ${
         user.subscription?.tier || "free"
@@ -317,16 +317,17 @@ export const calculateMatchScore = async (req, res) => {
 
     console.log(`✅ Match score calculated using ${aiModel}`);
 
+    const matchScore = analysis.match_score ?? analysis.atsScore ?? analysis.overallMatch ?? 0;
     res.json({
       success: true,
       data: {
-        matchScore: analysis.atsScore || analysis.overallMatch || 0,
-        overallMatch: analysis.atsScore || analysis.overallMatch || 0,
+        matchScore,
+        overallMatch: matchScore,
         keywordMatch: analysis.keywordMatch || 0,
         skillsMatch: analysis.skillsMatch || 0,
         experienceMatch: analysis.experienceMatch || 0,
-        matchingKeywords: analysis.matchingKeywords || [],
-        missingKeywords: analysis.missingKeywords || [],
+        matchingKeywords: analysis.present_keywords ?? analysis.matchingKeywords ?? [],
+        missingKeywords: analysis.missing_keywords ?? analysis.missingKeywords ?? [],
         suggestions: analysis.suggestions || [],
         strengths: analysis.strengths || [],
         improvements: analysis.improvements || [],
