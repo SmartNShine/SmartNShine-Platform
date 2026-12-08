@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getFaceLandmarker } from "@/lib/vision/visionModels";
+import { CandidateContinuity, faceDescriptor } from "../proctoring/temporalEvidence";
 import {
   faceCenterFromLandmarks,
   isBlackFrame,
@@ -8,6 +9,7 @@ import {
 
 const SAMPLE_MS = 200;
 const STABLE_MS = 900;
+const MAX_FRAME_AGE_MS = 1000;
 const ANALYSIS_W = 160;
 const ANALYSIS_H = 120;
 
@@ -19,6 +21,7 @@ const INITIAL = {
   aloneOk: false,
   framedOk: true,
   isBlack: false,
+  continuityReady: false,
   /** True when lighting + single face are all good (framing is soft). */
   pass: false,
 };
@@ -27,11 +30,20 @@ const INITIAL = {
  * Live camera readiness for MonitoringCheckStep.
  * Reuses the shared MediaPipe FaceLandmarker; does not start object detection.
  */
-export function useCameraReadiness({ videoRef, enabled = true }) {
+export function useCameraReadiness({ videoRef, cameraStream, enabled = true, requireContinuity = false }) {
   const [state, setState] = useState(INITIAL);
   const landmarkerRef = useRef(null);
   const canvasRef = useRef(null);
   const stableRef = useRef({ key: "", since: 0 });
+  const baselineRef = useRef(null);
+
+  const getContinuityBaseline = useCallback(() => {
+    const captured = baselineRef.current;
+    const track = videoRef.current?.srcObject?.getVideoTracks?.()[0];
+    if (!captured || captured.track !== track || track.readyState !== "live" ||
+        track.muted || !track.enabled || performance.now() - captured.at > MAX_FRAME_AGE_MS) return null;
+    return captured.baseline;
+  }, [videoRef]);
 
   useEffect(() => {
     if (!enabled) {
@@ -60,7 +72,7 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, [enabled, cameraStream]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -68,7 +80,12 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
     let frameId = 0;
     let lastSampleAt = 0;
     let lastVideoTime = -1;
+    let lastUsableAt = 0;
     let cancelled = false;
+    let calibration = new CandidateContinuity();
+    let activeTrack;
+    baselineRef.current = null;
+    setState(INITIAL);
 
     const publish = (sample) => {
       const key = [
@@ -97,6 +114,7 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
           previous.aloneOk === aloneOk &&
           previous.framedOk === sample.framedOk &&
           previous.isBlack === sample.isBlack &&
+          previous.continuityReady === sample.continuityReady &&
           previous.pass === pass
         ) {
           return previous;
@@ -109,6 +127,7 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
           aloneOk,
           framedOk: sample.framedOk,
           isBlack: sample.isBlack,
+          continuityReady: sample.continuityReady,
           pass,
         };
       });
@@ -133,7 +152,23 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
         track.enabled &&
         !track.muted;
 
-      if (!cameraReady || video.currentTime === lastVideoTime) return;
+      if (track !== activeTrack) {
+        activeTrack = track;
+        calibration = new CandidateContinuity();
+        baselineRef.current = null;
+        stableRef.current = { key: "", since: now };
+        lastVideoTime = -1;
+        lastUsableAt = 0;
+        setState((previous) => previous.status === "unavailable" ? previous : INITIAL);
+      }
+      if (!cameraReady || video.currentTime === lastVideoTime) {
+        if (baselineRef.current && now - lastUsableAt > MAX_FRAME_AGE_MS) {
+          baselineRef.current = null;
+          calibration = new CandidateContinuity();
+          setState((previous) => ({ ...previous, continuityReady: false }));
+        }
+        return;
+      }
       lastVideoTime = video.currentTime;
 
       if (!canvasRef.current) {
@@ -152,17 +187,39 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
 
       let faceCount = 0;
       let framedOk = true;
+      let descriptor = null;
       try {
         const results = landmarker.detectForVideo(canvas, now);
         const faces = results.faceLandmarks || [];
         faceCount = faces.length;
         const center = faceCenterFromLandmarks(faces);
         framedOk = faceCount === 1 ? isFaceFramed(center) : faceCount === 0;
+        if (requireContinuity && faceCount === 1 && framedOk && !black) {
+          descriptor = faceDescriptor(faces[0]);
+        }
       } catch {
+        if (requireContinuity) {
+          baselineRef.current = null;
+          calibration = new CandidateContinuity();
+          setState((previous) => previous.continuityReady ? { ...previous, continuityReady: false } : previous);
+        }
         return;
       }
 
-      publish({ isBlack: black, faceCount, framedOk });
+      if (requireContinuity) {
+        if (descriptor && now - lastUsableAt <= MAX_FRAME_AGE_MS) {
+          const comparison = calibration.observe(descriptor, now);
+          if (comparison.changed) calibration = new CandidateContinuity();
+        } else {
+          calibration = new CandidateContinuity();
+          if (descriptor) calibration.observe(descriptor, now);
+        }
+        if (descriptor) lastUsableAt = now;
+        baselineRef.current = descriptor && calibration.baseline
+          ? { track, at: now, baseline: calibration.baseline }
+          : null;
+      }
+      publish({ isBlack: black, faceCount, framedOk, continuityReady: Boolean(baselineRef.current) });
     };
 
     frameId = requestAnimationFrame(tick);
@@ -170,10 +227,11 @@ export function useCameraReadiness({ videoRef, enabled = true }) {
       cancelled = true;
       cancelAnimationFrame(frameId);
       stableRef.current = { key: "", since: 0 };
+      baselineRef.current = null;
     };
-  }, [enabled, videoRef]);
+  }, [enabled, videoRef, cameraStream, requireContinuity]);
 
-  return state;
+  return { ...state, getContinuityBaseline };
 }
 
 export default useCameraReadiness;

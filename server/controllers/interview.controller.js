@@ -38,6 +38,7 @@ import User from "../models/User.model.js";
 
 // v2 adds the screen-capture line (security plan S1.5); v3 adds the AI screen check and score cap.
 const PROCTORING_CONSENT_VERSION = "2026-11-23.3";
+const FACE_CONTINUITY_CONSENT_VERSION = "2026-12-06.1";
 
 // Screen sharing is mandatory only for TPO-assigned assessments (not linked to sessions yet).
 const isScreenShareRequired = () => false;
@@ -278,7 +279,9 @@ export const createSession = async (req, res) => {
       proctoringLevel: normalizeProctoringLevel(proctoringLevel),
       proctoringConsent: proctoringConsent?.accepted ? {
         acceptedAt: new Date(),
-        version: PROCTORING_CONSENT_VERSION,
+        version: normalizeProctoringLevel(proctoringLevel) === "proctored" && proctoringConsent.faceContinuity === true
+          ? FACE_CONTINUITY_CONSENT_VERSION
+          : PROCTORING_CONSENT_VERSION,
         level: normalizeProctoringLevel(proctoringLevel),
       } : undefined,
       integrity: { turnTokens: true },
@@ -1173,9 +1176,15 @@ export const recordProctoringEvent = async (req, res) => {
       return res.status(409).json({ success: false, error: "Proctoring requires an active session" });
     }
 
+    const proctored = session.proctoringLevel === "proctored";
+    if (eventType === "CONTINUITY_UNVERIFIED" && !proctored) {
+      return res.status(400).json({ success: false, error: "Face continuity requires a proctored session" });
+    }
+    const continuityOnly = proctored && (eventType === "IDENTITY_SWITCH" || eventType === "CONTINUITY_UNVERIFIED");
+
     // Optional snapshot image processing (if client provided base64 data URL)
     let snapshotUrl = null;
-    if (snapshotData && typeof snapshotData === "string" && snapshotData.startsWith("data:image")) {
+    if (!continuityOnly && snapshotData && typeof snapshotData === "string" && snapshotData.startsWith("data:image")) {
       try {
         const matches = snapshotData.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/);
         if (matches) {
@@ -1194,7 +1203,10 @@ export const recordProctoringEvent = async (req, res) => {
       }
     }
 
-    const eventRecord = normalizeProctoringEvent({ ...req.body, snapshotUrl });
+    const meta = !continuityOnly ? req.body.meta : eventType === "IDENTITY_SWITCH"
+      ? { signal: "face-geometry-continuity", rechecked: req.body.meta?.rechecked === true }
+      : { reason: req.body.meta?.reason === "baseline_missing" ? "baseline_missing" : "clear_face_gap" };
+    const eventRecord = normalizeProctoringEvent({ ...req.body, meta, snapshotUrl });
     const updated = await appendProctoringEvent(sessionId, eventRecord, { userId });
     if (!updated) {
       return res.status(409).json({ success: false, error: "Session is no longer active" });

@@ -1,5 +1,7 @@
 // v3: phone sensitivity restored (2026-11-23).
 export const DETECTOR_VERSION = "temporal-vision-3";
+export const CONTINUITY_DETECTOR_VERSION = "face-continuity-1";
+const CLEAR_FACE_GRACE_MS = 15000;
 
 const RULES = {
   // EfficientDet-Lite0 scores a hand-held phone ~0.4–0.6 and flickers between
@@ -62,7 +64,7 @@ export function faceDescriptor(points) {
 }
 
 export class CandidateContinuity {
-  constructor() { this.baseline = null; this.calibration = []; this.lastSampleAt = null; }
+  constructor(baseline = null) { this.baseline = baseline; this.calibration = []; this.lastSampleAt = null; }
 
   observe(descriptor, now) {
     if (!descriptor) {
@@ -84,5 +86,60 @@ export class CandidateContinuity {
     }
     const difference = descriptor.reduce((sum, value, index) => sum + Math.abs(value - this.baseline[index]) / Math.max(0.1, this.baseline[index]), 0) / descriptor.length;
     return { changed: difference > 0.22, confidence: Math.min(0.9, difference * 3), difference };
+  }
+}
+
+/** Review-only pilot. Each suspicious observation needs a fresh confirmation window. */
+export class ContinuityReview {
+  constructor(baseline, now) {
+    this.candidate = new CandidateContinuity(baseline);
+    this.evidence = null;
+    this.firstMismatch = null;
+    this.lastClearAt = now;
+    this.reportedMismatch = false;
+    this.reportedGap = false;
+  }
+
+  checkCoverage(now) {
+    const hasBaseline = Boolean(this.candidate.baseline);
+    if (this.reportedGap || (hasBaseline && now - this.lastClearAt < CLEAR_FACE_GRACE_MS)) return null;
+    this.reportedGap = true;
+    return {
+      eventType: "CONTINUITY_UNVERIFIED",
+      durationMs: hasBaseline ? now - this.lastClearAt : 0,
+      detectorVersion: CONTINUITY_DETECTOR_VERSION,
+      meta: { reason: hasBaseline ? "clear_face_gap" : "baseline_missing" },
+    };
+  }
+
+  observe(descriptor, now) {
+    if (!this.candidate.baseline) return null;
+    const consecutive = now - this.lastClearAt <= 1000;
+    if (descriptor) this.lastClearAt = now;
+    if (this.reportedMismatch) return null;
+    const comparison = this.candidate.observe(descriptor, now);
+    if (!consecutive || !comparison.changed || comparison.confidence < 0.7) {
+      this.firstMismatch = null;
+      this.evidence = null;
+      if (!comparison.changed || comparison.confidence < 0.7) return null;
+    }
+    this.evidence ??= new TemporalEvidence();
+    const event = this.evidence.observe("IDENTITY_SWITCH", {
+      present: true, confidence: comparison.confidence, faceCount: 1, now,
+    });
+    if (!event) return null;
+    if (!this.firstMismatch) {
+      this.firstMismatch = event;
+      this.evidence = null;
+      return null;
+    }
+    this.reportedMismatch = true;
+    return {
+      ...event,
+      durationMs: event.durationMs + this.firstMismatch.durationMs,
+      evidenceCount: event.evidenceCount + this.firstMismatch.evidenceCount,
+      detectorVersion: CONTINUITY_DETECTOR_VERSION,
+      meta: { rechecked: true, signal: "face-geometry-continuity" },
+    };
   }
 }

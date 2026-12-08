@@ -422,8 +422,11 @@ ${result.overallFeedback}
                   Performance
                 </p>
                 <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                  Content score — separate from integrity
+                  {result.scoring?.version === "strict-v2" ? "Answer score" : "Interview score"}
                 </p>
+                {result.scoring?.integrityReviewRequired && (
+                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">Integrity review required</p>
+                )}
 
                 {result.comparisonData && (
                   <div className="flex items-center justify-center gap-1 text-xs">
@@ -514,7 +517,9 @@ ${result.overallFeedback}
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">Integrity notes</h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Monitoring signals for review. They do not rewrite your performance score.
+                  {result.scoring?.version === "strict-v2"
+                    ? "Review the monitoring signals alongside your answer score."
+                    : "Monitoring signals recorded during the interview."}
                 </p>
               </div>
             </div>

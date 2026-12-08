@@ -78,7 +78,8 @@ try {
   assert.deepEqual(await page.evaluate(() => ({ stage: flow.stage, paused: flow.isPaused, starts, submits })),
     { stage: 'thinking', paused: true, starts: 0, submits: 0 });
   await page.evaluate(() => renderTurn({ frozen: false }));
-  await page.clock.fastForward(15000);
+  // Run both the countdown callback and the beep timer it schedules.
+  await page.clock.runFor(15000);
   assert.equal(await page.evaluate(() => starts), 1);
   await page.evaluate(() => renderTurn({ frozen: true }));
   const remaining = await page.evaluate(() => flow.getRemainingMs());

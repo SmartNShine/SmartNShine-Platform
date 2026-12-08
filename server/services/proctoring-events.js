@@ -19,7 +19,8 @@ export const PROCTORING_EVENTS = {
   MULTIPLE_FACES: { family: "vision", levels: BOTH, severity: "high", weight: 15, label: "Another person in view" },
   FACE_ABSENT: { family: "vision", levels: BOTH, severity: "medium", weight: 8, label: "Candidate not visible" },
   IDENTITY_SWITCH: { family: "vision", levels: BOTH, severity: "high", weight: 18, label: "Candidate continuity changed" },
-  GAZE_DEVIATION: { family: "vision", levels: BOTH, severity: "low", weight: 3, label: "Looking away from screen" },
+  CONTINUITY_UNVERIFIED: { family: "vision", levels: PROCTORED, severity: "medium", weight: 0, label: "Face continuity unavailable" },
+  GAZE_DEVIATION: { family: "vision", levels: BOTH, severity: "low", weight: 0, label: "Looking away from screen" },
 
   // Browser / environment
   TAB_SWITCH: { family: "env", levels: BOTH, severity: "medium", weight: 5, label: "Left the interview tab" },

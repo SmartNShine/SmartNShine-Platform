@@ -8,6 +8,12 @@ export async function appendProctoringEvent(sessionId, event, conditions = {}, e
     const session = await InterviewSession.findOne({ _id: sessionId, status: "in-progress", ...conditions }).lean();
     if (!session) return null;
     const events = session.proctoringEvents || [];
+    // A retried continuity report represents the same session-level review finding.
+    const continuityEvent = event.eventType === "CONTINUITY_UNVERIFIED" ||
+      (event.eventType === "IDENTITY_SWITCH" && event.meta?.rechecked === true);
+    if (continuityEvent && events.some((item) => item.eventType === event.eventType && item.detectorVersion === event.detectorVersion)) {
+      return session;
+    }
     const updated = await InterviewSession.findOneAndUpdate({
       _id: sessionId, status: "in-progress", ...conditions,
       $expr: { $eq: [{ $size: { $ifNull: ["$proctoringEvents", []] } }, events.length] },

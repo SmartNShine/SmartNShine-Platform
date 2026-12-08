@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CameraPreviewStage } from "./proctoring/CameraPreviewStage";
 import { checkInterviewEnvironment } from "./hooks/useEnvironmentGuard";
-import { useCameraReadiness } from "./hooks/useCameraReadiness";
 import { InterviewGateTrail } from "./InterviewGateTrail";
 import { SelectMenu } from "./SelectMenu";
 import {
@@ -70,8 +69,7 @@ export const MonitoringCheckStep = ({
   onBack,
   onBegin,
   cameraVideoRef,
-  /** Mutable ref to the live <video> element (for vision analysis). */
-  videoElementRef,
+  readiness,
   cameraStream,
   getMicStream,
   isCameraActive = false,
@@ -90,11 +88,6 @@ export const MonitoringCheckStep = ({
   const isProctored = proctoringLevel === "proctored";
   const [environment, setEnvironment] = useState(null);
   const [micHeard, setMicHeard] = useState(false);
-
-  const readiness = useCameraReadiness({
-    videoRef: videoElementRef || cameraVideoRef,
-    enabled: isCameraActive,
-  });
 
   // Monitoring starts as soon as this screen opens.
   useEffect(() => {
@@ -129,8 +122,8 @@ export const MonitoringCheckStep = ({
         key: "vision",
         icon: FaceScanIcon,
         label: "Face check",
-        state: "warn",
-        hint: "Couldn't load the face checker. You can still start; keep only yourself in view.",
+        state: isProctored ? "block" : "warn",
+        hint: isProctored ? "The camera check couldn't load. Restart the camera or reload this page." : "Couldn't load the face checker. Keep only yourself in view.",
       }];
     }
     if (readiness.status !== "ready") {
@@ -199,7 +192,7 @@ export const MonitoringCheckStep = ({
           : null,
       },
     ];
-  }, [isCameraActive, readiness]);
+  }, [isCameraActive, isProctored, readiness]);
 
   const guideStatus = !isCameraActive || readiness.status === "pending"
     ? "pending"
@@ -351,6 +344,7 @@ export const MonitoringCheckStep = ({
   }
   const visionBlocking = isCameraActive && readiness.status === "ready" && !readiness.pass;
   const visionPending = isCameraActive && readiness.status === "pending";
+  const continuityPending = isProctored && !readiness.continuityReady;
   const screenBlocked = isProctored && (
     screenCheck.state === "checking"
     || (screenCheck.state === "issues" && (screenShareRequired || !acceptScreenIssues))
@@ -359,6 +353,7 @@ export const MonitoringCheckStep = ({
     checks.some((check) => check.state === "block") ||
     visionBlocking ||
     visionPending ||
+    continuityPending ||
     screenBlocked ||
     (isProctored && !environment);
   const canBegin = !blocked && !isSubmitting;
@@ -476,6 +471,9 @@ export const MonitoringCheckStep = ({
           </div>
 
           <div className="shrink-0 space-y-2.5 border-t border-white/[0.06] pt-3">
+            {continuityPending && readiness.pass && (
+              <p className="text-xs text-neutral-400" role="status">Center your face and look at the camera to finish the camera check.</p>
+            )}
             <button
               type="button"
               onClick={() => { if (canBegin) onBegin?.(); }}

@@ -30,6 +30,10 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
         return <Users className="w-4 h-4 text-rose-400" />;
       case "FACE_ABSENT":
         return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+      case "IDENTITY_SWITCH":
+        return <ShieldAlert className="w-4 h-4 text-amber-400" />;
+      case "CONTINUITY_UNVERIFIED":
+        return <CameraOff className="w-4 h-4 text-amber-400" />;
       case "TAB_SWITCH":
       case "WINDOW_BLUR":
       case "PASTE_ATTEMPT":

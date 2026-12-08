@@ -245,8 +245,8 @@ export function useInterviewSession({
     return null;
   };
 
-  /** @param {{ screenShare?: { status: string } }} [options] proctored mode: result of the share request */
-  const handleStartInterview = async ({ screenShare } = {}) => {
+  /** @param {{ screenShare?: { status: string }, onSessionStarted?: (sessionId: string) => void }} [options] */
+  const handleStartInterview = async ({ screenShare, onSessionStarted } = {}) => {
     if (isStartingRef.current || access?.canStart === false) return false;
     const startError = getStartError();
     if (startError) return toast.error(startError);
@@ -269,7 +269,7 @@ export function useInterviewSession({
         personaUsed: selectedVoice,
         interviewLanguage: selectedLanguage,
         proctoringLevel,
-        proctoringConsent: { accepted: true },
+        proctoringConsent: { accepted: true, faceContinuity: proctoringLevel === "proctored" },
         screenShare: proctoringLevel === "proctored" ? screenShare : undefined,
       });
 
@@ -278,6 +278,7 @@ export function useInterviewSession({
       const startRes = await interviewAPI.startSession(createRes.data.sessionId);
       if (!startRes.success) throw new Error(startRes.error || "Failed to start session");
 
+      onSessionStarted?.(createRes.data.sessionId);
       const sessionData = {
         id: createRes.data.sessionId,
         ...createRes.data,

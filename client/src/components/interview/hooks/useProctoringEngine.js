@@ -3,7 +3,8 @@ import { recordProctoringEvent, sendProctoringHeartbeat } from "@/api/interview.
 import toast from "react-hot-toast";
 import { getFaceLandmarker, getObjectDetector } from "@/lib/vision/visionModels";
 import { extractHeadPose, extractGazeFromBlendshapes, isAttentionDiverted } from "@/lib/vision/gazeCalculator";
-import { TemporalEvidence, CandidateContinuity, faceDescriptor, DETECTOR_VERSION } from "../proctoring/temporalEvidence";
+import { isBlackFrame } from "@/lib/vision/frameQuality";
+import { TemporalEvidence, CandidateContinuity, ContinuityReview, faceDescriptor, DETECTOR_VERSION } from "../proctoring/temporalEvidence";
 
 const DETAILS = {
   PHONE_DETECTED: "Mobile phone detected. Remove it from the camera view.",
@@ -14,7 +15,10 @@ const DETAILS = {
 };
 const SEVERE = new Set(["PHONE_DETECTED", "MULTIPLE_FACES", "IDENTITY_SWITCH"]);
 
-export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, interviewStartTime, onViolation }) {
+export function useProctoringEngine({
+  videoRef, sessionId, isInterviewActive, interviewStartTime, onViolation, proctoringLevel, continuitySessionRef,
+}) {
+  const isProctored = proctoringLevel === "proctored";
   const [proctoringState, setProctoringState] = useState({ status: "initializing", message: "Initializing AI integrity guard...", integrityScore: 100, flagsCount: 0 });
   const [activeAlert, setActiveAlert] = useState(null);
   const [isPhoneInView, setIsPhoneInView] = useState(false);
@@ -32,17 +36,22 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
   const runtimeRef = useRef({});
   const startedAtRef = useRef(Date.now());
   // Keep animation/heartbeat loops stable across transcript and score renders.
-  runtimeRef.current = { sessionId, isInterviewActive, interviewStartTime, onViolation };
+  runtimeRef.current = { sessionId, isInterviewActive, interviewStartTime, onViolation, isProctored };
 
   const applySummary = useCallback((summary) => {
     if (!summary) return;
     setProctoringState((previous) => {
-      const flagsCount = Object.values(summary.flagCounts || {}).reduce((sum, count) => sum + count, 0);
+      const { identitySwitch = 0, continuityUnverified = 0, gaze = 0, ...otherCounts } = summary.flagCounts || {};
+      const isProctored = runtimeRef.current.isProctored;
+      const flagsCount = Object.values(otherCounts).reduce((sum, count) => sum + count, 0) +
+        (isProctored ? 0 : identitySwitch + gaze);
       if (flagsCount < previous.flagsCount) return previous;
+      const quietReview = isProctored && flagsCount === 0 && (identitySwitch > 0 || continuityUnverified > 0);
+      const verdict = quietReview ? "VERIFIED_CLEAN" : summary.verdict;
       return {
         ...previous,
-        status: summary.verdict === "FLAGGED_SUSPICIOUS" ? "critical" : summary.verdict === "REVIEW_RECOMMENDED" ? "warning" : "active",
-        message: summary.verdict === "VERIFIED_CLEAN" ? "Visual proctoring active" : "Interview integrity events recorded for review.",
+        status: verdict === "FLAGGED_SUSPICIOUS" ? "critical" : verdict === "REVIEW_RECOMMENDED" ? "warning" : "active",
+        message: verdict === "VERIFIED_CLEAN" ? "Visual proctoring active" : "Interview integrity events recorded for review.",
         integrityScore: summary.integrityScore,
         flagsCount,
       };
@@ -76,35 +85,39 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
       timestampSeconds: Math.max(0, Math.round((now - (runtime.interviewStartTime || startedAtRef.current)) / 1000)),
       snapshotData: SEVERE.has(eventType) ? captureSnapshot() : null,
     };
-    setActiveAlert(payload);
-    clearTimeout(alertTimerRef.current);
-    alertTimerRef.current = setTimeout(() => setActiveAlert(null), 6000);
-    setProctoringState((previous) => ({ ...previous, status: severity === "high" ? "critical" : "warning", message: payload.details }));
-    if (severity === "high") toast.error(payload.details, { id: `proctor-${eventType}`, duration: 4000 });
-    else toast(payload.details, { id: `proctor-${eventType}`, duration: 4000 });
-    runtime.onViolation?.(payload);
-    setRecentViolations((previous) => [{ ...payload, snapshotData: undefined, timeString: new Date().toLocaleTimeString() }, ...previous.slice(0, 9)]);
+    const quietGaze = runtime.isProctored && eventType === "GAZE_DEVIATION";
+    if (!quietGaze) {
+      setActiveAlert(payload);
+      clearTimeout(alertTimerRef.current);
+      alertTimerRef.current = setTimeout(() => setActiveAlert(null), 6000);
+      setProctoringState((previous) => ({ ...previous, status: severity === "high" ? "critical" : "warning", message: payload.details }));
+      if (severity === "high") toast.error(payload.details, { id: `proctor-${eventType}`, duration: 4000 });
+      else toast(payload.details, { id: `proctor-${eventType}`, duration: 4000 });
+      runtime.onViolation?.(payload);
+      setRecentViolations((previous) => [{ ...payload, snapshotData: undefined, timeString: new Date().toLocaleTimeString() }, ...previous.slice(0, 9)]);
+    }
     if (!runtime.sessionId) return;
     try {
       const response = await recordProctoringEvent(runtime.sessionId, payload);
       if (runtimeRef.current.sessionId === runtime.sessionId && runtimeRef.current.isInterviewActive && response.success) applySummary(response.data.summary);
     } catch (error) {
       console.warn("Failed to transmit proctoring event:", error.message);
-      setProctoringState((previous) => ({ ...previous, status: "warning", message: "Proctoring connection interrupted. Check your network." }));
+      if (!quietGaze) setProctoringState((previous) => ({ ...previous, status: "warning", message: "Proctoring connection interrupted. Check your network." }));
     }
   }, [applySummary, captureSnapshot]);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getFaceLandmarker(), getObjectDetector()]).then(([face, object]) => {
-      if (cancelled) return;
-      landmarkerRef.current = face;
-      detectorRef.current = object;
-      setProctoringState((previous) => ({ ...previous, status: "initializing", message: "Waiting for camera analysis..." }));
-    }).catch((error) => {
+    const handleDetectorError = (error) => {
       console.warn("Vision proctoring unavailable:", error.message);
       if (!cancelled) setProctoringState((previous) => ({ ...previous, status: "warning", message: "Visual proctoring unavailable. Reload to retry." }));
-    });
+    };
+    getFaceLandmarker().then((face) => {
+      if (!cancelled) landmarkerRef.current = face;
+    }).catch(handleDetectorError);
+    getObjectDetector().then((object) => {
+      if (!cancelled) detectorRef.current = object;
+    }).catch(handleDetectorError);
     return () => { cancelled = true; clearTimeout(alertTimerRef.current); };
   }, []);
 
@@ -124,6 +137,37 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
 
   useEffect(() => {
     if (!isInterviewActive) return;
+    const captured = continuitySessionRef?.current;
+    const baseline = captured?.sessionId && String(captured.sessionId) === String(sessionId) ? captured.baseline : null;
+    const review = isProctored ? new ContinuityReview(baseline, performance.now()) : null;
+    const pendingReview = new Map();
+    let lastReviewAttempt = -Infinity;
+    let sendingReview = false;
+    let cancelled = false;
+    const queueReview = (event) => {
+      pendingReview.set(event.eventType, {
+        ...event,
+        severity: event.eventType === "IDENTITY_SWITCH" ? "high" : "medium",
+        details: event.eventType === "IDENTITY_SWITCH"
+          ? "Face comparison differed across two clear observation windows."
+          : "The camera could not verify face continuity for part of the session.",
+        timestampSeconds: Math.max(0, Math.round((Date.now() - (runtimeRef.current.interviewStartTime || startedAtRef.current)) / 1000)),
+      });
+    };
+    const sendReview = async (now) => {
+      if (cancelled || sendingReview || !sessionId || pendingReview.size === 0 || now - lastReviewAttempt < 5000) return;
+      const [type, payload] = pendingReview.entries().next().value;
+      sendingReview = true;
+      lastReviewAttempt = now;
+      try {
+        const response = await recordProctoringEvent(sessionId, payload);
+        if (response?.success) pendingReview.delete(type);
+      } catch (error) {
+        if (!cancelled) console.warn("Continuity report pending:", error.message);
+      } finally {
+        sendingReview = false;
+      }
+    };
     let frameId;
     let lastFaceAt = 0;
     let lastObjectAt = 0;
@@ -135,6 +179,11 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
     };
     const processFrame = () => {
       const now = performance.now();
+      if (now - lastStateSyncAt >= 250) {
+        const coverage = review?.checkCoverage(now);
+        if (coverage) queueReview(coverage);
+        if (review) void sendReview(now);
+      }
       const video = videoRef.current;
       const track = video?.srcObject?.getVideoTracks?.()[0];
       const cameraReady = video?.readyState >= 2 && !video.paused && !video.ended && track?.readyState === "live" && track.enabled && !track.muted;
@@ -150,7 +199,8 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
               analysisCanvasRef.current.height = 240;
             }
             const canvas = analysisCanvasRef.current;
-            canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
+            const ctx = canvas.getContext("2d", { willReadFrequently: isProctored });
+            ctx.drawImage(video, 0, 0, 320, 240);
             const results = landmarkerRef.current.detectForVideo(canvas, now);
             healthRef.current.faceAt = Date.now();
             const faces = results.faceLandmarks || [];
@@ -158,8 +208,15 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
             const common = { now, faceCount: faces.length, confidence: 0.8 };
             observe("MULTIPLE_FACES", { ...common, present: faces.length > 1 });
             observe("FACE_ABSENT", { ...common, present: faces.length === 0 });
-            const continuity = continuityRef.current.observe(faces.length === 1 ? faceDescriptor(faces[0]) : null, now);
-            observe("IDENTITY_SWITCH", { ...common, present: continuity.changed, confidence: continuity.confidence, meta: { signal: "face-geometry-continuity", difference: continuity.difference || 0 } });
+            const descriptor = faces.length === 1 ? faceDescriptor(faces[0]) : null;
+            if (review) {
+              const clearFace = descriptor && !isBlackFrame(ctx.getImageData(0, 0, 320, 240)) ? descriptor : null;
+              const event = review.observe(clearFace, now);
+              if (event) queueReview(event);
+            } else {
+              const continuity = continuityRef.current.observe(descriptor, now);
+              observe("IDENTITY_SWITCH", { ...common, present: continuity.changed, confidence: continuity.confidence, meta: { signal: "face-geometry-continuity", difference: continuity.difference || 0 } });
+            }
             const assessment = faces.length === 1 ? isAttentionDiverted({
               headPose: extractHeadPose(results.facialTransformationMatrixes?.[0]?.data),
               gazeBlendshape: extractGazeFromBlendshapes(results.faceBlendshapes?.[0]),
@@ -199,15 +256,21 @@ export function useProctoringEngine({ videoRef, sessionId, isInterviewActive, in
         lastStateSyncAt = now;
         const faceHealthy = Date.now() - healthRef.current.faceAt < 5000;
         const objectHealthy = Date.now() - healthRef.current.objectAt < 5000;
-        const active = Object.keys(DETAILS).filter((type) => evidenceRef.current.isActive(type) && (type === "PHONE_DETECTED" ? objectHealthy : faceHealthy));
+        const active = Object.keys(DETAILS).filter((type) =>
+          !(isProctored && type === "GAZE_DEVIATION") &&
+          evidenceRef.current.isActive(type) && (type === "PHONE_DETECTED" ? objectHealthy : faceHealthy)
+        );
         setStabilizedEvents((previous) => previous.join() === active.join() ? previous : active);
         if (!objectHealthy) setIsPhoneInView(false);
       }
       frameId = requestAnimationFrame(processFrame);
     };
     frameId = requestAnimationFrame(processFrame);
-    return () => cancelAnimationFrame(frameId);
-  }, [isInterviewActive, sessionId, logViolation, videoRef]);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frameId);
+    };
+  }, [isInterviewActive, isProctored, sessionId, logViolation, videoRef, continuitySessionRef]);
 
   useEffect(() => {
     if (!isInterviewActive || !sessionId) return;

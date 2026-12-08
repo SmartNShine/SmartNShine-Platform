@@ -24,7 +24,7 @@ export function normalizeProctoringEvent(payload, now = new Date()) {
 
 export const FLAG_COUNT_KEYS = {
   PHONE_DETECTED: "phone", MULTIPLE_FACES: "multipleFaces", FACE_ABSENT: "absent", GAZE_DEVIATION: "gaze",
-  TAB_SWITCH: "tabSwitch", IDENTITY_SWITCH: "identitySwitch", PROCTORING_OFFLINE: "offline",
+  TAB_SWITCH: "tabSwitch", IDENTITY_SWITCH: "identitySwitch", CONTINUITY_UNVERIFIED: "continuityUnverified", PROCTORING_OFFLINE: "offline",
   VIRTUAL_DEVICE: "virtualDevice", MULTI_SCREEN: "multiScreen", FULLSCREEN_EXIT: "fullscreenExit",
   TIMING_ANOMALY: "timing", MULTI_SESSION: "multiSession",
   SCREEN_SHARE_UNAVAILABLE: "screenShareMissing", SCREEN_SHARE_PARTIAL: "screenSharePartial",
@@ -46,19 +46,24 @@ export function scoreProctoringEvents(events, { level = "practice" } = {}) {
   let penaltyPoints = 0;
   let sustainedMultipleFaces = false;
   let screenShareOffMs = 0;
+  let recheckedMismatch = false;
+  const proctored = level === "proctored";
   for (const event of events) {
     if (countKey[event.eventType]) flagCounts[countKey[event.eventType]] += 1;
     const confidence = Math.min(1.4, Math.max(0.6, nonNegative(event.confidence ?? 1, 1) * 1.4));
     const duration = nonNegative(event.durationMs);
     // Legacy events without duration retain their original duration weight.
     const durationMultiplier = duration === 0 ? 1 : duration < 3000 ? 0.75 : duration < 8000 ? 1 : 1.5;
-    penaltyPoints += (EVENT_WEIGHTS[event.eventType] || 0) * confidence * durationMultiplier;
+    if (proctored && event.eventType === "IDENTITY_SWITCH" && event.meta?.rechecked === true) {
+      recheckedMismatch = true;
+    } else {
+      penaltyPoints += (EVENT_WEIGHTS[event.eventType] || 0) * confidence * durationMultiplier;
+    }
     if (event.eventType === "SCREEN_SHARE_STOPPED") screenShareOffMs += duration;
     if (event.eventType === "MULTIPLE_FACES" && duration >= 2000 && (event.confidence ?? 1) >= 0.7) sustainedMultipleFaces = true;
   }
   const integrityScore = Math.max(0, Math.round(100 - penaltyPoints));
   let verdict = "VERIFIED_CLEAN";
-  const proctored = level === "proctored";
   const virtualDeviceIsHard = proctored && flagCounts.virtualDevice > 0;
   const screenShareNeedsReview = proctored && (flagCounts.screenShareMissing > 0 || flagCounts.screenSharePartial > 0 ||
     flagCounts.screenShareStopped >= 3 || screenShareOffMs > SCREEN_SHARE_OFF_REVIEW_MS);
@@ -68,6 +73,7 @@ export function scoreProctoringEvents(events, { level = "practice" } = {}) {
       flagCounts.identitySwitch >= 3 || virtualDeviceIsHard || doubleShareIsHard) {
     verdict = "FLAGGED_SUSPICIOUS";
   } else if (integrityScore < 85 || flagCounts.tabSwitch >= 2 || flagCounts.absent >= 2 || flagCounts.identitySwitch >= 2 ||
+      recheckedMismatch || (proctored && flagCounts.continuityUnverified > 0) ||
       flagCounts.offline > 0 || flagCounts.virtualDevice > 0 || flagCounts.multiScreen > 0 ||
       flagCounts.fullscreenExit >= 3 || flagCounts.timing >= 2 || flagCounts.multiSession > 0 ||
       flagCounts.doubleScreenShare > 0 || flagCounts.otherAppVisible > 0 || screenShareNeedsReview) {
