@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import Subscription from "../models/Subscription.model.js";
 import TPO from "../models/TPO.model.js";
@@ -60,7 +61,7 @@ export async function checkSubscription(req, res, next) {
     // Fetch user with subscription details
     const user = await User.findById(userId);
     if (!user) {
-      console.error("❌ User not found with ID:", userId);
+      logger.error("User not found during subscription check", null, {}, "SUBSCRIPTION");
       return res.status(404).json({
         error: "User not found",
         message: "Your account could not be found. Please contact support.",
@@ -119,8 +120,7 @@ export async function checkSubscription(req, res, next) {
 
     next();
   } catch (error) {
-    console.error("❌ Subscription check error:", error.message);
-    console.error("❌ Error stack:", error.stack);
+    logger.error("Subscription check error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       error: "Subscription check failed",
       message: "Failed to check subscription status. Please try again.",
@@ -138,7 +138,7 @@ export function checkUsageLimit(limitType) {
       const user = req.user;
 
       if (!user) {
-        console.error("❌ checkUsageLimit: User not authenticated");
+        logger.error("Usage limit check failed: user not authenticated", null, {}, "SUBSCRIPTION");
         return res.status(401).json({
           error: "Authentication required",
           message: "Please log in to use this feature",
@@ -317,10 +317,7 @@ export function checkUsageLimit(limitType) {
       console.log(`✅ Usage limit check passed for ${limitType}`);
       next();
     } catch (error) {
-      console.error(
-        `❌ Usage limit check error (${limitType}):`,
-        error.message
-      );
+      logger.error(`Usage limit check error (${limitType})`, error, {}, "SUBSCRIPTION");
       res.status(500).json({
         error: "Usage check failed",
         message: "Failed to check usage limit. Please try again.",
@@ -355,7 +352,7 @@ export async function requirePremium(req, res, next) {
 
     next();
   } catch (error) {
-    console.error("❌ Paid subscription check error:", error.message);
+    logger.error("Paid subscription check error", error, {}, "SUBSCRIPTION");
     res.status(500).json({message: "Failed to check subscription status"});
   }
 }
@@ -393,7 +390,7 @@ export function requireTier(allowedTiers) {
 
       next();
     } catch (error) {
-      console.error("❌ Tier check error:", error.message);
+      logger.error("Tier check error", error, {}, "SUBSCRIPTION");
       res.status(500).json({message: "Failed to check subscription tier"});
     }
   };
@@ -428,7 +425,7 @@ export function requireFeature(feature) {
 
       next();
     } catch (error) {
-      console.error(`❌ Feature check error (${feature}):`, error.message);
+      logger.error(`Feature check error (${feature})`, error, {}, "SUBSCRIPTION");
       res.status(500).json({message: "Failed to check feature access"});
     }
   };
@@ -457,7 +454,7 @@ export function trackUsage(usageType) {
           }
         }
       } catch (error) {
-        console.error(`❌ Failed to track ${usageType} usage:`, error.message);
+        logger.error(`Failed to track ${usageType} usage`, error, {}, "SUBSCRIPTION");
         // Don't fail the request if tracking fails
       }
 
@@ -543,7 +540,7 @@ export function tierBasedRateLimit(req, res, next) {
 
     next();
   } catch (error) {
-    console.error("❌ Rate limit error:", error.message);
+    logger.error("Rate limit error", error, {}, "SUBSCRIPTION");
     // Don't block request on rate limit error
     next();
   }
@@ -628,7 +625,7 @@ export async function getUserUsageStats(req, res) {
 
     res.json(stats);
   } catch (error) {
-    console.error("❌ Get usage stats error:", error.message);
+    logger.error("Get usage stats error", error, {}, "SUBSCRIPTION");
     res.status(500).json({message: "Failed to get usage statistics"});
   }
 }
@@ -791,7 +788,7 @@ export function checkResumeActionAccess(action = "edit") {
       req.resumeAccess = access;
       return next();
     } catch (error) {
-      console.error("❌ Resume access check error:", error);
+      logger.error("Resume access check error", error, {}, "SUBSCRIPTION");
       return res.status(500).json({
         error: "Access check failed",
         message: "Failed to verify resume access. Please try again.",

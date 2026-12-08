@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import passport from "passport";
 import {Strategy as GoogleStrategy} from "passport-google-oauth20";
 import {Strategy as GitHubStrategy} from "passport-github2";
@@ -84,7 +85,7 @@ if (
 
           done(null, user);
         } catch (error) {
-          console.error("Google OAuth error:", error);
+          logger.error("Google OAuth error", error, {}, "PASSPORT");
           done(error, null);
         }
       }
@@ -158,7 +159,7 @@ if (
 
           done(null, user);
         } catch (error) {
-          console.error("GitHub OAuth error:", error);
+          logger.error("GitHub OAuth error", error, {}, "PASSPORT");
           done(error, null);
         }
       }

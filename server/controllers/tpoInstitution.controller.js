@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import Institution from "../models/Institution.model.js";
 import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
@@ -58,7 +59,7 @@ export const getInstitutionSettings = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getInstitutionSettings error:", error);
+    logger.error("getInstitutionSettings error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to load settings" });
   }
 };
@@ -155,7 +156,7 @@ export const updateInstitutionSettings = async (req, res) => {
       data: { institution },
     });
   } catch (error) {
-    console.error("updateInstitutionSettings error:", error);
+    logger.error("updateInstitutionSettings error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to update settings" });
   }
 };
@@ -190,7 +191,7 @@ export const addDepartment = async (req, res) => {
       data: { department: newDept },
     });
   } catch (error) {
-    console.error("addDepartment error:", error);
+    logger.error("addDepartment error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to add department" });
   }
 };
@@ -214,7 +215,7 @@ export const removeDepartment = async (req, res) => {
 
     return res.json({ success: true, message: "Department deactivated" });
   } catch (error) {
-    console.error("removeDepartment error:", error);
+    logger.error("removeDepartment error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to remove department" });
   }
 };
@@ -243,7 +244,7 @@ export const addBatch = async (req, res) => {
       data: { batch: newBatch },
     });
   } catch (error) {
-    console.error("addBatch error:", error);
+    logger.error("addBatch error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to add batch" });
   }
 };
@@ -267,7 +268,7 @@ export const removeBatch = async (req, res) => {
 
     return res.json({ success: true, message: "Batch deactivated" });
   } catch (error) {
-    console.error("removeBatch error:", error);
+    logger.error("removeBatch error", error, {}, "TPO_INSTITUTION");
     return res.status(500).json({ success: false, message: "Failed to remove batch" });
   }
 };

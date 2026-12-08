@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
@@ -171,7 +172,7 @@ export const loginTpo = async (req, res) => {
         : null,
     });
   } catch (error) {
-    console.error("loginTpo error:", error);
+    logger.error("loginTpo error", error, {}, "TPO_AUTH");
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to log in as TPO.",
@@ -244,7 +245,7 @@ export const inviteTpo = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("inviteTpo error:", error);
+    logger.error("inviteTpo error", error, {}, "TPO_AUTH");
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to create TPO account.",
@@ -292,7 +293,7 @@ export const getTpoProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getTpoProfile error:", error);
+    logger.error("getTpoProfile error", error, {}, "TPO_AUTH");
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve profile.",
@@ -354,7 +355,7 @@ export const updateTpoProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("updateTpoProfile error:", error);
+    logger.error("updateTpoProfile error", error, {}, "TPO_AUTH");
     return res.status(500).json({
       success: false,
       message: "Failed to update profile.",

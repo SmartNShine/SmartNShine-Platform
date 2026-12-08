@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_LUNA_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
@@ -418,8 +419,7 @@ function parseAIResponse(responseText, fallbackStructure = {}) {
     // If no JSON found, try parsing the whole response
     return JSON.parse(responseText);
   } catch (error) {
-    console.error("Failed to parse AI response:", error.message);
-    console.error("Raw response:", responseText.substring(0, 500));
+    logger.error("Failed to parse AI response", error, {}, "INTERVIEW");
     return fallbackStructure;
   }
 }
@@ -826,7 +826,7 @@ async function logInterviewUsage(
       metadata: {action},
     });
   } catch (error) {
-    console.error("Failed to log interview usage:", error.message);
+    logger.error("Failed to log interview usage", error, {}, "INTERVIEW");
   }
 }
 

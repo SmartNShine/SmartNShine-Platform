@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 
@@ -295,7 +296,7 @@ usageLogSchema.statics.logUsage = async function (data) {
     await log.save();
     return log;
   } catch (error) {
-    console.error("Error logging usage:", error);
+    logger.error("Error logging usage", error, {}, "USAGE_LOG");
     // Don't throw - logging shouldn't break the app
     return null;
   }

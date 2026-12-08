@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {
   OPENAI_STANDARD_MODEL as AI_MODEL,
   OPENAI_ADVANCED_MODEL,
@@ -94,7 +95,7 @@ async function logUsage(
       });
     }
   } catch (error) {
-    console.error("❌ Failed to log usage:", error.message);
+    logger.error("Failed to log usage", error, {}, "AI_ROUTER");
   }
 }
 

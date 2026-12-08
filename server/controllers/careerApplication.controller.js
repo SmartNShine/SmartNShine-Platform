@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import CareerApplication from "../models/CareerApplication.model.js";
 import { createAdminNotification } from "../services/adminNotification.service.js";
 
@@ -121,7 +122,7 @@ export const submitApplication = async (req, res) => {
       applicationId: application._id,
     });
   } catch (error) {
-    console.error("Error submitting career application:", error);
+    logger.error("Error submitting career application", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to submit application. Please try again.",
@@ -209,7 +210,7 @@ export const getAllApplications = async (req, res) => {
       totalPages: Math.ceil(totalCount / take) || 1,
     });
   } catch (error) {
-    console.error("Error fetching career applications:", error);
+    logger.error("Error fetching career applications", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to fetch applications.",
@@ -238,7 +239,7 @@ export const getApplicationById = async (req, res) => {
       application,
     });
   } catch (error) {
-    console.error("Error fetching application details:", error);
+    logger.error("Error fetching application details", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to load application.",
@@ -282,7 +283,7 @@ export const updateApplicationStatus = async (req, res) => {
       application,
     });
   } catch (error) {
-    console.error("Error updating application status:", error);
+    logger.error("Error updating application status", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to update status.",
@@ -328,7 +329,7 @@ export const addFounderNote = async (req, res) => {
       founderNotes: application.founderNotes,
     });
   } catch (error) {
-    console.error("Error adding founder note:", error);
+    logger.error("Error adding founder note", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to add note.",
@@ -372,7 +373,7 @@ export const updateApplicationRating = async (req, res) => {
       rating: application.rating,
     });
   } catch (error) {
-    console.error("Error updating rating:", error);
+    logger.error("Error updating rating", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to update rating.",
@@ -401,7 +402,7 @@ export const deleteApplication = async (req, res) => {
       message: "Application deleted successfully.",
     });
   } catch (error) {
-    console.error("Error deleting application:", error);
+    logger.error("Error deleting application", error, {}, "CAREER_APPLICATION");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to delete application.",

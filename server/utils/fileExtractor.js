@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mammoth from "mammoth";
 import fs from "fs/promises";
 import path from "path";
@@ -33,7 +34,7 @@ export async function extractTextFromPDF(filePath) {
     );
     return text;
   } catch (error) {
-    console.error("❌ PDF extraction error:", error.message);
+    logger.error("PDF extraction error", error, {}, "FILE_EXTRACTOR");
     throw new Error(`Failed to extract text from PDF: ${error.message}`);
   }
 }
@@ -63,7 +64,7 @@ export async function extractTextFromDOCX(filePath) {
 
     return text;
   } catch (error) {
-    console.error("❌ DOCX extraction error:", error.message);
+    logger.error("DOCX extraction error", error, {}, "FILE_EXTRACTOR");
     throw new Error(`Failed to extract text from DOCX: ${error.message}`);
   }
 }
@@ -96,9 +97,6 @@ export async function deleteFile(filePath) {
     await fs.unlink(filePath);
     console.log(`🧹 Cleaned up temporary file: ${path.basename(filePath)}`);
   } catch (error) {
-    console.error(
-      `⚠️ Failed to delete temporary file ${path.basename(filePath)}:`,
-      error.message
-    );
+    logger.error(`Failed to delete temporary file ${path.basename(filePath)}`, error, {}, "FILE_EXTRACTOR");
   }
 }

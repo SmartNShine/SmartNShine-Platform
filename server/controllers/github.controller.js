@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import axios from "axios";
 
 /**
@@ -52,7 +53,7 @@ export const getGitHubProfile = async (req, res) => {
       );
       organizations = orgsResponse.data;
     } catch (error) {
-      console.log("Could not fetch organizations");
+      logger.error("Could not fetch GitHub organizations", error, {}, "GITHUB");
     }
 
     // Get top 5 repositories by stars
@@ -205,7 +206,7 @@ export const getGitHubProfile = async (req, res) => {
       data: extractedData,
     });
   } catch (error) {
-    console.error("GitHub API Error:", error.message);
+    logger.error("GitHub API Error", error, {}, "GITHUB");
 
     // Handle different error types
     if (error.response?.status === 404) {

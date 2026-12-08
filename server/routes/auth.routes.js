@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import express from "express";
 import passport from "../config/passport.config.js";
 import jwt from "jsonwebtoken";
@@ -105,7 +106,7 @@ router.get(
         `${clientUrl}/auth/callback?token=${token}&provider=google`
       );
     } catch (error) {
-      console.error("Google callback error:", error);
+      logger.error("Google callback error", error, {}, "AUTH");
       res.redirect(
         `${clientUrl}/login?error=token_generation_failed`
       );
@@ -174,7 +175,7 @@ router.get(
         `${clientUrl}/auth/callback?token=${token}&provider=github`
       );
     } catch (error) {
-      console.error("GitHub callback error:", error);
+      logger.error("GitHub callback error", error, {}, "AUTH");
       res.redirect(
         `${clientUrl}/login?error=token_generation_failed`
       );
