@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import Feedback from "../models/Feedback.model.js";
 import User from "../models/User.model.js";
@@ -60,7 +61,7 @@ export const submitFeedback = async (req, res) => {
       feedback,
     });
   } catch (error) {
-    console.error("Submit feedback error:", error);
+    logger.error("Submit feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to submit feedback"});
   }
 };
@@ -99,7 +100,7 @@ export const getMyFeedback = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get my feedback error:", error);
+    logger.error("Get my feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to fetch feedback"});
   }
 };
@@ -128,7 +129,7 @@ export const getFeedbackById = async (req, res) => {
 
     res.json({feedback});
   } catch (error) {
-    console.error("Get feedback error:", error);
+    logger.error("Get feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to fetch feedback"});
   }
 };
@@ -173,7 +174,7 @@ export const updateFeedback = async (req, res) => {
       feedback,
     });
   } catch (error) {
-    console.error("Update feedback error:", error);
+    logger.error("Update feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to update feedback"});
   }
 };
@@ -199,7 +200,7 @@ export const deleteFeedback = async (req, res) => {
 
     res.json({message: "Feedback deleted successfully"});
   } catch (error) {
-    console.error("Delete feedback error:", error);
+    logger.error("Delete feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to delete feedback"});
   }
 };
@@ -239,7 +240,7 @@ export const upvoteFeedback = async (req, res) => {
       hasUpvoted: feedback.upvotedBy.includes(userId),
     });
   } catch (error) {
-    console.error("Upvote feedback error:", error);
+    logger.error("Upvote feedback error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to update vote"});
   }
 };
@@ -290,7 +291,7 @@ export const getFeedbackStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get feedback stats error:", error);
+    logger.error("Get feedback stats error", error, {}, "FEEDBACK");
     res.status(500).json({error: "Failed to fetch statistics"});
   }
 };

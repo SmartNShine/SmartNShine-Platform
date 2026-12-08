@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import OpenAI, {toFile} from "openai";
 import {
   OPENAI_STANDARD_MODEL as MODEL,
@@ -127,10 +128,7 @@ async function retryWithBackoff(fn, operationName = "OpenAI API call") {
       lastError = error;
 
       if (!isRetryableError(error)) {
-        console.error(
-          `❌ ${operationName} failed with non-retryable error:`,
-          error.message
-        );
+        logger.error(`${operationName} failed with non-retryable error`, error, {}, "OPENAI");
         throw error;
       }
 
@@ -147,10 +145,7 @@ async function retryWithBackoff(fn, operationName = "OpenAI API call") {
     }
   }
 
-  console.error(
-    `❌ ${operationName} failed after ${RETRY_CONFIG.maxRetries} attempts:`,
-    lastError.message
-  );
+  logger.error(`${operationName} failed after ${RETRY_CONFIG.maxRetries} attempts`, lastError, {}, "OPENAI");
   throw lastError;
 }
 
@@ -361,7 +356,7 @@ export async function parseResumeWithAI(resumeText) {
       );
       return {data: parsedData, tokenUsage, cost};
     } catch (error) {
-      console.error("❌ OpenAI parsing error:", error.message);
+      logger.error("OpenAI parsing error", error, {}, "OPENAI");
       throw new Error(`Failed to parse resume with OpenAI: ${error.message}`);
     }
   }, "OpenAI Resume Parsing");
@@ -462,7 +457,7 @@ export async function enhanceContentWithAI(
     );
     return {data: enhancedContent, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI enhancement error:", error.message);
+    logger.error("OpenAI enhancement error", error, {}, "OPENAI");
     throw new Error(`Failed to enhance content with OpenAI: ${error.message}`);
   }
 }
@@ -508,7 +503,7 @@ Return ONLY the summary text, no additional formatting or explanations.`;
     );
     return {data: summary, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI summary generation error:", error.message);
+    logger.error("OpenAI summary generation error", error, {}, "OPENAI");
     throw new Error(`Failed to generate summary with OpenAI: ${error.message}`);
   }
 }
@@ -574,7 +569,7 @@ Return as JSON object with a "skills" key containing the array:
     );
     return {data: categorizedSkills, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI skills categorization error:", error.message);
+    logger.error("OpenAI skills categorization error", error, {}, "OPENAI");
     throw new Error(
       `Failed to categorize skills with OpenAI: ${error.message}`
     );
@@ -632,7 +627,7 @@ Return a valid JSON object with the categories above as keys and arrays of forma
     );
     return {data: segregatedAchievements, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI achievement segregation error:", error.message);
+    logger.error("OpenAI achievement segregation error", error, {}, "OPENAI");
     throw new Error(
       `Failed to segregate achievements with OpenAI: ${error.message}`
     );
@@ -748,7 +743,7 @@ Return only valid JSON.`;
     );
     return {data: items, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI custom section processing error:", error.message);
+    logger.error("OpenAI custom section processing error", error, {}, "OPENAI");
     throw new Error(
       `Failed to process custom section with OpenAI: ${error.message}`
     );
@@ -858,7 +853,7 @@ Return ONLY valid JSON with no additional text, explanations, or markdown format
     );
     return {data: analysis, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI job match analysis error:", error.message);
+    logger.error("OpenAI job match analysis error", error, {}, "OPENAI");
     throw new Error(
       `Failed to analyze resume-job match with OpenAI: ${error.message}`
     );
@@ -928,7 +923,7 @@ Return ONLY the cover letter text.`;
     );
     return {data: coverLetter, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI cover letter generation error:", error.message);
+    logger.error("OpenAI cover letter generation error", error, {}, "OPENAI");
     throw new Error(
       `Failed to generate cover letter with OpenAI: ${error.message}`
     );

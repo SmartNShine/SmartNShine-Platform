@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { logs, SeverityNumber } from "@opentelemetry/api-logs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,6 +15,14 @@ if (!fs.existsSync(LOGS_DIR)) {
 const MAX_LOG_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB per log file
 const MAX_BACKUP_FILES = 3;
 const IN_MEMORY_BUFFER_SIZE = 500;
+const TELEMETRY_SEVERITIES = new Map([
+  ["DEBUG", SeverityNumber.DEBUG],
+  ["INFO", SeverityNumber.INFO],
+  ["WARN", SeverityNumber.WARN],
+  ["ERROR", SeverityNumber.ERROR],
+  ["FATAL", SeverityNumber.FATAL],
+]);
+let telemetryLogger;
 
 // In-memory circular buffer for instant fast retrieval via API and AI agent inspection
 const memoryBuffer = [];
@@ -112,7 +121,7 @@ class UnifiedLogger {
     return `${ANSI_COLORS.dim}${timeStr}${ANSI_COLORS.reset} ${icon} ${levelColor}[${level}]${ANSI_COLORS.reset} ${tagStr}${message}${metaStr}`;
   }
 
-  writeEntry(entry, destFiles = ["app.log"]) {
+  writeEntry(entry, destFiles = ["app.log"], exception) {
     pushToMemoryBuffer(entry);
 
     const logLine = JSON.stringify(entry);
@@ -128,6 +137,32 @@ class UnifiedLogger {
       console.warn(consoleLine);
     } else {
       console.log(consoleLine);
+    }
+
+    try {
+      telemetryLogger ??= logs.getLogger("smartnshine");
+      const hasKind = entry.level === "INTERVIEW" || entry.level === "PROCTOR";
+      const severityText = hasKind ? "INFO" : entry.level;
+      const severityNumber = TELEMETRY_SEVERITIES.get(severityText) ?? SeverityNumber.INFO;
+      if (!telemetryLogger.enabled({ severityNumber })) return;
+
+      telemetryLogger.emit({
+        timestamp: new Date(entry.timestamp),
+        severityText,
+        severityNumber,
+        body: entry.message,
+        attributes: {
+          "log.tag": entry.tag,
+          "log.meta": JSON.stringify(entry.meta ?? {}),
+          ...(hasKind && { "log.kind": entry.level }),
+          ...(exception && {
+            "exception.message": exception.errorMessage,
+            "exception.stacktrace": exception.stack,
+          }),
+        },
+      });
+    } catch {
+      // Telemetry failures must never interrupt local logging or the caller.
     }
   }
 
@@ -153,7 +188,7 @@ class UnifiedLogger {
         : {}),
     };
     const entry = createLogEntry("ERROR", tag, message, errMeta);
-    this.writeEntry(entry, ["app.log", "error.log"]);
+    this.writeEntry(entry, ["app.log", "error.log"], error ? errMeta : undefined);
   }
 
   debug(message, meta = {}, tag = "SERVER") {

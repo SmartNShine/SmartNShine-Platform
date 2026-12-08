@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import CareerProfile from "../models/CareerProfile.model.js";
 import CareerQA from "../models/CareerQA.model.js";
@@ -38,7 +39,7 @@ export const getProfile = async (req, res) => {
       completeness,
     });
   } catch (error) {
-    console.error("Get career profile error:", error);
+    logger.error("Get career profile error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to fetch career profile" });
   }
 };
@@ -78,7 +79,7 @@ export const updateProfile = async (req, res) => {
       completeness,
     });
   } catch (error) {
-    console.error("Update career profile error:", error);
+    logger.error("Update career profile error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to update career profile" });
   }
 };
@@ -108,7 +109,7 @@ export const structureWithAI = async (req, res) => {
       structuredData,
     });
   } catch (error) {
-    console.error("AI structuring error:", error);
+    logger.error("AI structuring error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to structure information with AI" });
   }
 };
@@ -137,7 +138,7 @@ export const importResume = async (req, res) => {
       completeness,
     });
   } catch (error) {
-    console.error("Import resume error:", error);
+    logger.error("Import resume error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to import resume data" });
   }
 };
@@ -162,7 +163,7 @@ export const exportResumeFormat = async (req, res) => {
       resumeData: resumeFormat,
     });
   } catch (error) {
-    console.error("Export resume format error:", error);
+    logger.error("Export resume format error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to export profile format" });
   }
 };
@@ -232,7 +233,7 @@ export const getQAItems = async (req, res) => {
       totalSaved: await CareerQA.countDocuments({ userId, status: "saved" }),
     });
   } catch (error) {
-    console.error("Get Q&A error:", error);
+    logger.error("Get Q&A error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to fetch Q&A items" });
   }
 };
@@ -270,7 +271,7 @@ export const generateAnswer = async (req, res) => {
       missingInfoTip: aiResult.missingInfoTip || "",
     });
   } catch (error) {
-    console.error("Generate answer error:", error);
+    logger.error("Generate answer error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to generate answer" });
   }
 };
@@ -343,7 +344,7 @@ export const saveAnswer = async (req, res) => {
       item: qaItem,
     });
   } catch (error) {
-    console.error("Save answer error:", error);
+    logger.error("Save answer error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to save answer" });
   }
 };
@@ -385,7 +386,7 @@ export const toggleStar = async (req, res) => {
       item,
     });
   } catch (error) {
-    console.error("Toggle star error:", error);
+    logger.error("Toggle star error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to toggle star" });
   }
 };
@@ -405,7 +406,7 @@ export const deleteQAItem = async (req, res) => {
     await CareerQA.findOneAndDelete({ _id: id, userId });
     res.json({ success: true, message: "Question removed" });
   } catch (error) {
-    console.error("Delete QA error:", error);
+    logger.error("Delete QA error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to delete QA item" });
   }
 };
@@ -433,7 +434,7 @@ export const generateJobQuestions = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    console.error("Generate job questions error:", error);
+    logger.error("Generate job questions error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to generate job questions" });
   }
 };
@@ -461,7 +462,7 @@ export const generateProjectQuestions = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    console.error("Generate project questions error:", error);
+    logger.error("Generate project questions error", error, {}, "CAREER");
     res.status(500).json({ error: error.message || "Failed to generate project questions" });
   }
 };

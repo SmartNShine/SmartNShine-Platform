@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import Portfolio from "../models/Portfolio.model.js";
 import PortfolioProject from "../models/PortfolioProject.model.js";
@@ -614,7 +615,7 @@ export const createBlankPortfolio = async (req, res) => {
   } catch (error) {
     if (handleDuplicateSlug(error, res)) return;
 
-    console.error("Create blank portfolio error:", error);
+    logger.error("Create blank portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to create portfolio",
     });
@@ -695,7 +696,7 @@ export const createPortfolioFromResume = async (req, res) => {
   } catch (error) {
     if (handleDuplicateSlug(error, res)) return;
 
-    console.error("Create portfolio from resume error:", error);
+    logger.error("Create portfolio from resume error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to create portfolio",
     });
@@ -717,7 +718,7 @@ export const getPortfolios = async (req, res) => {
       portfolios,
     });
   } catch (error) {
-    console.error("Get portfolios error:", error);
+    logger.error("Get portfolios error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to retrieve portfolios",
     });
@@ -736,7 +737,7 @@ export const getPortfolioById = async (req, res) => {
     const payload = await getPortfolioWithProjects(portfolio);
     res.json(payload);
   } catch (error) {
-    console.error("Get portfolio error:", error);
+    logger.error("Get portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to retrieve portfolio",
     });
@@ -922,7 +923,7 @@ export const updatePortfolio = async (req, res) => {
   } catch (error) {
     if (handleDuplicateSlug(error, res)) return;
 
-    console.error("Update portfolio error:", error);
+    logger.error("Update portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to update portfolio",
     });
@@ -953,7 +954,7 @@ export const deletePortfolio = async (req, res) => {
       message: "Portfolio deleted successfully",
     });
   } catch (error) {
-    console.error("Delete portfolio error:", error);
+    logger.error("Delete portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to delete portfolio",
     });
@@ -1003,7 +1004,7 @@ export const createPortfolioProject = async (req, res) => {
       project,
     });
   } catch (error) {
-    console.error("Create portfolio project error:", error);
+    logger.error("Create portfolio project error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to create portfolio project",
     });
@@ -1085,7 +1086,7 @@ export const updatePortfolioProject = async (req, res) => {
       project,
     });
   } catch (error) {
-    console.error("Update portfolio project error:", error);
+    logger.error("Update portfolio project error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to update portfolio project",
     });
@@ -1115,7 +1116,7 @@ export const deletePortfolioProject = async (req, res) => {
       message: "Portfolio project deleted successfully",
     });
   } catch (error) {
-    console.error("Delete portfolio project error:", error);
+    logger.error("Delete portfolio project error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to delete portfolio project",
     });
@@ -1166,7 +1167,7 @@ export const publishPortfolio = async (req, res) => {
       portfolio,
     });
   } catch (error) {
-    console.error("Publish portfolio error:", error);
+    logger.error("Publish portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to publish portfolio",
     });
@@ -1190,7 +1191,7 @@ export const unpublishPortfolio = async (req, res) => {
       portfolio,
     });
   } catch (error) {
-    console.error("Unpublish portfolio error:", error);
+    logger.error("Unpublish portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to unpublish portfolio",
     });
@@ -1224,7 +1225,7 @@ export const getPublicPortfolio = async (req, res) => {
 
     res.json(buildPublicPayload(portfolio, resume, projects));
   } catch (error) {
-    console.error("Get public portfolio error:", error);
+    logger.error("Get public portfolio error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to retrieve public portfolio",
     });
@@ -1245,7 +1246,7 @@ export const trackPublicView = async (req, res) => {
 
     res.json({message: "View tracked", analytics: portfolio.analytics});
   } catch (error) {
-    console.error("Track portfolio view error:", error);
+    logger.error("Track portfolio view error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to track portfolio view",
     });
@@ -1269,7 +1270,7 @@ export const trackResumeDownload = async (req, res) => {
       analytics: portfolio.analytics,
     });
   } catch (error) {
-    console.error("Track resume download error:", error);
+    logger.error("Track resume download error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to track resume download",
     });
@@ -1365,11 +1366,7 @@ export const downloadPublicResume = async (req, res) => {
     });
     res.send(pdfBuffer);
   } catch (error) {
-    console.error("[portfolio:resume-download] failed", {
-      slug: req.params.slug,
-      message: error.message,
-      stack: error.stack,
-    });
+    logger.error("Portfolio resume download failed", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to download resume",
     });
@@ -1397,7 +1394,7 @@ export const trackContactClick = async (req, res) => {
       analytics: portfolio.analytics,
     });
   } catch (error) {
-    console.error("Track contact click error:", error);
+    logger.error("Track contact click error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to track contact click",
     });
@@ -1421,7 +1418,7 @@ export const trackProjectClick = async (req, res) => {
       analytics: portfolio.analytics,
     });
   } catch (error) {
-    console.error("Track project click error:", error);
+    logger.error("Track project click error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to track project click",
     });
@@ -1480,7 +1477,7 @@ Rules:
       about: result.text.trim(),
     });
   } catch (error) {
-    console.error("Generate portfolio about error:", error);
+    logger.error("Generate portfolio about error", error, {}, "PORTFOLIO");
     await trackPortfolioAIUsage({
       req,
       startTime,
@@ -1555,7 +1552,7 @@ Rules:
       project: improved,
     });
   } catch (error) {
-    console.error("Improve portfolio project error:", error);
+    logger.error("Improve portfolio project error", error, {}, "PORTFOLIO");
     await trackPortfolioAIUsage({
       req,
       startTime,
@@ -1622,7 +1619,7 @@ Rules:
       seo,
     });
   } catch (error) {
-    console.error("Generate portfolio SEO error:", error);
+    logger.error("Generate portfolio SEO error", error, {}, "PORTFOLIO");
     await trackPortfolioAIUsage({
       req,
       startTime,
@@ -1667,7 +1664,7 @@ export const uploadPortfolioImage = async (req, res) => {
       bytes: result.bytes,
     });
   } catch (error) {
-    console.error("Upload portfolio image error:", error);
+    logger.error("Upload portfolio image error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to upload image to cloud storage",
     });
@@ -1687,7 +1684,7 @@ export const deletePortfolioImage = async (req, res) => {
       message: result.success ? "Image deleted from Cloud CDN" : (result.message || "Could not delete image"),
     });
   } catch (error) {
-    console.error("Delete portfolio image error:", error);
+    logger.error("Delete portfolio image error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to delete image",
     });
@@ -1767,7 +1764,7 @@ export const syncPortfolioWithResume = async (req, res) => {
       ...payload,
     });
   } catch (error) {
-    console.error("Sync portfolio with resume error:", error);
+    logger.error("Sync portfolio with resume error", error, {}, "PORTFOLIO");
     res.status(500).json({
       error: error.message || "Failed to sync portfolio with resume",
     });

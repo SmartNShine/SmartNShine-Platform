@@ -64,6 +64,12 @@ import {notifySystemError} from "./services/adminNotification.service.js";
 import {startCleanupJob} from "./services/interview-cleanup.service.js";
 import {startProctoringWatchdog} from "./services/proctoring.service.js";
 import {assertRequiredSecrets, getSessionSecret} from "./utils/requiredSecrets.js";
+import logger from "./utils/logger.js";
+
+// This monitor also receives fatal unhandled rejections under Node's default policy.
+process.on("uncaughtExceptionMonitor", (error, origin) => {
+  logger.error("Fatal process error", error, {origin}, "PROCESS");
+});
 
 // =========================================
 // ENVIRONMENT VALIDATION
@@ -74,10 +80,7 @@ const requiredEnvVars = ["MONGODB_URI", "JWT_SECRET"];
 const missingEnvVars = requiredEnvVars.filter((envVar) => !process.env[envVar]);
 
 if (missingEnvVars.length > 0) {
-  console.error("❌ Missing required environment variables:");
-  missingEnvVars.forEach((envVar) => {
-    console.error(`   - ${envVar}`);
-  });
+  logger.error("Missing required environment variables", null, {variables: missingEnvVars}, "STARTUP");
   console.error("\n💡 Please check your .env file");
   process.exit(1);
 }
@@ -86,7 +89,7 @@ if (missingEnvVars.length > 0) {
 try {
   assertRequiredSecrets();
 } catch (error) {
-  console.error(`❌ ${error.message}`);
+  logger.error("Required secrets validation failed", error, {}, "STARTUP");
   process.exit(1);
 }
 
@@ -94,7 +97,7 @@ try {
 if (process.env.OPENAI_API_KEY) {
   const apiKey = process.env.OPENAI_API_KEY.trim();
   if (apiKey.length < 20) {
-    console.error("❌ OPENAI_API_KEY appears to be invalid (too short)");
+    logger.error("OpenAI API key is too short", null, {}, "STARTUP");
   } else {
     console.log("✅ OPENAI_API_KEY is configured");
   }
@@ -225,7 +228,7 @@ mongoConnectPromise
         console.log("🔐 [SECURITY] Removed stored API keys from MongoDB Settings");
       }
     } catch (purgeErr) {
-      console.warn("⚠️  Could not remove stored API keys from Settings:", purgeErr.message);
+      logger.error("Could not remove stored API keys from Settings", purgeErr, {}, "MONGODB");
     }
 
     app.listen(PORT, () => {
@@ -237,7 +240,7 @@ mongoConnectPromise
     });
   })
   .catch((err) => {
-    console.error("❌ MongoDB connection error:", err.message);
+    logger.error("MongoDB startup connection failed", err, {}, "MONGODB");
     console.error("💡 Possible fixes:");
     console.error("   1. Check if your IP is whitelisted in MongoDB Atlas");
     console.error("   2. Verify your MongoDB connection string in server/.env");
@@ -259,7 +262,7 @@ mongoConnectPromise
 
 // Handle mongoose connection events
 mongoose.connection.on("error", (err) => {
-  console.error("MongoDB connection error:", err);
+  logger.error("MongoDB connection error", err, {}, "MONGODB");
 });
 
 mongoose.connection.on("disconnected", () => {
@@ -470,7 +473,7 @@ app.get(["/u/:slug", "/portfolio/:slug"], async (req, res, next) => {
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
     return res.send(html);
   } catch (error) {
-    console.error("Error serving public portfolio SEO page:", error);
+    logger.error("Error serving public portfolio SEO page", error, {}, "PORTFOLIO");
     next();
   }
 });
@@ -547,7 +550,7 @@ app.get(["/sitemap.xml", "/api/sitemap.xml"], async (req, res) => {
     res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600");
     res.send(xml);
   } catch (error) {
-    console.error("Dynamic sitemap generation error:", error);
+    logger.error("Dynamic sitemap generation error", error, {}, "SITEMAP");
     res.status(500).send("Error generating dynamic sitemap");
   }
 });
@@ -582,7 +585,7 @@ app.use((err, req, res, next) => {
   // Only trigger admin notification for actual internal server errors (5xx)
   // to avoid flooding notification logs with client 4xx / unauthorized / CORS errors
   if (status >= 500) {
-    console.error("Server Error [500]:", err);
+    logger.error("Express request failed", err, {method: req.method, route: req.route?.path, status}, "EXPRESS");
     notifySystemError({
       source: "express",
       error: err,

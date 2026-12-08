@@ -127,7 +127,7 @@ export const getInterviewConfig = async (req, res) => {
 
     res.json({success: true, data: config});
   } catch (error) {
-    console.error("❌ Get interview config error:", error);
+    logger.error("Get interview config error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to get interview configuration"});
@@ -139,7 +139,7 @@ export const getAccess = async (req, res) => {
     res.set("Cache-Control", "no-store");
     res.json({ success: true, data: await getInterviewAccess(req.user) });
   } catch (error) {
-    console.error("Failed to check interview access:", error);
+    logger.error("Failed to check interview access", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to check interview access" });
   }
 };
@@ -309,7 +309,7 @@ export const createSession = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Create session error:", error);
+    logger.error("Create session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to create interview session"});
@@ -385,7 +385,7 @@ export const startSession = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("❌ Start session error:", error);
+    logger.error("Start session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to start interview session"});
@@ -418,7 +418,7 @@ function sendTurnError(res, error, fallbackMessage) {
   if (error.status === 400 || error.status === 409) {
     return res.status(error.status).json({ success: false, error: error.message });
   }
-  console.error(fallbackMessage, error);
+  logger.error(fallbackMessage, error, {}, "INTERVIEW");
   return res.status(500).json({ success: false, error: fallbackMessage });
 }
 
@@ -503,7 +503,7 @@ export const completeSession = async (req, res) => {
     try {
       reportData = await interviewService.generateReport(session, req.user);
     } catch (reportErr) {
-      console.error("⚠️ Error generating LLM report, using fallback evaluation:", reportErr.message);
+      logger.error("Error generating LLM report, using fallback evaluation", reportErr, {}, "INTERVIEW");
       const evaluatedQuestions = session.questions.filter((q) => q.evaluation && !q.skipped);
       reportData = {
         topicBreakdown: [],
@@ -656,7 +656,7 @@ export const completeSession = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("❌ Complete session error:", error);
+    logger.error("Complete session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to generate interview report"});
@@ -683,7 +683,7 @@ export const getSession = async (req, res) => {
 
     res.json({success: true, data: session});
   } catch (error) {
-    console.error("❌ Get session error:", error);
+    logger.error("Get session error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get session"});
   }
 };
@@ -737,7 +737,7 @@ export const getResult = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get result error:", error);
+    logger.error("Get result error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get result"});
   }
 };
@@ -793,7 +793,7 @@ export const getHistory = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get history error:", error);
+    logger.error("Get history error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to get interview history"});
@@ -821,7 +821,7 @@ export const getStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get stats error:", error);
+    logger.error("Get stats error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get statistics"});
   }
 };
@@ -848,7 +848,7 @@ export const pauseSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session paused", status: session.status});
   } catch (error) {
-    console.error("❌ Pause session error:", error);
+    logger.error("Pause session error", error, {}, "INTERVIEW");
     res.status(400).json({success: false, error: error.message});
   }
 };
@@ -871,7 +871,7 @@ export const resumeSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session resumed", status: session.status});
   } catch (error) {
-    console.error("❌ Resume session error:", error);
+    logger.error("Resume session error", error, {}, "INTERVIEW");
     res.status(400).json({success: false, error: error.message});
   }
 };
@@ -900,7 +900,7 @@ export const abandonSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session abandoned"});
   } catch (error) {
-    console.error("❌ Abandon session error:", error);
+    logger.error("Abandon session error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to abandon session"});
   }
 };
@@ -1008,7 +1008,7 @@ export const submitIntroduction = async (req, res) => {
     const current = (updated || session).questions.at(-1);
     res.json({ success: true, data: { currentQuestion: toQuestionPayload(current, session._id), adapted: Boolean(updated && opening) } });
   } catch (error) {
-    console.error("❌ Submit introduction error:", error);
+    logger.error("Submit introduction error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to process introduction" });
   }
 };
@@ -1215,7 +1215,7 @@ export const recordProctoringEvent = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Record proctoring event error:", error);
+    logger.error("Record proctoring event error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to record proctoring event" });
   }
 };
@@ -1277,7 +1277,7 @@ export const uploadScreenFrame = async (req, res) => {
     }
     res.status(201).json({ success: true, data: { frameId, ...(check ? { check } : {}) } });
   } catch (error) {
-    console.error("Screen frame upload error:", error.message);
+    logger.error("Screen frame upload error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to store screen frame" });
   }
 };
@@ -1305,7 +1305,7 @@ export const precheckScreen = async (req, res) => {
       return res.json({ success: true, data: { checked: false, issues: [] } });
     }
   } catch (error) {
-    console.error("Screen pre-check error:", error.message);
+    logger.error("Screen pre-check error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to check the screen" });
   }
 };
@@ -1357,7 +1357,7 @@ export const updateScreenShareStatus = async (req, res) => {
     if (!updated) return res.status(409).json({ success: false, error: "Session is not an active proctored session" });
     res.json({ success: true, data: { status: updated.screenShare.status, stoppedMsTotal: updated.screenShare.stoppedMsTotal } });
   } catch (error) {
-    console.error("Screen share status error:", error.message);
+    logger.error("Screen share status error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to update screen share" });
   }
 };
@@ -1384,7 +1384,7 @@ export const getScreenFrame = async (req, res) => {
     res.type(path.extname(filePath));
     fs.createReadStream(filePath).pipe(res);
   } catch (error) {
-    console.error("Screen frame read error:", error.message);
+    logger.error("Screen frame read error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to load screen frame" });
   }
 };
@@ -1414,7 +1414,7 @@ export const recordProctoringHeartbeat = async (req, res) => {
     if (!updated) return res.status(409).json({ success: false, error: "Session is not active" });
     res.json({ success: true, data: { summary: updated.proctoringSummary, offline: updated.proctoringHeartbeat.offline } });
   } catch (error) {
-    console.error("Proctoring heartbeat error:", error.message);
+    logger.error("Proctoring heartbeat error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to record proctoring heartbeat" });
   }
 };
@@ -1458,7 +1458,7 @@ export const uploadVideoRecording = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Upload video recording error:", error);
+    logger.error("Upload video recording error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to upload video recording" });
   }
 };

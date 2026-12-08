@@ -5,6 +5,7 @@
  * Provides high-quality text-to-speech synthesis locally
  */
 
+import logger from "../utils/logger.js";
 const CHATTERBOX_SERVICE_URL =
   process.env.CHATTERBOX_SERVICE_URL || "http://127.0.0.1:5002";
 let lastAvailabilityLogKey = null;
@@ -126,7 +127,7 @@ export async function textToSpeech(text, options = {}) {
 
     return audioBuffer;
   } catch (error) {
-    console.error("❌ Chatterbox TTS error:", error.message);
+    logger.error("Chatterbox TTS error", error, {}, "CHATTERBOX");
     throw error;
   }
 }

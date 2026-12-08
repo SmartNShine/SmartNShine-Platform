@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
 import Settings from "../models/Settings.model.js";
@@ -321,7 +322,7 @@ export const getInterviewAdminStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error in getInterviewAdminStats:", error);
+    logger.error("Error in getInterviewAdminStats", error, {}, "ADMIN_INTERVIEW");
     return res.status(500).json({
       success: false,
       error: error.message || "Failed to load interview stats",
@@ -466,7 +467,7 @@ export const getAllInterviewSessions = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error in getAllInterviewSessions:", error);
+    logger.error("Error in getAllInterviewSessions", error, {}, "ADMIN_INTERVIEW");
     return res.status(500).json({
       success: false,
       error: error.message || "Failed to load interview sessions",
@@ -710,7 +711,7 @@ export const getInterviewSessionDetail = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error in getInterviewSessionDetail:", error);
+    logger.error("Error in getInterviewSessionDetail", error, {}, "ADMIN_INTERVIEW");
     return res.status(500).json({
       success: false,
       error: error.message || "Failed to load interview detail",
@@ -731,7 +732,7 @@ export const getInterviewPricingConfig = async (req, res) => {
       data: pricing,
     });
   } catch (error) {
-    console.error("Error in getInterviewPricingConfig:", error);
+    logger.error("Error in getInterviewPricingConfig", error, {}, "ADMIN_INTERVIEW");
     return res.status(500).json({
       success: false,
       error: error.message || "Failed to load pricing config",
@@ -789,7 +790,7 @@ export const updateInterviewPricingConfig = async (req, res) => {
       data: updatedPricing,
     });
   } catch (error) {
-    console.error("Error in updateInterviewPricingConfig:", error);
+    logger.error("Error in updateInterviewPricingConfig", error, {}, "ADMIN_INTERVIEW");
     return res.status(500).json({
       success: false,
       error: error.message || "Failed to update pricing config",

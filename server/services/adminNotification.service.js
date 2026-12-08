@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import AdminNotification from "../models/AdminNotification.model.js";
 
 const sanitizeMessage = (value, fallback = "No details available") => {
@@ -21,7 +22,7 @@ export const createAdminNotification = async (data) => {
       metadata: data.metadata,
     });
   } catch (error) {
-    console.error("Failed to create admin notification:", error.message);
+    logger.error("Failed to create admin notification", error, {}, "ADMIN_NOTIFICATION");
     return null;
   }
 };

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import PDFParser from "pdf-parse/lib/pdf-parse.js";
 import mammoth from "mammoth";
 import * as aiRouter from "../services/aiRouter.service.js";
@@ -93,7 +94,7 @@ export const analyzeResume = async (req, res) => {
 
     res.json(analysis);
   } catch (error) {
-    console.error("❌ Resume analysis error:", error);
+    logger.error("Resume analysis error", error, {}, "ATS");
 
     const isQuota =
       error.status === 429 ||
@@ -336,7 +337,7 @@ export const calculateMatchScore = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Match score calculation error:", error);
+    logger.error("Match score calculation error", error, {}, "ATS");
     const isQuota =
       error.status === 429 ||
       error.code === "insufficient_quota" ||
@@ -405,7 +406,7 @@ export const analyzeSkills = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Skills analysis error:", error);
+    logger.error("Skills analysis error", error, {}, "ATS");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to analyze skills",

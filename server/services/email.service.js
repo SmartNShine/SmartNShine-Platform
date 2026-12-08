@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import nodemailer from "nodemailer";
 
 // Create transporter
@@ -136,7 +137,7 @@ export const sendPasswordResetEmail = async (email, resetToken, userName) => {
     console.log("✅ Password reset email sent to:", email);
     return true;
   } catch (error) {
-    console.error("❌ Error sending email:", error);
+    logger.error("Error sending email", error, {}, "EMAIL");
     throw new Error("Failed to send password reset email");
   }
 };
@@ -226,7 +227,7 @@ export const sendPasswordChangeConfirmation = async (email, userName) => {
     console.log("✅ Password change confirmation sent to:", email);
     return true;
   } catch (error) {
-    console.error("❌ Error sending confirmation email:", error);
+    logger.error("Error sending confirmation email", error, {}, "EMAIL");
     // Don't throw error - this is just a confirmation email
     return false;
   }
@@ -486,7 +487,7 @@ export const sendPaymentConfirmationEmail = async (
     console.log("✅ Payment confirmation email sent to:", email);
     return true;
   } catch (error) {
-    console.error("❌ Error sending payment confirmation email:", error);
+    logger.error("Error sending payment confirmation email", error, {}, "EMAIL");
     // Don't throw error - payment was successful even if email fails
     return false;
   }
@@ -570,7 +571,7 @@ export const sendServiceResolutionEmail = async ({
     console.log("✅ Service resolution email sent to:", email);
     return true;
   } catch (error) {
-    console.error("❌ Error sending service resolution email:", error);
+    logger.error("Error sending service resolution email", error, {}, "EMAIL");
     return false;
   }
 };
@@ -884,7 +885,7 @@ export const sendCustomAdminTemplateEmail = async ({
       messageId: info.messageId,
     };
   } catch (error) {
-    console.error("❌ Failed to send custom admin email:", error);
+    logger.error("Failed to send custom admin email", error, {}, "EMAIL");
     throw new Error(error.message || "Failed to send email");
   }
 };

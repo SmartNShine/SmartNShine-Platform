@@ -1,6 +1,7 @@
 import puppeteer from "puppeteer";
 import {existsSync} from "fs";
 import path from "path";
+import logger from "../utils/logger.js";
 
 const isRunningInDocker = () =>
   Boolean(process.env.RUNNING_IN_DOCKER) || existsSync("/.dockerenv");
@@ -152,13 +153,10 @@ export const renderResumePdf = async (token, baseUrl) => {
   } catch (error) {
     const hint =
       "Resume PDF needs Chrome. On Azure, set BROWSERLESS_TOKEN / BROWSER_WS_ENDPOINT, or redeploy with Chromium packaged via @sparticuz/chromium / PUPPETEER_CACHE_DIR.";
-    console.error("[pdf-export] failed to start browser", {
-      message: error.message,
-      cacheDir: process.env.PUPPETEER_CACHE_DIR || null,
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || null,
+    logger.error("Failed to start PDF browser", error, {
       hasBrowserless: Boolean(process.env.BROWSERLESS_TOKEN),
       hasBrowserWs: Boolean(process.env.BROWSER_WS_ENDPOINT),
-    });
+    }, "PDF_EXPORT");
     const wrapped = new Error(`${hint} (${error.message})`);
     wrapped.cause = error;
     throw wrapped;
@@ -202,12 +200,11 @@ export const renderResumePdf = async (token, baseUrl) => {
       await page.waitForSelector("#pdf-render-ready", {timeout: 30000});
     } catch (error) {
       const bodyText = await page.evaluate(() => document.body?.innerText || "");
-      console.error("[pdf-export] render page did not become ready", {
-        renderUrl,
-        bodyText: bodyText.slice(0, 1000),
-        pageLogs,
-        failedRequests,
-      });
+      logger.error("PDF render page did not become ready", error, {
+        bodyLength: bodyText.length,
+        pageLogCount: pageLogs.length,
+        failedRequestCount: failedRequests.length,
+      }, "PDF_EXPORT");
       throw error;
     }
 

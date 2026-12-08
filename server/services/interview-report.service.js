@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
  * Executive Interview Report Service
@@ -62,7 +63,7 @@ function parseReportResponse(responseText, fallback = {}) {
     }
     return JSON.parse(responseText);
   } catch (err) {
-    console.error("Failed to parse report AI response:", err.message);
+    logger.error("Failed to parse report AI response", err, {}, "INTERVIEW_REPORT");
     return fallback;
   }
 }
@@ -220,7 +221,7 @@ Generate the complete executive report JSON.`;
 
     return { ...parsed, performanceNotes };
   } catch (error) {
-    console.error("❌ Error generating executive report:", error.message);
+    logger.error("Error generating executive report", error, {}, "INTERVIEW_REPORT");
     const fallback = buildFallbackReport(session);
     if (performanceNotes.hasConductIssue) {
       fallback.weaknesses = [

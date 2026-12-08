@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {
   OPENAI_LUNA_MODEL,
   OPENAI_MODEL_IDS,
@@ -221,7 +222,7 @@ async function logUsage(userId, model, usage, responseTime, error) {
       metadata: { action: "interview_turn_plan", model },
     });
   } catch (logError) {
-    console.error("Failed to log interview turn usage:", logError.message);
+    logger.error("Failed to log interview turn usage", logError, {}, "INTERVIEW_CONVERSATION");
   }
 }
 

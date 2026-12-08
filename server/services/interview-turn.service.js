@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
  * Unified Interview Turn Decision Engine
@@ -31,7 +32,7 @@ function parseTurnResponse(responseText, fallback = {}) {
     }
     return JSON.parse(responseText);
   } catch (err) {
-    console.error("Failed to parse AI turn response:", err.message);
+    logger.error("Failed to parse AI turn response", err, {}, "INTERVIEW_TURN");
     return fallback;
   }
 }
@@ -286,7 +287,7 @@ Process this turn completely and output strictly the required JSON structure.`;
       signals,
     };
   } catch (error) {
-    console.error("❌ Error in unified interview turn execution:", error.message);
+    logger.error("Error in unified interview turn execution", error, {}, "INTERVIEW_TURN");
 
     // AI unavailable: a conservative estimate, then the same conduct caps. Never a made-up passing score.
     return {

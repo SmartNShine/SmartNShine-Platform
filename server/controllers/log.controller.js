@@ -1,4 +1,8 @@
+import { isIP } from "node:net";
 import logger from "../utils/logger.js";
+
+const MONGO_ID = /^[a-f0-9]{24}$/i;
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 /**
  * Log Controller
@@ -13,18 +17,22 @@ export const ingestClientLog = async (req, res) => {
   try {
     const { level = "INFO", tag = "CLIENT", message = "", meta = {} } = req.body || {};
 
-    if (!message && !meta.details && !meta.error) {
+    const { sessionId, clientTimestamp, lineno, colno, details, error } = meta ?? {};
+    if (!message && !details && !error) {
       return res.status(400).json({ success: false, error: "Log message required" });
     }
 
-    const clientIp = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
-    const userAgent = req.headers["user-agent"];
+    const clientIp = req.ip || req.socket.remoteAddress;
+    const userId = req.user?.userId || req.user?._id?.toString() || meta?.userId;
 
-    logger.client(level, tag, message, {
-      ...meta,
-      clientIp,
-      userAgent: userAgent ? userAgent.substring(0, 100) : undefined,
-      userId: req.user?.userId || req.user?._id || meta.userId,
+    // Browser-supplied metadata can contain raw credentials or payment objects.
+    logger.client(level, tag, message || "Browser log event", {
+      ...(typeof sessionId === "string" && MONGO_ID.test(sessionId) && { sessionId }),
+      ...(typeof clientTimestamp === "string" && ISO_TIMESTAMP.test(clientTimestamp) && { clientTimestamp }),
+      ...(Number.isSafeInteger(lineno) && lineno >= 0 && { lineno }),
+      ...(Number.isSafeInteger(colno) && colno >= 0 && { colno }),
+      ...(isIP(clientIp) && { clientIp }),
+      ...(typeof userId === "string" && MONGO_ID.test(userId) && { userId }),
     });
 
     return res.status(200).json({ success: true });

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { HEARTBEAT_GRACE_MS, offlineEventFor, scoreProctoringEvents } from "./proctoring-scoring.js";
 
@@ -46,7 +47,7 @@ export function startProctoringWatchdog() {
       }).lean().cursor();
       for await (const session of sessions) await checkOfflineProctoring(session);
     } catch (error) {
-      console.error("Proctoring watchdog failed:", error.message);
+      logger.error("Proctoring watchdog failed", error, {}, "PROCTORING");
     } finally {
       checking = false;
     }

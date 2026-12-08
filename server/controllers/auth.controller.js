@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import {generateToken} from "../middleware/auth.middleware.js";
 import crypto from "crypto";
@@ -47,7 +48,7 @@ export const register = async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error("Register error:", error);
+    logger.error("Register error", error, {}, "AUTH");
     res.status(500).json({error: "Registration failed"});
   }
 };
@@ -92,7 +93,7 @@ export const login = async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error("Login error:", error);
+    logger.error("Login error", error, {}, "AUTH");
     res.status(500).json({error: "Login failed"});
   }
 };
@@ -133,7 +134,7 @@ export const getCurrentUser = async (req, res) => {
 
     res.json({user});
   } catch (error) {
-    console.error("Get current user error:", error);
+    logger.error("Get current user error", error, {}, "AUTH");
     res.status(500).json({error: "Failed to get user profile"});
   }
 };
@@ -174,7 +175,7 @@ export const forgotPassword = async (req, res) => {
       try {
         await sendPasswordResetEmail(email, resetToken, user.name);
       } catch (emailError) {
-        console.error("Failed to send reset email:", emailError);
+        logger.error("Failed to send reset email", emailError, {}, "AUTH");
         return res.status(500).json({
           error: "Failed to send reset email. Please try again later.",
         });
@@ -186,7 +187,7 @@ export const forgotPassword = async (req, res) => {
       message: "If that email exists, a password reset link has been sent.",
     });
   } catch (error) {
-    console.error("Forgot password error:", error);
+    logger.error("Forgot password error", error, {}, "AUTH");
     res.status(500).json({error: "Failed to process request"});
   }
 };
@@ -235,7 +236,7 @@ export const resetPassword = async (req, res) => {
 
     // Send confirmation email (non-blocking)
     sendPasswordChangeConfirmation(user.email, user.name).catch((err) =>
-      console.error("Failed to send confirmation email:", err)
+      logger.error("Failed to send confirmation email", err, {}, "AUTH")
     );
 
     res.json({
@@ -243,7 +244,7 @@ export const resetPassword = async (req, res) => {
         "Password reset successful. You can now login with your new password.",
     });
   } catch (error) {
-    console.error("Reset password error:", error);
+    logger.error("Reset password error", error, {}, "AUTH");
     res.status(500).json({error: "Failed to reset password"});
   }
 };

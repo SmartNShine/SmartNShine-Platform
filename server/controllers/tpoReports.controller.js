@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import User from "../models/User.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
@@ -130,7 +131,7 @@ export const getOverviewStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getOverviewStats error:", error);
+    logger.error("getOverviewStats error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to generate dashboard overview metrics.",
@@ -234,7 +235,7 @@ export const getDepartmentReadinessReport = async (req, res) => {
       data: { report },
     });
   } catch (error) {
-    console.error("getDepartmentReadinessReport error:", error);
+    logger.error("getDepartmentReadinessReport error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to generate department readiness report.",
@@ -337,7 +338,7 @@ export const getBatchPerformanceReport = async (req, res) => {
       data: { report },
     });
   } catch (error) {
-    console.error("getBatchPerformanceReport error:", error);
+    logger.error("getBatchPerformanceReport error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to generate batch performance report.",
@@ -416,7 +417,7 @@ export const getSkillGapReport = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getSkillGapReport error:", error);
+    logger.error("getSkillGapReport error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to generate skill gap report.",
@@ -477,7 +478,7 @@ export const getStudentProgressReport = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getStudentProgressReport error:", error);
+    logger.error("getStudentProgressReport error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to generate student progress report.",
@@ -535,7 +536,7 @@ export const getAssignmentCompletionReport = async (req, res) => {
       data: { report },
     });
   } catch (error) {
-    console.error("getAssignmentCompletionReport error:", error);
+    logger.error("getAssignmentCompletionReport error", error, {}, "TPO_REPORTS");
     return res.status(500).json({
       success: false,
       message: "Failed to compile assignment completion report.",
@@ -601,7 +602,7 @@ export const exportStudentsCSV = async (req, res) => {
     );
     return res.status(200).send(csv);
   } catch (error) {
-    console.error("exportStudentsCSV error:", error);
+    logger.error("exportStudentsCSV error", error, {}, "TPO_REPORTS");
     return res
       .status(500)
       .json({ success: false, message: "CSV export failed." });
@@ -676,7 +677,7 @@ export const exportReadinessCSV = async (req, res) => {
     );
     return res.status(200).send(csv);
   } catch (error) {
-    console.error("exportReadinessCSV error:", error);
+    logger.error("exportReadinessCSV error", error, {}, "TPO_REPORTS");
     return res
       .status(500)
       .json({ success: false, message: "Readiness CSV export failed." });
