@@ -7,6 +7,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { SelectMenu } from "@/components/interview/SelectMenu";
 
 export default function ATSResumeSelector({
   userResumes,
@@ -54,20 +55,24 @@ export default function ATSResumeSelector({
             </p>
           </div>
         ) : userResumes.length > 0 ? (
-          <select
+          <SelectMenu
+            label={null}
             value={selectedResume || ""}
-            onChange={(e) => {
-              setSelectedResume(e.target.value);
-            }}
-            className="w-full h-12 px-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all disabled:opacity-40 disabled:cursor-not-allowed [color-scheme:light] dark:[color-scheme:dark] [&>option]:bg-white [&>option]:text-gray-900 dark:[&>option]:bg-zinc-900 dark:[&>option]:text-white"
-          >
-            <option value="">Choose a saved resume</option>
-            {userResumes.map((resume) => (
-              <option key={resume._id} value={resume._id}>
-                {resume.resumeTitle || resume.name || "Untitled resume"}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedResume}
+            placeholder="Choose a saved resume"
+            icon={FileUser}
+            options={userResumes.map((resume) => ({
+              value: resume._id,
+              label:
+                [resume.resumeTitle, resume.name, resume.title].find(
+                  (title) => title && title.trim() && title !== "Untitled Resume"
+                ) || "Untitled resume",
+              meta: resume.updatedAt
+                ? `Updated ${new Date(resume.updatedAt).toLocaleDateString()}`
+                : undefined,
+              icon: FileUser,
+            }))}
+          />
         ) : (
           <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-700 dark:text-amber-400 text-xs font-medium flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
