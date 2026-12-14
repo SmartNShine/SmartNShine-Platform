@@ -96,7 +96,7 @@ const PrivacyPolicy = () => {
                 </h3>
                 <p className="leading-relaxed">
                   We process your resume content through AI services (OpenAI
-                  GPT-4o) to provide resume enhancement, parsing, and ATS
+                  GPT-5.4) to provide resume enhancement, parsing, and ATS
                   analysis features. This data is processed securely and not
                   stored by the AI providers beyond the processing time.
                 </p>
@@ -206,7 +206,7 @@ const PrivacyPolicy = () => {
               <div className="space-y-3">
                 <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
                   <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                    OpenAI GPT-4o
+                    OpenAI GPT-5.4
                   </h4>
                   <p className="text-sm">
                     Used for AI resume parsing, STAR bullet enhancement, and ATS

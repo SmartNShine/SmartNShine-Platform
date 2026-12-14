@@ -1,4 +1,12 @@
+import logger from "../utils/logger.js";
 import OpenAI, {toFile} from "openai";
+import {
+  OPENAI_STANDARD_MODEL as MODEL,
+  OPENAI_ADVANCED_MODEL,
+  OPENAI_LUNA_MODEL,
+  estimateOpenAICost,
+  getOpenAIChatOptions,
+} from "../config/openaiModels.js";
 
 // Dynamic OpenAI client getter (ensures key updates at runtime are immediately reflected)
 let cachedClient = null;
@@ -36,7 +44,6 @@ const openai = new Proxy(
 );
 
 // Model configuration
-const MODEL = "gpt-4o"; // GPT-4o for premium users
 const MAX_TOKENS = 4096;
 
 // ============================================
@@ -121,10 +128,7 @@ async function retryWithBackoff(fn, operationName = "OpenAI API call") {
       lastError = error;
 
       if (!isRetryableError(error)) {
-        console.error(
-          `❌ ${operationName} failed with non-retryable error:`,
-          error.message
-        );
+        logger.error(`${operationName} failed with non-retryable error`, error, {}, "OPENAI");
         throw error;
       }
 
@@ -141,10 +145,7 @@ async function retryWithBackoff(fn, operationName = "OpenAI API call") {
     }
   }
 
-  console.error(
-    `❌ ${operationName} failed after ${RETRY_CONFIG.maxRetries} attempts:`,
-    lastError.message
-  );
+  logger.error(`${operationName} failed after ${RETRY_CONFIG.maxRetries} attempts`, lastError, {}, "OPENAI");
   throw lastError;
 }
 
@@ -175,14 +176,15 @@ function extractTokenUsage(response) {
 
 /**
  * Calculate cost for OpenAI API call
- * GPT-4o pricing: $2.50/1M input tokens, $10/1M output tokens
  * @param {Object} tokenUsage - Token usage object
  * @returns {Object} Cost in USD and INR
  */
-function calculateCost(tokenUsage) {
-  const inputCost = (tokenUsage.promptTokens / 1_000_000) * 2.5; // $2.50 per 1M tokens
-  const outputCost = (tokenUsage.candidatesTokens / 1_000_000) * 10.0; // $10.00 per 1M tokens
-  const totalCostUSD = inputCost + outputCost;
+function calculateCost(tokenUsage, model = MODEL) {
+  const totalCostUSD = estimateOpenAICost(
+    model,
+    tokenUsage.promptTokens,
+    tokenUsage.candidatesTokens
+  );
   const totalCostINR = totalCostUSD * 84; // Approximate conversion rate
 
   return {
@@ -309,7 +311,7 @@ Return enhanced content in the same structure (array of strings for bullets, sin
 Return ONLY the enhanced content without explanations or additional formatting.`;
 
 /**
- * Parse raw resume text into structured JSON using GPT-4o
+ * Parse raw resume text into structured JSON using OpenAI
  * @param {string} resumeText - Raw extracted text from resume
  * @returns {Promise<Object>} - Structured resume data
  */
@@ -322,9 +324,9 @@ export async function parseResumeWithAI(resumeText) {
 
       const prompt = PARSE_RESUME_PROMPT.replace("{resumeText}", resumeText);
 
-      console.log("🤖 Calling OpenAI GPT-4o to parse resume...");
+      console.log("🤖 Calling OpenAI to parse resume...");
       const completion = await openai.chat.completions.create({
-        model: MODEL,
+        ...getOpenAIChatOptions(MODEL, MAX_TOKENS),
         messages: [
           {
             role: "system",
@@ -334,7 +336,6 @@ export async function parseResumeWithAI(resumeText) {
           {role: "user", content: prompt},
         ],
         temperature: 0.3,
-        max_tokens: MAX_TOKENS,
         response_format: {type: "json_object"},
       });
 
@@ -349,20 +350,20 @@ export async function parseResumeWithAI(resumeText) {
       const parsedData = JSON.parse(text);
 
       console.log(
-        `✅ Resume parsed with GPT-4o (Tokens: ${
+        `✅ Resume parsed with OpenAI (Tokens: ${
           tokenUsage.totalTokens
         }, Cost: ₹${cost.amountINR.toFixed(2)})`
       );
       return {data: parsedData, tokenUsage, cost};
     } catch (error) {
-      console.error("❌ OpenAI parsing error:", error.message);
-      throw new Error(`Failed to parse resume with GPT-4o: ${error.message}`);
+      logger.error("OpenAI parsing error", error, {}, "OPENAI");
+      throw new Error(`Failed to parse resume with OpenAI: ${error.message}`);
     }
   }, "OpenAI Resume Parsing");
 }
 
 /**
- * Enhance resume content using GPT-4o to make it more ATS-friendly
+ * Enhance resume content using OpenAI to make it more ATS-friendly
  * @param {string} content - Content to enhance (string or JSON string of array)
  * @param {string} sectionType - Type of section (experience, education, summary, etc.)
  * @param {Object} resumeData - Full resume context for better enhancement
@@ -390,9 +391,9 @@ export async function enhanceContentWithAI(
         .replace("{content}", contentStr);
     }
 
-    console.log(`🤖 Enhancing ${sectionType} content with GPT-4o...`);
+    console.log(`🤖 Enhancing ${sectionType} content with OpenAI...`);
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, 2048),
       messages: [
         {
           role: "system",
@@ -402,7 +403,6 @@ export async function enhanceContentWithAI(
         {role: "user", content: prompt},
       ],
       temperature: 0.7,
-      max_tokens: 2048,
     });
 
     const response = completion.choices[0];
@@ -451,19 +451,19 @@ export async function enhanceContentWithAI(
     }
 
     console.log(
-      `✅ Content enhanced with GPT-4o (Tokens: ${
+      `✅ Content enhanced with OpenAI (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: enhancedContent, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI enhancement error:", error.message);
-    throw new Error(`Failed to enhance content with GPT-4o: ${error.message}`);
+    logger.error("OpenAI enhancement error", error, {}, "OPENAI");
+    throw new Error(`Failed to enhance content with OpenAI: ${error.message}`);
   }
 }
 
 /**
- * Generate a professional summary using GPT-4o
+ * Generate a professional summary using OpenAI
  * @param {Object} resumeData - Complete resume data
  * @returns {Promise<Object>} - Generated summary with usage stats
  */
@@ -475,9 +475,9 @@ ${JSON.stringify(resumeData, null, 2)}
 
 Return ONLY the summary text, no additional formatting or explanations.`;
 
-    console.log("🤖 Generating professional summary with GPT-4o...");
+    console.log("🤖 Generating professional summary with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(OPENAI_LUNA_MODEL, 512),
       messages: [
         {
           role: "system",
@@ -487,7 +487,6 @@ Return ONLY the summary text, no additional formatting or explanations.`;
         {role: "user", content: prompt},
       ],
       temperature: 0.7,
-      max_tokens: 512,
     });
 
     const response = completion.choices[0];
@@ -495,22 +494,22 @@ Return ONLY the summary text, no additional formatting or explanations.`;
 
     // Extract token usage and calculate cost
     const tokenUsage = extractTokenUsage(completion);
-    const cost = calculateCost(tokenUsage);
+    const cost = calculateCost(tokenUsage, OPENAI_LUNA_MODEL);
 
     console.log(
-      `✅ Summary generated with GPT-4o (Tokens: ${
+      `✅ Summary generated with OpenAI (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: summary, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI summary generation error:", error.message);
-    throw new Error(`Failed to generate summary with GPT-4o: ${error.message}`);
+    logger.error("OpenAI summary generation error", error, {}, "OPENAI");
+    throw new Error(`Failed to generate summary with OpenAI: ${error.message}`);
   }
 }
 
 /**
- * Categorize skills into logical groups using GPT-4o
+ * Categorize skills into logical groups using OpenAI
  * @param {string} skillsText - Raw skills text or array
  * @returns {Promise<Object>} - Categorized skills with usage stats
  */
@@ -530,9 +529,9 @@ Return as JSON object with a "skills" key containing the array:
   ]
 }`;
 
-    console.log("🤖 Categorizing skills with GPT-4o...");
+    console.log("🤖 Categorizing skills with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(OPENAI_LUNA_MODEL, 1024),
       messages: [
         {
           role: "system",
@@ -542,7 +541,6 @@ Return as JSON object with a "skills" key containing the array:
         {role: "user", content: prompt},
       ],
       temperature: 0.3,
-      max_tokens: 1024,
       response_format: {type: "json_object"},
     });
 
@@ -562,24 +560,24 @@ Return as JSON object with a "skills" key containing the array:
 
     // Extract token usage and calculate cost
     const tokenUsage = extractTokenUsage(completion);
-    const cost = calculateCost(tokenUsage);
+    const cost = calculateCost(tokenUsage, OPENAI_LUNA_MODEL);
 
     console.log(
-      `✅ Skills categorized with GPT-4o (Tokens: ${
+      `✅ Skills categorized with OpenAI (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: categorizedSkills, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI skills categorization error:", error.message);
+    logger.error("OpenAI skills categorization error", error, {}, "OPENAI");
     throw new Error(
-      `Failed to categorize skills with GPT-4o: ${error.message}`
+      `Failed to categorize skills with OpenAI: ${error.message}`
     );
   }
 }
 
 /**
- * Segregate achievements from experience bullets using GPT-4o
+ * Segregate achievements from experience bullets using OpenAI
  * @param {string} achievementsText - Raw achievements text
  * @returns {Promise<Object>} - Segregated achievements with usage stats
  */
@@ -599,9 +597,9 @@ ${achievementsText}
 
 Return a valid JSON object with the categories above as keys and arrays of formatted bullet point strings as values. Only return valid JSON.`;
 
-    console.log("🤖 Segregating achievements with GPT-4o...");
+    console.log("🤖 Segregating achievements with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, 1024),
       messages: [
         {
           role: "system",
@@ -611,7 +609,6 @@ Return a valid JSON object with the categories above as keys and arrays of forma
         {role: "user", content: prompt},
       ],
       temperature: 0.3,
-      max_tokens: 1024,
       response_format: {type: "json_object"},
     });
 
@@ -624,21 +621,21 @@ Return a valid JSON object with the categories above as keys and arrays of forma
     const cost = calculateCost(tokenUsage);
 
     console.log(
-      `✅ Achievements segregated with GPT-4o (Tokens: ${
+      `✅ Achievements segregated with OpenAI (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: segregatedAchievements, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI achievement segregation error:", error.message);
+    logger.error("OpenAI achievement segregation error", error, {}, "OPENAI");
     throw new Error(
-      `Failed to segregate achievements with GPT-4o: ${error.message}`
+      `Failed to segregate achievements with OpenAI: ${error.message}`
     );
   }
 }
 
 /**
- * Process custom section content using GPT-4o
+ * Process custom section content using OpenAI
  * @param {string} sectionName - Name of custom section
  * @param {string} content - Content to process
  * @param {string} instructions - Processing instructions
@@ -688,9 +685,9 @@ Return a JSON object in this exact format:
 
 Return only valid JSON.`;
 
-    console.log(`🤖 Processing custom section "${sectionName}" with GPT-4o...`);
+    console.log(`🤖 Processing custom section "${sectionName}" with OpenAI...`);
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, 1500),
       messages: [
         {
           role: "system",
@@ -700,7 +697,6 @@ Return only valid JSON.`;
         {role: "user", content: prompt},
       ],
       temperature: 0.3,
-      max_tokens: 1500,
       response_format: {type: "json_object"},
     });
 
@@ -741,21 +737,21 @@ Return only valid JSON.`;
     const cost = calculateCost(tokenUsage);
 
     console.log(
-      `✅ Custom section processed with GPT-4o: extracted ${items.length} items (Tokens: ${
+      `✅ Custom section processed with OpenAI: extracted ${items.length} items (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: items, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI custom section processing error:", error.message);
+    logger.error("OpenAI custom section processing error", error, {}, "OPENAI");
     throw new Error(
-      `Failed to process custom section with GPT-4o: ${error.message}`
+      `Failed to process custom section with OpenAI: ${error.message}`
     );
   }
 }
 
 /**
- * Analyze resume-job match and provide ATS score using GPT-4o
+ * Analyze resume-job match and provide ATS score using OpenAI
  * @param {string} resumeText - Resume content as text
  * @param {string} jobDescription - Job description text
  * @returns {Promise<Object>} - Match analysis with score and recommendations
@@ -825,9 +821,9 @@ Return ONLY a valid JSON object in this exact format:
 
 Return ONLY valid JSON with no additional text, explanations, or markdown formatting.`;
 
-    console.log("🤖 Analyzing resume-job match with GPT-4o...");
+    console.log("🤖 Analyzing resume-job match with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(OPENAI_LUNA_MODEL, 3000),
       messages: [
         {
           role: "system",
@@ -837,7 +833,6 @@ Return ONLY valid JSON with no additional text, explanations, or markdown format
         {role: "user", content: prompt},
       ],
       temperature: 0.3,
-      max_tokens: 3000,
       response_format: {type: "json_object"},
     });
 
@@ -847,10 +842,10 @@ Return ONLY valid JSON with no additional text, explanations, or markdown format
 
     // Extract token usage and calculate cost
     const tokenUsage = extractTokenUsage(completion);
-    const cost = calculateCost(tokenUsage);
+    const cost = calculateCost(tokenUsage, OPENAI_LUNA_MODEL);
 
     console.log(
-      `✅ Resume-job match analyzed with GPT-4o (Score: ${
+      `✅ Resume-job match analyzed with OpenAI (Score: ${
         analysis.match_score
       }%, Tokens: ${tokenUsage.totalTokens}, Cost: ₹${cost.amountINR.toFixed(
         2
@@ -858,13 +853,13 @@ Return ONLY valid JSON with no additional text, explanations, or markdown format
     );
     return {data: analysis, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI job match analysis error:", error.message);
+    logger.error("OpenAI job match analysis error", error, {}, "OPENAI");
     throw error;
   }
 }
 
 /**
- * Generate a cover letter based on resume and job description using GPT-4o
+ * Generate a cover letter based on resume and job description using OpenAI
  * @param {Object} resumeData - Structured resume data
  * @param {string} jobDescription - Job description text
  * @param {string} companyName - Company name
@@ -898,9 +893,9 @@ Create a compelling, personalized cover letter (250-300 words) that:
 
 Return ONLY the cover letter text.`;
 
-    console.log("🤖 Generating cover letter with GPT-4o...");
+    console.log("🤖 Generating cover letter with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, 1536),
       messages: [
         {
           role: "system",
@@ -910,7 +905,6 @@ Return ONLY the cover letter text.`;
         {role: "user", content: prompt},
       ],
       temperature: 0.8,
-      max_tokens: 1536,
     });
 
     const response = completion.choices[0];
@@ -921,15 +915,15 @@ Return ONLY the cover letter text.`;
     const cost = calculateCost(tokenUsage);
 
     console.log(
-      `✅ Cover letter generated with GPT-4o (Tokens: ${
+      `✅ Cover letter generated with OpenAI (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
     return {data: coverLetter, tokenUsage, cost};
   } catch (error) {
-    console.error("❌ OpenAI cover letter generation error:", error.message);
+    logger.error("OpenAI cover letter generation error", error, {}, "OPENAI");
     throw new Error(
-      `Failed to generate cover letter with GPT-4o: ${error.message}`
+      `Failed to generate cover letter with OpenAI: ${error.message}`
     );
   }
 }
@@ -947,26 +941,25 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
       throw new Error("OpenAI API key not configured");
     }
 
-    const {temperature = 0.7, maxTokens = 1000} = options;
+    const {temperature = 0.7, maxTokens = 1000, model = MODEL} = options;
 
-    console.log("🤖 Calling OpenAI GPT-4o for chat completion...");
+    console.log("🤖 Calling OpenAI for chat completion...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(model, maxTokens),
       messages: [
         {role: "system", content: systemPrompt},
         {role: "user", content: userPrompt},
       ],
       temperature,
-      max_tokens: maxTokens,
     });
 
     const response = completion.choices[0];
     const text = response.message.content;
     const tokenUsage = extractTokenUsage(completion);
-    const cost = calculateCost(tokenUsage);
+    const cost = calculateCost(tokenUsage, model);
 
     console.log(
-      `✅ GPT-4o chat completion successful (Tokens: ${
+      `✅ OpenAI chat completion successful (Tokens: ${
         tokenUsage.totalTokens
       }, Cost: ₹${cost.amountINR.toFixed(2)})`
     );
@@ -980,7 +973,36 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
 }
 
 /**
- * Tailor full resume content to match a specific job description using GPT-4o
+ * Ask OpenAI about one image. `detail: "low"` reduces image token usage.
+ * @param {string} systemPrompt
+ * @param {string} userPrompt
+ * @param {string} imageDataUrl  data:image/...;base64,...
+ * @returns {Promise<{ text: string, tokenUsage: object }>}
+ */
+export async function analyzeImageWithAI(systemPrompt, userPrompt, imageDataUrl, options = {}) {
+  const client = getOpenAIClient();
+  if (!client) throw new Error("OpenAI API key not configured");
+  const { maxTokens = 300, detail = "low", timeoutMs = 8000 } = options;
+  const completion = await client.chat.completions.create({
+    ...getOpenAIChatOptions(MODEL, maxTokens),
+    temperature: 0,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: userPrompt },
+          { type: "image_url", image_url: { url: imageDataUrl, detail } },
+        ],
+      },
+    ],
+  }, { timeout: timeoutMs, maxRetries: 0 });
+  return { text: completion.choices[0]?.message?.content || "", tokenUsage: extractTokenUsage(completion) };
+}
+
+/**
+ * Tailor full resume content to match a specific job description using OpenAI
  * @param {Object} resumeData - Original resume data
  * @param {string} jobDescription - Target job description
  * @returns {Promise<Object>} - Tailored resume data with suggestions
@@ -1007,21 +1029,20 @@ Return valid JSON only matching the schema:
 
     const userPrompt = `JOB DESCRIPTION:\n${jobDescription}\n\nORIGINAL RESUME:\n${JSON.stringify(resumeData, null, 2)}`;
 
-    console.log("🤖 Calling OpenAI GPT-4o for resume tailoring...");
+    console.log("🤖 Calling OpenAI for resume tailoring...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(OPENAI_ADVANCED_MODEL, MAX_TOKENS),
       messages: [
         {role: "system", content: systemPrompt},
         {role: "user", content: userPrompt},
       ],
       response_format: {type: "json_object"},
       temperature: 0.3,
-      max_tokens: MAX_TOKENS,
     });
 
     const content = completion.choices[0].message.content;
     const tokenUsage = extractTokenUsage(completion);
-    const cost = calculateCost(tokenUsage);
+    const cost = calculateCost(tokenUsage, OPENAI_ADVANCED_MODEL);
     const data = JSON.parse(content);
 
     return {data, tokenUsage, cost};
@@ -1029,9 +1050,8 @@ Return valid JSON only matching the schema:
 }
 
 export async function tailorResumeEvidenceWithAI(evidence, jobDescription) {
-  if (!openai) throw new Error("OpenAI API key not configured");
   const completion = await openai.chat.completions.create({
-    model: MODEL,
+    ...getOpenAIChatOptions(OPENAI_ADVANCED_MODEL, MAX_TOKENS),
     messages: [
       { role: "system", content: [
         "Edit the candidate's resume for this role and match the job requirements to the candidate's evidence.",
@@ -1049,16 +1069,15 @@ export async function tailorResumeEvidenceWithAI(evidence, jobDescription) {
     ],
     response_format: { type: "json_object" },
     temperature: 0,
-    max_tokens: MAX_TOKENS,
   }, { timeout: 45_000, maxRetries: 0 });
   const data = JSON.parse(completion.choices[0].message.content);
   if (!Array.isArray(data?.requirements)) throw new Error("Invalid resume tailoring response");
   const tokenUsage = extractTokenUsage(completion);
-  return { data, tokenUsage, cost: calculateCost(tokenUsage) };
+  return { data, tokenUsage, cost: calculateCost(tokenUsage, OPENAI_ADVANCED_MODEL) };
 }
 
 /**
- * Compress and tighten resume content to fit on a single page using GPT-4o
+ * Compress and tighten resume content to fit on a single page using OpenAI
  * @param {Object} resumeData - Original resume data
  * @returns {Promise<Object>} - Compressed resume data
  */
@@ -1081,16 +1100,15 @@ Return valid JSON only matching the schema:
 
     const userPrompt = `RESUME DATA:\n${JSON.stringify(resumeData, null, 2)}`;
 
-    console.log("🤖 Calling OpenAI GPT-4o for resume 1-page compression...");
+    console.log("🤖 Calling OpenAI for resume 1-page compression...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, MAX_TOKENS),
       messages: [
         {role: "system", content: systemPrompt},
         {role: "user", content: userPrompt},
       ],
       response_format: {type: "json_object"},
       temperature: 0.2,
-      max_tokens: MAX_TOKENS,
     });
 
     const content = completion.choices[0].message.content;
@@ -1189,16 +1207,15 @@ ROLE / CONTEXT: ${context.role || context.title || ""} at ${context.company || c
 ${customInstruction ? `USER SPECIAL INSTRUCTION: ${customInstruction}` : ""}
 ${resumeData?.skills ? `RELEVANT CANDIDATE SKILLS: ${JSON.stringify(resumeData.skills)}` : ""}`;
 
-    console.log("🤖 Generating 3 AI Power Polish variations with GPT-4o...");
+    console.log("🤖 Generating 3 AI Power Polish variations with OpenAI...");
     const completion = await openai.chat.completions.create({
-      model: MODEL,
+      ...getOpenAIChatOptions(MODEL, 1024),
       messages: [
         {role: "system", content: systemPrompt},
         {role: "user", content: userPrompt},
       ],
       response_format: {type: "json_object"},
       temperature: 0.6,
-      max_tokens: 1024,
     });
 
     const responseContent = completion.choices[0].message.content;

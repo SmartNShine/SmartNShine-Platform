@@ -1,10 +1,13 @@
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
 import Resume from "../models/Resume.model.js";
 import * as interviewService from "../services/interview.service.js";
 import * as interviewStateManager from "../services/interview-state.service.js";
+import { getInterviewAccess, sendInterviewAccessDenied, startInterviewWithAccess } from "../services/interview-access.service.js";
 import * as sarvamService from "../services/sarvam.service.js";
 import {transcribeAudioWithAI} from "../services/openai.service.js";
+import {transcribeWithSarvamChunked} from "../services/sarvam-stt-chunked.service.js";
 import axios from "axios";
 import FormData from "form-data";
 import path from "path";
@@ -22,13 +25,19 @@ import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interv
 import { isAdaptiveTurnsEnabled, planOpeningQuestion } from "../services/interview-conversation.service.js";
 import { createTurnToken, timingAnomalyFor, verifyTurnToken } from "../services/interview-integrity.service.js";
 import { normalizeProctoringLevel } from "../services/proctoring-events.js";
+import { applyStrictReportScoring, computeOverallScore, gradeFor } from "../services/interview-scoring.service.js";
 import {
-  getLastFrameAt, markFrameAccepted, resolveScreenSharePolicy, screenFramePath, validateScreenFrame, writeScreenFrame,
+  getLastFrameAt, markFrameAccepted, parseFrameImage, resolveScreenSharePolicy, screenFramePath, validateScreenFrame,
+  writeScreenFrame,
 } from "../services/screen-share.service.js";
+import {
+  analyzeScreenFrame, eventsForAnalysis, filterCooldown, isBlockingCheck, sessionAnalysisState, shouldAnalyzeFrame,
+  takePrecheckBudget,
+} from "../services/screen-analysis.service.js";
 import User from "../models/User.model.js";
 
-// v2 adds the screen-capture line (security plan S1.5).
-const PROCTORING_CONSENT_VERSION = "2026-11-23.2";
+// v2 adds the screen-capture line (security plan S1.5); v3 adds the AI screen check and score cap.
+const PROCTORING_CONSENT_VERSION = "2026-11-23.3";
 
 // Screen sharing is mandatory only for TPO-assigned assessments (not linked to sessions yet).
 const isScreenShareRequired = () => false;
@@ -118,10 +127,20 @@ export const getInterviewConfig = async (req, res) => {
 
     res.json({success: true, data: config});
   } catch (error) {
-    console.error("❌ Get interview config error:", error);
+    logger.error("Get interview config error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to get interview configuration"});
+  }
+};
+
+export const getAccess = async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, data: await getInterviewAccess(req.user) });
+  } catch (error) {
+    logger.error("Failed to check interview access", error, {}, "INTERVIEW");
+    res.status(500).json({ success: false, error: "Failed to check interview access" });
   }
 };
 
@@ -132,6 +151,9 @@ export const getInterviewConfig = async (req, res) => {
 export const createSession = async (req, res) => {
   try {
     const userId = req.user.userId || req.user._id;
+    const access = await getInterviewAccess(req.user);
+    if (!access.canStart) return sendInterviewAccessDenied(res, access);
+
     const {
       interviewType,
       role,
@@ -249,7 +271,6 @@ export const createSession = async (req, res) => {
       syllabus,
       currentCognitiveLevel: 2,
       status: "created",
-      startedAt: new Date(),
       voiceEngineUsed: mode === "text" ? "none" : voiceEngineUsed,
       personaUsed: mode === "text" ? "standard" : SUPPORTED_PERSONAS.has(personaUsed) ? personaUsed : "shubh",
       interviewLanguage: sarvamService.normalizeSttLanguage(interviewLanguage),
@@ -288,7 +309,7 @@ export const createSession = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Create session error:", error);
+    logger.error("Create session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to create interview session"});
@@ -304,68 +325,67 @@ export const startSession = async (req, res) => {
     const {sessionId} = req.params;
     const userId = req.user.userId || req.user._id;
 
-    const session = await InterviewSession.findOne({_id: sessionId, userId});
+    let session = await InterviewSession.findOne({_id: sessionId, userId});
     if (!session) {
       return res.status(404).json({success: false, error: "Session not found"});
     }
 
-    try {
-      await interviewStateManager.transitionTo(session, interviewStateManager.STATES.IN_PROGRESS, "User started session");
-    } catch (err) {
-      return res.status(400).json({
-        success: false,
-        error: err.message,
-      });
+    let started = false;
+    if (session.status === interviewStateManager.STATES.CREATED) {
+      const access = await getInterviewAccess(req.user);
+      if (!access.canStart) {
+        // Another request may have just started this same session.
+        if (String(access.activeSessionId) !== sessionId) return sendInterviewAccessDenied(res, access);
+        session = await InterviewSession.findOne({_id: sessionId, userId});
+      } else {
+        const firstPlan = getQuestionPlan(session);
+        const questionData = await interviewService.generateQuestion(
+          buildGenerationConfig(session, firstPlan, 1),
+          req.user
+        );
+        const outcome = await startInterviewWithAccess(req.user, sessionId, {
+          questionText: questionData.question,
+          questionType: firstPlan.questionType,
+          category: firstPlan.category,
+          difficulty: firstPlan.difficulty,
+          cognitiveLevel: firstPlan.cognitiveLevel,
+          cognitiveMeta: firstPlan.cognitiveMeta,
+          syllabusPhase: firstPlan.syllabusPhase,
+        });
+        if (outcome.access) return sendInterviewAccessDenied(res, outcome.access);
+        session = outcome.session;
+        started = outcome.started;
+      }
     }
 
-    // Question 1 follows the format's blueprint: the plan picks the topic and
-    // question type, the session format decides which context (resume/JD) is used.
-    const firstPlan = getQuestionPlan(session);
-    const questionData = await interviewService.generateQuestion(
-      buildGenerationConfig(session, firstPlan, 1),
-      req.user
-    );
-
-    const cogLevel = firstPlan.cognitiveLevel;
-    const cogMeta = firstPlan.cognitiveMeta || null;
-
-    // Store the plan's topic and type (not the model's own labels) so topic
-    // tracking and answer timing stay consistent with the blueprint.
-    const firstQuestion = session.addQuestion({
-      questionText: questionData.question,
-      questionType: firstPlan.questionType,
-      category: firstPlan.category,
-      difficulty: firstPlan.difficulty,
-      cognitiveLevel: cogLevel,
-      cognitiveMeta: cogMeta,
-      syllabusPhase: firstPlan.syllabusPhase,
-    });
-
-    await session.save();
-
-    console.log(
-      `✅ Interview session started: ${session._id} (mode: ${session.mode}, cognitiveLevel: ${cogLevel})`
-    );
+    if (!session) return res.status(404).json({ success: false, error: "Session not found" });
+    const currentQuestion = session.questions.at(-1);
+    if (session.status !== interviewStateManager.STATES.IN_PROGRESS || !currentQuestion) {
+      return res.status(409).json({ success: false, error: "This interview cannot be started." });
+    }
 
     res.json({
       success: true,
       data: {
         sessionId: session._id,
         status: session.status,
+        startedAt: session.startedAt,
         mode: session.mode,
-        currentQuestion: toQuestionPayload(firstQuestion, session._id),
+        currentQuestion: toQuestionPayload(currentQuestion, session._id),
         progress: {
-          current: 1,
+          current: currentQuestion.questionNumber,
           total: session.totalQuestions,
-          percentage: Math.round((1 / session.totalQuestions) * 100),
+          percentage: Math.round((currentQuestion.questionNumber / session.totalQuestions) * 100),
         },
       },
     });
-    void prepareNextInterviewQuestion(session, req.user).catch((error) => {
-      console.warn("Could not prepare the next interview question:", error.message);
-    });
+    if (started) {
+      void prepareNextInterviewQuestion(session, req.user).catch((error) => {
+        console.warn("Could not prepare the next interview question:", error.message);
+      });
+    }
   } catch (error) {
-    console.error("❌ Start session error:", error);
+    logger.error("Start session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to start interview session"});
@@ -398,7 +418,7 @@ function sendTurnError(res, error, fallbackMessage) {
   if (error.status === 400 || error.status === 409) {
     return res.status(error.status).json({ success: false, error: error.message });
   }
-  console.error(fallbackMessage, error);
+  logger.error(fallbackMessage, error, {}, "INTERVIEW");
   return res.status(500).json({ success: false, error: fallbackMessage });
 }
 
@@ -465,16 +485,17 @@ export const completeSession = async (req, res) => {
       return res.status(400).json({ success: false, error: "This interview cannot be completed." });
     }
 
-    // Mark session as completed and calculate total duration
-    await checkOfflineProctoring(session);
-    session.status = "completed";
-    session.completedAt ||= new Date();
-    const startTime = session.startedAt || session.createdAt || session.completedAt;
-    const computedSec = Math.max(1, Math.round((session.completedAt.getTime() - new Date(startTime).getTime()) / 1000));
-    if (!session.totalDurationSeconds || session.totalDurationSeconds <= 0) {
-      session.totalDurationSeconds = computedSec;
+    if (session.status !== interviewStateManager.STATES.COMPLETED) {
+      try {
+        await interviewStateManager.transitionTo(session, interviewStateManager.STATES.COMPLETED, "User completed session");
+      } catch (error) {
+        if (!interviewStateManager.isStateConflict(error)) throw error;
+        const current = await InterviewSession.findById(session._id);
+        if (current?.status !== interviewStateManager.STATES.COMPLETED) {
+          return res.status(409).json({ success: false, error: "The interview changed. Please try again." });
+        }
+      }
     }
-    await session.save();
     session = await finishPendingEvaluations(await InterviewSession.findById(session._id));
 
     // Generate comprehensive report with safe fallback
@@ -482,30 +503,30 @@ export const completeSession = async (req, res) => {
     try {
       reportData = await interviewService.generateReport(session, req.user);
     } catch (reportErr) {
-      console.error("⚠️ Error generating LLM report, using fallback evaluation:", reportErr.message);
-      const evaluatedQuestions = session.questions.filter(
-        (q) => q.evaluation && typeof q.evaluation.score === "number"
-      );
-      const scores = evaluatedQuestions.map((q) => q.evaluation.score);
-      const avgScore = scores.length
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : 70;
-
+      logger.error("Error generating LLM report, using fallback evaluation", reportErr, {}, "INTERVIEW");
+      const evaluatedQuestions = session.questions.filter((q) => q.evaluation && !q.skipped);
       reportData = {
-        overallScore: avgScore,
-        grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : "C",
-        skillBreakdown: [],
         topicBreakdown: [],
         strengths: evaluatedQuestions.flatMap((q) => q.evaluation?.strengths || []).slice(0, 5),
         weaknesses: evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5),
         missedKeywords: [],
         resumeImprovements: [],
         practiceAreas: [],
-        summary: "Interview session completed successfully.",
-        detailedFeedback: "Performance evaluated across all answered questions.",
-        hiringRecommendation: avgScore >= 75 ? "Hire" : "Needs Practice",
+        summary: "The detailed report could not be generated. Your score comes from the feedback on each question.",
+        detailedFeedback: "",
       };
     }
+
+    // Event requests may have arrived while answers/report generation were running.
+    const auditSession = await InterviewSession.findById(sessionId)
+      .select("proctoringSummary proctoringEvents screenShare proctoringLevel").lean();
+
+    // Strict scoring: the score, grade and recommendation are decided in code, not by the model.
+    reportData = applyStrictReportScoring(reportData, {
+      questions: session.questions,
+      proctoringSummary: auditSession?.proctoringSummary,
+    });
+    const finalScore = reportData.overallScore;
 
     // Calculate metrics
     const answeredQuestions = session.questions.filter(
@@ -530,23 +551,18 @@ export const completeSession = async (req, res) => {
     }).sort({createdAt: -1});
 
     // Calculate percentile
-    let percentile = 75;
+    let percentile = null;
     try {
-      percentile = await InterviewResult.calculatePercentile(
-        session.role,
-        reportData.overallScore
-      );
+      percentile = await InterviewResult.calculatePercentile(session.role, finalScore);
     } catch (_) {}
 
     // Create result document
-    // Event requests may have arrived while answers/report generation were running.
-    const auditSession = await InterviewSession.findById(sessionId)
-      .select("proctoringSummary proctoringEvents screenShare proctoringLevel").lean();
     const result = new InterviewResult({
       userId,
       sessionId: session._id,
-      overallScore: reportData.overallScore || 70,
-      grade: reportData.overallScore >= 80 ? "A" : reportData.overallScore >= 60 ? "B" : "C",
+      overallScore: finalScore,
+      grade: reportData.grade,
+      scoring: reportData.scoring,
       radarCompetencies: reportData.radarCompetencies || {},
       studyRoadmap: reportData.studyRoadmap || [],
       skillBreakdown: reportData.skillBreakdown || [],
@@ -561,6 +577,13 @@ export const completeSession = async (req, res) => {
       summary: reportData.summary || "Interview completed.",
       detailedFeedback: reportData.detailedFeedback || "",
       overallFeedback: reportData.summary || reportData.detailedFeedback || "Great effort! Review the detailed breakdown below.",
+      performanceNotes: reportData.performanceNotes || {
+        abuseFlags: [],
+        essayLikeAnswers: 0,
+        avgFillersPerAnswer: 0,
+        policyCapCount: 0,
+        hasConductIssue: false,
+      },
       metrics: {
         totalQuestions: session.totalQuestions || 10,
         answeredQuestions,
@@ -572,13 +595,13 @@ export const completeSession = async (req, res) => {
       comparisonData: {
         previousScore: previousResult?.overallScore,
         scoreChange: previousResult
-          ? (reportData.overallScore || 70) - previousResult.overallScore
+          ? finalScore - previousResult.overallScore
           : null,
         percentileRank: percentile,
         trend: previousResult
-          ? (reportData.overallScore || 70) > previousResult.overallScore
+          ? finalScore > previousResult.overallScore
             ? "improving"
-            : (reportData.overallScore || 70) < previousResult.overallScore
+            : finalScore < previousResult.overallScore
             ? "declining"
             : "stable"
           : null,
@@ -588,7 +611,7 @@ export const completeSession = async (req, res) => {
       experienceLevel: session.experienceLevel,
       aiModel: session.aiModel || "gpt-4",
       hiringRecommendation: reportData.hiringRecommendation || "Consider",
-      isPremiumAnalysis: isPremiumUser(req.user),
+      isPremiumAnalysis: session.accessTier === "pro" || (!session.accessTier && isPremiumUser(req.user)),
       videoRecordingUrl: session.videoRecordingUrl || null,
       proctoringAudit: {
         integrityScore: auditSession.proctoringSummary?.integrityScore ?? 100,
@@ -633,7 +656,7 @@ export const completeSession = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("❌ Complete session error:", error);
+    logger.error("Complete session error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to generate interview report"});
@@ -660,7 +683,7 @@ export const getSession = async (req, res) => {
 
     res.json({success: true, data: session});
   } catch (error) {
-    console.error("❌ Get session error:", error);
+    logger.error("Get session error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get session"});
   }
 };
@@ -686,17 +709,14 @@ export const getResult = async (req, res) => {
       const evaluatedQuestions = session.questions.filter(
         (q) => q.evaluation && typeof q.evaluation.score === "number"
       );
-      const scores = evaluatedQuestions.map((q) => q.evaluation.score);
-      const avgScore = scores.length
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : 0;
+      const { overallScore: avgScore, counted } = computeOverallScore(session.questions);
 
       result = {
         _id: `partial-${session._id}`,
         sessionId: session._id,
         userId: session.userId,
         overallScore: avgScore,
-        grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : avgScore > 0 ? "C" : "N/A",
+        grade: counted ? gradeFor(avgScore) : "N/A",
         status: session.status,
         skillScores: [],
         strengths: evaluatedQuestions
@@ -717,7 +737,7 @@ export const getResult = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get result error:", error);
+    logger.error("Get result error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get result"});
   }
 };
@@ -773,7 +793,7 @@ export const getHistory = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get history error:", error);
+    logger.error("Get history error", error, {}, "INTERVIEW");
     res
       .status(500)
       .json({success: false, error: "Failed to get interview history"});
@@ -801,7 +821,7 @@ export const getStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Get stats error:", error);
+    logger.error("Get stats error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to get statistics"});
   }
 };
@@ -828,7 +848,7 @@ export const pauseSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session paused", status: session.status});
   } catch (error) {
-    console.error("❌ Pause session error:", error);
+    logger.error("Pause session error", error, {}, "INTERVIEW");
     res.status(400).json({success: false, error: error.message});
   }
 };
@@ -851,7 +871,7 @@ export const resumeSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session resumed", status: session.status});
   } catch (error) {
-    console.error("❌ Resume session error:", error);
+    logger.error("Resume session error", error, {}, "INTERVIEW");
     res.status(400).json({success: false, error: error.message});
   }
 };
@@ -880,7 +900,7 @@ export const abandonSession = async (req, res) => {
 
     res.json({success: true, message: "Interview session abandoned"});
   } catch (error) {
-    console.error("❌ Abandon session error:", error);
+    logger.error("Abandon session error", error, {}, "INTERVIEW");
     res.status(500).json({success: false, error: "Failed to abandon session"});
   }
 };
@@ -930,11 +950,11 @@ function convertResumeToText(resume) {
 }
 
 function selectAIModel(user) {
-  return "gpt4o";
+  return OPENAI_LUNA_MODEL;
 }
 
 function isPremiumUser(user) {
-  return user.role === "admin" || user.subscription?.tier === "pro";
+  return user.role === "admin" || (user.subscription?.tier === "pro" && user.hasActiveSubscription?.());
 }
 
 /**
@@ -988,7 +1008,7 @@ export const submitIntroduction = async (req, res) => {
     const current = (updated || session).questions.at(-1);
     res.json({ success: true, data: { currentQuestion: toQuestionPayload(current, session._id), adapted: Boolean(updated && opening) } });
   } catch (error) {
-    console.error("❌ Submit introduction error:", error);
+    logger.error("Submit introduction error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to process introduction" });
   }
 };
@@ -1020,12 +1040,22 @@ export const submitVoiceAnswer = async (req, res) => {
     }
 
     const text = transcription.text;
-    const request = text.split(/\s+/).length < 12 && (
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
+    // Short clarification commands only — keep the threshold tight so real answers aren't misclassified.
+    const request = wordCount > 0 && wordCount <= 8 && (
       /^(repeat\b|can you repeat\b|please repeat\b|say that again\b|what was the question\b)/i.test(text) ? "repeat" :
       /^(clarify\b|can you clarify\b|what do you mean\b|i don.t understand\b)/i.test(text) ? "clarify" : null
     );
     if (session.mode === "live" && request) {
       return res.json({ success: true, data: { transcription, questionRequest: request } });
+    }
+
+    if (text.trim().length < 10) {
+      return res.status(422).json({
+        success: false,
+        error: "No clear speech detected. Please record your answer again.",
+        code: "NO_SPEECH",
+      });
     }
 
     const turn = await saveInterviewTurn(session, questionNumber, { answer: text, answerMode: "voice", transcription });
@@ -1044,31 +1074,64 @@ async function transcribeInterviewAnswer(audioFile, body) {
   const fromClient = clientText.length >= 4 ? { text: clientText, duration, provider: "client-web-speech" } : null;
   if (engine === "browser" && fromClient) return fromClient;
 
+  const whisperFallback = async (buffer, opts = {}) =>
+    transcribeAudioWithAI(buffer, {
+      filename: opts.filename || audio.filename,
+      mimetype: opts.mimetype || audio.mimetype,
+    });
+
   const providers = {
-    sarvam: async () => sarvamService.speechToText(audioFile.buffer, {
-      ...audio, language_code: body.languageCode,
-    }),
+    sarvam: async () => {
+      if (!sarvamService.isAvailable()) {
+        throw new Error("Sarvam STT is not configured");
+      }
+      return transcribeWithSarvamChunked(audioFile.buffer, {
+        ...audio,
+        durationSeconds: duration,
+        language_code: body.languageCode,
+        whisperFallback,
+      });
+    },
     "openai-whisper": async () => ({
-      text: await transcribeAudioWithAI(audioFile.buffer, audio), language: "unknown",
+      text: await whisperFallback(audioFile.buffer, audio),
+      language: "unknown",
+      provider: "openai-whisper",
     }),
     "local-whisper": async () => {
       const url = process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL || "http://localhost:5001";
       const form = new FormData();
       form.append("audio", audioFile.buffer, { filename: audio.filename, contentType: audio.mimetype });
-      const { data } = await axios.post(`${url}/transcribe`, form, { headers: form.getHeaders(), timeout: 25000 });
-      return { text: data.data?.text, language: data.data?.language, languageProbability: data.data?.language_probability };
+      const { data } = await axios.post(`${url}/transcribe`, form, {
+        headers: form.getHeaders(),
+        timeout: Math.max(60000, Math.round((duration || 60) * 1000)),
+      });
+      return {
+        text: data.data?.text,
+        language: data.data?.language,
+        languageProbability: data.data?.language_probability,
+        provider: "local-whisper",
+      };
     },
   };
-  const canUseSarvam = sarvamService.isAvailable() && (duration === null || duration <= 28);
-  const order = canUseSarvam ? ["sarvam", "openai-whisper"] : ["openai-whisper"];
+
+  const order = sarvamService.isAvailable() ? ["sarvam", "openai-whisper"] : ["openai-whisper"];
   if (engine === "local" || engine === "local-whisper") order.unshift("local-whisper");
-  else if (process.env.NODE_ENV !== "production" || process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL) order.push("local-whisper");
+  else if (process.env.NODE_ENV !== "production" || process.env.VOICE_SERVICE_URL || process.env.ML_SERVICE_URL) {
+    order.push("local-whisper");
+  }
 
   for (const provider of order) {
     try {
       const result = await providers[provider]();
       const text = result.text?.trim();
-      if (text) return { ...result, text, provider, duration };
+      if (text) {
+        return {
+          ...result,
+          text,
+          provider: result.provider || provider,
+          duration: result.durationSeconds ?? duration,
+        };
+      }
     } catch (error) {
       console.warn(`Interview transcription via ${provider} failed:`, error.message);
     }
@@ -1152,7 +1215,7 @@ export const recordProctoringEvent = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Record proctoring event error:", error);
+    logger.error("Record proctoring event error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to record proctoring event" });
   }
 };
@@ -1200,12 +1263,76 @@ export const uploadScreenFrame = async (req, res) => {
       { new: true, projection: { "screenShare.frames": { $slice: -1 } } }
     );
     if (!updated) return res.status(409).json({ success: false, error: "Session is no longer active" });
-    res.status(201).json({ success: true, data: { frameId: String(updated.screenShare.frames[0]._id) } });
+    const frameId = String(updated.screenShare.frames[0]._id);
+
+    // Vision check: another meeting sharing this screen, or meeting / chat / AI apps open.
+    const analysisState = sessionAnalysisState(sessionId);
+    const frameIndex = session.screenShare?.frames?.length || 0;
+    let check;
+    if (shouldAnalyzeFrame({ reason: frame.reason, frameIndex, analyzedCount: analysisState.analyzed })) {
+      analysisState.analyzed += 1;
+      const task = checkScreenFrame({ sessionId, userId, frame, frameId, analysisState });
+      if (isBlockingCheck(frame.reason)) check = await task;
+      else void task;
+    }
+    res.status(201).json({ success: true, data: { frameId, ...(check ? { check } : {}) } });
   } catch (error) {
-    console.error("Screen frame upload error:", error.message);
+    logger.error("Screen frame upload error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to store screen frame" });
   }
 };
+
+/**
+ * Check the shared screen on the monitoring screen, before the session exists.
+ * The image is analysed and discarded (not stored); nothing is logged.
+ * POST /api/interview/screen-check  { imageData }
+ * → { checked, issues[] }  (checked=false: the check could not run; the client must not block on it)
+ */
+export const precheckScreen = async (req, res) => {
+  try {
+    const userId = req.user.userId || req.user._id;
+    const image = parseFrameImage(req.body?.imageData);
+    if (!image.ok) return res.status(image.status).json({ success: false, error: image.error });
+    if (!takePrecheckBudget(userId)) {
+      return res.status(429).json({ success: false, error: "Too many screen checks. Wait a few minutes and try again." });
+    }
+    try {
+      const analysis = await analyzeScreenFrame(image.buffer, image.ext);
+      const { issues } = eventsForAnalysis(analysis);
+      return res.json({ success: true, data: { checked: true, issues } });
+    } catch (error) {
+      console.warn("Screen pre-check failed:", error.message);
+      return res.json({ success: true, data: { checked: false, issues: [] } });
+    }
+  } catch (error) {
+    logger.error("Screen pre-check error", error, {}, "INTERVIEW");
+    res.status(500).json({ success: false, error: "Failed to check the screen" });
+  }
+};
+
+/**
+ * Run the vision check on a stored frame. Start and recheck frames only report issues to the
+ * candidate (so they can fix them); every other frame logs what it finds as evidence.
+ * @returns {Promise<{ checked: boolean, issues: string[] }>}
+ */
+async function checkScreenFrame({ sessionId, userId, frame, frameId, analysisState }) {
+  try {
+    const analysis = await analyzeScreenFrame(frame.buffer, frame.ext);
+    const { issues, events } = eventsForAnalysis(analysis, {
+      timestampSeconds: frame.timestampSeconds, frameId, reason: frame.reason,
+    });
+    if (!isBlockingCheck(frame.reason)) {
+      for (const event of filterCooldown(events, analysisState)) {
+        await appendProctoringEvent(sessionId, normalizeProctoringEvent(event), { userId });
+        logger.proctor(sessionId, event.eventType, event.details, { severity: event.severity, confidence: event.confidence });
+      }
+    }
+    return { checked: true, issues };
+  } catch (error) {
+    console.warn("Screen frame vision check failed:", error.message);
+    return { checked: false, issues: [] };
+  }
+}
 
 /**
  * Record a change in the screen share (stopped, resumed, surface).
@@ -1230,7 +1357,7 @@ export const updateScreenShareStatus = async (req, res) => {
     if (!updated) return res.status(409).json({ success: false, error: "Session is not an active proctored session" });
     res.json({ success: true, data: { status: updated.screenShare.status, stoppedMsTotal: updated.screenShare.stoppedMsTotal } });
   } catch (error) {
-    console.error("Screen share status error:", error.message);
+    logger.error("Screen share status error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to update screen share" });
   }
 };
@@ -1257,7 +1384,7 @@ export const getScreenFrame = async (req, res) => {
     res.type(path.extname(filePath));
     fs.createReadStream(filePath).pipe(res);
   } catch (error) {
-    console.error("Screen frame read error:", error.message);
+    logger.error("Screen frame read error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to load screen frame" });
   }
 };
@@ -1287,7 +1414,7 @@ export const recordProctoringHeartbeat = async (req, res) => {
     if (!updated) return res.status(409).json({ success: false, error: "Session is not active" });
     res.json({ success: true, data: { summary: updated.proctoringSummary, offline: updated.proctoringHeartbeat.offline } });
   } catch (error) {
-    console.error("Proctoring heartbeat error:", error.message);
+    logger.error("Proctoring heartbeat error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to record proctoring heartbeat" });
   }
 };
@@ -1331,7 +1458,7 @@ export const uploadVideoRecording = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Upload video recording error:", error);
+    logger.error("Upload video recording error", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to upload video recording" });
   }
 };

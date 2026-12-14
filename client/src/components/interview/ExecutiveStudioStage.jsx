@@ -1,11 +1,10 @@
-import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CONVERSATION_PHASES } from "./constants";
 import { CameraPreviewStage } from "./proctoring/CameraPreviewStage";
 import { ProctoringBadge } from "./proctoring/ProctoringBadge";
 import { TurnTimer } from "./TurnTimer";
 import { InterviewerOrb } from "./InterviewerOrb";
-import { CallEndIcon, DoneIcon, MicLiveIcon, ReplayIcon, SkipIcon, ThinkIcon } from "./StudioIcons";
+import { CallEndIcon, DoneIcon, MicLiveIcon, SkipIcon, ThinkIcon } from "./StudioIcons";
 
 // Button system for the dark studio: one bright primary, quiet secondaries.
 const button = {
@@ -112,12 +111,10 @@ export const ExecutiveStudioStage = ({
   interviewPhase,
   conversationPhase,
   micFrequencyBins,
-  liveCandidateTranscript,
   hasRecordingDraft,
   onSubmitAnswer,
   onSkip,
   onAbandon,
-  onRequestRepeat,
   onRetryReport,
   cameraVideoRef,
   isCameraActive,
@@ -147,12 +144,6 @@ export const ExecutiveStudioStage = ({
   const stage = turn?.stage || "idle";
   const isReviewing = isSubmitting || stage === "submitting";
   const canSkip = !isWarmUp && !isSubmitting && (isTextMode ? canAnswerText : stage === "thinking" || stage === "answering");
-  const transcriptRef = useRef(null);
-
-  useEffect(() => {
-    const transcript = transcriptRef.current;
-    if (transcript) transcript.scrollTop = transcript.scrollHeight;
-  }, [liveCandidateTranscript]);
 
   const prompt = isWarmUp
     ? "Please introduce yourself and tell me a little about your background."
@@ -164,11 +155,23 @@ export const ExecutiveStudioStage = ({
     isReviewing ? { text: `${interviewerName} is going through your answer`, dots: true } :
     isInterviewerSpeaking ? { text: `${interviewerName} is speaking` } :
     isTextMode ? null :
-    stage === "thinking" ? { text: "Take a moment to collect your thoughts. Your mic turns on by itself.", icon: true } :
-    stage === "starting" ? { text: "Turning on your microphone", dots: true } :
-    stage === "answering" ? { text: turn.isWarning ? "Start bringing your answer to a close." : "You're live. Speak your answer." } :
+    stage === "thinking" ? {
+      text: "Take a moment to prepare. You'll hear a beep, then your mic opens automatically.",
+      icon: true,
+    } :
+    stage === "starting" ? { text: "Beep — opening your microphone", dots: true } :
+    stage === "answering" && turn.silenceNudge && !turn.isWarning ? {
+      text: "We can't hear you yet — check your mic and start speaking.",
+    } :
+    stage === "answering" ? {
+      text: turn.remainingSec <= 10
+        ? "Last few seconds — finish your thought."
+        : turn.isWarning || turn.warningCue
+          ? "About 30 seconds left — start wrapping up."
+          : "You're live — speak naturally. We'll transcribe from your audio when you finish.",
+    } :
     stage === "retry" ? { text: hasRecordingDraft
-      ? "Your answer didn't go through. Send it again or record a new one."
+      ? "Recording kept — send it again, or record a new answer."
       : "We didn't catch any audio. Let's try that again." } :
     stage === "mic-error" ? { text: "We couldn't reach your microphone. Check it and try again." } :
     null;
@@ -257,142 +260,151 @@ export const ExecutiveStudioStage = ({
         </section>
 
         <section aria-label="Interview question and answer"
-          className="flex min-w-0 flex-col gap-6 rounded-3xl border border-white/[0.08] bg-[#0E1017] p-5 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
+          className="flex min-w-0 flex-col gap-5 rounded-3xl border border-white/[0.08] bg-[#0E1017] p-5 sm:gap-6 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
           <InterviewerPresence interviewer={interviewer} state={orbState} listenLevel={micLevel} />
 
           <div className="h-px bg-white/[0.06]" aria-hidden="true" />
 
           <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
-            {isWarmUp ? "Introduction" : currentQuestion?.number ? `Question ${questionSteps?.current || currentQuestion.number}` : "Question"}
-          </p>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={isWarmUp ? "intro" : currentQuestion?.number ?? "none"}
-              initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="break-words text-lg font-medium leading-relaxed tracking-[-0.01em] text-neutral-50 sm:text-xl"
-            >
-              {prompt}
-            </motion.p>
-          </AnimatePresence>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+              {isWarmUp ? "Introduction" : currentQuestion?.number ? `Question ${questionSteps?.current || currentQuestion.number}` : "Question"}
+            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={isWarmUp ? "intro" : currentQuestion?.number ?? "none"}
+                initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="break-words text-lg font-medium leading-relaxed tracking-[-0.01em] text-neutral-50 sm:text-xl"
+              >
+                {prompt}
+              </motion.p>
+            </AnimatePresence>
           </div>
 
-          {(showTimer || status) && (
-            <div className="flex items-center gap-5 rounded-2xl bg-white/[0.025] p-4 ring-1 ring-inset ring-white/[0.06]">
-              {showTimer && (
-                <TurnTimer
-                  stage={stage}
-                  totalSec={turn.totalSec}
-                  getRemainingMs={turn.getRemainingMs}
-                  isPaused={turn.isPaused}
-                />
-              )}
-              <div className="min-w-0 flex-1 space-y-3">
-                {status && (
-                  <p role="status" className="flex items-start gap-2 text-sm leading-relaxed text-neutral-300">
-                    {status.icon && <ThinkIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />}
-                    <span>{status.text}{status.dots && <TypingDots />}</span>
-                  </p>
+          {/* Timer, status, waveform, and actions stay as one cluster (no live captions). */}
+          <div className="flex min-h-0 flex-1 flex-col gap-4">
+            {(showTimer || status) && (
+              <div className={`flex items-center gap-5 rounded-2xl bg-white/[0.025] p-4 ring-1 ring-inset transition-[box-shadow,ring-color] duration-300 ${
+                turn?.silenceNudge && stage === "answering"
+                  ? "ring-amber-300/35 shadow-[0_0_0_1px_rgba(251,191,36,0.12)]"
+                  : turn?.isWarning
+                    ? "ring-amber-300/30"
+                    : stage === "answering" || isRecording
+                      ? "ring-teal-300/15"
+                      : "ring-white/[0.06]"
+              }`}>
+                {showTimer && (
+                  <TurnTimer
+                    stage={stage}
+                    totalSec={turn.totalSec}
+                    getRemainingMs={turn.getRemainingMs}
+                    isPaused={turn.isPaused}
+                  />
                 )}
-                {isRecording && (
-                  <div aria-hidden="true" className="flex h-8 items-center gap-[3px]">
-                    {micFrequencyBins.map((level, index) => (
-                      <span key={index}
-                        className={`w-1 rounded-full transition-[height] duration-75 ${turn?.isWarning ? "bg-amber-300" : "bg-gradient-to-t from-teal-300 to-sky-300"}`}
-                        style={{ height: Math.min(28, Math.max(3, level * 0.5)) }} />
-                    ))}
-                  </div>
-                )}
+                <div className="min-w-0 flex-1 space-y-3">
+                  {status && (
+                    <p role="status" className={`flex items-start gap-2 text-sm leading-relaxed ${
+                      turn?.silenceNudge && stage === "answering" && !turn?.isWarning
+                        ? "text-amber-100"
+                        : turn?.isWarning
+                          ? "text-amber-50"
+                          : "text-neutral-300"
+                    }`}>
+                      {status.icon && <ThinkIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />}
+                      <span>{status.text}{status.dots && <TypingDots />}</span>
+                    </p>
+                  )}
+                  {isRecording && (
+                    <div aria-hidden="true" className="flex h-9 items-end gap-[3px]">
+                      {micFrequencyBins.map((level, index) => (
+                        <span key={index}
+                          className={`w-1 rounded-full transition-[height] duration-75 ${
+                            turn?.isWarning || turn?.silenceNudge
+                              ? "bg-amber-300"
+                              : "bg-gradient-to-t from-teal-300 to-sky-300"
+                          }`}
+                          style={{ height: Math.min(32, Math.max(3, level * 0.55)) }} />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {(isRecording || hasRecordingDraft) && liveCandidateTranscript && (
-            <div ref={transcriptRef} className="max-h-36 overflow-y-auto rounded-2xl bg-black/30 p-4 text-sm leading-relaxed text-neutral-400 ring-1 ring-inset ring-white/[0.05]">
-              {liveCandidateTranscript}
-            </div>
-          )}
-
-          {reportFailed ? (
-            <div><button type="button" className={`${button.base} ${button.primary}`} onClick={onRetryReport}>Retry report</button></div>
-          ) : isCompleting ? null : isTextMode ? (
-            <form onSubmit={onSubmitAnswer} className="flex flex-col gap-3">
-              <label htmlFor="interview-answer" className="text-sm font-medium text-neutral-300">Your answer</label>
-              <textarea id="interview-answer" value={answer} onChange={(event) => setAnswer(event.target.value)}
-                rows={6} disabled={!canAnswerText}
-                className="w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white focus:border-sky-300/50 focus:outline-none" />
-              <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={!canAnswerText || answer.trim().length < 10} className={`${button.base} ${button.primary}`}>
-                  <DoneIcon className="h-[18px] w-[18px]" /> Submit answer
-                </button>
-                <button type="button" disabled={!canSkip} onClick={onSkip} className={`${button.base} ${button.quiet}`}>
-                  <SkipIcon className="h-[18px] w-[18px]" /> Skip
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              {stage === "thinking" && (
-                <>
+            {reportFailed ? (
+              <div><button type="button" className={`${button.base} ${button.primary}`} onClick={onRetryReport}>Retry report</button></div>
+            ) : isCompleting ? null : isTextMode ? (
+              <form onSubmit={onSubmitAnswer} className="flex flex-col gap-3">
+                <label htmlFor="interview-answer" className="text-sm font-medium text-neutral-300">Your answer</label>
+                <textarea id="interview-answer" value={answer} onChange={(event) => setAnswer(event.target.value)}
+                  rows={6} disabled={!canAnswerText}
+                  className="w-full resize-y rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white focus:border-sky-300/50 focus:outline-none" />
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" disabled={!canAnswerText || answer.trim().length < 10} className={`${button.base} ${button.primary}`}>
+                    <DoneIcon className="h-[18px] w-[18px]" /> Submit answer
+                  </button>
+                  <button type="button" disabled={!canSkip} onClick={onSkip} className={`${button.base} ${button.quiet}`}>
+                    <SkipIcon className="h-[18px] w-[18px]" /> Skip
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                {stage === "thinking" && (
                   <button type="button" onClick={turn.startNow} className={`${button.base} ${button.primary}`}>
                     <MicLiveIcon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:-translate-y-px" /> I'm ready
                   </button>
-                  {turn.canRepeat && (
-                    <button type="button" onClick={onRequestRepeat} className={`${button.base} ${button.secondary}`}>
-                      <ReplayIcon className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-45" /> Hear it again
-                    </button>
-                  )}
-                </>
-              )}
-              {stage === "answering" && (
-                <button type="button" onClick={turn.finishNow} className={`${button.base} ${button.primary}`}>
-                  <DoneIcon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" /> I'm done
-                </button>
-              )}
-              {stage === "retry" && (
-                <>
-                  {hasRecordingDraft && (
-                    <button type="button" onClick={turn.submitDraft} disabled={isSubmitting} className={`${button.base} ${button.primary}`}>
-                      <DoneIcon className="h-[18px] w-[18px]" /> Send answer
-                    </button>
-                  )}
-                  <button type="button" onClick={turn.retryMic} disabled={isSubmitting}
-                    className={`${button.base} ${hasRecordingDraft ? button.secondary : button.primary}`}>
-                    <MicLiveIcon className="h-[18px] w-[18px]" /> Record again
+                )}
+                {stage === "answering" && (
+                  <button type="button" onClick={turn.finishNow} className={`${button.base} ${button.primary}`}>
+                    <DoneIcon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" /> I'm done
                   </button>
-                </>
-              )}
-              {stage === "mic-error" && (
-                <button type="button" onClick={turn.retryMic} className={`${button.base} ${button.primary}`}>
-                  <MicLiveIcon className="h-[18px] w-[18px]" /> Try microphone again
-                </button>
-              )}
-              {canSkip && (
-                <button type="button" onClick={onSkip} className={`${button.base} ${button.quiet}`}>
-                  <SkipIcon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-0.5" /> Skip
-                </button>
-              )}
-              {showMicPicker && (
-                <select value={selectedAudioDeviceId} onChange={(event) => onSwitchAudioDevice(event.target.value)}
-                  disabled={isSubmitting} aria-label="Microphone"
-                  className="h-11 max-w-full rounded-full border-0 bg-white/[0.04] px-4 text-xs text-neutral-400 ring-1 ring-inset ring-white/10 hover:text-neutral-200 focus:outline-none focus-visible:ring-white/40 disabled:opacity-50">
-                  {audioDevices.map((device, index) => (
-                    <option key={device.deviceId || index} value={device.deviceId}>{device.label || `Microphone ${index + 1}`}</option>
-                  ))}
-                </select>
-              )}
-            </div>
-          )}
+                )}
+                {stage === "retry" && (
+                  <>
+                    {hasRecordingDraft && (
+                      <button type="button" onClick={turn.submitDraft} disabled={isSubmitting} className={`${button.base} ${button.primary}`}>
+                        <DoneIcon className="h-[18px] w-[18px]" /> Send answer
+                      </button>
+                    )}
+                    <button type="button" onClick={turn.retryMic} disabled={isSubmitting}
+                      className={`${button.base} ${hasRecordingDraft ? button.secondary : button.primary}`}>
+                      <MicLiveIcon className="h-[18px] w-[18px]" /> Record again
+                    </button>
+                  </>
+                )}
+                {stage === "mic-error" && (
+                  <button type="button" onClick={turn.retryMic} className={`${button.base} ${button.primary}`}>
+                    <MicLiveIcon className="h-[18px] w-[18px]" /> Try microphone again
+                  </button>
+                )}
+                {canSkip && (
+                  <button type="button" onClick={onSkip} className={`${button.base} ${button.quiet}`}>
+                    <SkipIcon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-0.5" /> Skip
+                  </button>
+                )}
+                {showMicPicker && (
+                  <select value={selectedAudioDeviceId} onChange={(event) => onSwitchAudioDevice(event.target.value)}
+                    disabled={isSubmitting} aria-label="Microphone"
+                    className="h-11 max-w-full rounded-full border-0 bg-white/[0.04] px-4 text-xs text-neutral-400 ring-1 ring-inset ring-white/10 hover:text-neutral-200 focus:outline-none focus-visible:ring-white/40 disabled:opacity-50">
+                    {audioDevices.map((device, index) => (
+                      <option key={device.deviceId || index} value={device.deviceId}>{device.label || `Microphone ${index + 1}`}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
 
-          {!isTextMode && !isCompleting && !reportFailed && (
-            <p className="mt-auto text-xs leading-relaxed text-neutral-500">
-              After each question you get a few seconds to think, then your mic turns on by itself.
-              Press <span className="text-neutral-300">I'm done</span> whenever you've finished.
-            </p>
-          )}
+            {!isTextMode && !isCompleting && !reportFailed && (
+              <p className="mt-auto pt-2 text-xs leading-relaxed text-neutral-500">
+                After each question you get 10 seconds to prepare. A beep means your mic is live.
+                Press <span className="text-neutral-300">I'm done</span> whenever you've finished —
+                we transcribe from your studio audio after you submit.
+              </p>
+            )}
+          </div>
         </section>
       </main>
     </div>

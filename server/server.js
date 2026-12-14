@@ -48,7 +48,6 @@ import interviewRoutes from "./routes/interview.routes.js";
 import portfolioRoutes from "./routes/portfolio.routes.js";
 import careerRoutes from "./routes/career.routes.js";
 import careerApplicationRoutes from "./routes/careerApplication.routes.js";
-import superAdminRoutes from "./routes/superAdmin.routes.js";
 import tpoRoutes from "./routes/tpo.routes.js";
 import logRoutes from "./routes/log.routes.js";
 import Portfolio from "./models/Portfolio.model.js";
@@ -63,6 +62,13 @@ import {
 import {notifySystemError} from "./services/adminNotification.service.js";
 import {startCleanupJob} from "./services/interview-cleanup.service.js";
 import {startProctoringWatchdog} from "./services/proctoring.service.js";
+import {assertRequiredSecrets, getSessionSecret} from "./utils/requiredSecrets.js";
+import logger from "./utils/logger.js";
+
+// This monitor also receives fatal unhandled rejections under Node's default policy.
+process.on("uncaughtExceptionMonitor", (error, origin) => {
+  logger.error("Fatal process error", error, {origin}, "PROCESS");
+});
 
 // =========================================
 // ENVIRONMENT VALIDATION
@@ -73,11 +79,16 @@ const requiredEnvVars = ["MONGODB_URI", "JWT_SECRET"];
 const missingEnvVars = requiredEnvVars.filter((envVar) => !process.env[envVar]);
 
 if (missingEnvVars.length > 0) {
-  console.error("❌ Missing required environment variables:");
-  missingEnvVars.forEach((envVar) => {
-    console.error(`   - ${envVar}`);
-  });
+  logger.error("Missing required environment variables", null, {variables: missingEnvVars}, "STARTUP");
   console.error("\n💡 Please check your .env file");
+  process.exit(1);
+}
+
+// JWT_SECRET / SESSION_SECRET must be real, long secrets (no built-in fallbacks).
+try {
+  assertRequiredSecrets();
+} catch (error) {
+  logger.error("Required secrets validation failed", error, {}, "STARTUP");
   process.exit(1);
 }
 
@@ -85,14 +96,9 @@ if (missingEnvVars.length > 0) {
 if (process.env.OPENAI_API_KEY) {
   const apiKey = process.env.OPENAI_API_KEY.trim();
   if (apiKey.length < 20) {
-    console.error("❌ OPENAI_API_KEY appears to be invalid (too short)");
+    logger.error("OpenAI API key is too short", null, {}, "STARTUP");
   } else {
-    console.log(
-      `✅ OPENAI_API_KEY is present (${apiKey.substring(
-        0,
-        7
-      )}...${apiKey.substring(apiKey.length - 4)})`
-    );
+    console.log("✅ OPENAI_API_KEY is configured");
   }
 } else {
   console.warn("⚠️  OPENAI_API_KEY not configured - set OPENAI_API_KEY in .env");
@@ -152,7 +158,7 @@ const mongoConnectPromise = mongoose.connect(
 app.use(
   session({
     secret:
-      process.env.SESSION_SECRET || "your-session-secret-change-in-production",
+      getSessionSecret(),
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
@@ -161,7 +167,7 @@ app.use(
       ),
       touchAfter: 24 * 3600, // lazy session update (in seconds)
       crypto: {
-        secret: process.env.SESSION_SECRET || "session-encryption-secret",
+        secret: getSessionSecret(),
       },
     }),
     cookie: {
@@ -210,34 +216,18 @@ mongoConnectPromise
     console.log("✅ MongoDB connected successfully");
     console.log("📊 Connected to database:", mongoose.connection.name);
 
-    // Development credentials must stay local even when MongoDB is shared.
+    // Security: API keys live only in each server's own environment, never in the database.
+    // Remove any copies an older version of this server stored in Settings.aiApiKeys.
     try {
-      const envKey = process.env.OPENAI_API_KEY?.trim();
-      const settings = await Settings.getSettings();
-      const dbKey = settings?.aiApiKeys?.openaiApiKey?.trim();
-      const dbAdminKey = settings?.aiApiKeys?.openaiAdminKey?.trim();
-
-      if (process.env.NODE_ENV === "development" && envKey) {
-        console.log("🔑 [CONFIG] Using local OpenAI configuration");
-      } else if (envKey && envKey.startsWith("sk-") && !envKey.includes("YOUR_") && envKey !== dbKey) {
-        if (!settings.aiApiKeys) settings.aiApiKeys = {};
-        settings.aiApiKeys.openaiApiKey = envKey;
-        if (process.env.OPENAI_ADMIN_KEY?.trim()) {
-          settings.aiApiKeys.openaiAdminKey = process.env.OPENAI_ADMIN_KEY.trim();
-        }
-        await settings.save();
-        console.log(`🔑 [CONFIG] Synced and updated MongoDB Atlas with active OpenAI API Key (...${envKey.slice(-6)})`);
-      } else if (dbKey && dbKey.startsWith("sk-")) {
-        process.env.OPENAI_API_KEY = dbKey;
-        if (dbAdminKey) {
-          process.env.OPENAI_ADMIN_KEY = dbAdminKey;
-        }
-        console.log(
-          `🔑 [CONFIG] Active OpenAI Key enforced from MongoDB Atlas (...${dbKey.slice(-6)})`
-        );
+      const purge = await Settings.collection.updateMany(
+        {aiApiKeys: {$exists: true}},
+        {$unset: {aiApiKeys: ""}}
+      );
+      if (purge.modifiedCount > 0) {
+        console.log("🔐 [SECURITY] Removed stored API keys from MongoDB Settings");
       }
-    } catch (syncErr) {
-      console.warn("⚠️  Settings key synchronization notice:", syncErr.message);
+    } catch (purgeErr) {
+      logger.error("Could not remove stored API keys from Settings", purgeErr, {}, "MONGODB");
     }
 
     app.listen(PORT, () => {
@@ -249,7 +239,7 @@ mongoConnectPromise
     });
   })
   .catch((err) => {
-    console.error("❌ MongoDB connection error:", err.message);
+    logger.error("MongoDB startup connection failed", err, {}, "MONGODB");
     console.error("💡 Possible fixes:");
     console.error("   1. Check if your IP is whitelisted in MongoDB Atlas");
     console.error("   2. Verify your MongoDB connection string in server/.env");
@@ -271,7 +261,7 @@ mongoConnectPromise
 
 // Handle mongoose connection events
 mongoose.connection.on("error", (err) => {
-  console.error("MongoDB connection error:", err);
+  logger.error("MongoDB connection error", err, {}, "MONGODB");
 });
 
 mongoose.connection.on("disconnected", () => {
@@ -297,7 +287,6 @@ app.use("/api/interview", interviewRoutes); // AI Interview routes
 app.use("/api/portfolio", portfolioRoutes); // Portfolio builder routes
 app.use("/api/career", careerRoutes); // Career profile & personalized Q&A routes
 app.use("/api/career-applications", careerApplicationRoutes); // Founding team career application submissions & admin routes
-app.use("/api/super-admin", superAdminRoutes); // Super Admin panel & environment management routes
 app.use("/api/tpo", tpoRoutes); // Institutional TPO Dashboard routes
 app.use("/api/logs", logRoutes); // Centralized Observability & Agent Logs routes
 
@@ -483,7 +472,7 @@ app.get(["/u/:slug", "/portfolio/:slug"], async (req, res, next) => {
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
     return res.send(html);
   } catch (error) {
-    console.error("Error serving public portfolio SEO page:", error);
+    logger.error("Error serving public portfolio SEO page", error, {}, "PORTFOLIO");
     next();
   }
 });
@@ -523,7 +512,7 @@ app.use((err, req, res, next) => {
   // Only trigger admin notification for actual internal server errors (5xx)
   // to avoid flooding notification logs with client 4xx / unauthorized / CORS errors
   if (status >= 500) {
-    console.error("Server Error [500]:", err);
+    logger.error("Express request failed", err, {method: req.method, route: req.route?.path, status}, "EXPRESS");
     notifySystemError({
       source: "express",
       error: err,

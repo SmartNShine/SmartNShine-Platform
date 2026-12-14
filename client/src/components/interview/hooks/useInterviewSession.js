@@ -28,6 +28,7 @@ export function useInterviewSession({
 }) {
   // Config & options
   const [config, setConfig] = useState(null);
+  const [access, setAccess] = useState(null);
   const [resumes, setResumes] = useState([]);
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [ttsAvailable, setTtsAvailable] = useState(false);
@@ -84,6 +85,21 @@ export function useInterviewSession({
   const isInterviewActiveRef = externalIsInterviewActiveRef || internalActiveRef;
   const isCompletingRef = useRef(false);
   const turnInFlightRef = useRef(null);
+  const voiceAbortRef = useRef(null);
+  const isStartingRef = useRef(false);
+  const accessRequestRef = useRef(0);
+
+  const abortVoiceRequests = () => {
+    voiceAbortRef.current?.abort();
+    voiceAbortRef.current = null;
+  };
+
+  const beginVoiceRequest = () => {
+    abortVoiceRequests();
+    const controller = new AbortController();
+    voiceAbortRef.current = controller;
+    return controller;
+  };
 
   const updateSession = (newSession) => {
     setSession(newSession);
@@ -94,6 +110,26 @@ export function useInterviewSession({
     setCurrentQuestion(newQuestion);
     currentQuestionRef.current = newQuestion;
   };
+
+  const refreshAccess = useCallback(async () => {
+    const request = ++accessRequestRef.current;
+    try {
+      const response = await interviewAPI.getAccess();
+      if (request === accessRequestRef.current) setAccess(response.data);
+    } catch (error) {
+      console.warn("Could not refresh interview access:", error.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user || step === "interview") return;
+    void refreshAccess();
+    window.addEventListener("focus", refreshAccess);
+    return () => {
+      accessRequestRef.current += 1;
+      window.removeEventListener("focus", refreshAccess);
+    };
+  }, [user, step, refreshAccess]);
 
   // Load initial configs
   useEffect(() => {
@@ -211,9 +247,11 @@ export function useInterviewSession({
 
   /** @param {{ screenShare?: { status: string } }} [options] proctored mode: result of the share request */
   const handleStartInterview = async ({ screenShare } = {}) => {
+    if (isStartingRef.current || access?.canStart === false) return false;
     const startError = getStartError();
     if (startError) return toast.error(startError);
 
+    isStartingRef.current = true;
     setIsSubmitting(true);
     try {
       // The server derives the count from interviewDuration; this is a fallback.
@@ -240,7 +278,12 @@ export function useInterviewSession({
       const startRes = await interviewAPI.startSession(createRes.data.sessionId);
       if (!startRes.success) throw new Error(startRes.error || "Failed to start session");
 
-      const sessionData = { id: createRes.data.sessionId, ...createRes.data };
+      const sessionData = {
+        id: createRes.data.sessionId,
+        ...createRes.data,
+        status: startRes.data.status,
+        startedAt: startRes.data.startedAt,
+      };
       updateSession(sessionData);
       updateCurrentQuestion(startRes.data.currentQuestion);
       isInterviewActiveRef.current = true;
@@ -250,6 +293,7 @@ export function useInterviewSession({
       const now = Date.now();
       setStartTime(now);
       startTimeRef.current = now;
+      setAccess(null);
       setStep("interview");
       setQuestionCount(1);
 
@@ -280,10 +324,16 @@ export function useInterviewSession({
       }
       return true;
     } catch (error) {
-      console.error("Failed to start interview:", error);
-      toast.error(error.message || "Failed to start interview");
+      const failure = error.response?.data;
+      if (failure?.access) {
+        accessRequestRef.current += 1;
+        setAccess(failure.access);
+      } else {
+        toast.error(failure?.error || error.message || "Failed to start interview");
+      }
       return false;
     } finally {
+      isStartingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -385,6 +435,7 @@ export function useInterviewSession({
     if (!audioBlob?.size) return false;
     const turn = beginTurn();
     if (!turn) return false;
+    const controller = beginVoiceRequest();
 
     try {
       const mimeType = audioBlob.type || "audio/webm";
@@ -395,11 +446,11 @@ export function useInterviewSession({
         let introduction = clientTranscript.trim();
         if (introduction.length < 4) {
           const response = await interviewAPI.transcribeAudioOnly(audioFile, {
-            languageCode: selectedLanguage, durationSeconds,
+            languageCode: selectedLanguage, durationSeconds, signal: controller.signal,
           });
           introduction = response.data?.text?.trim() || "";
         }
-        if (!isCurrentTurn(turn)) return false;
+        if (!isCurrentTurn(turn) || controller.signal.aborted) return false;
         if (!introduction) throw new Error("No speech was detected. You can retry or record your introduction again.");
 
         setConversationHistory((prev) => [
@@ -417,18 +468,20 @@ export function useInterviewSession({
         } catch (error) {
           console.warn("Introduction could not be personalised:", error.message);
         }
-        if (!isCurrentTurn(turn)) return false;
+        if (!isCurrentTurn(turn) || controller.signal.aborted) return false;
 
         setConversationPhase(CONVERSATION_PHASES.CORE_INTERVIEW);
         showQuestion(firstQuestion, { leadClip: "intro_ack" });
+        // Intro was accepted — clear draft.
         return true;
       }
 
       const response = await interviewAPI.submitVoiceAnswer(turn.sessionId, audioFile, turn.question.number, {
         turnToken: turn.question.turnToken,
         voiceEngine, languageCode: selectedLanguage, clientTranscript, durationSeconds,
+        signal: controller.signal,
       });
-      if (!isCurrentTurn(turn)) return false;
+      if (!isCurrentTurn(turn) || controller.signal.aborted) return false;
       if (!response.success) throw new Error(response.error || "Failed to process voice answer");
 
       const { transcription, questionRequest } = response.data;
@@ -436,15 +489,25 @@ export function useInterviewSession({
         setConversationHistory((prev) => [...prev, { role: "user", content: transcription.text, timestamp: Date.now() }]);
       }
       if (questionRequest) {
+        // Re-ask the same question. Keep the draft so a misclassified answer isn't lost —
+        // user can record again from retry, or resubmit if it was a real answer.
+        toast("Repeating the question — record your answer when ready.");
         showQuestion(turn.question);
-      } else {
-        advanceInterview(response.data);
+        return false;
       }
+
+      advanceInterview(response.data);
       return true;
     } catch (error) {
+      const aborted = controller.signal.aborted
+        || error?.name === "AbortError"
+        || error?.name === "CanceledError"
+        || error?.code === "ERR_CANCELED";
+      if (aborted) return false;
       showTurnError(turn, error, "Failed to process voice answer");
       return false;
     } finally {
+      if (voiceAbortRef.current === controller) voiceAbortRef.current = null;
       finishTurn(turn);
     }
   };
@@ -468,19 +531,12 @@ export function useInterviewSession({
     }
   };
 
-  const handleRepeatQuestion = () => {
-    const question = currentQuestionRef.current;
-    if (!question?.text || !isInterviewActiveRef.current || interviewPhase !== "waiting") return;
-    setInterviewPhase("asking");
-    // Question audio is cached, so a repeat costs no TTS credits.
-    void speakAndListen(question.text, () => setInterviewPhase("waiting"));
-  };
-
   const handleCompleteInterview = async () => {
     if (isCompletingRef.current) return;
     if (!sessionRef.current?.id) return;
     isCompletingRef.current = true;
     isInterviewActiveRef.current = false;
+    abortVoiceRequests();
     setConversationPhase(CONVERSATION_PHASES.COMPLETED);
     setInterviewPhase("completing");
 
@@ -504,33 +560,28 @@ export function useInterviewSession({
     }
   };
 
-  const handleAbandonInterview = async (skipConfirm = false) => {
-    if (!skipConfirm && !window.confirm("Are you sure you want to end this interview? Your progress will be lost.")) return;
-
+  const handleAbandonInterview = async (sessionId) => {
+    if (!sessionId) return false;
+    abortVoiceRequests();
     isInterviewActiveRef.current = false;
-    const currentSession = sessionRef.current;
-
     try {
-      stopLocalAudio();
-      cleanupAudioStreams();
-
-      if (currentSession?.id) {
-        await interviewAPI.abandonSession(currentSession.id);
-      }
-
+      await interviewAPI.abandonSession(sessionId);
       toast.success("Interview ended");
       setStep("setup");
       setInterviewPhase("idle");
       resetState();
+      return true;
     } catch (error) {
       console.error("Failed to abandon interview:", error);
-      toast.error(error.message || "Failed to end interview");
-      resetState();
-      setStep("setup");
+      toast.error(error.response?.data?.error || error.message || "Failed to end interview");
+      return false;
+    } finally {
+      if (step === "setup") void refreshAccess();
     }
   };
 
   const resetState = () => {
+    abortVoiceRequests();
     stopLocalAudio();
     cleanupAudioStreams();
 
@@ -557,6 +608,7 @@ export function useInterviewSession({
 
   return {
     config,
+    access,
     resumes,
     voiceAvailable,
     ttsAvailable,
@@ -610,7 +662,6 @@ export function useInterviewSession({
     handleSubmitAnswer,
     handleVoiceSubmit,
     handleSkipQuestion,
-    handleRepeatQuestion,
     handleCompleteInterview,
     handleAbandonInterview,
     resetState,

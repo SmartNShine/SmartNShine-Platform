@@ -1,35 +1,129 @@
-import React, { useState, useEffect, useRef } from "react";
-import {
-  Mic,
-  MicOff,
-  Sun,
-  Moon,
-  Sparkles,
-  Play,
-  RotateCcw,
-} from "lucide-react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { Mic, MicOff } from "lucide-react";
 import { ExecutiveStudioStage } from "@/components/interview/ExecutiveStudioStage";
+import {
+  ANSWER_WARNING_SEC,
+  INTERVIEWER_VOICES,
+  THINK_TIME_SEC,
+} from "@/components/interview/constants";
+
+const ANSWER_LIMIT_SEC = 120;
+const SAMPLE_QUESTIONS = [
+  {
+    number: 1,
+    type: "System Architecture",
+    text: "Could you walk me through the architecture of a high-traffic system you designed, and how you handled database scaling, caching, and state management?",
+  },
+  {
+    number: 2,
+    type: "Concurrency & Real-time Sync",
+    text: "How would you design a real-time collaborative document editor supporting thousands of concurrent users with WebSocket synchronization?",
+  },
+  {
+    number: 3,
+    type: "Incident Post-Mortem",
+    text: "Tell me about a high-severity production outage you navigated. How did you triage root cause under pressure, and what safeguards did you put in place?",
+  },
+];
+
+/** Map playground modes → real interview phase + turn stage. */
+const MODES = {
+  asking: { label: "AI Speaking", interviewPhase: "asking", turnStage: "idle" },
+  thinking: { label: "Think time", interviewPhase: "waiting", turnStage: "thinking" },
+  answering: { label: "Answering", interviewPhase: "waiting", turnStage: "answering" },
+  processing: { label: "Processing", interviewPhase: "processing", turnStage: "submitting" },
+};
+
+const formatTime = (secs) => {
+  const mins = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${mins.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+};
 
 export default function InterviewPreviewPage() {
-  // Playground state controls
-  const [phase, setPhase] = useState("waiting"); // "asking" | "waiting" | "processing"
+  const [mode, setMode] = useState("thinking");
   const [topicIdx, setTopicIdx] = useState(0);
   const [candidateLiveTranscript, setCandidateLiveTranscript] = useState("");
-  const [isDarkMode, setIsDarkMode] = useState(true);
-
-  // Real Microphone & Audio Analysis
+  const [elapsedTime, setElapsedTime] = useState(180);
+  const [remainingSec, setRemainingSec] = useState(THINK_TIME_SEC);
   const [isLiveMicActive, setIsLiveMicActive] = useState(false);
   const [micFrequencyBins, setMicFrequencyBins] = useState(new Array(16).fill(3));
-  const [bargeInNotice, setBargeInNotice] = useState(false);
 
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
   const streamRef = useRef(null);
   const animFrameIdRef = useRef(null);
   const speechRecRef = useRef(null);
-  const bargeInCountRef = useRef(0);
+  const deadlineRef = useRef(0);
+  const remainingMsRef = useRef(THINK_TIME_SEC * 1000);
 
-  // Toggle Physical Microphone with Live STT and 16-Band Frequency Analyser
+  const modeConfig = MODES[mode];
+  const currentQ = SAMPLE_QUESTIONS[topicIdx];
+  const turnTotalSec = mode === "thinking" ? THINK_TIME_SEC : ANSWER_LIMIT_SEC;
+
+  const startDeadline = useCallback((totalSec) => {
+    const ms = totalSec * 1000;
+    remainingMsRef.current = ms;
+    deadlineRef.current = Date.now() + ms;
+    setRemainingSec(totalSec);
+  }, []);
+
+  // Restart the countdown whenever the simulated turn stage changes.
+  useEffect(() => {
+    if (mode === "thinking") startDeadline(THINK_TIME_SEC);
+    else if (mode === "answering") startDeadline(ANSWER_LIMIT_SEC);
+    else {
+      deadlineRef.current = 0;
+      remainingMsRef.current = 0;
+      setRemainingSec(0);
+    }
+  }, [mode, topicIdx, startDeadline]);
+
+  // Session clock + turn remaining so header/status stay in sync with TurnTimer.
+  useEffect(() => {
+    let elapsedTick = 0;
+    const id = setInterval(() => {
+      elapsedTick += 1;
+      if (elapsedTick % 4 === 0) setElapsedTime((t) => t + 1);
+
+      if (mode !== "thinking" && mode !== "answering") return;
+      const ms = Math.max(0, deadlineRef.current - Date.now());
+      remainingMsRef.current = ms;
+      const secs = Math.ceil(ms / 1000);
+      setRemainingSec(secs);
+      // Mirror live pacing: think ends → answer; answer ends → processing.
+      if (ms <= 0) setMode(mode === "thinking" ? "answering" : "processing");
+    }, 250);
+    return () => clearInterval(id);
+  }, [mode]);
+
+  const getRemainingMs = useCallback(() => {
+    if (mode !== "thinking" && mode !== "answering") return 0;
+    if (!deadlineRef.current) return remainingMsRef.current;
+    return Math.max(0, deadlineRef.current - Date.now());
+  }, [mode]);
+
+  const isWarning = mode === "answering" && remainingSec <= ANSWER_WARNING_SEC && remainingSec > 0;
+
+  const turn = useMemo(
+    () => ({
+      stage: modeConfig.turnStage,
+      remainingSec,
+      totalSec: turnTotalSec,
+      isPaused: false,
+      isWarning,
+      warningCue: isWarning,
+      silenceNudge: false,
+      getRemainingMs,
+      startNow: () => setMode("answering"),
+      finishNow: () => setMode("processing"),
+      retryMic: () => setMode("answering"),
+      submitDraft: () => setMode("processing"),
+      reset: () => setMode("thinking"),
+    }),
+    [modeConfig.turnStage, remainingSec, turnTotalSec, isWarning, getRemainingMs]
+  );
+
   const toggleLiveMic = async () => {
     if (isLiveMicActive) {
       if (speechRecRef.current) {
@@ -47,73 +141,60 @@ export default function InterviewPreviewPage() {
       analyserRef.current = null;
       setIsLiveMicActive(false);
       setMicFrequencyBins(new Array(16).fill(3));
-    } else {
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      streamRef.current = stream;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      audioContextRef.current = ctx;
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyserRef.current = analyser;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-        streamRef.current = stream;
-
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        audioContextRef.current = ctx;
-
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        analyserRef.current = analyser;
-
-        const source = ctx.createMediaStreamSource(stream);
-        source.connect(analyser);
-
-        // Start Web Speech API live captions if available
-        try {
-          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SpeechRec) {
-            const rec = new SpeechRec();
-            rec.continuous = true;
-            rec.interimResults = true;
-            rec.lang = "en-US";
-            let transcriptBuf = "";
-
-            rec.onresult = (e) => {
-              let interim = "";
-              for (let i = e.resultIndex; i < e.results.length; ++i) {
-                if (e.results[i].isFinal) {
-                  transcriptBuf += e.results[i][0].transcript + " ";
-                } else {
-                  interim += e.results[i][0].transcript;
-                }
-              }
-              const liveText = (transcriptBuf + interim).trim();
-              if (liveText) {
-                setCandidateLiveTranscript(liveText);
-              }
-            };
-            rec.onerror = (e) => console.warn("Live STT notice:", e.error);
-            rec.start();
-            speechRecRef.current = rec;
-          }
-        } catch (sttErr) {
-          console.warn("Speech recognition error:", sttErr);
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          const rec = new SpeechRec();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = "en-US";
+          let transcriptBuf = "";
+          rec.onresult = (e) => {
+            let interim = "";
+            for (let i = e.resultIndex; i < e.results.length; ++i) {
+              if (e.results[i].isFinal) transcriptBuf += e.results[i][0].transcript + " ";
+              else interim += e.results[i][0].transcript;
+            }
+            const liveText = (transcriptBuf + interim).trim();
+            if (liveText) setCandidateLiveTranscript(liveText);
+          };
+          rec.onerror = (e) => console.warn("Live STT notice:", e.error);
+          rec.start();
+          speechRecRef.current = rec;
         }
-
-        setIsLiveMicActive(true);
-        setPhase("waiting");
-      } catch (err) {
-        console.error("Microphone access denied:", err);
-        alert("Microphone permission was denied or is unavailable.");
+      } catch (sttErr) {
+        console.warn("Speech recognition error:", sttErr);
       }
+
+      setIsLiveMicActive(true);
+      if (mode !== "answering") setMode("answering");
+    } catch (err) {
+      console.error("Microphone access denied:", err);
+      alert("Microphone permission was denied or is unavailable.");
     }
   };
 
-  // Continuous 60fps sampling loop for visualizer
+  // Frequency visualizer (live mic or simulated bars while answering).
   useEffect(() => {
     let isRunning = true;
-
     const sampleAudio = () => {
       if (!isRunning) return;
 
@@ -121,207 +202,151 @@ export default function InterviewPreviewPage() {
         const bufferLength = analyserRef.current.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
         analyserRef.current.getByteFrequencyData(dataArray);
-
-        // 16 vocal frequency bands
         const binCount = 16;
         const binSize = Math.max(1, Math.floor(bufferLength / binCount));
         const levels = [];
-        let totalSum = 0;
-
         for (let i = 0; i < binCount; i++) {
           let sum = 0;
-          for (let j = 0; j < binSize; j++) {
-            sum += dataArray[i * binSize + j] || 0;
-          }
+          for (let j = 0; j < binSize; j++) sum += dataArray[i * binSize + j] || 0;
           const avg = sum / binSize;
-          totalSum += avg;
-          // Clean dynamic scaling: baseline 3px when quiet, jumps up to 54px as user speaks
-          const normalized = avg < 6 ? 3 : Math.max(3, Math.min(54, Math.round((avg / 255) * 50) + 3));
-          levels.push(normalized);
+          levels.push(avg < 6 ? 3 : Math.max(3, Math.min(54, Math.round((avg / 255) * 50) + 3)));
         }
-
         setMicFrequencyBins(levels);
-
-        // Barge-in detection in asking phase
-        const avgVol = totalSum / binCount;
-        const vocalEnergy = (levels[3] + levels[4] + levels[5] + levels[6]) / 4;
-        if (phase === "asking" && vocalEnergy > 24 && avgVol > 20) {
-          bargeInCountRef.current += 1;
-          if (bargeInCountRef.current >= 4) {
-            bargeInCountRef.current = 0;
-            setBargeInNotice(true);
-            setTimeout(() => setBargeInNotice(false), 2500);
-            setPhase("waiting");
-          }
-        } else {
-          bargeInCountRef.current = Math.max(0, bargeInCountRef.current - 1);
-        }
-      } else if (!isLiveMicActive) {
-        // If not connected to real mic, display quiet baseline or subtle active state
-        if (phase === "waiting") {
-          setMicFrequencyBins([4, 6, 8, 12, 16, 22, 18, 14, 10, 8, 6, 4, 3, 3, 3, 3]);
-        } else {
-          setMicFrequencyBins(new Array(16).fill(3));
-        }
+      } else if (mode === "answering") {
+        setMicFrequencyBins([4, 6, 8, 12, 16, 22, 18, 14, 10, 8, 6, 4, 3, 3, 3, 3]);
+      } else {
+        setMicFrequencyBins(new Array(16).fill(3));
       }
 
       animFrameIdRef.current = requestAnimationFrame(sampleAudio);
     };
-
     animFrameIdRef.current = requestAnimationFrame(sampleAudio);
-
     return () => {
       isRunning = false;
-      if (animFrameIdRef.current) {
-        cancelAnimationFrame(animFrameIdRef.current);
-      }
+      if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
     };
-  }, [isLiveMicActive, phase]);
+  }, [isLiveMicActive, mode]);
 
-  // Clean up on unmount
   useEffect(() => {
     return () => {
       if (speechRecRef.current) {
         try { speechRecRef.current.stop(); } catch (_) {}
       }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
+      if (streamRef.current) streamRef.current.getTracks().forEach((track) => track.stop());
       if (audioContextRef.current && audioContextRef.current.state !== "closed") {
         audioContextRef.current.close().catch(() => {});
       }
     };
   }, []);
 
-  const sampleQuestions = [
-    {
-      type: "System Architecture",
-      text: "Could you walk me through the architecture of a high-traffic system you designed, and how you handled database scaling, caching, and state management?",
-    },
-    {
-      type: "Concurrency & Real-time Sync",
-      text: "How would you design a real-time collaborative document editor supporting thousands of concurrent users with WebSocket synchronization?",
-    },
-    {
-      type: "Incident Post-Mortem",
-      text: "Tell me about a high-severity production outage you navigated. How did you triage root cause under pressure, and what safeguards did you put in place?",
-    },
-  ];
-
-  const currentQ = sampleQuestions[topicIdx];
-
-  const formatTime = (secs) => {
-    const mins = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${mins.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
+  const isRecording = mode === "answering";
+  const isPlayingAudio = mode === "asking";
+  const isSubmitting = mode === "processing";
 
   return (
     <div className="min-h-screen bg-[#090A0F] text-neutral-100 flex flex-col font-sans select-none antialiased">
-      {/* MINIMAL PLAYGROUND CONTROLLER (Monochrome & Neutral) */}
-      <div className="bg-[#0D0F15] border-b border-white/[0.08] px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-50">
+      {/* Playground controller */}
+      <div className="z-50 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0D0F15] px-6 py-2.5">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            UI Playground
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            Interview screen preview
           </span>
-          <span className="text-xs text-neutral-500 hidden sm:inline">
-            Connect your physical mic to test live captions and frequency reaction
+          <span className="hidden text-xs text-neutral-500 sm:inline">
+            Same layout as the live interview — timer, steps, camera stage, and actions
           </span>
         </div>
 
-        {/* Phase Simulation Pills */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-400">Simulation:</span>
-          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">
-            <button
-              onClick={() => setPhase("asking")}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all ${
-                phase === "asking"
-                  ? "bg-neutral-200 text-neutral-900 font-semibold"
-                  : "text-neutral-400 hover:text-neutral-200"
-              }`}
-            >
-              AI Speaking
-            </button>
-            <button
-              onClick={() => setPhase("waiting")}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all ${
-                phase === "waiting"
-                  ? "bg-emerald-500 text-black font-semibold"
-                  : "text-neutral-400 hover:text-neutral-200"
-              }`}
-            >
-              Candidate Speaking
-            </button>
-            <button
-              onClick={() => setPhase("processing")}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all ${
-                phase === "processing"
-                  ? "bg-neutral-200 text-neutral-900 font-semibold"
-                  : "text-neutral-400 hover:text-neutral-200"
-              }`}
-            >
-              Processing
-            </button>
+          <span className="text-xs text-neutral-400">Stage:</span>
+          <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5">
+            {Object.entries(MODES).map(([key, cfg]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMode(key)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                  mode === key
+                    ? key === "answering"
+                      ? "bg-emerald-500 font-semibold text-black"
+                      : "bg-neutral-200 font-semibold text-neutral-900"
+                    : "text-neutral-400 hover:text-neutral-200"
+                }`}
+              >
+                {cfg.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Real Mic Toggle & Topic Cycler */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={toggleLiveMic}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
               isLiveMicActive
-                ? "bg-emerald-500 text-black border-emerald-400 font-semibold shadow-sm"
-                : "bg-white/[0.06] hover:bg-white/[0.1] border-white/[0.1] text-neutral-200"
+                ? "border-emerald-400 bg-emerald-500 font-semibold text-black shadow-sm"
+                : "border-white/[0.1] bg-white/[0.06] text-neutral-200 hover:bg-white/[0.1]"
             }`}
             title="Connect physical microphone"
           >
-            {isLiveMicActive ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
-            <span>{isLiveMicActive ? "Live Mic Connected (Speak!)" : "Test Real Mic"}</span>
+            {isLiveMicActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+            <span>{isLiveMicActive ? "Live mic on" : "Test mic"}</span>
           </button>
 
           <button
-            onClick={() => setTopicIdx((prev) => (prev + 1) % sampleQuestions.length)}
-            className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-neutral-300 transition-all cursor-pointer"
-            title="Next Topic"
+            type="button"
+            onClick={() => {
+              setTopicIdx((prev) => (prev + 1) % SAMPLE_QUESTIONS.length);
+              setMode("thinking");
+              setCandidateLiveTranscript("");
+            }}
+            className="cursor-pointer rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-neutral-300 transition-all hover:bg-white/[0.1]"
           >
-            Next Scenario
+            Next question
           </button>
         </div>
       </div>
 
-      {/* RENDER THE CLEAN MINIMAL STUDIO STAGE */}
+      {/* Exact live interview studio UI */}
       <ExecutiveStudioStage
-        currentQuestion={{
-          text: currentQ.text,
-          type: currentQ.type,
-        }}
-        elapsedTime={180}
+        currentQuestion={currentQ}
+        elapsedTime={elapsedTime}
         interviewDuration={15}
         formatTime={formatTime}
         answer={candidateLiveTranscript}
         setAnswer={setCandidateLiveTranscript}
+        selectedMode="live"
         selectedRole="Full Stack Technical Assessment"
-        isRecording={isLiveMicActive || phase === "waiting"}
-        isPlayingAudio={phase === "asking"}
-        interviewPhase={phase}
-        aiMessage={currentQ.text}
+        isRecording={isRecording}
+        isSubmitting={isSubmitting}
+        isPlayingAudio={isPlayingAudio}
+        interviewPhase={modeConfig.interviewPhase}
+        conversationPhase="questioning"
         micFrequencyBins={micFrequencyBins}
-        liveCandidateTranscript={candidateLiveTranscript}
-        bargeInNotice={bargeInNotice}
-        isMuted={false}
-        onToggleMute={toggleLiveMic}
-        onSubmitAnswer={() => setPhase("processing")}
-        onStartRecording={() => {
-          if (!isLiveMicActive) toggleLiveMic();
-          setPhase("waiting");
+        hasRecordingDraft={false}
+        onSubmitAnswer={() => setMode("processing")}
+        onSkip={() => {
+          setTopicIdx((prev) => (prev + 1) % SAMPLE_QUESTIONS.length);
+          setMode("thinking");
+          setCandidateLiveTranscript("");
         }}
-        onStopRecording={() => setPhase("processing")}
-        onSkipQuestion={() => setTopicIdx((prev) => (prev + 1) % sampleQuestions.length)}
-        onEndMeeting={() => alert("End meeting invoked")}
-        onRequestRepeat={() => alert(`Repeating: "${currentQ.text}"`)}
+        onAbandon={() => alert("End interview — same control as the live session")}
+        userName="You"
+        interviewer={INTERVIEWER_VOICES.shubh}
+        questionSteps={{ current: currentQ.number, followUps: 0 }}
+        progress={{ current: currentQ.number, total: SAMPLE_QUESTIONS.length }}
+        turn={turn}
+        isCameraActive={false}
+        isCameraInitializing={false}
+        cameraError={null}
+        proctoringState={{ status: "ok", message: "Camera ready" }}
+        activeAlert={null}
+        isPhoneInView={false}
+        onRetryCamera={() => {}}
+        audioDevices={[]}
+        selectedAudioDeviceId=""
+        onSwitchAudioDevice={() => {}}
       />
     </div>
   );

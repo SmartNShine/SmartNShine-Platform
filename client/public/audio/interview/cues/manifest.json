@@ -1,0 +1,12 @@
+{
+  "voice": "anushka",
+  "clips": {
+    "prep_answer": {
+      "file": "prep_answer.mp3",
+      "text": "Take a moment to prepare your answer. You'll hear a beep… then your microphone will open automatically.",
+      "hash": "77377afe9f18",
+      "voice": "anushka"
+    }
+  },
+  "generatedAt": "2026-11-29T03:15:25.376Z"
+}

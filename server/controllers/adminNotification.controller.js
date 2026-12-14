@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import AdminNotification from "../models/AdminNotification.model.js";
 
 const buildNotificationFilter = (query) => {
@@ -48,7 +49,7 @@ export const getAdminNotifications = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get admin notifications error:", error);
+    logger.error("Get admin notifications error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to fetch notifications",
@@ -98,7 +99,7 @@ export const getAdminNotificationStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get notification stats error:", error);
+    logger.error("Get notification stats error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to fetch notification statistics",
@@ -124,7 +125,7 @@ export const markNotificationRead = async (req, res) => {
 
     res.json({success: true, data: notification});
   } catch (error) {
-    console.error("Mark notification read error:", error);
+    logger.error("Mark notification read error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to mark notification as read",
@@ -146,7 +147,7 @@ export const markAllNotificationsRead = async (req, res) => {
       data: {modifiedCount: result.modifiedCount},
     });
   } catch (error) {
-    console.error("Mark all notifications read error:", error);
+    logger.error("Mark all notifications read error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to mark all notifications as read",
@@ -172,7 +173,7 @@ export const archiveNotification = async (req, res) => {
 
     res.json({success: true, data: notification});
   } catch (error) {
-    console.error("Archive notification error:", error);
+    logger.error("Archive notification error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to archive notification",
@@ -199,7 +200,7 @@ export const deleteNotification = async (req, res) => {
       message: "Notification deleted",
     });
   } catch (error) {
-    console.error("Delete notification error:", error);
+    logger.error("Delete notification error", error, {}, "ADMIN_NOTIFICATION");
     res.status(500).json({
       success: false,
       message: "Failed to delete notification",

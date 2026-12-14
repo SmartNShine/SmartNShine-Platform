@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
 
 // ============================================
@@ -13,12 +15,6 @@ import AIUsage from "../models/AIUsage.model.js";
 // - User tier-based limits (free/one-time/pro)
 // - Admin bypass capability
 //
-// OpenAI GPT-4o Pricing:
-// - Input: $0.0025 per 1K tokens
-// - Output: $0.010 per 1K tokens
-// - Average cost per request: ~$0.01 (estimated)
-// ============================================
-
 // Configuration: User tier limits
 const QUOTA_LIMITS = {
   free: {
@@ -40,24 +36,6 @@ const QUOTA_LIMITS = {
   },
 };
 
-// Estimated token costs (OpenAI GPT-4o pricing)
-const TOKEN_COSTS = {
-  inputTokenPer1K: 0.0025,
-  outputTokenPer1K: 0.010,
-};
-
-/**
- * Calculate cost based on token usage
- * @param {number} inputTokens - Number of input tokens
- * @param {number} outputTokens - Number of output tokens
- * @returns {number} Total cost in dollars
- */
-const calculateCost = (inputTokens = 0, outputTokens = 0) => {
-  const inputCost = (inputTokens / 1000) * TOKEN_COSTS.inputTokenPer1K;
-  const outputCost = (outputTokens / 1000) * TOKEN_COSTS.outputTokenPer1K;
-  return inputCost + outputCost;
-};
-
 /**
  * Get user's AI usage for a specific time period
  * @param {string} userId - User ID
@@ -74,7 +52,7 @@ const getUsageCount = async (userId, startDate) => {
     });
     return count;
   } catch (error) {
-    console.error("Error fetching usage count:", error);
+    logger.error("Error fetching usage count", error, {}, "AI_USAGE_TRACKER");
     return 0;
   }
 };
@@ -102,7 +80,7 @@ export const checkAIQuota = async (req, res, next) => {
     const userId = req.user?.userId || req.user?._id;
 
     if (!userId) {
-      console.error("❌ checkAIQuota: No user ID found in req.user:", req.user);
+      logger.error("AI quota check failed: no user ID", null, {}, "AI_USAGE_TRACKER");
       return res.status(401).json({
         success: false,
         error: "Authentication required",
@@ -130,7 +108,7 @@ export const checkAIQuota = async (req, res, next) => {
       const subscriptionStartDate = req.user.subscription?.startDate;
 
       if (!subscriptionStartDate) {
-        console.error("❌ One-time user has no subscription start date");
+        logger.error("One-time user has no subscription start date", null, {}, "AI_USAGE_TRACKER");
         return res.status(400).json({
           success: false,
           error: "Invalid subscription",
@@ -306,7 +284,7 @@ export const checkAIQuota = async (req, res, next) => {
     );
     next();
   } catch (error) {
-    console.error("❌ AI Quota check error:", error);
+    logger.error("AI Quota check error", error, {}, "AI_USAGE_TRACKER");
     // Don't block the request on quota check errors
     // Log the error and allow the request to proceed
     next();
@@ -326,14 +304,14 @@ export const trackAIUsage = async (
   status = "success",
   errorMessage = null,
   aiProvider = "openai",
-  aiModel = "gpt4o"
+  aiModel = OPENAI_STANDARD_MODEL
 ) => {
   try {
     // Calculate cost based on token usage
     // For simplicity, assuming 60% input, 40% output token split
     const estimatedInputTokens = Math.floor(tokensUsed * 0.6);
     const estimatedOutputTokens = Math.floor(tokensUsed * 0.4);
-    const cost = calculateCost(estimatedInputTokens, estimatedOutputTokens);
+    const cost = estimateOpenAICost(aiModel, estimatedInputTokens, estimatedOutputTokens);
 
     // Create usage record
     const usageRecord = await AIUsage.create({
@@ -360,7 +338,7 @@ export const trackAIUsage = async (
     );
     return usageRecord;
   } catch (error) {
-    console.error("❌ AI Usage tracking error:", error);
+    logger.error("AI Usage tracking error", error, {}, "AI_USAGE_TRACKER");
     // Don't throw error - usage tracking failure shouldn't break the app
     return null;
   }
@@ -433,7 +411,7 @@ export const getQuotaStatus = async (userId, userRole) => {
       },
     };
   } catch (error) {
-    console.error("[AI Usage] Error getting quota status:", error);
+    logger.error("[AI Usage] Error getting quota status", error, {}, "AI_USAGE_TRACKER");
     return null;
   }
 };
@@ -441,5 +419,8 @@ export const getQuotaStatus = async (userId, userRole) => {
 // Export configuration for testing/monitoring
 export const config = {
   QUOTA_LIMITS,
-  TOKEN_COSTS,
+  TOKEN_COSTS: {
+    input: estimateOpenAICost(OPENAI_STANDARD_MODEL, 1000, 0),
+    output: estimateOpenAICost(OPENAI_STANDARD_MODEL, 0, 1000),
+  },
 };

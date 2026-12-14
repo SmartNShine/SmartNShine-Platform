@@ -57,6 +57,18 @@ export function resolveScreenSharePolicy({ level, screenShare, required = false 
 const DATA_URL = /^data:image\/(webp|jpeg);base64,([A-Za-z0-9+/=]+)$/;
 
 /**
+ * Decode a frame data URL (webp/jpeg, ≤ MAX_SCREEN_FRAME_BYTES). Pure.
+ * @returns {{ ok: true, buffer: Buffer, ext: "webp"|"jpg" } | { ok: false, status: number, error: string }}
+ */
+export function parseFrameImage(imageData) {
+  const match = typeof imageData === "string" ? imageData.match(DATA_URL) : null;
+  if (!match) return { ok: false, status: 400, error: "Screen frame must be a webp or jpeg image" };
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > MAX_SCREEN_FRAME_BYTES) return { ok: false, status: 413, error: "Screen frame is too large" };
+  return { ok: true, buffer, ext: match[1] === "jpeg" ? "jpg" : "webp" };
+}
+
+/**
  * Validate an uploaded frame against the session. Pure: no I/O.
  * @returns {{ ok: true, buffer: Buffer, ext: string, reason: string, timestampSeconds: number } | { ok: false, status: number, error: string }}
  */
@@ -65,14 +77,12 @@ export function validateScreenFrame({ session, imageData, reason, timestampSecon
   if (session.proctoringLevel !== "proctored") return { ok: false, status: 400, error: "Screen frames are only collected in proctored mode" };
   if ((session.screenShare?.frames?.length || 0) >= MAX_SCREEN_FRAMES) return { ok: false, status: 409, error: "Screen frame limit reached" };
   if (lastFrameAt && now - lastFrameAt < SCREEN_FRAME_MIN_INTERVAL_MS) return { ok: false, status: 429, error: "Screen frames are sent too often" };
-  const match = typeof imageData === "string" ? imageData.match(DATA_URL) : null;
-  if (!match) return { ok: false, status: 400, error: "Screen frame must be a webp or jpeg image" };
-  const buffer = Buffer.from(match[2], "base64");
-  if (!buffer.length || buffer.length > MAX_SCREEN_FRAME_BYTES) return { ok: false, status: 413, error: "Screen frame is too large" };
+  const image = parseFrameImage(imageData);
+  if (!image.ok) return image;
   return {
     ok: true,
-    buffer,
-    ext: match[1] === "jpeg" ? "jpg" : "webp",
+    buffer: image.buffer,
+    ext: image.ext,
     reason: SCREEN_FRAME_REASONS.includes(reason) ? reason : "periodic",
     timestampSeconds: Math.max(0, Number(timestampSeconds) || 0),
   };

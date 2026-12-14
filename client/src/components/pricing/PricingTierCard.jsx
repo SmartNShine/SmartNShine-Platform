@@ -42,16 +42,17 @@ export default function PricingTierCard({
   const defaultFeaturesByTier = {
     free: [
       "1 Active resume per month",
-      "OpenAI GPT-4o AI model",
+      "OpenAI GPT-5.4 AI model",
       "3 Core ATS templates",
       "Master Career Profile Hub",
       "5 Career Q&A interview questions",
+      "30-Minute AI Interview Simulation",
       "Basic ATS keyword check",
       "Standard PDF export",
     ],
     "one-time": [
       "1 Dedicated resume (21-day pass)",
-      "OpenAI GPT-4o AI rewriting",
+      "OpenAI GPT-5.4 AI rewriting",
       "All 11 ATS-Certified templates",
       "1 Deep ATS diagnostic scan",
       "1 Live Portfolio website",
@@ -61,11 +62,12 @@ export default function PricingTierCard({
     ],
     pro: [
       "Unlimited resumes & exports",
-      "OpenAI GPT-4o Premium AI model",
+      "OpenAI GPT-5.4 Premium AI model",
       "All 11 ATS-Certified templates",
       "Unlimited ATS diagnostic scans",
       "Unlimited Public Portfolio websites",
       "Unlimited Career Q&A mock interviews",
+      "10 AI interviews per month",
       "Unlimited AI resume file parsers",
       "Master Career Profile Hub 2-way sync",
       "Priority PDF rendering & 24/7 support",

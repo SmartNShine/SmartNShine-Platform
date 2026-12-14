@@ -1,3 +1,4 @@
+import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 import {
   PROCTORING_EVENT_TYPES,
@@ -146,6 +147,19 @@ const interviewQuestionSchema = new mongoose.Schema({
     },
     depthAndTradeoffs: Number,
     evidenceAndGrounding: Number,
+    // Strict scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
+    scoringMethod: String,
+    scoreCaps: [String],
+    communicationSignal: Number,
+    toneScore: Number,
+    abuseLevel: {
+      type: String,
+      enum: ["none", "mild", "severe"],
+      default: "none",
+    },
+    deliveryFlags: [{ type: String }],
+    policyFlags: [{ type: String }],
+    signals: { type: mongoose.Schema.Types.Mixed },
   },
   cognitiveLevel: {
     type: Number,
@@ -246,6 +260,10 @@ const interviewSessionSchema = new mongoose.Schema(
       default: "created",
       index: true,
     },
+    accessTier: {
+      type: String,
+      enum: ["free", "pro"],
+    },
     stateHistory: [
       {
         state: String,
@@ -312,7 +330,7 @@ const interviewSessionSchema = new mongoose.Schema(
     // AI Configuration
     aiModel: {
       type: String,
-      enum: ["gemini", "gpt4o"],
+      enum: [...OPENAI_MODEL_IDS, "gemini"],
       default: "gemini",
     },
     difficultyProgression: {
@@ -408,6 +426,8 @@ const interviewSessionSchema = new mongoose.Schema(
         screenShareMissing: { type: Number, default: 0 },
         screenSharePartial: { type: Number, default: 0 },
         screenShareStopped: { type: Number, default: 0 },
+        doubleScreenShare: { type: Number, default: 0 },
+        otherAppVisible: { type: Number, default: 0 },
       },
       verdict: {
         type: String,
@@ -471,6 +491,7 @@ const interviewSessionSchema = new mongoose.Schema(
 
 // Indexes for efficient queries
 interviewSessionSchema.index({userId: 1, status: 1});
+interviewSessionSchema.index({userId: 1, accessTier: 1, startedAt: 1});
 interviewSessionSchema.index({userId: 1, createdAt: -1});
 interviewSessionSchema.index({interviewType: 1, status: 1});
 interviewSessionSchema.index({status: 1, "proctoringHeartbeat.enabled": 1, "proctoringHeartbeat.lastSeenAt": 1});

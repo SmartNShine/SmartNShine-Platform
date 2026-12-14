@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import Contact from "../models/Contact.js";
 import {notifyContactSubmitted} from "../services/adminNotification.service.js";
 
@@ -38,7 +39,7 @@ export const submitContact = async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("Contact submission error:", err);
+    logger.error("Contact submission error", err, {}, "CONTACT");
 
     // Handle validation errors
     if (err.name === "ValidationError") {
@@ -85,7 +86,7 @@ export const getAllContacts = async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("Get contacts error:", err);
+    logger.error("Get contacts error", err, {}, "CONTACT");
     res.status(500).json({
       success: false,
       error: "Failed to fetch contacts",
@@ -120,7 +121,7 @@ export const getContactById = async (req, res) => {
       data: contact,
     });
   } catch (err) {
-    console.error("Get contact error:", err);
+    logger.error("Get contact error", err, {}, "CONTACT");
     res.status(500).json({
       success: false,
       error: "Failed to fetch contact",
@@ -160,7 +161,7 @@ export const updateContact = async (req, res) => {
       data: contact,
     });
   } catch (err) {
-    console.error("Update contact error:", err);
+    logger.error("Update contact error", err, {}, "CONTACT");
     res.status(500).json({
       success: false,
       error: "Failed to update contact",
@@ -189,7 +190,7 @@ export const deleteContact = async (req, res) => {
       message: "Contact deleted successfully",
     });
   } catch (err) {
-    console.error("Delete contact error:", err);
+    logger.error("Delete contact error", err, {}, "CONTACT");
     res.status(500).json({
       success: false,
       error: "Failed to delete contact",
@@ -232,7 +233,7 @@ export const getContactStats = async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("Get stats error:", err);
+    logger.error("Get stats error", err, {}, "CONTACT");
     res.status(500).json({
       success: false,
       error: "Failed to fetch statistics",

@@ -911,7 +911,7 @@ const SessionAuditDetail = ({
                       ₹{sessionDetail.costs?.llm?.costInr || "0.00"}
                     </span>
                     <span className="text-xs text-gray-400 block mt-1">
-                      OpenAI GPT-4o-mini ({sessionDetail.costs?.llm?.totalTokens || 0} total tokens)
+                      OpenAI ({sessionDetail.costs?.llm?.totalTokens || 0} total tokens)
                     </span>
                   </div>
                   <div className="pt-2 border-t border-gray-100 dark:border-white/5 text-[11px] text-gray-500">
@@ -971,7 +971,7 @@ const SessionAuditDetail = ({
                   <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <span className="font-bold text-gray-900 dark:text-white block">
-                        LLM Evaluation: OpenAI GPT-4o-mini
+                        LLM Evaluation: OpenAI
                       </span>
                       <span className="text-gray-400 text-[11px]">
                         Tokens: {sessionDetail.costs?.llm?.totalTokens || 0} total (Prompt:{" "}

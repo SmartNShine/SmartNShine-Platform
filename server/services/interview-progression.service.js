@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { generateQuestion } from "./interview.service.js";
 import { COGNITIVE_LEVELS, TURN_DECISIONS, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
@@ -88,7 +89,7 @@ export function getFallbackQuestion(session, plan) {
 
 export async function prepareNextInterviewQuestion(session, user) {
   // Adaptive turns plan the next question from the answer; pre-generating one
-  // before the answer would be a wasted GPT-4o call.
+  // before the answer would be a wasted OpenAI call.
   if (isAdaptiveTurnsEnabled()) return;
   const currentNumber = session.questions.length;
   if (currentNumber >= session.totalQuestions || session.preparedQuestion?.questionNumber === currentNumber + 1) return;
@@ -228,8 +229,8 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
     }, { new: true, runValidators: true });
 
     if (updated) {
-      await checkAutoComplete(updated);
-      return { session: updated, data: getInterviewTurnResponse(updated, questionNumber), accepted: true };
+      const current = await checkAutoComplete(updated);
+      return { session: current, data: getInterviewTurnResponse(current, questionNumber), accepted: true };
     }
     session = await InterviewSession.findOne({ _id: session._id, userId: session.userId });
     if (!session) break;
@@ -277,7 +278,7 @@ export function scheduleInterviewWork(turn, questionNumber, user) {
   const question = turn.session.questions.find((item) => item.questionNumber === questionNumber);
   if (question?.evaluationPending) {
     void evaluatePendingAnswer(turn.session, question).catch((error) => {
-      console.error("Interview answer evaluation failed:", error.message);
+      logger.error("Interview answer evaluation failed", error, {}, "INTERVIEW_PROGRESSION");
     });
   }
   if (turn.accepted && !turn.data.isComplete) {

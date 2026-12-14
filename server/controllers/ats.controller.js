@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import PDFParser from "pdf-parse/lib/pdf-parse.js";
 import mammoth from "mammoth";
 import * as aiRouter from "../services/aiRouter.service.js";
@@ -92,7 +93,7 @@ export const analyzeResume = async (req, res) => {
       return res.status(401).json({error: "User not found"});
     }
 
-    // Analyze resume vs job description using AI Router (OpenAI GPT-4o)
+    // Analyze resume vs job description using AI Router
     console.log(
       `🤖 Analyzing resume against job description with AI Router (User tier: ${
         user.subscription?.tier || "free"
@@ -125,7 +126,7 @@ export const analyzeResume = async (req, res) => {
           expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         });
       } catch (error) {
-        console.error("Could not retain ATS tailoring snapshot", error.name);
+        logger.error("Could not retain ATS tailoring snapshot", null, { errorName: error.name }, "ATS");
         tailoringUnavailable = "Tailoring is temporarily unavailable. Run a new scan to try again.";
       }
     } else if (source || uploadedText) {
@@ -149,7 +150,7 @@ export const analyzeResume = async (req, res) => {
         },
       });
     } catch (error) {
-      console.error("Could not save ATS analysis history", error.name);
+      logger.error("Could not save ATS analysis history", null, { errorName: error.name }, "ATS");
     }
     res.json({
       ...analysis,
@@ -159,13 +160,12 @@ export const analyzeResume = async (req, res) => {
       tailoringUnavailable,
     });
   } catch (error) {
-    console.error("❌ Resume analysis error:", {
-      message: error.message,
+    logger.error("Resume analysis error", null, {
       status: error.status,
       code: error.code,
       type: error.type,
       requestId: error.request_id,
-    });
+    }, "ATS");
 
     const quotaIndicators = [error.code, error.type, error.error?.code, error.error?.type];
     if (quotaIndicators.some((value) => value === "insufficient_quota" || value === "credit_balance_exhausted")) {
@@ -395,16 +395,17 @@ export const calculateMatchScore = async (req, res) => {
 
     console.log(`✅ Match score calculated using ${aiModel}`);
 
+    const matchScore = analysis.match_score ?? analysis.atsScore ?? analysis.overallMatch ?? 0;
     res.json({
       success: true,
       data: {
-        matchScore: analysis.atsScore || analysis.overallMatch || 0,
-        overallMatch: analysis.atsScore || analysis.overallMatch || 0,
+        matchScore,
+        overallMatch: matchScore,
         keywordMatch: analysis.keywordMatch || 0,
         skillsMatch: analysis.skillsMatch || 0,
         experienceMatch: analysis.experienceMatch || 0,
-        matchingKeywords: analysis.matchingKeywords || [],
-        missingKeywords: analysis.missingKeywords || [],
+        matchingKeywords: analysis.present_keywords ?? analysis.matchingKeywords ?? [],
+        missingKeywords: analysis.missing_keywords ?? analysis.missingKeywords ?? [],
         suggestions: analysis.suggestions || [],
         strengths: analysis.strengths || [],
         improvements: analysis.improvements || [],
@@ -413,7 +414,7 @@ export const calculateMatchScore = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Match score calculation error:", error);
+    logger.error("Match score calculation error", error, {}, "ATS");
     const isQuota =
       error.status === 429 ||
       error.code === "insufficient_quota" ||
@@ -482,7 +483,7 @@ export const analyzeSkills = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ Skills analysis error:", error);
+    logger.error("Skills analysis error", error, {}, "ATS");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to analyze skills",

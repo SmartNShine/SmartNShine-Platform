@@ -1,3 +1,4 @@
+import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import User from "../models/User.model.js";
@@ -127,14 +128,14 @@ async function runTests() {
     );
 
     // Test one-time user
-    await asyncTest("One-time user gets GPT-4o", async () => {
+    await asyncTest("One-time user gets GPT-5.4 mini", async () => {
       testUser.subscription.tier = "one-time";
       testUser.subscription.plan = "one-time";
       await testUser.save();
 
       const info = aiRouter.getAIServiceInfo(testUser);
-      if (info.aiModel !== "gpt4o") {
-        throw new Error("One-time tier should use GPT-4o");
+      if (info.aiModel !== OPENAI_STANDARD_MODEL) {
+        throw new Error("One-time tier should use the standard OpenAI model");
       }
     });
 

@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
  * Executive Interview Report Service
  * Generates comprehensive multi-dimensional competency radar reports,
@@ -6,6 +8,52 @@
 
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
+import {
+  SCORE_CALIBRATION, computeOverallScore, gradeFor, performanceLevelFor, recommendationFor,
+} from "./interview-scoring.service.js";
+import { summarizeSessionPerformanceNotes } from "./interview-evaluator.service.js";
+
+/** Report used when the AI report fails: built only from the stored answer scores, nothing invented. */
+function buildFallbackReport(session) {
+  const totals = computeOverallScore(session.questions);
+  const score = totals.overallScore;
+  const evaluated = session.questions.filter((q) => q.evaluation && !q.skipped);
+  const competency = (summary) => ({ score, summary });
+  const skill = (feedback) => ({ score, feedback });
+  return {
+    overallScore: score,
+    grade: gradeFor(score),
+    performanceLevel: performanceLevelFor(score),
+    hiringRecommendation: {
+      recommendation: recommendationFor(score, totals),
+      confidence: 40,
+      reasoning: "Based only on the per-question scores; the detailed report could not be generated.",
+    },
+    radarCompetencies: {
+      technicalDepth: competency("See the per-question feedback."),
+      architecturalTradeoffs: competency("See the per-question feedback."),
+      evidenceAndGrounding: competency("See the per-question feedback."),
+      starProblemSolving: competency("See the per-question feedback."),
+      communicationSignal: competency("See the per-question feedback."),
+    },
+    skillBreakdown: {
+      communication: skill("See the per-question feedback."),
+      technicalKnowledge: skill("See the per-question feedback."),
+      problemSolving: skill("See the per-question feedback."),
+      situationalAwareness: skill("See the per-question feedback."),
+      culturalFit: skill("See the per-question feedback."),
+    },
+    topicBreakdown: [],
+    strengths: evaluated.flatMap((q) => q.evaluation?.strengths || []).slice(0, 5),
+    weaknesses: evaluated.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5),
+    missedKeywords: [...new Set(evaluated.flatMap((q) => q.evaluation?.missingKeywords || []))].slice(0, 10),
+    resumeImprovements: [],
+    practiceAreas: [],
+    studyRoadmap: [],
+    summary: "The detailed report could not be generated. Your score comes from the feedback on each question.",
+    detailedFeedback: "",
+  };
+}
 
 function parseReportResponse(responseText, fallback = {}) {
   try {
@@ -15,7 +63,7 @@ function parseReportResponse(responseText, fallback = {}) {
     }
     return JSON.parse(responseText);
   } catch (err) {
-    console.error("Failed to parse report AI response:", err.message);
+    logger.error("Failed to parse report AI response", err, {}, "INTERVIEW_REPORT");
     return fallback;
   }
 }
@@ -32,6 +80,8 @@ export async function generateExecutiveReport(session, user) {
   const experienceLevel = session.experienceLevel || "mid";
 
   // Summarize questions and evaluations
+  const performanceNotes = summarizeSessionPerformanceNotes(session.questions || []);
+
   const qaSummary = session.questions.map((q) => ({
     number: q.questionNumber,
     question: q.questionText,
@@ -39,7 +89,12 @@ export async function generateExecutiveReport(session, user) {
     category: q.category,
     cognitiveLevel: q.cognitiveLevel || 2,
     answer: q.userAnswer || q.transcribedText || "(Skipped)",
+    skipped: Boolean(q.skipped),
     score: q.evaluation?.score || 0,
+    toneScore: q.evaluation?.toneScore ?? null,
+    abuseLevel: q.evaluation?.abuseLevel || q.evaluation?.signals?.abuse?.level || "none",
+    deliveryFlags: q.evaluation?.deliveryFlags || [],
+    policyFlags: q.evaluation?.policyFlags || [],
     strengths: q.evaluation?.strengths || [],
     weaknesses: q.evaluation?.weaknesses || [],
     missingKeywords: q.evaluation?.missingKeywords || [],
@@ -53,6 +108,9 @@ export async function generateExecutiveReport(session, user) {
     mixed: "INTERVIEW FORMAT: MIXED. Weigh technical and behavioral answers separately before combining them.",
     technical: "INTERVIEW FORMAT: TECHNICAL. No behavioral questions were asked; base starProblemSolving on how they structured technical problem-solving.",
   }[session.interviewType] || "";
+
+  // The overall score is computed in code from the per-question scores; the model must use it.
+  const totals = computeOverallScore(session.questions);
 
   const systemPrompt = `You are a Principal Engineering Bar Raiser and Hiring Committee Lead generating an Executive Interview Performance Report for a ${experienceLevel.toUpperCase()} ${role}.
 ${formatGuidance}
@@ -68,10 +126,21 @@ REPORT OBJECTIVES:
 3. Generate a personalized 14-Day Growth Roadmap with targeted topics and resources.
 4. Provide Resume Optimization Suggestions based on projects/technologies demonstrated.
 5. Language Policy Assessment: English is the mandatory interview language. If candidate answers contained non-English responses, reflect this in Communication Signal deductions, weaknesses, and hiring recommendations.
+6. STRICTNESS: you are a bar raiser, not a coach. Skipped questions count as 0. Do not round up, do not reward effort, and do not describe a weak answer as "solid" or "good". Every strength must point to something the candidate actually said.
+7. Tone & delivery: use toneScore / deliveryFlags / essay-like notes for Communication Signal. Do NOT invent camera cheating or change scores based on proctoring — integrity is a separate lane.
+8. Conduct: if policyFlags or abuseLevel indicate gaming/abuse, keep scores low (already capped per question) and mention a neutral "conduct / policy" note in weaknesses. Hiring recommendation should primarily follow content quality; only treat severe conduct as a hard no-hire signal.
 
-OUTPUT FORMAT (JSON ONLY):
+SESSION PERFORMANCE NOTES (server heuristics):
+${JSON.stringify(performanceNotes)}
+
+${SCORE_CALIBRATION}
+
+OVERALL SCORE: the system has already computed overallScore = ${totals.overallScore} from the per-question scores (${totals.answered} answered, ${totals.skipped} skipped). Use exactly this value. Each competency and skill score must be supported by the answers and stay within 15 points of it unless one area is clearly weaker.
+HIRING RECOMMENDATION: strong-hire needs 88+ with no weak answers; hire needs 75+; maybe is 60-74; no-hire is 40-59; strong-no-hire is below 40.
+
+OUTPUT FORMAT (JSON ONLY — the numbers below are placeholders showing the shape, not typical values):
 {
-  "overallScore": 78,
+  "overallScore": ${totals.overallScore},
   "grade": "A|B|C|D",
   "performanceLevel": "Excellent|Good|Average|Needs Improvement",
   "hiringRecommendation": {
@@ -124,42 +193,12 @@ Generate the complete executive report JSON.`;
 
   try {
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: OPENAI_LUNA_MODEL,
       temperature: 0.3,
       maxTokens: 2200,
     });
 
-    const parsed = parseReportResponse(response.text, {
-      overallScore: 75,
-      grade: "B",
-      performanceLevel: "Good",
-      hiringRecommendation: { recommendation: "hire", confidence: 75, reasoning: "Solid performance across technical domains." },
-      radarCompetencies: {
-        technicalDepth: { score: 75, summary: "Solid fundamentals." },
-        architecturalTradeoffs: { score: 70, summary: "Good awareness of common patterns." },
-        evidenceAndGrounding: { score: 72, summary: "Provided practical examples." },
-        starProblemSolving: { score: 78, summary: "Effective approach to technical challenges." },
-        communicationSignal: { score: 80, summary: "Clear and structured explanations." },
-      },
-      skillBreakdown: {
-        communication: { score: 80, feedback: "Clear articulation." },
-        technicalKnowledge: { score: 75, feedback: "Solid concepts." },
-        problemSolving: { score: 75, feedback: "Logical approach." },
-        situationalAwareness: { score: 75, feedback: "Good perspective." },
-        culturalFit: { score: 80, feedback: "Collaborative mindset." },
-      },
-      topicBreakdown: [],
-      strengths: ["Clear technical articulation", "Demonstrated hands-on experience"],
-      weaknesses: ["Deepen trade-off analysis between architectural patterns"],
-      missedKeywords: [],
-      resumeImprovements: ["Include measurable metrics for performance optimizations mentioned."],
-      practiceAreas: ["System Scalability", "Failure Mode Scenarios"],
-      studyRoadmap: [
-        { day: "Days 1-7", focus: "Architecture & Scalability", recommendedResource: "System design case studies" },
-        { day: "Days 8-14", focus: "STAR Behavioral Refinement", recommendedResource: "STAR storytelling framework" }
-      ],
-      summary: "Completed interview round with solid foundation across core topics.",
-      detailedFeedback: "Performance demonstrated good hands-on proficiency with room to expand into advanced architectural edge cases.",
-    });
+    const parsed = parseReportResponse(response.text, buildFallbackReport(session));
 
     const responseTime = Date.now() - startTime;
 
@@ -168,10 +207,11 @@ Generate the complete executive report JSON.`;
         await AIUsage.create({
           userId: user._id,
           aiProvider: "openai",
-          aiModel: "gpt4o",
-          feature: "ai_interview_report",
+          aiModel: OPENAI_LUNA_MODEL,
+          feature: "ai_interview",
+          countTowardsQuota: false,
           tokensUsed: response.tokenUsage?.totalTokens || 0,
-          cost: (response.tokenUsage?.totalTokens || 0) * 0.00003,
+          cost: response.cost?.amount || 0,
           responseTime,
           status: "success",
           metadata: { action: "executive_report" },
@@ -179,45 +219,17 @@ Generate the complete executive report JSON.`;
       } catch (_) {}
     }
 
-    return parsed;
+    return { ...parsed, performanceNotes };
   } catch (error) {
-    console.error("❌ Error generating executive report:", error.message);
-    const evaluatedQuestions = session.questions.filter((q) => q.evaluation?.score > 0);
-    const scores = evaluatedQuestions.map((q) => q.evaluation.score);
-    const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 75;
-
-    return {
-      overallScore: avgScore,
-      grade: avgScore >= 80 ? "A" : avgScore >= 60 ? "B" : "C",
-      performanceLevel: avgScore >= 80 ? "Good" : "Average",
-      hiringRecommendation: { recommendation: avgScore >= 75 ? "hire" : "maybe", confidence: 70, reasoning: "Consistent effort demonstrated." },
-      radarCompetencies: {
-        technicalDepth: { score: avgScore, summary: "Solid baseline understanding." },
-        architecturalTradeoffs: { score: avgScore - 5, summary: "Focus on comparing architectural options." },
-        evidenceAndGrounding: { score: avgScore, summary: "Clear project context." },
-        starProblemSolving: { score: avgScore, summary: "Sound problem-solving methodology." },
-        communicationSignal: { score: avgScore + 5, summary: "Articulate answers." },
-      },
-      skillBreakdown: {
-        communication: { score: avgScore + 5, feedback: "Good communication." },
-        technicalKnowledge: { score: avgScore, feedback: "Good fundamentals." },
-        problemSolving: { score: avgScore, feedback: "Structured reasoning." },
-        situationalAwareness: { score: avgScore, feedback: "Mature engineering approach." },
-        culturalFit: { score: avgScore + 5, feedback: "Collaborative mindset." },
-      },
-      topicBreakdown: [],
-      strengths: evaluatedQuestions.flatMap((q) => q.evaluation?.strengths || []).slice(0, 5),
-      weaknesses: evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).slice(0, 5),
-      missedKeywords: [],
-      resumeImprovements: ["Include quantitative production impact in resume bullet points."],
-      practiceAreas: ["System Design Trade-offs", "Production Incident Triage"],
-      studyRoadmap: [
-        { day: "Days 1-7", focus: "Architecture & Scale", recommendedResource: "Modern system design deep-dives" },
-        { day: "Days 8-14", focus: "Performance Optimization", recommendedResource: "Benchmarking and profiling guides" }
-      ],
-      summary: "Interview completed. Review individual question feedback for detailed metrics.",
-      detailedFeedback: "Solid technical performance with consistent engagement throughout the session.",
-    };
+    logger.error("Error generating executive report", error, {}, "INTERVIEW_REPORT");
+    const fallback = buildFallbackReport(session);
+    if (performanceNotes.hasConductIssue) {
+      fallback.weaknesses = [
+        "One or more answers triggered a conduct/policy score cap. Review those responses.",
+        ...(fallback.weaknesses || []),
+      ].slice(0, 5);
+    }
+    return { ...fallback, performanceNotes };
   }
 }
 

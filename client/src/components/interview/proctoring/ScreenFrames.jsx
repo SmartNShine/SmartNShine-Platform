@@ -10,6 +10,8 @@ const REASON_LABELS = {
   tab_hidden: "Left the tab",
   window_blur: "Left the window",
   share_resumed: "Share resumed",
+  initial: "Start check",
+  recheck: "Recheck",
 };
 
 const formatSeconds = (sec = 0) => `${Math.floor(sec / 60)}:${String(Math.round(sec) % 60).padStart(2, "0")}`;

@@ -1,5 +1,6 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
-import { STATES, transitionTo } from "./interview-state.service.js";
+import { isStateConflict, STATES, transitionTo } from "./interview-state.service.js";
 import { purgeExpiredScreenFrames } from "./screen-share.service.js";
 
 /**
@@ -13,6 +14,14 @@ export async function purgeScreenFrames(options) {
     console.log(`🧹 Deleted screen frames of ${purged.length} interview session(s) past retention.`);
   }
   return purged;
+}
+
+async function abandonStaleSession(session, reason, staleBefore) {
+  try {
+    await transitionTo(session, STATES.ABANDONED, reason, { staleBefore });
+  } catch (error) {
+    if (!isStateConflict(error)) throw error;
+  }
 }
 
 /**
@@ -36,7 +45,7 @@ export const startCleanupJob = () => {
       });
       
       for (const session of staleSessions) {
-        await transitionTo(session, STATES.ABANDONED, "Auto-abandoned due to timeout");
+        await abandonStaleSession(session, "Auto-abandoned due to timeout", twoHoursAgo);
       }
       
       // Abandon stale "paused" sessions older than 7 days
@@ -46,19 +55,19 @@ export const startCleanupJob = () => {
       });
       
       for (const session of ancientPausedSessions) {
-        await transitionTo(session, STATES.ABANDONED, "Auto-abandoned due to max pause duration exceeded");
+        await abandonStaleSession(session, "Auto-abandoned due to max pause duration exceeded", sevenDaysAgo);
       }
       
       if (staleSessions.length > 0 || ancientPausedSessions.length > 0) {
         console.log(`🧹 Cleanup complete: Abandoned ${staleSessions.length} stale sessions and ${ancientPausedSessions.length} expired paused sessions.`);
       }
     } catch (error) {
-      console.error("❌ Error in interview session cleanup job:", error);
+      logger.error("Error in interview session cleanup job", error, {}, "INTERVIEW_CLEANUP");
     }
   }, 10 * 60 * 1000);
 
   // Screen-share frames: retention sweep shortly after start, then daily.
-  const runPurge = () => purgeScreenFrames().catch((error) => console.error("❌ Screen frame purge failed:", error.message));
+  const runPurge = () => purgeScreenFrames().catch((error) => logger.error("Screen frame purge failed", error, {}, "INTERVIEW_CLEANUP"));
   setTimeout(runPurge, 60 * 1000);
   setInterval(runPurge, 24 * 60 * 60 * 1000);
 };

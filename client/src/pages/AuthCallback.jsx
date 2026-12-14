@@ -2,6 +2,7 @@ import {useEffect} from "react";
 import {useNavigate, useSearchParams} from "react-router-dom";
 import {useAuth} from "@/context/AuthContext";
 import {authStorage} from "@/utils/storage";
+import {isNewlyCreatedAccount, trackSignUp} from "@/utils/metaPixel";
 import {Loader2} from "lucide-react";
 
 /**
@@ -49,6 +50,9 @@ const AuthCallback = () => {
             authStorage.setToken(token);
             authStorage.setUser(user);
             setUserData(user);
+            if (isNewlyCreatedAccount(user)) {
+              trackSignUp(user._id || user.id, provider || "oauth");
+            }
 
             const savedFrom = sessionStorage.getItem("auth_redirect_after_login");
             if (savedFrom) {

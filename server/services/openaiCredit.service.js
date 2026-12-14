@@ -1,3 +1,9 @@
+import {
+  OPENAI_STANDARD_MODEL,
+  OPENAI_ADVANCED_MODEL,
+  OPENAI_LUNA_MODEL,
+  getInterviewTurnModel,
+} from "../config/openaiModels.js";
 import OpenAI from "openai";
 import Settings from "../models/Settings.model.js";
 import AIUsage from "../models/AIUsage.model.js";
@@ -12,9 +18,9 @@ import {notifyAIFailure} from "./adminNotification.service.js";
 
 // Average baseline operation costs for estimation fallbacks (USD)
 const DEFAULT_AVG_COSTS = {
-  ats_analysis: 0.0075, // ~3,000 tokens of GPT-4o
-  resume_enhancement: 0.0040, // ~1,600 tokens of GPT-4o
-  ai_interview: 0.0025, // GPT-4o-mini
+  ats_analysis: 0.0225, // ~3,000 GPT-5.4 tokens at a 60/40 input/output split
+  resume_enhancement: 0.0040, // ~1,600 GPT-5.4 mini tokens at a 60/40 input/output split
+  ai_interview: 0.0025, // ~1,100 GPT-5.4 mini tokens
   ai_suggestions: 0.0030,
   general_call: 0.0050,
 };
@@ -438,7 +444,22 @@ export async function testOpenAIQuotaHealth() {
     const responseTime = Date.now() - startTime;
 
     const availableModels = response.data?.map((m) => m.id) || [];
-    const hasGpt4o = availableModels.includes("gpt-4o");
+    const requiredModels = [
+      OPENAI_STANDARD_MODEL,
+      OPENAI_ADVANCED_MODEL,
+      OPENAI_LUNA_MODEL,
+      getInterviewTurnModel(),
+    ];
+    const missingModels = [...new Set(requiredModels)].filter((model) => !availableModels.includes(model));
+
+    if (missingModels.length) {
+      return {
+        healthy: false,
+        status: "model_unavailable",
+        responseTimeMs: responseTime,
+        message: `OpenAI key cannot access: ${missingModels.join(", ")}.`,
+      };
+    }
 
     const liveCostCheck = await fetchLiveOpenAIOrganizationData(30);
 
@@ -446,7 +467,7 @@ export async function testOpenAIQuotaHealth() {
       healthy: true,
       status: "active",
       responseTimeMs: responseTime,
-      modelAvailable: hasGpt4o ? "gpt-4o" : availableModels[0] || "unknown",
+      modelAvailable: OPENAI_STANDARD_MODEL,
       message: "OpenAI API connection is healthy and authorized.",
       liveCostCheck,
     };
@@ -462,7 +483,7 @@ export async function testOpenAIQuotaHealth() {
       notifyAIFailure({
         feature: "openai_credit_check",
         aiProvider: "openai",
-        aiModel: "gpt-4o",
+        aiModel: OPENAI_STANDARD_MODEL,
         error: "OpenAI Quota Exceeded (429: insufficient_quota). Please top up OpenAI billing credits.",
       });
     }

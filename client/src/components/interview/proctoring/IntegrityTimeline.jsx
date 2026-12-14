@@ -45,6 +45,10 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
         return <MonitorSmartphone className="w-4 h-4 text-amber-400" />;
       case "VIRTUAL_DEVICE":
         return <CameraOff className="w-4 h-4 text-rose-400" />;
+      case "DOUBLE_SCREEN_SHARE":
+        return <MonitorSmartphone className="w-4 h-4 text-rose-400" />;
+      case "OTHER_APP_VISIBLE":
+        return <Monitor className="w-4 h-4 text-amber-400" />;
       case "TIMING_ANOMALY":
         return <Clock className="w-4 h-4 text-amber-400" />;
       default:

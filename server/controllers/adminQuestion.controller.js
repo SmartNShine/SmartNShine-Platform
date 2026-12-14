@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import AdminQuestion from "../models/AdminQuestion.model.js";
 import { seedAdminQuestionsIfEmpty } from "../services/career.service.js";
 
@@ -76,7 +77,7 @@ export const getAllAdminQuestions = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get admin questions error:", error);
+    logger.error("Get admin questions error", error, {}, "ADMIN_QUESTION");
     res.status(500).json({ error: error.message || "Failed to fetch questions" });
   }
 };
@@ -137,7 +138,7 @@ export const createAdminQuestion = async (req, res) => {
       question: newQuestion,
     });
   } catch (error) {
-    console.error("Create admin question error:", error);
+    logger.error("Create admin question error", error, {}, "ADMIN_QUESTION");
     res.status(500).json({ error: error.message || "Failed to create question" });
   }
 };
@@ -186,7 +187,7 @@ export const updateAdminQuestion = async (req, res) => {
       question: targetQuestion,
     });
   } catch (error) {
-    console.error("Update admin question error:", error);
+    logger.error("Update admin question error", error, {}, "ADMIN_QUESTION");
     res.status(500).json({ error: error.message || "Failed to update question" });
   }
 };
@@ -212,7 +213,7 @@ export const toggleAdminQuestionStatus = async (req, res) => {
       isActive: targetQuestion.isActive,
     });
   } catch (error) {
-    console.error("Toggle question status error:", error);
+    logger.error("Toggle question status error", error, {}, "ADMIN_QUESTION");
     res.status(500).json({ error: error.message || "Failed to toggle status" });
   }
 };
@@ -234,7 +235,7 @@ export const deleteAdminQuestion = async (req, res) => {
       message: "Question deleted from master bank",
     });
   } catch (error) {
-    console.error("Delete admin question error:", error);
+    logger.error("Delete admin question error", error, {}, "ADMIN_QUESTION");
     res.status(500).json({ error: error.message || "Failed to delete question" });
   }
 };

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
@@ -68,7 +69,7 @@ export const isTpo = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error("TPO middleware error:", error);
+    logger.error("TPO middleware error", error, {}, "TPO");
     res.status(500).json({ success: false, message: "Authorization check failed" });
   }
 };
@@ -108,7 +109,7 @@ export const validateStudentAccess = async (req, res, next) => {
     req.studentLink = link;
     next();
   } catch (error) {
-    console.error("Student access validation error:", error);
+    logger.error("Student access validation error", error, {}, "TPO");
     res.status(500).json({ success: false, message: "Student access check failed" });
   }
 };
@@ -146,7 +147,7 @@ export const auditLog = (action, targetType = null) => {
           });
         } catch (logError) {
           // Audit log failure must NOT block the response
-          console.error("Audit log write error:", logError.message);
+          logger.error("Audit log write error", logError, {}, "TPO");
         }
       }
       return originalJson(body);

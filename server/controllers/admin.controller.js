@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import Resume from "../models/Resume.model.js";
 import Contact from "../models/Contact.js";
@@ -12,10 +13,10 @@ import Subscription from "../models/Subscription.model.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import ATSAnalysis from "../models/ATSAnalysis.model.js";
 import ATSScan from "../models/ATSScan.model.js";
-import {getPlanAmount, PLAN_DURATIONS} from "../services/payment.service.js";
+import { getPlanAmount, PLAN_DURATIONS } from "../services/payment.service.js";
 import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
-import {sendCustomAdminTemplateEmail} from "../services/email.service.js";
+import { sendCustomAdminTemplateEmail } from "../services/email.service.js";
 
 const ACTIVE_SUBSCRIPTION_TIERS = ["free", "one-time", "pro"];
 const MANAGEABLE_SUBSCRIPTION_TIERS = ["one-time", "pro"];
@@ -26,10 +27,10 @@ const PLAN_DEFAULT_DAYS = {
   yearly: 365,
 };
 const AI_QUOTA_LIMITS = {
-  free: {daily: 10, monthly: 200},
-  "one-time": {daily: 150, monthly: 150},
-  pro: {daily: Infinity, monthly: Infinity},
-  admin: {daily: Infinity, monthly: Infinity},
+  free: { daily: 10, monthly: 200 },
+  "one-time": { daily: 150, monthly: 150 },
+  pro: { daily: Infinity, monthly: Infinity },
+  admin: { daily: Infinity, monthly: Infinity },
 };
 
 const getEffectiveTier = (user) => {
@@ -96,8 +97,8 @@ export const getDashboardStats = async (req, res) => {
       Template.countDocuments(),
       AIUsage.countDocuments(),
       Contact.countDocuments(),
-      User.countDocuments({status: "active"}),
-      User.countDocuments({status: "disabled"}),
+      User.countDocuments({ status: "active" }),
+      User.countDocuments({ status: "disabled" }),
     ]);
 
     // Get users growth (last 7 days)
@@ -107,19 +108,19 @@ export const getDashboardStats = async (req, res) => {
     const usersGrowth = await User.aggregate([
       {
         $match: {
-          createdAt: {$gte: sevenDaysAgo},
+          createdAt: { $gte: sevenDaysAgo },
         },
       },
       {
         $group: {
           _id: {
-            $dateToString: {format: "%Y-%m-%d", date: "$createdAt"},
+            $dateToString: { format: "%Y-%m-%d", date: "$createdAt" },
           },
-          count: {$sum: 1},
+          count: { $sum: 1 },
         },
       },
       {
-        $sort: {_id: 1},
+        $sort: { _id: 1 },
       },
     ]);
 
@@ -127,19 +128,19 @@ export const getDashboardStats = async (req, res) => {
     const resumesGrowth = await Resume.aggregate([
       {
         $match: {
-          createdAt: {$gte: sevenDaysAgo},
+          createdAt: { $gte: sevenDaysAgo },
         },
       },
       {
         $group: {
           _id: {
-            $dateToString: {format: "%Y-%m-%d", date: "$createdAt"},
+            $dateToString: { format: "%Y-%m-%d", date: "$createdAt" },
           },
-          count: {$sum: 1},
+          count: { $sum: 1 },
         },
       },
       {
-        $sort: {_id: 1},
+        $sort: { _id: 1 },
       },
     ]);
 
@@ -148,9 +149,9 @@ export const getDashboardStats = async (req, res) => {
       {
         $group: {
           _id: "$feature",
-          count: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
+          count: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
         },
       },
     ]);
@@ -158,13 +159,13 @@ export const getDashboardStats = async (req, res) => {
     // Get recent activities
     const recentUsers = await User.find()
       .select("name email createdAt")
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 })
       .limit(5);
 
     const recentResumes = await Resume.find()
       .populate("userId", "name email")
       .select("name userId createdAt")
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 })
       .limit(5);
 
     // Get total cost from AI usage
@@ -172,7 +173,7 @@ export const getDashboardStats = async (req, res) => {
       {
         $group: {
           _id: null,
-          total: {$sum: "$cost"},
+          total: { $sum: "$cost" },
         },
       },
     ]);
@@ -182,10 +183,10 @@ export const getDashboardStats = async (req, res) => {
       {
         $group: {
           _id: null,
-          totalExtractionsToday: {$sum: "$usage.aiResumeExtractionsToday"},
+          totalExtractionsToday: { $sum: "$usage.aiResumeExtractionsToday" },
           totalExtractionUsers: {
             $sum: {
-              $cond: [{$gt: ["$usage.aiResumeExtractionsToday", 0]}, 1, 0],
+              $cond: [{ $gt: ["$usage.aiResumeExtractionsToday", 0] }, 1, 0],
             },
           },
         },
@@ -200,9 +201,9 @@ export const getDashboardStats = async (req, res) => {
           {
             $switch: {
               branches: [
-                {case: {$eq: ["$subscription.tier", "free"]}, then: 1},
-                {case: {$eq: ["$subscription.tier", "one-time"]}, then: 0},
-                {case: {$eq: ["$subscription.tier", "pro"]}, then: 2},
+                { case: { $eq: ["$subscription.tier", "free"] }, then: 1 },
+                { case: { $eq: ["$subscription.tier", "one-time"] }, then: 0 },
+                { case: { $eq: ["$subscription.tier", "pro"] }, then: 2 },
               ],
               default: 1,
             },
@@ -213,9 +214,9 @@ export const getDashboardStats = async (req, res) => {
 
     // Get subscription earnings statistics (excluding manual admin grants)
     const paidSubscriptionMatch = {
-      status: {$in: ["active", "expired"]},
-      paymentMethod: {$ne: "manual"},
-      isManualGrant: {$ne: true},
+      status: { $in: ["active", "expired"] },
+      paymentMethod: { $ne: "manual" },
+      isManualGrant: { $ne: true },
     };
 
     const [
@@ -227,32 +228,32 @@ export const getDashboardStats = async (req, res) => {
     ] = await Promise.all([
       // Total earnings from all successful paid subscriptions
       Subscription.aggregate([
-        {$match: paidSubscriptionMatch},
+        { $match: paidSubscriptionMatch },
         {
           $group: {
             _id: null,
-            totalRevenue: {$sum: "$amount"},
+            totalRevenue: { $sum: "$amount" },
             totalINR: {
-              $sum: {$cond: [{$eq: ["$currency", "INR"]}, "$amount", 0]},
+              $sum: { $cond: [{ $eq: ["$currency", "INR"] }, "$amount", 0] },
             },
             totalUSD: {
-              $sum: {$cond: [{$eq: ["$currency", "USD"]}, "$amount", 0]},
+              $sum: { $cond: [{ $eq: ["$currency", "USD"] }, "$amount", 0] },
             },
-            count: {$sum: 1},
+            count: { $sum: 1 },
           },
         },
       ]),
       // Earnings breakdown by tier
       Subscription.aggregate([
-        {$match: paidSubscriptionMatch},
+        { $match: paidSubscriptionMatch },
         {
           $group: {
             _id: "$tier",
-            revenue: {$sum: "$amount"},
-            count: {$sum: 1},
+            revenue: { $sum: "$amount" },
+            count: { $sum: 1 },
           },
         },
-        {$sort: {revenue: -1}},
+        { $sort: { revenue: -1 } },
       ]),
       // Earnings by month (last 6 months)
       Subscription.aggregate([
@@ -267,27 +268,27 @@ export const getDashboardStats = async (req, res) => {
         {
           $group: {
             _id: {
-              $dateToString: {format: "%Y-%m", date: "$createdAt"},
+              $dateToString: { format: "%Y-%m", date: "$createdAt" },
             },
-            revenue: {$sum: "$amount"},
-            count: {$sum: 1},
+            revenue: { $sum: "$amount" },
+            count: { $sum: 1 },
           },
         },
-        {$sort: {_id: 1}},
+        { $sort: { _id: 1 } },
       ]),
       // Subscription counts by status
       Subscription.aggregate([
         {
           $group: {
             _id: "$status",
-            count: {$sum: 1},
+            count: { $sum: 1 },
           },
         },
       ]),
       // Recent subscriptions
-      Subscription.find({status: {$in: ["active", "expired"]}})
+      Subscription.find({ status: { $in: ["active", "expired"] } })
         .populate("userId", "name email")
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .limit(5)
         .select("userId tier plan amount currency status createdAt"),
     ]);
@@ -337,7 +338,7 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get dashboard stats error:", error);
+    logger.error("Get dashboard stats error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch dashboard statistics",
@@ -363,8 +364,8 @@ export const getAllUsers = async (req, res) => {
     const filter = {};
     if (search) {
       filter.$or = [
-        {name: {$regex: search, $options: "i"}},
-        {email: {$regex: search, $options: "i"}},
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
       ];
     }
     if (role) filter.role = role;
@@ -445,7 +446,7 @@ export const getAllUsers = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all users error:", error);
+    logger.error("Get all users error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch users",
@@ -457,7 +458,7 @@ export const getAllUsers = async (req, res) => {
 // Get Single User Details
 export const getUserDetails = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
 
     const user = await User.findById(userId).select(
       "-password -resetPasswordToken -resetPasswordExpires"
@@ -521,87 +522,87 @@ export const getUserDetails = async (req, res) => {
       interviewCounts,
       adminActivity,
     ] = await Promise.all([
-      Resume.find({userId})
+      Resume.find({ userId })
         .select(
           "resumeTitle description name contact.email templateId colorTheme subscriptionInfo createdAt updatedAt"
         )
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .limit(25)
         .lean(),
-      Resume.countDocuments({userId}),
-      AIUsage.find({userId})
-        .sort({createdAt: -1})
+      Resume.countDocuments({ userId }),
+      AIUsage.find({ userId })
+        .sort({ createdAt: -1 })
         .limit(20)
         .select(
           "aiProvider aiModel feature tokensUsed cost responseTime status countTowardsQuota errorMessage createdAt"
         )
         .lean(),
       AIUsage.aggregate([
-        {$match: {userId: user._id}},
+        { $match: { userId: user._id } },
         {
           $group: {
             _id: "$feature",
-            count: {$sum: 1},
+            count: { $sum: 1 },
             successCount: {
-              $sum: {$cond: [{$eq: ["$status", "success"]}, 1, 0]},
+              $sum: { $cond: [{ $eq: ["$status", "success"] }, 1, 0] },
             },
             errorCount: {
-              $sum: {$cond: [{$eq: ["$status", "error"]}, 1, 0]},
+              $sum: { $cond: [{ $eq: ["$status", "error"] }, 1, 0] },
             },
             timeoutCount: {
-              $sum: {$cond: [{$eq: ["$status", "timeout"]}, 1, 0]},
+              $sum: { $cond: [{ $eq: ["$status", "timeout"] }, 1, 0] },
             },
-            totalTokens: {$sum: "$tokensUsed"},
-            totalCost: {$sum: "$cost"},
-            avgResponseTime: {$avg: "$responseTime"},
+            totalTokens: { $sum: "$tokensUsed" },
+            totalCost: { $sum: "$cost" },
+            avgResponseTime: { $avg: "$responseTime" },
           },
         },
-        {$sort: {count: -1}},
+        { $sort: { count: -1 } },
       ]),
       AIUsage.aggregate([
-        {$match: {userId: user._id}},
+        { $match: { userId: user._id } },
         {
           $group: {
             _id: "$aiProvider",
-            count: {$sum: 1},
-            totalTokens: {$sum: "$tokensUsed"},
-            totalCost: {$sum: "$cost"},
-            avgResponseTime: {$avg: "$responseTime"},
+            count: { $sum: 1 },
+            totalTokens: { $sum: "$tokensUsed" },
+            totalCost: { $sum: "$cost" },
+            avgResponseTime: { $avg: "$responseTime" },
           },
         },
-        {$sort: {count: -1}},
+        { $sort: { count: -1 } },
       ]),
       AIUsage.aggregate([
-        {$match: {userId: user._id}},
+        { $match: { userId: user._id } },
         {
           $group: {
             _id: "$status",
-            count: {$sum: 1},
-            totalTokens: {$sum: "$tokensUsed"},
-            totalCost: {$sum: "$cost"},
+            count: { $sum: 1 },
+            totalTokens: { $sum: "$tokensUsed" },
+            totalCost: { $sum: "$cost" },
           },
         },
       ]),
       Subscription.getUserSubscriptionHistory(userId),
-      InterviewSession.find({userId})
+      InterviewSession.find({ userId })
         .select(
           "interviewType role experienceLevel mode status currentQuestionIndex totalQuestions questions.evaluation.score questions.userAnswer questions.skipped startedAt completedAt totalDurationSeconds createdAt updatedAt"
         )
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .limit(10),
       InterviewSession.aggregate([
-        {$match: {userId: user._id}},
+        { $match: { userId: user._id } },
         {
           $group: {
             _id: "$status",
-            count: {$sum: 1},
-            totalDurationSeconds: {$sum: "$totalDurationSeconds"},
+            count: { $sum: 1 },
+            totalDurationSeconds: { $sum: "$totalDurationSeconds" },
           },
         },
       ]),
-      AdminLog.find({targetType: "user", targetId: user._id})
+      AdminLog.find({ targetType: "user", targetId: user._id })
         .populate("adminId", "name email")
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .limit(10)
         .select("adminId action targetType targetId description createdAt")
         .lean(),
@@ -617,11 +618,11 @@ export const getUserDetails = async (req, res) => {
       const averageScore =
         scoredQuestions.length > 0
           ? Math.round(
-              scoredQuestions.reduce(
-                (sum, question) => sum + question.evaluation.score,
-                0
-              ) / scoredQuestions.length
-            )
+            scoredQuestions.reduce(
+              (sum, question) => sum + question.evaluation.score,
+              0
+            ) / scoredQuestions.length
+          )
           : 0;
 
       return {
@@ -656,7 +657,7 @@ export const getUserDetails = async (req, res) => {
         tokens: totals.tokens + item.totalTokens,
         cost: totals.cost + item.totalCost,
       }),
-      {calls: 0, success: 0, errors: 0, timeouts: 0, tokens: 0, cost: 0}
+      { calls: 0, success: 0, errors: 0, timeouts: 0, tokens: 0, cost: 0 }
     );
 
     const activeSubscription =
@@ -755,7 +756,7 @@ export const getUserDetails = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get user details error:", error);
+    logger.error("Get user details error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch user details",
@@ -767,8 +768,8 @@ export const getUserDetails = async (req, res) => {
 // Update User Status (Enable/Disable)
 export const updateUserStatus = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {status} = req.body;
+    const { userId } = req.params;
+    const { status } = req.body;
 
     if (!["active", "disabled"].includes(status)) {
       return res.status(400).json({
@@ -779,8 +780,8 @@ export const updateUserStatus = async (req, res) => {
 
     const user = await User.findByIdAndUpdate(
       userId,
-      {status},
-      {new: true}
+      { status },
+      { new: true }
     ).select("-password");
 
     if (!user) {
@@ -796,21 +797,19 @@ export const updateUserStatus = async (req, res) => {
       action: status === "active" ? "user_enabled" : "user_disabled",
       targetType: "user",
       targetId: userId,
-      description: `User ${user.email} ${
-        status === "active" ? "enabled" : "disabled"
-      }`,
+      description: `User ${user.email} ${status === "active" ? "enabled" : "disabled"
+        }`,
       ipAddress: req.ip,
     });
 
     res.json({
       success: true,
-      message: `User ${
-        status === "active" ? "enabled" : "disabled"
-      } successfully`,
+      message: `User ${status === "active" ? "enabled" : "disabled"
+        } successfully`,
       data: user,
     });
   } catch (error) {
-    console.error("Update user status error:", error);
+    logger.error("Update user status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update user status",
@@ -822,8 +821,8 @@ export const updateUserStatus = async (req, res) => {
 // Update User Role
 export const updateUserRole = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {role} = req.body;
+    const { userId } = req.params;
+    const { role } = req.body;
 
     if (!["user", "admin"].includes(role)) {
       return res.status(400).json({
@@ -834,8 +833,8 @@ export const updateUserRole = async (req, res) => {
 
     const user = await User.findByIdAndUpdate(
       userId,
-      {role},
-      {new: true}
+      { role },
+      { new: true }
     ).select("-password");
 
     if (!user) {
@@ -861,7 +860,7 @@ export const updateUserRole = async (req, res) => {
       data: user,
     });
   } catch (error) {
-    console.error("Update user role error:", error);
+    logger.error("Update user role error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update user role",
@@ -873,7 +872,7 @@ export const updateUserRole = async (req, res) => {
 // Manually Activate User Subscription
 export const activateUserSubscription = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
     const {
       tier,
       plan,
@@ -933,7 +932,7 @@ export const activateUserSubscription = async (req, res) => {
     }
 
     await Subscription.updateMany(
-      {userId, status: "active"},
+      { userId, status: "active" },
       {
         $set: {
           status: "expired",
@@ -999,10 +998,10 @@ export const activateUserSubscription = async (req, res) => {
     res.json({
       success: true,
       message: "Subscription activated successfully",
-      data: {subscription, user},
+      data: { subscription, user },
     });
   } catch (error) {
-    console.error("Activate user subscription error:", error);
+    logger.error("Activate user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to activate subscription",
@@ -1014,8 +1013,8 @@ export const activateUserSubscription = async (req, res) => {
 // Extend User Subscription
 export const extendUserSubscription = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {days, reason = ""} = req.body;
+    const { userId } = req.params;
+    const { days, reason = "" } = req.body;
     const normalizedDays = Number(days);
 
     if (!Number.isFinite(normalizedDays) || normalizedDays < 1) {
@@ -1083,17 +1082,17 @@ export const extendUserSubscription = async (req, res) => {
       targetType: "user",
       targetId: userId,
       description: `Subscription for ${user.email} extended by ${normalizedDays} days`,
-      metadata: {days: normalizedDays, reason, newEndDate},
+      metadata: { days: normalizedDays, reason, newEndDate },
       ipAddress: req.ip,
     });
 
     res.json({
       success: true,
       message: "Subscription extended successfully",
-      data: {subscription: activeSubscription, user},
+      data: { subscription: activeSubscription, user },
     });
   } catch (error) {
-    console.error("Extend user subscription error:", error);
+    logger.error("Extend user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to extend subscription",
@@ -1105,8 +1104,8 @@ export const extendUserSubscription = async (req, res) => {
 // Cancel User Subscription Renewal/Access
 export const cancelUserSubscription = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {reason = "Cancelled by admin"} = req.body;
+    const { userId } = req.params;
+    const { reason = "Cancelled by admin" } = req.body;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -1140,17 +1139,17 @@ export const cancelUserSubscription = async (req, res) => {
       targetType: "user",
       targetId: userId,
       description: `Subscription for ${user.email} cancelled by admin`,
-      metadata: {reason, subscriptionId: activeSubscription?._id},
+      metadata: { reason, subscriptionId: activeSubscription?._id },
       ipAddress: req.ip,
     });
 
     res.json({
       success: true,
       message: "Subscription cancelled successfully",
-      data: {subscription: activeSubscription, user},
+      data: { subscription: activeSubscription, user },
     });
   } catch (error) {
-    console.error("Cancel user subscription error:", error);
+    logger.error("Cancel user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to cancel subscription",
@@ -1162,8 +1161,8 @@ export const cancelUserSubscription = async (req, res) => {
 // Downgrade User To Free Plan
 export const downgradeUserSubscription = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {reason = "Downgraded by admin"} = req.body;
+    const { userId } = req.params;
+    const { reason = "Downgraded by admin" } = req.body;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -1175,7 +1174,7 @@ export const downgradeUserSubscription = async (req, res) => {
 
     const now = new Date();
     await Subscription.updateMany(
-      {userId, status: "active"},
+      { userId, status: "active" },
       {
         $set: {
           status: "cancelled",
@@ -1203,17 +1202,17 @@ export const downgradeUserSubscription = async (req, res) => {
       targetType: "user",
       targetId: userId,
       description: `Subscription for ${user.email} downgraded to free`,
-      metadata: {reason},
+      metadata: { reason },
       ipAddress: req.ip,
     });
 
     res.json({
       success: true,
       message: "User downgraded to free successfully",
-      data: {user},
+      data: { user },
     });
   } catch (error) {
-    console.error("Downgrade user subscription error:", error);
+    logger.error("Downgrade user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to downgrade subscription",
@@ -1225,7 +1224,7 @@ export const downgradeUserSubscription = async (req, res) => {
 // Delete User
 export const deleteUser = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -1236,10 +1235,10 @@ export const deleteUser = async (req, res) => {
     }
 
     // Delete user's resumes
-    await Resume.deleteMany({userId});
+    await Resume.deleteMany({ userId });
 
     // Delete user's AI usage records
-    await AIUsage.deleteMany({userId});
+    await AIUsage.deleteMany({ userId });
 
     await ATSAnalysis.deleteMany({userId});
     await ATSScan.deleteMany({userId});
@@ -1262,7 +1261,7 @@ export const deleteUser = async (req, res) => {
       message: "User deleted successfully",
     });
   } catch (error) {
-    console.error("Delete user error:", error);
+    logger.error("Delete user error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete user",
@@ -1274,7 +1273,7 @@ export const deleteUser = async (req, res) => {
 // Get AI Usage Analytics
 export const getAIAnalytics = async (req, res) => {
   try {
-    const {period = "7d", feature = ""} = req.query;
+    const { period = "7d", feature = "" } = req.query;
 
     // Calculate date range
     const now = new Date();
@@ -1296,52 +1295,52 @@ export const getAIAnalytics = async (req, res) => {
         startDate.setDate(now.getDate() - 7);
     }
 
-    const matchFilter = {createdAt: {$gte: startDate}};
+    const matchFilter = { createdAt: { $gte: startDate } };
     if (feature) matchFilter.feature = feature;
 
     // Get usage over time
     const usageOverTime = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: {
-            $dateToString: {format: "%Y-%m-%d", date: "$createdAt"},
+            $dateToString: { format: "%Y-%m-%d", date: "$createdAt" },
           },
-          count: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
+          count: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
         },
       },
-      {$sort: {_id: 1}},
+      { $sort: { _id: 1 } },
     ]);
 
     // Get usage by AI provider (OpenAI vs Gemini)
     const usageByProvider = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: "$aiProvider",
-          count: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
-          avgResponseTime: {$avg: "$responseTime"},
+          count: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
+          avgResponseTime: { $avg: "$responseTime" },
         },
       },
     ]);
 
     // Get usage by feature (separated by provider)
     const usageByFeature = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: {
             feature: "$feature",
             provider: "$aiProvider",
           },
-          count: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
-          avgResponseTime: {$avg: "$responseTime"},
+          count: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
+          avgResponseTime: { $avg: "$responseTime" },
         },
       },
       {
@@ -1356,40 +1355,40 @@ export const getAIAnalytics = async (req, res) => {
               avgResponseTime: "$avgResponseTime",
             },
           },
-          totalCount: {$sum: "$count"},
-          totalTokens: {$sum: "$totalTokens"},
-          totalCost: {$sum: "$totalCost"},
+          totalCount: { $sum: "$count" },
+          totalTokens: { $sum: "$totalTokens" },
+          totalCost: { $sum: "$totalCost" },
         },
       },
     ]);
 
     // Get usage by status
     const usageByStatus = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: "$status",
-          count: {$sum: 1},
+          count: { $sum: 1 },
         },
       },
     ]);
 
     // Get top users
     const topUsers = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: "$userId",
-          count: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
+          count: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
           openaiCalls: {
             $sum: {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "openai"]},
-                    {$eq: ["$aiModel", "gpt4o"]},
+                    { $eq: ["$aiProvider", "openai"] },
+                    { $eq: ["$aiModel", "gpt4o"] },
                   ],
                 },
                 1,
@@ -1402,8 +1401,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "gemini"]},
-                    {$eq: ["$aiModel", "gemini"]},
+                    { $eq: ["$aiProvider", "gemini"] },
+                    { $eq: ["$aiModel", "gemini"] },
                   ],
                 },
                 1,
@@ -1416,8 +1415,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "openai"]},
-                    {$eq: ["$aiModel", "gpt4o"]},
+                    { $eq: ["$aiProvider", "openai"] },
+                    { $eq: ["$aiModel", "gpt4o"] },
                   ],
                 },
                 "$cost",
@@ -1430,8 +1429,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "gemini"]},
-                    {$eq: ["$aiModel", "gemini"]},
+                    { $eq: ["$aiProvider", "gemini"] },
+                    { $eq: ["$aiModel", "gemini"] },
                   ],
                 },
                 "$cost",
@@ -1441,8 +1440,8 @@ export const getAIAnalytics = async (req, res) => {
           },
         },
       },
-      {$sort: {count: -1}},
-      {$limit: 10},
+      { $sort: { count: -1 } },
+      { $limit: 10 },
       {
         $lookup: {
           from: "users",
@@ -1451,7 +1450,7 @@ export const getAIAnalytics = async (req, res) => {
           as: "user",
         },
       },
-      {$unwind: "$user"},
+      { $unwind: "$user" },
       {
         $project: {
           userId: "$_id",
@@ -1471,26 +1470,26 @@ export const getAIAnalytics = async (req, res) => {
     // Get recent logs
     const recentLogs = await AIUsage.find(matchFilter)
       .populate("userId", "name email")
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 })
       .limit(50);
 
     // Get totals (separated by provider)
     const totals = await AIUsage.aggregate([
-      {$match: matchFilter},
+      { $match: matchFilter },
       {
         $group: {
           _id: null,
-          totalCalls: {$sum: 1},
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
-          avgResponseTime: {$avg: "$responseTime"},
+          totalCalls: { $sum: 1 },
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
+          avgResponseTime: { $avg: "$responseTime" },
           openaiCalls: {
             $sum: {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "openai"]},
-                    {$eq: ["$aiModel", "gpt4o"]},
+                    { $eq: ["$aiProvider", "openai"] },
+                    { $eq: ["$aiModel", "gpt4o"] },
                   ],
                 },
                 1,
@@ -1503,8 +1502,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "gemini"]},
-                    {$eq: ["$aiModel", "gemini"]},
+                    { $eq: ["$aiProvider", "gemini"] },
+                    { $eq: ["$aiModel", "gemini"] },
                   ],
                 },
                 1,
@@ -1513,15 +1512,15 @@ export const getAIAnalytics = async (req, res) => {
             },
           },
           hybridCalls: {
-            $sum: {$cond: [{$eq: ["$aiProvider", "hybrid"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$aiProvider", "hybrid"] }, 1, 0] },
           },
           openaiTokens: {
             $sum: {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "openai"]},
-                    {$eq: ["$aiModel", "gpt4o"]},
+                    { $eq: ["$aiProvider", "openai"] },
+                    { $eq: ["$aiModel", "gpt4o"] },
                   ],
                 },
                 "$tokensUsed",
@@ -1534,8 +1533,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "gemini"]},
-                    {$eq: ["$aiModel", "gemini"]},
+                    { $eq: ["$aiProvider", "gemini"] },
+                    { $eq: ["$aiModel", "gemini"] },
                   ],
                 },
                 "$tokensUsed",
@@ -1548,8 +1547,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "openai"]},
-                    {$eq: ["$aiModel", "gpt4o"]},
+                    { $eq: ["$aiProvider", "openai"] },
+                    { $eq: ["$aiModel", "gpt4o"] },
                   ],
                 },
                 "$cost",
@@ -1562,8 +1561,8 @@ export const getAIAnalytics = async (req, res) => {
               $cond: [
                 {
                   $or: [
-                    {$eq: ["$aiProvider", "gemini"]},
-                    {$eq: ["$aiModel", "gemini"]},
+                    { $eq: ["$aiProvider", "gemini"] },
+                    { $eq: ["$aiModel", "gemini"] },
                   ],
                 },
                 "$cost",
@@ -1602,7 +1601,7 @@ export const getAIAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get AI analytics error:", error);
+    logger.error("Get AI analytics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch AI analytics",
@@ -1627,9 +1626,9 @@ export const getContactMessages = async (req, res) => {
     if (category) filter.category = category;
     if (search) {
       filter.$or = [
-        {name: {$regex: search, $options: "i"}},
-        {email: {$regex: search, $options: "i"}},
-        {subject: {$regex: search, $options: "i"}},
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+        { subject: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -1637,7 +1636,7 @@ export const getContactMessages = async (req, res) => {
 
     const [messages, total] = await Promise.all([
       Contact.find(filter)
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit)),
       Contact.countDocuments(filter),
@@ -1656,7 +1655,7 @@ export const getContactMessages = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get contact messages error:", error);
+    logger.error("Get contact messages error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch contact messages",
@@ -1668,8 +1667,8 @@ export const getContactMessages = async (req, res) => {
 // Update Contact Message Status
 export const updateContactStatus = async (req, res) => {
   try {
-    const {id} = req.params;
-    const {status, notes} = req.body;
+    const { id } = req.params;
+    const { status, notes } = req.body;
 
     const validStatuses = ["new", "read", "replied", "archived"];
     if (status && !validStatuses.includes(status)) {
@@ -1702,7 +1701,7 @@ export const updateContactStatus = async (req, res) => {
       data: contact,
     });
   } catch (error) {
-    console.error("Update contact status error:", error);
+    logger.error("Update contact status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update contact status",
@@ -1714,7 +1713,7 @@ export const updateContactStatus = async (req, res) => {
 // Delete Contact Message
 export const deleteContactMessage = async (req, res) => {
   try {
-    const {id} = req.params;
+    const { id } = req.params;
 
     const contact = await Contact.findByIdAndDelete(id);
 
@@ -1730,7 +1729,7 @@ export const deleteContactMessage = async (req, res) => {
       message: "Contact message deleted successfully",
     });
   } catch (error) {
-    console.error("Delete contact message error:", error);
+    logger.error("Delete contact message error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete contact message",
@@ -1748,7 +1747,7 @@ export const getContactStatistics = async (req, res) => {
         {
           $group: {
             _id: "$status",
-            count: {$sum: 1},
+            count: { $sum: 1 },
           },
         },
       ]),
@@ -1756,7 +1755,7 @@ export const getContactStatistics = async (req, res) => {
         {
           $group: {
             _id: "$category",
-            count: {$sum: 1},
+            count: { $sum: 1 },
           },
         },
       ]),
@@ -1766,7 +1765,7 @@ export const getContactStatistics = async (req, res) => {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const recentCount = await Contact.countDocuments({
-      createdAt: {$gte: sevenDaysAgo},
+      createdAt: { $gte: sevenDaysAgo },
     });
 
     res.json({
@@ -1785,7 +1784,7 @@ export const getContactStatistics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get contact statistics error:", error);
+    logger.error("Get contact statistics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch contact statistics",
@@ -1820,7 +1819,7 @@ export const getAdminLogs = async (req, res) => {
     const [logs, total] = await Promise.all([
       AdminLog.find(filter)
         .populate("adminId", "name email")
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit)),
       AdminLog.countDocuments(filter),
@@ -1839,7 +1838,7 @@ export const getAdminLogs = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get admin logs error:", error);
+    logger.error("Get admin logs error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch admin logs",
@@ -1874,10 +1873,10 @@ export const getAllTemplates = async (req, res) => {
     }
     if (search) {
       filter.$or = [
-        {name: {$regex: search, $options: "i"}},
-        {templateId: {$regex: search, $options: "i"}},
-        {description: {$regex: search, $options: "i"}},
-        {tags: {$in: [new RegExp(search, "i")]}},
+        { name: { $regex: search, $options: "i" } },
+        { templateId: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+        { tags: { $in: [new RegExp(search, "i")] } },
       ];
     }
 
@@ -1918,7 +1917,7 @@ export const getAllTemplates = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all templates error:", error);
+    logger.error("Get all templates error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch templates",
@@ -1945,7 +1944,7 @@ export const getTemplateStats = async (req, res) => {
       proTier: allTemplates.filter((t) => t.tier === "pro").length,
       averageAtsScore: Math.round(
         allTemplates.reduce((acc, t) => acc + (t.atsScore || 95), 0) /
-          (allTemplates.length || 1)
+        (allTemplates.length || 1)
       ),
       byCategory: {},
       featuredCount: allTemplates.filter((t) => t.isFeatured).length,
@@ -1961,7 +1960,7 @@ export const getTemplateStats = async (req, res) => {
       data: stats,
     });
   } catch (error) {
-    console.error("Get template statistics error:", error);
+    logger.error("Get template statistics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch template statistics",
@@ -2185,9 +2184,9 @@ const DEFAULT_STANDARD_TEMPLATES = [
 async function autoSeedTemplates() {
   for (const tpl of DEFAULT_STANDARD_TEMPLATES) {
     await Template.findOneAndUpdate(
-      {templateId: tpl.templateId},
-      {$setOnInsert: tpl},
-      {upsert: true, new: true}
+      { templateId: tpl.templateId },
+      { $setOnInsert: tpl },
+      { upsert: true, new: true }
     );
   }
 }
@@ -2200,7 +2199,7 @@ export const syncDefaultTemplates = async (req, res) => {
 
     for (const tpl of DEFAULT_STANDARD_TEMPLATES) {
       const updated = await Template.findOneAndUpdate(
-        {templateId: tpl.templateId},
+        { templateId: tpl.templateId },
         {
           $set: {
             name: tpl.name,
@@ -2212,11 +2211,11 @@ export const syncDefaultTemplates = async (req, res) => {
             description: tpl.description,
             tags: tpl.tags,
             isFeatured: tpl.isFeatured,
-            ...(adminId && {createdBy: adminId}),
+            ...(adminId && { createdBy: adminId }),
           },
-          $setOnInsert: {isActive: true},
+          $setOnInsert: { isActive: true },
         },
-        {upsert: true, new: true}
+        { upsert: true, new: true }
       );
       results.push(updated);
     }
@@ -2237,7 +2236,7 @@ export const syncDefaultTemplates = async (req, res) => {
       data: results,
     });
   } catch (error) {
-    console.error("Sync default templates error:", error);
+    logger.error("Sync default templates error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to sync standard templates",
@@ -2275,7 +2274,7 @@ export const createTemplate = async (req, res) => {
       templateId || name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     ).toLowerCase();
 
-    const existing = await Template.findOne({templateId: normalizedId});
+    const existing = await Template.findOne({ templateId: normalizedId });
     if (existing) {
       return res.status(400).json({
         success: false,
@@ -2316,7 +2315,7 @@ export const createTemplate = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Create template error:", error);
+    logger.error("Create template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to create template",
@@ -2328,14 +2327,14 @@ export const createTemplate = async (req, res) => {
 // Update Template Details
 export const updateTemplate = async (req, res) => {
   try {
-    const {templateId} = req.params;
+    const { templateId } = req.params;
     const adminId = req.user?.userId || req.user?._id;
     const updates = req.body;
 
     const template = await Template.findByIdAndUpdate(
       templateId,
-      {$set: updates},
-      {new: true, runValidators: true}
+      { $set: updates },
+      { new: true, runValidators: true }
     );
 
     if (!template) {
@@ -2362,7 +2361,7 @@ export const updateTemplate = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Update template error:", error);
+    logger.error("Update template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update template",
@@ -2428,7 +2427,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
           ? aiResult
           : aiResult?.text || JSON.stringify(aiResult || {});
     } catch (aiErr) {
-      console.error("OpenAI SEO generation error:", aiErr.message);
+      logger.error("OpenAI SEO generation error", aiErr, {}, "ADMIN");
       // High-quality fallback if API key offline
       return res.json({
         success: true,
@@ -2478,7 +2477,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
         .trim();
       parsedData = JSON.parse(cleanJson);
     } catch (parseErr) {
-      console.error("Failed to parse AI JSON response:", parseErr, textContent);
+      logger.error("Failed to parse AI JSON response", parseErr, {}, "ADMIN");
       parsedData = {
         metaTitle: `${name || "Professional"} Resume Template - ATS Optimized | SmartNShine`,
         metaDescription: `Create a professional ATS-friendly resume using the ${name} template. Optimized layout with ${atsScore || 95}% compatibility rating.`,
@@ -2510,7 +2509,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
       data: parsedData,
     });
   } catch (error) {
-    console.error("Generate template SEO error:", error);
+    logger.error("Generate template SEO error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to generate SEO metadata with AI",
@@ -2522,14 +2521,14 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
 // Update Template Status (Instant Toggle)
 export const updateTemplateStatus = async (req, res) => {
   try {
-    const {templateId} = req.params;
-    const {isActive} = req.body;
+    const { templateId } = req.params;
+    const { isActive } = req.body;
     const adminId = req.user?.userId || req.user?._id;
 
     const template = await Template.findByIdAndUpdate(
       templateId,
-      {isActive},
-      {new: true}
+      { isActive },
+      { new: true }
     );
 
     if (!template) {
@@ -2546,9 +2545,8 @@ export const updateTemplateStatus = async (req, res) => {
         action: isActive ? "template_enabled" : "template_disabled",
         targetType: "template",
         targetId: templateId,
-        description: `Template ${template.name} ${
-          isActive ? "enabled" : "disabled"
-        }`,
+        description: `Template ${template.name} ${isActive ? "enabled" : "disabled"
+          }`,
         ipAddress: req.ip,
       });
     }
@@ -2559,7 +2557,7 @@ export const updateTemplateStatus = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Update template status error:", error);
+    logger.error("Update template status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update template status",
@@ -2571,7 +2569,7 @@ export const updateTemplateStatus = async (req, res) => {
 // Delete Template
 export const deleteTemplate = async (req, res) => {
   try {
-    const {templateId} = req.params;
+    const { templateId } = req.params;
     const adminId = req.user?.userId || req.user?._id;
 
     const template = await Template.findByIdAndDelete(templateId);
@@ -2600,7 +2598,7 @@ export const deleteTemplate = async (req, res) => {
       message: `Template '${template.name}' deleted successfully`,
     });
   } catch (error) {
-    console.error("Delete template error:", error);
+    logger.error("Delete template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete template",
@@ -2612,7 +2610,7 @@ export const deleteTemplate = async (req, res) => {
 // Get All Feedback (Admin)
 export const getAllFeedback = async (req, res) => {
   try {
-    const {type, status, priority, page = 1, limit = 20, search} = req.query;
+    const { type, status, priority, page = 1, limit = 20, search } = req.query;
 
     const query = {};
 
@@ -2621,15 +2619,15 @@ export const getAllFeedback = async (req, res) => {
     if (priority) query.priority = priority;
     if (search) {
       query.$or = [
-        {title: {$regex: search, $options: "i"}},
-        {description: {$regex: search, $options: "i"}},
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
       ];
     }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const feedbacks = await Feedback.find(query)
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit))
       .populate("userId", "name email")
@@ -2647,21 +2645,21 @@ export const getAllFeedback = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all feedback error:", error);
-    res.status(500).json({error: "Failed to fetch feedback"});
+    logger.error("Get all feedback error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch feedback" });
   }
 };
 
 // Update Feedback Status (Admin)
 export const updateFeedbackStatus = async (req, res) => {
   try {
-    const {id} = req.params;
-    const {status, adminResponse, adminNotes} = req.body;
+    const { id } = req.params;
+    const { status, adminResponse, adminNotes } = req.body;
 
     const feedback = await Feedback.findById(id);
 
     if (!feedback) {
-      return res.status(404).json({error: "Feedback not found"});
+      return res.status(404).json({ error: "Feedback not found" });
     }
 
     if (status) feedback.status = status;
@@ -2682,28 +2680,28 @@ export const updateFeedbackStatus = async (req, res) => {
       feedback,
     });
   } catch (error) {
-    console.error("Update feedback status error:", error);
-    res.status(500).json({error: "Failed to update feedback"});
+    logger.error("Update feedback status error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to update feedback" });
   }
 };
 
 // Delete Feedback (Admin)
 export const deleteFeedbackAdmin = async (req, res) => {
   try {
-    const {id} = req.params;
+    const { id } = req.params;
 
     const feedback = await Feedback.findById(id);
 
     if (!feedback) {
-      return res.status(404).json({error: "Feedback not found"});
+      return res.status(404).json({ error: "Feedback not found" });
     }
 
     await feedback.deleteOne();
 
-    res.json({message: "Feedback deleted successfully"});
+    res.json({ message: "Feedback deleted successfully" });
   } catch (error) {
-    console.error("Delete feedback error:", error);
-    res.status(500).json({error: "Failed to delete feedback"});
+    logger.error("Delete feedback error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to delete feedback" });
   }
 };
 
@@ -2714,23 +2712,23 @@ export const getFeedbackStatistics = async (req, res) => {
       {
         $group: {
           _id: null,
-          total: {$sum: 1},
+          total: { $sum: 1 },
           improvements: {
-            $sum: {$cond: [{$eq: ["$type", "improvement"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$type", "improvement"] }, 1, 0] },
           },
           feedbacks: {
-            $sum: {$cond: [{$eq: ["$type", "feedback"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$type", "feedback"] }, 1, 0] },
           },
-          bugs: {$sum: {$cond: [{$eq: ["$type", "bug"]}, 1, 0]}},
-          open: {$sum: {$cond: [{$eq: ["$status", "open"]}, 1, 0]}},
+          bugs: { $sum: { $cond: [{ $eq: ["$type", "bug"] }, 1, 0] } },
+          open: { $sum: { $cond: [{ $eq: ["$status", "open"] }, 1, 0] } },
           inProgress: {
-            $sum: {$cond: [{$eq: ["$status", "in-progress"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$status", "in-progress"] }, 1, 0] },
           },
           resolved: {
-            $sum: {$cond: [{$eq: ["$status", "resolved"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$status", "resolved"] }, 1, 0] },
           },
-          closed: {$sum: {$cond: [{$eq: ["$status", "closed"]}, 1, 0]}},
-          avgUpvotes: {$avg: "$upvotes"},
+          closed: { $sum: { $cond: [{ $eq: ["$status", "closed"] }, 1, 0] } },
+          avgUpvotes: { $avg: "$upvotes" },
         },
       },
     ]);
@@ -2740,17 +2738,17 @@ export const getFeedbackStatistics = async (req, res) => {
       {
         $group: {
           _id: "$category",
-          count: {$sum: 1},
+          count: { $sum: 1 },
         },
       },
       {
-        $sort: {count: -1},
+        $sort: { count: -1 },
       },
     ]);
 
     // Get top upvoted feedback
     const topFeedback = await Feedback.find()
-      .sort({upvotes: -1})
+      .sort({ upvotes: -1 })
       .limit(10)
       .populate("userId", "name email");
 
@@ -2770,8 +2768,8 @@ export const getFeedbackStatistics = async (req, res) => {
       topFeedback,
     });
   } catch (error) {
-    console.error("Get feedback statistics error:", error);
-    res.status(500).json({error: "Failed to fetch statistics"});
+    logger.error("Get feedback statistics error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch statistics" });
   }
 };
 
@@ -2785,16 +2783,16 @@ export const getFeedbackStatistics = async (req, res) => {
  */
 export const getUserQuotaStatus = async (req, res) => {
   try {
-    const {sortBy = "usage", order = "desc", search = ""} = req.query;
+    const { sortBy = "usage", order = "desc", search = "" } = req.query;
 
     // Get all users
     const searchFilter = search
       ? {
-          $or: [
-            {name: {$regex: search, $options: "i"}},
-            {email: {$regex: search, $options: "i"}},
-          ],
-        }
+        $or: [
+          { name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+        ],
+      }
       : {};
 
     const users = await User.find(searchFilter).select(
@@ -2816,15 +2814,15 @@ export const getUserQuotaStatus = async (req, res) => {
         const [dailyUsage, monthlyUsage] = await Promise.all([
           AIUsage.countDocuments({
             userId: user._id,
-            createdAt: {$gte: startOfDay},
+            createdAt: { $gte: startOfDay },
             status: "success",
-            countTowardsQuota: {$ne: false}, // Only count records that count towards quota
+            countTowardsQuota: { $ne: false }, // Only count records that count towards quota
           }),
           AIUsage.countDocuments({
             userId: user._id,
-            createdAt: {$gte: startOfMonth},
+            createdAt: { $gte: startOfMonth },
             status: "success",
-            countTowardsQuota: {$ne: false}, // Only count records that count towards quota
+            countTowardsQuota: { $ne: false }, // Only count records that count towards quota
           }),
         ]);
 
@@ -2833,28 +2831,28 @@ export const getUserQuotaStatus = async (req, res) => {
           {
             $match: {
               userId: user._id,
-              createdAt: {$gte: startOfMonth},
+              createdAt: { $gte: startOfMonth },
               status: "success",
             },
           },
           {
             $group: {
               _id: null,
-              totalCost: {$sum: "$cost"},
-              totalTokens: {$sum: "$tokensUsed"},
+              totalCost: { $sum: "$cost" },
+              totalTokens: { $sum: "$tokensUsed" },
               openaiCost: {
                 $sum: {
-                  $cond: [{$eq: ["$aiProvider", "openai"]}, "$cost", 0],
+                  $cond: [{ $eq: ["$aiProvider", "openai"] }, "$cost", 0],
                 },
               },
               geminiCost: {
                 $sum: {
-                  $cond: [{$eq: ["$aiProvider", "gemini"]}, "$cost", 0],
+                  $cond: [{ $eq: ["$aiProvider", "gemini"] }, "$cost", 0],
                 },
               },
               hybridCost: {
                 $sum: {
-                  $cond: [{$eq: ["$aiProvider", "hybrid"]}, "$cost", 0],
+                  $cond: [{ $eq: ["$aiProvider", "hybrid"] }, "$cost", 0],
                 },
               },
             },
@@ -2866,25 +2864,25 @@ export const getUserQuotaStatus = async (req, res) => {
           {
             $match: {
               userId: user._id,
-              createdAt: {$gte: startOfMonth},
+              createdAt: { $gte: startOfMonth },
               status: "success",
             },
           },
           {
             $group: {
               _id: "$aiProvider",
-              calls: {$sum: 1},
-              cost: {$sum: "$cost"},
-              tokens: {$sum: "$tokensUsed"},
+              calls: { $sum: 1 },
+              cost: { $sum: "$cost" },
+              tokens: { $sum: "$tokensUsed" },
             },
           },
         ]);
 
         // Format provider data
         const providerData = {
-          openai: {calls: 0, cost: 0, tokens: 0},
-          gemini: {calls: 0, cost: 0, tokens: 0},
-          hybrid: {calls: 0, cost: 0, tokens: 0},
+          openai: { calls: 0, cost: 0, tokens: 0 },
+          gemini: { calls: 0, cost: 0, tokens: 0 },
+          hybrid: { calls: 0, cost: 0, tokens: 0 },
         };
 
         providerBreakdown.forEach((item) => {
@@ -2998,8 +2996,8 @@ export const getUserQuotaStatus = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get user quota status error:", error);
-    res.status(500).json({error: "Failed to fetch user quota status"});
+    logger.error("Get user quota status error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch user quota status" });
   }
 };
 
@@ -3009,13 +3007,13 @@ export const getUserQuotaStatus = async (req, res) => {
  */
 export const getUserQuotaDetails = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
 
     const user = await User.findById(userId).select(
       "name email role status subscription.tier"
     );
     if (!user) {
-      return res.status(404).json({error: "User not found"});
+      return res.status(404).json({ error: "User not found" });
     }
 
     const now = new Date();
@@ -3031,22 +3029,22 @@ export const getUserQuotaDetails = async (req, res) => {
       {
         $match: {
           userId: user._id,
-          createdAt: {$gte: startOfMonth},
+          createdAt: { $gte: startOfMonth },
         },
       },
       {
         $group: {
           _id: "$feature",
-          count: {$sum: 1},
+          count: { $sum: 1 },
           successCount: {
-            $sum: {$cond: [{$eq: ["$status", "success"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$status", "success"] }, 1, 0] },
           },
           errorCount: {
-            $sum: {$cond: [{$eq: ["$status", "error"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$status", "error"] }, 1, 0] },
           },
-          totalTokens: {$sum: "$tokensUsed"},
-          totalCost: {$sum: "$cost"},
-          avgResponseTime: {$avg: "$responseTime"},
+          totalTokens: { $sum: "$tokensUsed" },
+          totalCost: { $sum: "$cost" },
+          avgResponseTime: { $avg: "$responseTime" },
         },
       },
     ]);
@@ -3059,27 +3057,27 @@ export const getUserQuotaDetails = async (req, res) => {
       {
         $match: {
           userId: user._id,
-          createdAt: {$gte: thirtyDaysAgo},
+          createdAt: { $gte: thirtyDaysAgo },
         },
       },
       {
         $group: {
           _id: {
-            $dateToString: {format: "%Y-%m-%d", date: "$createdAt"},
+            $dateToString: { format: "%Y-%m-%d", date: "$createdAt" },
           },
-          count: {$sum: 1},
+          count: { $sum: 1 },
           successCount: {
-            $sum: {$cond: [{$eq: ["$status", "success"]}, 1, 0]},
+            $sum: { $cond: [{ $eq: ["$status", "success"] }, 1, 0] },
           },
-          totalCost: {$sum: "$cost"},
+          totalCost: { $sum: "$cost" },
         },
       },
-      {$sort: {_id: 1}},
+      { $sort: { _id: 1 } },
     ]);
 
     // Get recent requests
-    const recentRequests = await AIUsage.find({userId: user._id})
-      .sort({createdAt: -1})
+    const recentRequests = await AIUsage.find({ userId: user._id })
+      .sort({ createdAt: -1 })
       .limit(20)
       .select(
         "feature tokensUsed cost responseTime status createdAt errorMessage"
@@ -3089,12 +3087,12 @@ export const getUserQuotaDetails = async (req, res) => {
     const [dailyUsageCount, monthlyUsageCount] = await Promise.all([
       AIUsage.countDocuments({
         userId: user._id,
-        createdAt: {$gte: startOfDay},
+        createdAt: { $gte: startOfDay },
         status: "success",
       }),
       AIUsage.countDocuments({
         userId: user._id,
-        createdAt: {$gte: startOfMonth},
+        createdAt: { $gte: startOfMonth },
         status: "success",
       }),
     ]);
@@ -3128,8 +3126,8 @@ export const getUserQuotaDetails = async (req, res) => {
       recentRequests,
     });
   } catch (error) {
-    console.error("Get user quota details error:", error);
-    res.status(500).json({error: "Failed to fetch user quota details"});
+    logger.error("Get user quota details error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch user quota details" });
   }
 };
 
@@ -3139,18 +3137,18 @@ export const getUserQuotaDetails = async (req, res) => {
  */
 export const updateUserTier = async (req, res) => {
   try {
-    const {userId} = req.params;
-    const {tier} = req.body;
+    const { userId } = req.params;
+    const { tier } = req.body;
 
     if (!ACTIVE_SUBSCRIPTION_TIERS.includes(tier)) {
       return res
         .status(400)
-        .json({error: "Invalid tier. Must be 'free', 'one-time', or 'pro'"});
+        .json({ error: "Invalid tier. Must be 'free', 'one-time', or 'pro'" });
     }
 
     const user = await User.findById(userId);
     if (!user) {
-      return res.status(404).json({error: "User not found"});
+      return res.status(404).json({ error: "User not found" });
     }
 
     user.subscription.tier = tier;
@@ -3166,8 +3164,8 @@ export const updateUserTier = async (req, res) => {
       tier: user.subscription.tier,
     });
   } catch (error) {
-    console.error("Update user tier error:", error);
-    res.status(500).json({error: "Failed to update user tier"});
+    logger.error("Update user tier error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to update user tier" });
   }
 };
 
@@ -3177,11 +3175,11 @@ export const updateUserTier = async (req, res) => {
  */
 export const resetUserDailyQuota = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
 
     const user = await User.findById(userId);
     if (!user) {
-      return res.status(404).json({error: "User not found"});
+      return res.status(404).json({ error: "User not found" });
     }
 
     // Reset ALL usage counters in the User model
@@ -3206,12 +3204,12 @@ export const resetUserDailyQuota = async (req, res) => {
     const result = await AIUsage.updateMany(
       {
         userId: user._id,
-        createdAt: {$gte: startOfDay},
+        createdAt: { $gte: startOfDay },
         status: "success",
-        countTowardsQuota: {$ne: false}, // Only update records that currently count
+        countTowardsQuota: { $ne: false }, // Only update records that currently count
       },
       {
-        $set: {countTowardsQuota: false},
+        $set: { countTowardsQuota: false },
       }
     );
 
@@ -3242,8 +3240,8 @@ export const resetUserDailyQuota = async (req, res) => {
       note: "All usage counters reset to 0, usage records preserved for analytics",
     });
   } catch (error) {
-    console.error("Reset user daily quota error:", error);
-    res.status(500).json({error: "Failed to reset daily quota"});
+    logger.error("Reset user daily quota error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to reset daily quota" });
   }
 };
 
@@ -3257,11 +3255,13 @@ export const resetUserDailyQuota = async (req, res) => {
  */
 export const getSettings = async (req, res) => {
   try {
-    const settings = await Settings.getSettings();
-    res.json({settings});
+    const settings = (await Settings.getSettings()).toObject();
+    // Never send API keys to the browser, even if an old document still holds them.
+    delete settings.aiApiKeys;
+    res.json({ settings });
   } catch (error) {
-    console.error("Get settings error:", error);
-    res.status(500).json({error: "Failed to fetch settings"});
+    logger.error("Get settings error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch settings" });
   }
 };
 
@@ -3281,7 +3281,7 @@ export const updateSettings = async (req, res) => {
       if (key !== "_id" && key !== "createdAt" && key !== "updatedAt") {
         if (typeof updates[key] === "object" && !Array.isArray(updates[key])) {
           // Handle nested objects
-          settings[key] = {...settings[key], ...updates[key]};
+          settings[key] = { ...settings[key], ...updates[key] };
         } else {
           settings[key] = updates[key];
         }
@@ -3302,8 +3302,8 @@ export const updateSettings = async (req, res) => {
       settings,
     });
   } catch (error) {
-    console.error("Update settings error:", error);
-    res.status(500).json({error: "Failed to update settings"});
+    logger.error("Update settings error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to update settings" });
   }
 };
 
@@ -3320,7 +3320,7 @@ export const resetSettings = async (req, res) => {
 
     // Create new default settings
     const settings = await Settings.create({
-      ...(adminId && {lastUpdatedBy: adminId}),
+      ...(adminId && { lastUpdatedBy: adminId }),
     });
 
     res.json({
@@ -3328,8 +3328,8 @@ export const resetSettings = async (req, res) => {
       settings,
     });
   } catch (error) {
-    console.error("Reset settings error:", error);
-    res.status(500).json({error: "Failed to reset settings"});
+    logger.error("Reset settings error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to reset settings" });
   }
 };
 
@@ -3348,14 +3348,14 @@ export const getSystemStats = async (req, res) => {
       avgResponseTime,
     ] = await Promise.all([
       User.countDocuments(),
-      User.countDocuments({status: "active"}),
+      User.countDocuments({ status: "active" }),
       Resume.countDocuments(),
       AIUsage.countDocuments(),
       Resume.aggregate([
         {
           $group: {
             _id: null,
-            totalSize: {$sum: {$ifNull: ["$fileSize", 0]}},
+            totalSize: { $sum: { $ifNull: ["$fileSize", 0] } },
           },
         },
       ]),
@@ -3363,7 +3363,7 @@ export const getSystemStats = async (req, res) => {
         {
           $group: {
             _id: null,
-            avgTime: {$avg: "$responseTime"},
+            avgTime: { $avg: "$responseTime" },
           },
         },
       ]),
@@ -3374,8 +3374,8 @@ export const getSystemStats = async (req, res) => {
     today.setHours(0, 0, 0, 0);
 
     const [todayUsers, todayAIUsage] = await Promise.all([
-      User.countDocuments({createdAt: {$gte: today}}),
-      AIUsage.countDocuments({createdAt: {$gte: today}}),
+      User.countDocuments({ createdAt: { $gte: today } }),
+      AIUsage.countDocuments({ createdAt: { $gte: today } }),
     ]);
 
     // Calculate storage in MB
@@ -3407,8 +3407,8 @@ export const getSystemStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get system stats error:", error);
-    res.status(500).json({error: "Failed to fetch system statistics"});
+    logger.error("Get system stats error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to fetch system statistics" });
   }
 };
 
@@ -3418,16 +3418,16 @@ export const getSystemStats = async (req, res) => {
  */
 export const updateAIQuotaLimits = async (req, res) => {
   try {
-    const {tier, daily, monthly} = req.body;
+    const { tier, daily, monthly } = req.body;
 
     if (!["free", "one-time", "pro"].includes(tier)) {
       return res
         .status(400)
-        .json({error: "Invalid tier. Must be 'free', 'one-time', or 'pro'"});
+        .json({ error: "Invalid tier. Must be 'free', 'one-time', or 'pro'" });
     }
 
     if (daily < 1 || monthly < 1) {
-      return res.status(400).json({error: "Quota limits must be at least 1"});
+      return res.status(400).json({ error: "Quota limits must be at least 1" });
     }
 
     const settings = await Settings.getSettings();
@@ -3448,8 +3448,8 @@ export const updateAIQuotaLimits = async (req, res) => {
       aiQuota: settings.aiQuota,
     });
   } catch (error) {
-    console.error("Update AI quota limits error:", error);
-    res.status(500).json({error: "Failed to update AI quota limits"});
+    logger.error("Update AI quota limits error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to update AI quota limits" });
   }
 };
 
@@ -3459,13 +3459,13 @@ export const updateAIQuotaLimits = async (req, res) => {
  */
 export const toggleFeature = async (req, res) => {
   try {
-    const {feature} = req.params;
-    const {enabled} = req.body;
+    const { feature } = req.params;
+    const { enabled } = req.body;
 
     const settings = await Settings.getSettings();
 
     if (settings.features[feature] === undefined) {
-      return res.status(400).json({error: "Invalid feature name"});
+      return res.status(400).json({ error: "Invalid feature name" });
     }
 
     settings.features[feature] = enabled;
@@ -3481,8 +3481,8 @@ export const toggleFeature = async (req, res) => {
       features: settings.features,
     });
   } catch (error) {
-    console.error("Toggle feature error:", error);
-    res.status(500).json({error: "Failed to toggle feature"});
+    logger.error("Toggle feature error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to toggle feature" });
   }
 };
 
@@ -3492,10 +3492,10 @@ export const toggleFeature = async (req, res) => {
  */
 export const updateRateLimits = async (req, res) => {
   try {
-    const {category, windowMs, max} = req.body;
+    const { category, windowMs, max } = req.body;
 
     if (!["general", "auth", "ai", "upload"].includes(category)) {
-      return res.status(400).json({error: "Invalid rate limit category"});
+      return res.status(400).json({ error: "Invalid rate limit category" });
     }
 
     if (windowMs < 1000 || max < 1) {
@@ -3519,8 +3519,8 @@ export const updateRateLimits = async (req, res) => {
       rateLimits: settings.rateLimits,
     });
   } catch (error) {
-    console.error("Update rate limits error:", error);
-    res.status(500).json({error: "Failed to update rate limits"});
+    logger.error("Update rate limits error", error, {}, "ADMIN");
+    res.status(500).json({ error: "Failed to update rate limits" });
   }
 };
 
@@ -3538,14 +3538,14 @@ export const getAIExtractionUsage = async (req, res) => {
       sortBy = "usage",
     } = req.query;
 
-    const query = {isActive: true};
+    const query = { isActive: true };
     if (tier !== "all") {
       query.tier = tier;
     }
     if (search) {
       query.$or = [
-        {email: {$regex: search, $options: "i"}},
-        {name: {$regex: search, $options: "i"}},
+        { email: { $regex: search, $options: "i" } },
+        { name: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -3554,10 +3554,10 @@ export const getAIExtractionUsage = async (req, res) => {
       .select("name email tier usage createdAt lastLoginAt")
       .sort(
         sortBy === "usage"
-          ? {"usage.aiResumeExtractionsToday": -1}
+          ? { "usage.aiResumeExtractionsToday": -1 }
           : sortBy === "total"
-          ? {"usage.aiResumeExtractions": -1}
-          : {createdAt: -1}
+            ? { "usage.aiResumeExtractions": -1 }
+            : { createdAt: -1 }
       )
       .skip((page - 1) * limit)
       .limit(parseInt(limit));
@@ -3593,7 +3593,7 @@ export const getAIExtractionUsage = async (req, res) => {
     });
 
     // Aggregate statistics
-    const allActiveUsers = await User.find({isActive: true}).select(
+    const allActiveUsers = await User.find({ isActive: true }).select(
       "tier usage"
     );
     const overview = {
@@ -3601,9 +3601,9 @@ export const getAIExtractionUsage = async (req, res) => {
       totalExtractionsToday: 0,
       totalUsersAtLimit: 0,
       byTier: {
-        free: {count: 0, totalExtractions: 0, atLimit: 0},
-        "one-time": {count: 0, totalExtractions: 0, atLimit: 0},
-        pro: {count: 0, totalExtractions: 0, atLimit: 0},
+        free: { count: 0, totalExtractions: 0, atLimit: 0 },
+        "one-time": { count: 0, totalExtractions: 0, atLimit: 0 },
+        pro: { count: 0, totalExtractions: 0, atLimit: 0 },
       },
     };
 
@@ -3638,7 +3638,7 @@ export const getAIExtractionUsage = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get AI extraction usage error:", error);
+    logger.error("Get AI extraction usage error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch AI extraction usage",
@@ -3653,7 +3653,7 @@ export const getAIExtractionUsage = async (req, res) => {
  */
 export const resetUserExtractionCounter = async (req, res) => {
   try {
-    const {userId} = req.params;
+    const { userId } = req.params;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -3692,7 +3692,7 @@ export const resetUserExtractionCounter = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Reset extraction counter error:", error);
+    logger.error("Reset extraction counter error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to reset extraction counter",
@@ -3729,7 +3729,7 @@ export const updatePromotionSettings = async (req, res) => {
       promotion: settings.promotion,
     });
   } catch (error) {
-    console.error("Update promotion settings error:", error);
+    logger.error("Update promotion settings error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       error: "Failed to update promotion settings",
@@ -3744,7 +3744,7 @@ export const updatePromotionSettings = async (req, res) => {
  */
 export const togglePromotion = async (req, res) => {
   try {
-    const {enabled} = req.body;
+    const { enabled } = req.body;
     const adminId = req.user?.userId || req.user?._id || req.user?.id;
 
     const settings = await Settings.getSettings();
@@ -3767,7 +3767,7 @@ export const togglePromotion = async (req, res) => {
       promotion: settings.promotion,
     });
   } catch (error) {
-    console.error("Toggle promotion error:", error);
+    logger.error("Toggle promotion error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       error: "Failed to toggle promotion",
@@ -3782,7 +3782,7 @@ export const togglePromotion = async (req, res) => {
  */
 export const adminGlobalSearch = async (req, res) => {
   try {
-    const {q = ""} = req.query;
+    const { q = "" } = req.query;
     const query = q.trim();
 
     if (!query || query.length < 2) {
@@ -3802,7 +3802,7 @@ export const adminGlobalSearch = async (req, res) => {
 
     // Search Users
     const usersPromise = User.find({
-      $or: [{name: regex}, {email: regex}, {role: regex}, {"subscription.tier": regex}],
+      $or: [{ name: regex }, { email: regex }, { role: regex }, { "subscription.tier": regex }],
     })
       .select("name email role subscription createdAt")
       .limit(8)
@@ -3810,7 +3810,7 @@ export const adminGlobalSearch = async (req, res) => {
 
     // Search Resumes
     const resumesPromise = Resume.find({
-      $or: [{resumeTitle: regex}, {"contact.name": regex}, {"contact.email": regex}, {template: regex}],
+      $or: [{ resumeTitle: regex }, { "contact.name": regex }, { "contact.email": regex }, { template: regex }],
     })
       .select("resumeTitle contact template createdAt updatedAt userId")
       .populate("userId", "name email")
@@ -3819,7 +3819,7 @@ export const adminGlobalSearch = async (req, res) => {
 
     // Search Subscriptions
     const subscriptionsPromise = Subscription.find({
-      $or: [{tier: regex}, {orderId: regex}, {paymentId: regex}, {status: regex}],
+      $or: [{ tier: regex }, { orderId: regex }, { paymentId: regex }, { status: regex }],
     })
       .select("userId tier status orderId amount currency createdAt")
       .populate("userId", "name email")
@@ -3828,13 +3828,13 @@ export const adminGlobalSearch = async (req, res) => {
 
     // Search Feedback & Contacts
     const feedbacksPromise = Feedback.find({
-      $or: [{message: regex}, {category: regex}, {name: regex}, {email: regex}],
+      $or: [{ message: regex }, { category: regex }, { name: regex }, { email: regex }],
     })
       .limit(5)
       .lean();
 
     const contactsPromise = Contact.find({
-      $or: [{subject: regex}, {message: regex}, {name: regex}, {email: regex}],
+      $or: [{ subject: regex }, { message: regex }, { name: regex }, { email: regex }],
     })
       .limit(5)
       .lean();
@@ -3865,7 +3865,7 @@ export const adminGlobalSearch = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Admin global search error:", error);
+    logger.error("Admin global search error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to perform global search",
@@ -3890,17 +3890,17 @@ export const getPortfolioAdminStats = async (req, res) => {
       recentPortfolios,
     ] = await Promise.all([
       Portfolio.countDocuments(),
-      Portfolio.countDocuments({status: "published"}),
-      Portfolio.countDocuments({status: "draft"}),
+      Portfolio.countDocuments({ status: "published" }),
+      Portfolio.countDocuments({ status: "draft" }),
       Portfolio.aggregate([
-        {$group: {_id: null, totalViews: {$sum: "$views"}}},
+        { $group: { _id: null, totalViews: { $sum: "$views" } } },
       ]),
       Portfolio.aggregate([
-        {$group: {_id: "$themeId", count: {$sum: 1}}},
-        {$sort: {count: -1}},
+        { $group: { _id: "$themeId", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
       ]),
       Portfolio.find()
-        .sort({createdAt: -1})
+        .sort({ createdAt: -1 })
         .limit(5)
         .populate("userId", "name email profileImage subscription")
         .select("title slug themeId status views createdAt publishedAt")
@@ -3913,7 +3913,7 @@ export const getPortfolioAdminStats = async (req, res) => {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const last7DaysCount = await Portfolio.countDocuments({
-      createdAt: {$gte: sevenDaysAgo},
+      createdAt: { $gte: sevenDaysAgo },
     });
 
     res.json({
@@ -3929,7 +3929,7 @@ export const getPortfolioAdminStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get portfolio admin stats error:", error);
+    logger.error("Get portfolio admin stats error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch portfolio stats",
@@ -3962,18 +3962,18 @@ export const getAllAdminPortfolios = async (req, res) => {
     if (search) {
       const userMatches = await User.find({
         $or: [
-          {name: {$regex: search, $options: "i"}},
-          {email: {$regex: search, $options: "i"}},
+          { name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
         ],
       }).select("_id");
 
       const userIds = userMatches.map((u) => u._id);
 
       filter.$or = [
-        {title: {$regex: search, $options: "i"}},
-        {slug: {$regex: search, $options: "i"}},
-        {professionalTitle: {$regex: search, $options: "i"}},
-        {userId: {$in: userIds}},
+        { title: { $regex: search, $options: "i" } },
+        { slug: { $regex: search, $options: "i" } },
+        { professionalTitle: { $regex: search, $options: "i" } },
+        { userId: { $in: userIds } },
       ];
     }
 
@@ -4008,7 +4008,7 @@ export const getAllAdminPortfolios = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all admin portfolios error:", error);
+    logger.error("Get all admin portfolios error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch admin portfolios",
@@ -4020,8 +4020,8 @@ export const getAllAdminPortfolios = async (req, res) => {
 // Update Portfolio Status (Admin)
 export const updateAdminPortfolioStatus = async (req, res) => {
   try {
-    const {portfolioId} = req.params;
-    const {status} = req.body;
+    const { portfolioId } = req.params;
+    const { status } = req.body;
 
     if (!["published", "draft", "unpublished"].includes(status)) {
       return res.status(400).json({
@@ -4064,7 +4064,7 @@ export const updateAdminPortfolioStatus = async (req, res) => {
       data: portfolio,
     });
   } catch (error) {
-    console.error("Update admin portfolio status error:", error);
+    logger.error("Update admin portfolio status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update portfolio status",
@@ -4076,7 +4076,7 @@ export const updateAdminPortfolioStatus = async (req, res) => {
 // Delete Portfolio (Admin)
 export const deleteAdminPortfolio = async (req, res) => {
   try {
-    const {portfolioId} = req.params;
+    const { portfolioId } = req.params;
 
     const portfolio = await Portfolio.findById(portfolioId);
     if (!portfolio) {
@@ -4087,7 +4087,7 @@ export const deleteAdminPortfolio = async (req, res) => {
     }
 
     // Delete associated projects
-    await PortfolioProject.deleteMany({portfolioId: portfolio._id});
+    await PortfolioProject.deleteMany({ portfolioId: portfolio._id });
     await Portfolio.findByIdAndDelete(portfolioId);
 
     // Log admin action
@@ -4108,7 +4108,7 @@ export const deleteAdminPortfolio = async (req, res) => {
       message: "Portfolio and related assets deleted successfully",
     });
   } catch (error) {
-    console.error("Delete admin portfolio error:", error);
+    logger.error("Delete admin portfolio error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete portfolio",
@@ -4120,7 +4120,7 @@ export const deleteAdminPortfolio = async (req, res) => {
 // Generate Portfolio SEO with AI
 export const generatePortfolioSeoWithAI = async (req, res) => {
   try {
-    const {title, role, skills, themeName, bio} = req.body;
+    const { title, role, skills, themeName, bio } = req.body;
 
     const prompt = `Generate high-ranking SEO metadata for a developer/creator portfolio:
 Title: ${title || "Portfolio"}
@@ -4149,7 +4149,7 @@ Return a valid JSON object strictly matching this schema:
       data: rawResponse,
     });
   } catch (error) {
-    console.error("Generate portfolio SEO error:", error);
+    logger.error("Generate portfolio SEO error", error, {}, "ADMIN");
     // Fallback if AI service times out
     res.json({
       success: true,
@@ -4182,7 +4182,7 @@ export const getOpenAICreditStatus = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Get OpenAI credit status error:", error);
+    logger.error("Get OpenAI credit status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to retrieve OpenAI credit status",
@@ -4198,7 +4198,7 @@ export const getOpenAICreditStatus = async (req, res) => {
  */
 export const refillOpenAICredits = async (req, res) => {
   try {
-    const {amountUsd, isReset, notes} = req.body;
+    const { amountUsd, isReset, notes } = req.body;
     const summary = await openaiCreditService.refillOpenAICredits({
       amountUsd,
       isReset,
@@ -4214,7 +4214,7 @@ export const refillOpenAICredits = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Refill OpenAI credits error:", error);
+    logger.error("Refill OpenAI credits error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to refill OpenAI credits",
@@ -4229,7 +4229,7 @@ export const refillOpenAICredits = async (req, res) => {
  */
 export const setExactOpenAIBalance = async (req, res) => {
   try {
-    const {exactBalanceUsd, notes} = req.body;
+    const { exactBalanceUsd, notes } = req.body;
     const summary = await openaiCreditService.setExactOpenAIBalance({
       exactBalanceUsd,
       notes,
@@ -4242,7 +4242,7 @@ export const setExactOpenAIBalance = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Set exact OpenAI balance error:", error);
+    logger.error("Set exact OpenAI balance error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to set exact OpenAI balance",
@@ -4257,7 +4257,7 @@ export const setExactOpenAIBalance = async (req, res) => {
  */
 export const updateOpenAICreditSettings = async (req, res) => {
   try {
-    const {alertThresholdUsd, autoAlertEnabled, notes} = req.body;
+    const { alertThresholdUsd, autoAlertEnabled, notes } = req.body;
     const summary = await openaiCreditService.updateCreditSettings({
       alertThresholdUsd,
       autoAlertEnabled,
@@ -4271,7 +4271,7 @@ export const updateOpenAICreditSettings = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Update OpenAI credit settings error:", error);
+    logger.error("Update OpenAI credit settings error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to update OpenAI credit settings",
@@ -4292,7 +4292,7 @@ export const checkOpenAIQuotaHealth = async (req, res) => {
       data: health,
     });
   } catch (error) {
-    console.error("Check OpenAI quota health error:", error);
+    logger.error("Check OpenAI quota health error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to perform OpenAI quota health check",
@@ -4385,7 +4385,7 @@ export const sendCustomAdminEmail = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("Send custom admin email error:", error);
+    logger.error("Send custom admin email error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: error.message || "Failed to send email",

@@ -1,3 +1,4 @@
+import {OPENAI_STANDARD_MODEL, getOpenAIChatOptions} from "./config/openaiModels.js";
 import dotenv from "dotenv";
 import OpenAI from "openai";
 
@@ -10,18 +11,17 @@ console.log("=".repeat(60));
 const apiKey = process.env.OPENAI_API_KEY;
 const adminKey = process.env.OPENAI_ADMIN_KEY;
 
-console.log("✓ OPENAI_API_KEY:", apiKey ? `${apiKey.substring(0, 15)}... (len: ${apiKey.length})` : "MISSING");
-console.log("✓ OPENAI_ADMIN_KEY:", adminKey ? `${adminKey.substring(0, 15)}... (len: ${adminKey.length})` : "MISSING");
+console.log("✓ OPENAI_API_KEY:", apiKey ? "CONFIGURED" : "MISSING");
+console.log("✓ OPENAI_ADMIN_KEY:", adminKey ? "CONFIGURED" : "MISSING");
 
 // Test 1: Check chat completion with API Key
 if (apiKey) {
-  console.log("\n🧪 1. Testing Chat Completion with OPENAI_API_KEY (gpt-4o-mini & gpt-4o)...");
+  console.log("\n🧪 1. Testing Chat Completion with OPENAI_API_KEY and", OPENAI_STANDARD_MODEL);
   try {
     const openai = new OpenAI({ apiKey });
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      ...getOpenAIChatOptions(OPENAI_STANDARD_MODEL, 16),
       messages: [{ role: "user", content: "Hi" }],
-      max_tokens: 5,
     });
     console.log("✅ Chat Completion Success! Model responded:", completion.choices[0].message.content);
     console.log("   Tokens used:", completion.usage?.total_tokens);
@@ -30,7 +30,6 @@ if (apiKey) {
     console.error("   Status:", error.status);
     console.error("   Code:", error.code);
     console.error("   Type:", error.type);
-    console.error("   Message:", error.message);
   }
 }
 
@@ -64,12 +63,10 @@ if (keyForOrg) {
       console.log(`✅ Organization API Connected! Org: ${orgName}`);
       console.log(`   Total Usage Cost in last 30 days: $${totalCostUsd.toFixed(4)} USD`);
     } else {
-      const errBody = await costRes.text();
       console.log(`⚠️ Organization Costs API status: ${costRes.status}`);
-      console.log(`   Response: ${errBody}`);
     }
   } catch (err) {
-    console.error("❌ Organization API fetch error:", err.message);
+    console.error("❌ Organization API fetch error:", err.name);
   }
 }
 

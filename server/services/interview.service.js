@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+import {OPENAI_LUNA_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import * as openaiService from "./openai.service.js";
 import AIUsage from "../models/AIUsage.model.js";
 import {
@@ -15,10 +17,13 @@ import {
 } from "./interview-difficulty.service.js";
 import {
   analyzeAnswerSignals,
+  applyScoreHardCaps,
+  summarizeSessionPerformanceNotes,
   buildEvaluatorPrompt,
 } from "./interview-evaluator.service.js";
 import { processInterviewTurn } from "./interview-turn.service.js";
 import { generateExecutiveReport } from "./interview-report.service.js";
+import { SCORE_CALIBRATION, finalizeAnswerEvaluation } from "./interview-scoring.service.js";
 
 /**
  * AI Interview Service
@@ -213,8 +218,10 @@ EVALUATION CONTEXT:
 QUESTION CONTEXT:
 ${questionContext || "General interview question"}
 
+${SCORE_CALIBRATION}
+
 EVALUATION GUIDELINES:
-1. Be fair but thorough in assessment
+1. Be strict and evidence-based: score only what the answer actually shows
 2. Identify specific strengths - be specific, not generic
 3. Point out areas for improvement constructively
 4. Suggest keywords/concepts that should have been mentioned
@@ -412,8 +419,7 @@ function parseAIResponse(responseText, fallbackStructure = {}) {
     // If no JSON found, try parsing the whole response
     return JSON.parse(responseText);
   } catch (error) {
-    console.error("Failed to parse AI response:", error.message);
-    console.error("Raw response:", responseText.substring(0, 500));
+    logger.error("Failed to parse AI response", error, {}, "INTERVIEW");
     return fallbackStructure;
   }
 }
@@ -423,7 +429,7 @@ function parseAIResponse(responseText, fallbackStructure = {}) {
  */
 function selectAIService(user) {
   // Always use OpenAI for faster and better interview responses
-  return "gpt4o";
+  return OPENAI_LUNA_MODEL;
 }
 
 /**
@@ -441,6 +447,7 @@ export async function generateQuestion(config, user) {
     const userPrompt = buildQuestionPrompt(config);
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.7,
       maxTokens: 800,
     });
@@ -558,6 +565,7 @@ ${answer}
 Evaluate this response thoroughly and provide structured feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.3, // Lower temperature for more consistent evaluation
       maxTokens: 1200,
     });
@@ -565,21 +573,17 @@ Evaluate this response thoroughly and provide structured feedback.`;
     const responseTime = Date.now() - startTime;
 
     // Parse the evaluation
-    const evaluation = parseAIResponse(response.text, {
-      score: 50,
-      relevance: 50,
-      technicalAccuracy: 50,
-      clarity: 50,
-      confidence: 50,
-      roleFit: 50,
-      strengths: [],
-      weaknesses: [],
-      missingKeywords: [],
-      suggestedAnswer: "",
-      improvementTips: [],
-      feedback: "Unable to fully evaluate the response.",
-      shouldAskFollowUp: false,
-    });
+    const raw = parseAIResponse(response.text, null);
+    const evaluation = {
+      ...finalizeAnswerEvaluation(raw && {
+        ...raw,
+        depthAndTradeoffs: raw.depthAndTradeoffs ?? raw.relevance,
+        evidenceAndGrounding: raw.evidenceAndGrounding ?? raw.roleFit,
+        communicationSignal: raw.communicationSignal ?? raw.clarity,
+      }, { signals: analyzeAnswerSignals(answer, questionType), questionType }),
+      shouldAskFollowUp: Boolean(raw?.shouldAskFollowUp),
+      followUpReason: raw?.followUpReason,
+    };
 
     // Log usage
     await logInterviewUsage(
@@ -609,17 +613,7 @@ Evaluate this response thoroughly and provide structured feedback.`;
     );
     console.warn("⚠️ AI answer evaluation encountered an error, returning graceful fallback evaluation:", error.message);
     return {
-      score: 78,
-      rubricScores: {
-        accuracy: 78,
-        clarity: 80,
-        completeness: 75,
-        relevance: 80,
-      },
-      strengths: ["Clear response submitted and recorded successfully."],
-      weaknesses: [],
-      improvementTips: ["Continue to provide concrete examples from past project experience."],
-      feedback: "Your response has been captured and evaluated. Keep up the solid momentum!",
+      ...finalizeAnswerEvaluation(null, { signals: analyzeAnswerSignals(answer, questionType), questionType }),
       shouldAskFollowUp: false,
       aiModel: "fallback-resilient",
       evaluatedAt: new Date(),
@@ -665,6 +659,7 @@ Generate a natural follow-up question that digs deeper into what the candidate m
 Make it conversational, like a real interviewer probing for more details.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.7,
       maxTokens: 600,
     });
@@ -755,6 +750,7 @@ QUESTIONS ANSWERED: ${session.questions.filter((q) => q.userAnswer).length}/${
 Generate a comprehensive interview performance report with actionable feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      model: aiService,
       temperature: 0.4,
       maxTokens: 2000,
     });
@@ -810,7 +806,7 @@ Generate a comprehensive interview performance report with actionable feedback.`
 async function logInterviewUsage(
   userId,
   action,
-  aiModel = "gpt4o",
+  aiModel = OPENAI_LUNA_MODEL,
   tokenUsage = {},
   responseTime = 0,
   success = true,
@@ -820,34 +816,18 @@ async function logInterviewUsage(
     await AIUsage.create({
       userId,
       aiProvider: "openai",
-      aiModel: "gpt4o",
+      aiModel,
       feature: "ai_interview",
       tokensUsed: tokenUsage?.totalTokens || 0,
-      cost: calculateCost(tokenUsage, "gpt4o"),
+      cost: estimateOpenAICost(aiModel, tokenUsage.promptTokens || 0, tokenUsage.completionTokens || tokenUsage.candidatesTokens || 0),
       responseTime,
       status: success ? "success" : "error",
       errorMessage,
       metadata: {action},
     });
   } catch (error) {
-    console.error("Failed to log interview usage:", error.message);
+    logger.error("Failed to log interview usage", error, {}, "INTERVIEW");
   }
-}
-
-/**
- * Calculate cost based on token usage
- */
-function calculateCost(tokenUsage, aiModel = "gpt4o") {
-  if (!tokenUsage?.totalTokens) return 0;
-
-  // Approximate costs per 1000 tokens for GPT-4o
-  const rate = {input: 0.005, output: 0.015};
-  const inputCost = ((tokenUsage.promptTokens || 0) / 1000) * rate.input;
-  const outputCost =
-    ((tokenUsage.completionTokens || tokenUsage.candidatesTokens || 0) / 1000) *
-    rate.output;
-
-  return inputCost + outputCost;
 }
 
 /**
@@ -886,6 +866,9 @@ export {
   calculateCompetencyCoverage,
   evaluateTurnProgression,
   generateExecutiveReport,
+  analyzeAnswerSignals,
+  applyScoreHardCaps,
+  summarizeSessionPerformanceNotes,
   ROLE_ONTOLOGIES,
   COGNITIVE_LEVELS,
   TURN_DECISIONS,

@@ -87,7 +87,7 @@ class CloudinaryService {
 
     if (!this.isConfigured()) {
       throw new Error(
-        "Cloudinary is not configured. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET via the Super Admin Environment Panel."
+        "Cloudinary is not configured. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in the server environment."
       );
     }
 

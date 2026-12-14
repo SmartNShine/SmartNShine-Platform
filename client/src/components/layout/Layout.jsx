@@ -88,7 +88,11 @@ const Layout = () => {
     !isFocusMode && (!isWorkspace || location.pathname === "/dashboard");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-[#09090b]">
+    <div
+      className={`flex flex-col bg-[#f8fafc] dark:bg-[#09090b] ${
+        isFocusMode ? "h-dvh overflow-hidden" : "min-h-screen"
+      }`}
+    >
       {/* Sidebar - Suppressed in Fullscreen Focus Mode */}
       {!isFocusMode && (
         <Sidebar isOpen={isSidebarOpen} setIsOpen={handleSetSidebarOpen} />
@@ -98,7 +102,7 @@ const Layout = () => {
       <div
         className={`flex-1 flex flex-col transition-all duration-300 ${
           isFocusMode
-            ? "ml-0"
+            ? "ml-0 min-h-0 overflow-hidden"
             : isSidebarOpen
             ? "lg:ml-64"
             : "lg:ml-20"
@@ -116,7 +120,7 @@ const Layout = () => {
         {/* Page Content: Starts below Navbar unless in full-screen Focus Mode */}
         <main
           className={`flex-1 w-full bg-[#f8fafc] dark:bg-[#09090b] ${
-            isFocusMode ? "pt-0" : "pt-14 lg:pt-16"
+            isFocusMode ? "min-h-0 overflow-hidden pt-0" : "pt-14 lg:pt-16"
           }`}
         >
           {promotion && promotion.enabled && !isWorkspace && !isFocusMode && (

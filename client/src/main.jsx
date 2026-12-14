@@ -6,6 +6,7 @@ import App from "./App";
 import {AuthProvider} from "./context/AuthContext";
 import {TPOProvider} from "./context/TPOContext";
 import {ErrorBoundary} from "./components/common";
+import MetaPixelRouteTracker from "./components/common/MetaPixelRouteTracker";
 import "./index.css";
 
 // Import token debug utilities (only in development)
@@ -15,6 +16,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <HelmetProvider>
       <BrowserRouter>
+        <MetaPixelRouteTracker />
         <ErrorBoundary>
           <AuthProvider>
             <TPOProvider>

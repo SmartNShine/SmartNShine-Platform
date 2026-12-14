@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import Institution from "../models/Institution.model.js";
 import TPO from "../models/TPO.model.js";
@@ -181,7 +182,7 @@ export const createInstitution = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("createInstitution error:", error);
+    logger.error("createInstitution error", error, {}, "ADMIN_INSTITUTION");
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to create institution.",
@@ -277,7 +278,7 @@ export const patchInstitution = async (req, res) => {
       institution,
     });
   } catch (error) {
-    console.error("patchInstitution error:", error);
+    logger.error("patchInstitution error", error, {}, "ADMIN_INSTITUTION");
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to update institution.",

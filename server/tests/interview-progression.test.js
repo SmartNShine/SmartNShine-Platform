@@ -11,6 +11,9 @@ import {
 import { apiLimiter } from "../middleware/rateLimiter.middleware.js";
 import { interviewProctoringLimiter, interviewTurnLimiter } from "../middleware/interview.middleware.js";
 
+// Turn tokens are signed with JWT_SECRET; tests need a real-length secret (no built-in fallback).
+process.env.JWT_SECRET ||= "test-only-jwt-secret-for-interview-tests-0123456789";
+
 function sessionFixture() {
   return InterviewSession.hydrate({
     _id: new mongoose.Types.ObjectId(),

@@ -1,7 +1,7 @@
 /**
  * Interview Evaluator Service
  * Implements multi-rubric evaluation, STAR behavioral parsing,
- * buzzword fluff detection, and evidence-grounded feedback.
+ * buzzword fluff detection, delivery/tone signals, and abuse hard-caps.
  */
 
 /**
@@ -13,26 +13,41 @@ const BUZZWORD_WATCHLIST = [
   "event-driven", "nosql", "caching", "optimized", "agile", "devops", "ci/cd"
 ];
 
+/** Mild toxicity / unprofessional tone (lower weight). */
+const MILD_ABUSE_TERMS = [
+  "idiot", "stupid", "dumb", "shut up", "hate this", "waste of time",
+  "this is dumb", "useless question", "screw this",
+];
+
+/** Severe insults / hate / sexual abuse — hard-cap territory. */
+const SEVERE_ABUSE_TERMS = [
+  "fuck you", "fucking idiot", "kill yourself", "go die",
+  "bitch", "bastard", "asshole", "motherfucker",
+];
+
+const FILLER_RE = /\b(um+|uh+|erm+|like|you know|basically|literally|sort of|kind of)\b/gi;
+
 /**
  * Analyze candidate answer for observable delivery traits and buzzwords
  * @param {string} answerText
  * @param {string} questionType
- * @returns {Object} Delivery metrics and buzzword flags
+ * @param {string|null} detectedLanguage
+ * @returns {Object} Delivery metrics, abuse flags, buzzword flags
  */
 export function analyzeAnswerSignals(answerText = "", questionType = "technical", detectedLanguage = null) {
   const text = (answerText || "").trim();
   const words = text.split(/\s+/).filter(Boolean);
   const wordCount = words.length;
+  const lowerText = text.toLowerCase();
 
   // Personal ownership vs team delegation
-  const lowerText = text.toLowerCase();
   const iMatches = (lowerText.match(/\b(i|my|mine|myself)\b/g) || []).length;
   const weMatches = (lowerText.match(/\b(we|our|us|team)\b/g) || []).length;
   const ownershipRatio = iMatches / Math.max(1, iMatches + weMatches);
 
   // Buzzword analysis
   const detectedBuzzwords = BUZZWORD_WATCHLIST.filter((bw) =>
-    new RegExp(`\\b${bw}\\b`, "i").test(lowerText)
+    new RegExp(`\\b${bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lowerText)
   );
 
   // Vague flag: high buzzwords but very short word count (< 35 words)
@@ -59,6 +74,62 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
   );
   const isNonEnglishAnswer = hasIndicOrNonLatinScript || romanizedMatches.length >= 2 || isSttNonEnglish;
 
+  // --- Delivery / tone heuristics ---
+  const fillerMatches = lowerText.match(FILLER_RE) || [];
+  const fillerCount = fillerMatches.length;
+  const fillerRate = wordCount > 0 ? fillerCount / wordCount : 0;
+
+  const sentences = text.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean);
+  const avgSentenceWords = sentences.length
+    ? sentences.reduce((sum, s) => sum + s.split(/\s+/).filter(Boolean).length, 0) / sentences.length
+    : wordCount;
+
+  const hasMarkdownOrList = /(^|\n)\s*([-*•]|\d+\.)\s+|```|#{1,3}\s/.test(text);
+  const formalOpeners = /\b(firstly|secondly|thirdly|in conclusion|furthermore|moreover|additionally)\b/i.test(text);
+  const essayLike = wordCount >= 40 && fillerRate < 0.025 && (
+    hasMarkdownOrList
+    || formalOpeners
+    || avgSentenceWords >= 18
+  );
+
+  const delivery = {
+    fillerCount,
+    fillerRate: Math.round(fillerRate * 1000) / 1000,
+    avgSentenceWords: Math.round(avgSentenceWords * 10) / 10,
+    essayLike,
+    hasMarkdownOrList,
+    spokenLikely: wordCount >= 15 && fillerRate >= 0.02 && !essayLike,
+  };
+
+  // --- Abuse / gaming ---
+  const severeHits = SEVERE_ABUSE_TERMS.filter((term) => lowerText.includes(term));
+  const mildHits = MILD_ABUSE_TERMS.filter((term) => lowerText.includes(term));
+  const collapsed = lowerText.replace(/\s+/g, "");
+  // True spam only: a single repeated character, or ≤3 distinct chars in a short blob.
+  const isRepeatedCharSpam = collapsed.length >= 8 && (
+    /^(.)\1+$/.test(collapsed)
+    || (new Set(collapsed).size <= 3 && collapsed.length >= 8 && wordCount <= 4)
+  );
+  const isEmptyGaming = wordCount === 0;
+  const isNearEmptyGaming = wordCount > 0 && wordCount < 4;
+  const refusePatterns = /\b(i don'?t know|no idea|skip|pass|whatever|idc|idk)\b/i.test(lowerText)
+    && wordCount < 12;
+
+  let abuseLevel = "none";
+  if (severeHits.length > 0 || isRepeatedCharSpam) abuseLevel = "severe";
+  else if (mildHits.length > 0) abuseLevel = "mild";
+
+  const abuse = {
+    level: abuseLevel,
+    severeTerms: severeHits,
+    mildTerms: mildHits,
+    isEmptyGaming,
+    isNearEmptyGaming,
+    isRepeatedCharSpam,
+    refuseToAnswer: refusePatterns,
+    gaming: isEmptyGaming || isNearEmptyGaming || isRepeatedCharSpam,
+  };
+
   return {
     wordCount,
     detectedBuzzwords,
@@ -68,6 +139,111 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
     deliveryConfidence: wordCount >= 30 ? "high" : wordCount >= 15 ? "moderate" : "brief",
     isNonEnglishAnswer,
     detectedLanguage: detectedLanguage || (hasIndicOrNonLatinScript ? "indic-script" : isSttNonEnglish ? detectedLanguage : null),
+    delivery,
+    abuse,
+  };
+}
+
+/**
+ * Server-side hard caps for abuse/gaming/language. Does not use proctoring.
+ * @param {Object} evaluation
+ * @param {Object} signals from analyzeAnswerSignals
+ * @returns {Object} evaluation with caps + policy notes
+ */
+export function applyScoreHardCaps(evaluation = {}, signals = {}) {
+  const next = {
+    ...evaluation,
+    strengths: [...(evaluation.strengths || [])],
+    weaknesses: [...(evaluation.weaknesses || [])],
+    improvementTips: [...(evaluation.improvementTips || [])],
+  };
+
+  let score = Number(next.score);
+  if (!Number.isFinite(score)) score = 70;
+  let communication = Number(next.communicationSignal ?? next.clarity ?? score);
+  if (!Number.isFinite(communication)) communication = score;
+
+  const policyFlags = [];
+  const abuse = signals.abuse || {};
+  const level = abuse.level || "none";
+
+  if (abuse.gaming || abuse.isEmptyGaming || abuse.isNearEmptyGaming || abuse.isRepeatedCharSpam) {
+    score = Math.min(score, 25);
+    communication = Math.min(communication, 25);
+    policyFlags.push("gaming");
+    pushUnique(next.weaknesses, "Answer was empty, too short, or looked like spam rather than a real response.");
+    next.feedback = "Score capped because the response did not contain a usable interview answer.";
+  } else if (level === "severe") {
+    score = Math.min(score, 25);
+    communication = Math.min(communication, 25);
+    policyFlags.push("abuse_severe");
+    pushUnique(next.weaknesses, "Response included severe unprofessional or abusive language.");
+    next.feedback = "Score capped due to abusive or severely unprofessional language.";
+  } else if (level === "mild") {
+    score = Math.min(score, 50);
+    communication = Math.min(communication, 50);
+    policyFlags.push("abuse_mild");
+    pushUnique(next.weaknesses, "Tone was unprofessional at times.");
+    if (!next.feedback) next.feedback = "Marks reduced because of unprofessional tone.";
+  }
+
+  if (signals.isNonEnglishAnswer) {
+    score = Math.min(score, 50);
+    communication = Math.min(communication, 45);
+    policyFlags.push("non_english");
+    pushUnique(next.weaknesses, "Answer was delivered in non-English / unauthorized language. English is mandatory for this interview.");
+    pushUnique(next.improvementTips, "Practice articulating technical solutions strictly in English.");
+  }
+
+  next.score = Math.max(0, Math.round(score));
+  next.communicationSignal = Math.max(0, Math.round(communication));
+  if (next.clarity != null) next.clarity = next.communicationSignal;
+  next.toneScore = Number.isFinite(Number(next.toneScore))
+    ? Math.min(next.toneScore, next.communicationSignal)
+    : next.communicationSignal;
+  next.abuseLevel = level === "none" && abuse.gaming ? "severe" : level;
+  next.policyFlags = policyFlags;
+  next.signals = signals;
+
+  return next;
+}
+
+function pushUnique(list, item) {
+  if (!list.includes(item)) list.push(item);
+}
+
+/**
+ * Aggregate delivery/abuse notes across a session for the executive report.
+ */
+export function summarizeSessionPerformanceNotes(questions = []) {
+  const evaluated = questions.filter((q) => q.evaluation);
+  const abuseFlags = [];
+  let essayLikeCount = 0;
+  let fillerTotal = 0;
+  let fillerAnswers = 0;
+  let policyCapCount = 0;
+
+  for (const q of evaluated) {
+    const signals = q.evaluation?.signals || {};
+    const abuse = signals.abuse || {};
+    const delivery = signals.delivery || {};
+    const flags = q.evaluation?.policyFlags || [];
+    if (flags.length) policyCapCount += 1;
+    if (abuse.level === "severe" || abuse.gaming) abuseFlags.push(`Q${q.questionNumber}: conduct/gaming cap applied`);
+    else if (abuse.level === "mild") abuseFlags.push(`Q${q.questionNumber}: unprofessional tone`);
+    if (delivery.essayLike) essayLikeCount += 1;
+    if (typeof delivery.fillerCount === "number") {
+      fillerTotal += delivery.fillerCount;
+      fillerAnswers += 1;
+    }
+  }
+
+  return {
+    abuseFlags,
+    essayLikeAnswers: essayLikeCount,
+    avgFillersPerAnswer: fillerAnswers ? Math.round((fillerTotal / fillerAnswers) * 10) / 10 : 0,
+    policyCapCount,
+    hasConductIssue: abuseFlags.length > 0 || policyCapCount > 0,
   };
 }
 
@@ -115,6 +291,7 @@ ${isBehavioral ? `
 
 5. Communication Signal-to-Noise (0-100):
    - Structured, concise, articulate delivery vs rambling or evasive deflection.
+   - Tone: professional spoken interview style (not hostile, not scripted essay paste).
 
 6. LANGUAGE COMPLIANCE POLICY (ENGLISH MANDATED):
    - English is strictly the required interview language for all technical and behavioral assessments.
@@ -132,6 +309,8 @@ OBSERVABLE SIGNALS:
 - Has Concrete Metrics: ${signals.hasConcreteMetrics ? "Yes" : "No"}
 - Target Cognitive Level: Level ${cognitiveLevel}
 - Language Compliance Status: ${signals.isNonEnglishAnswer ? "⚠️ Non-English signals detected (apply score deduction)" : "English detected"}
+- Delivery: fillers=${signals.delivery?.fillerCount ?? 0}, essayLike=${signals.delivery?.essayLike ? "yes" : "no"}
+- Abuse heuristics: ${signals.abuse?.level || "none"}
 
 OUTPUT FORMAT:
 Respond with ONLY valid JSON:
@@ -142,6 +321,9 @@ Respond with ONLY valid JSON:
   "evidenceAndGrounding": 70,
   "starOrProblemSolving": 80,
   "communicationSignal": 85,
+  "toneScore": 80,
+  "abuseLevel": "none",
+  "deliveryFlags": [],
   "strengths": ["Specific strength quoting candidate's actual answer", "Another solid point"],
   "weaknesses": ["Specific gap or unaddressed trade-off", "Missing edge-case"],
   "missingKeywords": ["keyword1", "keyword2"],
@@ -172,5 +354,7 @@ Evaluate with rigorous senior engineering standards.`;
 
 export default {
   analyzeAnswerSignals,
+  applyScoreHardCaps,
+  summarizeSessionPerformanceNotes,
   buildEvaluatorPrompt,
 };

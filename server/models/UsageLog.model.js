@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
 
 const usageLogSchema = new mongoose.Schema(
@@ -28,7 +30,7 @@ const usageLogSchema = new mongoose.Schema(
     },
     aiModel: {
       type: String,
-      enum: ["gemini", "gpt4o", "hybrid"],
+      enum: [...OPENAI_MODEL_IDS, "gemini", "hybrid"],
       required: true,
     },
     // Token usage
@@ -276,7 +278,7 @@ usageLogSchema.statics.getDailyCosts = async function (days = 30) {
         },
         gpt4oCost: {
           $sum: {
-            $cond: [{$eq: ["$aiModel", "gpt4o"]}, "$cost.amount", 0],
+            $cond: [{$in: ["$aiModel", OPENAI_MODEL_IDS]}, "$cost.amount", 0],
           },
         },
       },
@@ -294,7 +296,7 @@ usageLogSchema.statics.logUsage = async function (data) {
     await log.save();
     return log;
   } catch (error) {
-    console.error("Error logging usage:", error);
+    logger.error("Error logging usage", error, {}, "USAGE_LOG");
     // Don't throw - logging shouldn't break the app
     return null;
   }
