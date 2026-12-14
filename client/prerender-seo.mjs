@@ -14,12 +14,15 @@ if (!fs.existsSync(indexHtmlPath)) {
 }
 
 const templateHtml = fs.readFileSync(indexHtmlPath, "utf-8");
+const additionalMetadata = JSON.parse(fs.readFileSync(
+  new URL("./src/utils/publicSeoRoutes.json", import.meta.url), "utf-8"
+));
 
 const routes = [
   {
     path: "templates",
     canonical: "https://smartnshine.in/templates",
-    title: "Professional ATS Resume Templates - 98% Recruiter Pass Rate | SmartNShine",
+    title: "ATS-Friendly Resume Templates | SmartNShine",
     description: "Browse top-rated professional ATS resume templates for software engineers, executives, and freshers. Free templates & instant export."
   },
   {
@@ -63,7 +66,12 @@ const routes = [
     canonical: "https://smartnshine.in/pricing",
     title: "Transparent Pricing - Resume Builder & AI Interview | SmartNShine",
     description: "Simple, transparent pricing. Free ATS resume builder, free developer portfolio maker, and premium AI interview preparation."
-  }
+  },
+  ...Object.entries(additionalMetadata).map(([pathname, metadata]) => ({
+    path: pathname.slice(1),
+    canonical: `https://smartnshine.in${pathname}`,
+    ...metadata,
+  })),
 ];
 
 function escapeHtml(str) {
@@ -78,7 +86,17 @@ function escapeHtml(str) {
 let generatedCount = 0;
 
 for (const route of routes) {
-  let html = templateHtml;
+  const pageTitle = escapeHtml(route.title.replace(/ \| SmartNShine$/, ""));
+  let html = templateHtml
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "")
+    .replace(
+      /<div id="root"><\/div>\s*<noscript>[\s\S]*?<\/noscript>/i,
+      `<div id="root"><main style="max-width:56rem;margin:3rem auto;padding:0 1rem">
+        <h1>${pageTitle}</h1>
+        <p>${escapeHtml(route.description)}</p>
+        <nav aria-label="SmartNShine"><a href="/">Home</a> · <a href="/templates">Resume templates</a> · <a href="/ats-analyzer">ATS resume checker</a></nav>
+      </main></div>`
+    );
 
   // Replace Title tag
   html = html.replace(
@@ -142,6 +160,7 @@ for (const route of routes) {
 
   // Write route.html
   const flatHtmlPath = path.join(distDir, `${route.path}.html`);
+  fs.mkdirSync(path.dirname(flatHtmlPath), { recursive: true });
   fs.writeFileSync(flatHtmlPath, html, "utf-8");
 
   // Write route/index.html

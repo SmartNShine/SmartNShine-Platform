@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import {hasInterviewTrafficLimiter} from "./interview.middleware.js";
 
 /**
@@ -48,15 +48,11 @@ export const aiLimiter = rateLimit({
   legacyHeaders: false,
   // Use user ID as key instead of IP for authenticated routes
   keyGenerator: (req) => {
-    // If user is authenticated, use their user ID
-    if (req.user && req.user.userId) {
-      return `user_${req.user.userId}`;
-    }
-    // Let the library handle IP addresses (including IPv6)
-    return undefined;
+    const userId = req.user?.userId || req.user?._id;
+    return userId ? `user_${userId}` : ipKeyGenerator(req.ip);
   },
   handler: (req, res) => {
-    const userId = req.user?.userId || "unknown";
+    const userId = req.user?.userId || req.user?._id || "unknown";
     console.warn(
       `⚠️  AI rate limit exceeded for user: ${userId} on ${req.path}`
     );
@@ -90,14 +86,11 @@ export const uploadLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    // Use user ID if authenticated, otherwise let library handle IP
-    if (req.user && req.user.userId) {
-      return `user_${req.user.userId}_upload`;
-    }
-    return undefined;
+    const userId = req.user?.userId || req.user?._id;
+    return userId ? `user_${userId}_upload` : ipKeyGenerator(req.ip);
   },
   handler: (req, res) => {
-    const identifier = req.user?.userId || req.ip;
+    const identifier = req.user?.userId || req.user?._id || req.ip;
     console.warn(
       `⚠️  Upload rate limit exceeded for: ${identifier} on ${req.path}`
     );

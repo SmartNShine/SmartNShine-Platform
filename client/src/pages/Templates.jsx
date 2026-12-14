@@ -615,15 +615,7 @@ export default function Templates() {
         keywords={dynamicKeywords}
         image={dynamicMetaImage}
         imageAlt={dynamicImageAlt}
-        url={
-          currentTemplate
-            ? `https://smartnshine.in/templates?template=${encodeURIComponent(currentTemplate.id)}`
-            : `https://smartnshine.in/templates${
-                selectedCategory !== "All"
-                  ? `?category=${selectedCategory.toLowerCase()}`
-                  : ""
-              }`
-        }
+        url="https://smartnshine.in/templates"
       />
 
       {/* Dynamic Schema.org JSON-LD (ItemList, FAQPage, Breadcrumbs, Product) */}
