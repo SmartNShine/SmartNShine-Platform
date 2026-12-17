@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
+import { useEffect, lazy } from "react";
 import SEO from "../components/common/SEO";
 import LandingNavbar from "../components/landing-v2/LandingNavbar";
 import EvilChartsLandingMatrix from "../components/landing-v2/EvilChartsLandingMatrix";
+import CompanyLogoMarquee from "../components/landing-v2/CompanyLogoMarquee";
 import FAQSchema from "../components/common/FAQSchema";
 import { SYSTEM_FAQS } from "../components/landing-v2/faqData";
 
@@ -73,6 +74,7 @@ export default function LandingPage() {
 
       {/* 1. Hero Section Matrix (Above the fold - Instant) */}
       <EvilChartsLandingMatrix />
+      <CompanyLogoMarquee />
 
       {/* 2. Four Roadblocks Solved (Pain-Point Bento Grid) */}
       <SmoothLandingSection minHeight={850}>
