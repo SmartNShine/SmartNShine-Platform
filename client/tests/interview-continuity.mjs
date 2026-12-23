@@ -12,6 +12,7 @@ const bundle = await build({
       import {createRoot} from "react-dom/client";
       import {useCameraReadiness} from "./src/components/interview/hooks/useCameraReadiness.js";
       import {useProctoringEngine} from "./src/components/interview/hooks/useProctoringEngine.js";
+      import {MonitoringCheckStep} from "./src/components/interview/MonitoringCheckStep.jsx";
 
       const video = document.createElement("canvas");
       video.width = 160;
@@ -40,7 +41,16 @@ const bundle = await build({
         put(61, replacement ? 0.40 : 0.44, 0.64); put(291, replacement ? 0.60 : 0.56, 0.64);
         return points;
       };
-      window.faces = [face()];
+      const moderatelyTiltedFace = () => {
+        const angle = 20 * Math.PI / 180;
+        return face().map(({x,y}) => {
+          const dx = (x - 0.5) * 4 / 3;
+          const dy = y - 0.5;
+          return {x: 0.5 + (dx * Math.cos(angle) - dy * Math.sin(angle)) * 3 / 4,
+            y: 0.5 + dx * Math.sin(angle) + dy * Math.cos(angle)};
+        });
+      };
+      window.faces = [moderatelyTiltedFace()];
       window.events = [];
       window.changeFace = (type) => {
         window.faces = type === "missing" ? [] : [face(type === "replacement")];
@@ -58,18 +68,22 @@ const bundle = await build({
           videoRef, sessionId, isInterviewActive: Boolean(sessionId),
           proctoringLevel: "proctored", continuitySessionRef,
         });
+        window.readinessStatus = readiness.continuityStatus;
         window.state = {alert: engine.activeAlert, flagsCount: engine.proctoringState.flagsCount};
         window.replaceCamera = () => { stream = makeStream(); setCameraStream(stream); };
         window.reloadSession = () => {
           continuitySessionRef.current = null;
           setSessionId("resumed-without-baseline");
         };
-        return <button disabled={!readiness.continuityReady || !!sessionId} onClick={() => {
+        const start = () => {
           const baseline = readiness.getContinuityBaseline();
           if (!baseline) return;
           continuitySessionRef.current = {sessionId: "session", baseline};
           setSessionId("session");
-        }}>Start</button>;
+        };
+        return sessionId ? null : <MonitoringCheckStep proctoringLevel="proctored"
+          readiness={readiness} cameraStream={cameraStream} isCameraActive audioInputLevel={20}
+          onBegin={start} />;
       }
       createRoot(document.getElementById("root")).render(<Fixture />);
     `,
@@ -78,7 +92,7 @@ const bundle = await build({
   write: false,
   format: "iife",
   jsx: "automatic",
-  define: {"process.env.NODE_ENV": '"development"'},
+  define: {"process.env.NODE_ENV": '"development"', "import.meta.env.DEV": "false"},
   alias: {"@": new URL("../src", import.meta.url).pathname},
   plugins: [{
     name: "synthetic-camera-and-telemetry",
@@ -116,15 +130,23 @@ try {
   await page.clock.install();
   await page.setContent('<div id="root"></div>');
   await page.addScriptTag({content: bundle.outputFiles[0].text});
-  const start = page.getByRole("button", {name: "Start"});
+  const start = page.getByRole("button", {name: "Share screen and start"});
   await page.clock.runFor(1000);
   assert.equal(await start.isDisabled(), true);
+  assert.equal(await page.getByRole("button", {name: "Detect face", exact: true}).count(), 1);
   await page.clock.runFor(1700);
+  assert.equal(await start.isEnabled(), true);
+  assert.equal(await page.evaluate(() => readinessStatus), "ready");
+  await page.getByRole("button", {name: "Detect face again", exact: true}).click();
+  await page.clock.runFor(600);
+  assert.equal(await start.isDisabled(), true);
+  await page.clock.runFor(2300);
   assert.equal(await start.isEnabled(), true);
 
   await page.evaluate(() => replaceCamera());
   await page.clock.runFor(600);
   assert.equal(await start.isDisabled(), true);
+  assert.notEqual(await page.evaluate(() => readinessStatus), "ready");
   await page.clock.runFor(2200);
   assert.equal(await start.isEnabled(), true);
   await start.click();

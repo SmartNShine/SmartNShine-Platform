@@ -1401,6 +1401,34 @@ export const getScreenFrame = async (req, res) => {
   }
 };
 
+export const getCameraSnapshot = async (req, res) => {
+  try {
+    const { sessionId, filename } = req.params;
+    if (!/^snap-[a-f0-9]{24}-\d+\.(webp|jpg|jpeg|png)$/i.test(filename) ||
+        !filename.startsWith(`snap-${sessionId}-`)) {
+      return res.status(404).json({ success: false, error: "Snapshot not available" });
+    }
+    const userId = req.user.userId || req.user._id;
+    const session = await InterviewSession.findById(sessionId).select("userId proctoringEvents.snapshotUrl").lean();
+    if (!session) return res.status(404).json({ success: false, error: "Snapshot not available" });
+    if (String(session.userId) !== String(userId)) {
+      const viewer = await User.findById(userId).select("role").lean();
+      if (viewer?.role !== "admin") return res.status(403).json({ success: false, error: "Access denied" });
+    }
+    const snapshotUrl = `/uploads/interviews/snapshots/${filename}`;
+    if (!session.proctoringEvents?.some((event) => event.snapshotUrl === snapshotUrl)) {
+      return res.status(404).json({ success: false, error: "Snapshot not available" });
+    }
+    const filePath = path.join(__dirname, "..", "uploads", "interviews", "snapshots", filename);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ success: false, error: "Snapshot not available" });
+    res.set("Cache-Control", "private, no-store");
+    return res.sendFile(filePath);
+  } catch (error) {
+    logger.error("Camera snapshot read error", error, {}, "INTERVIEW");
+    return res.status(500).json({ success: false, error: "Failed to load snapshot" });
+  }
+};
+
 export const recordProctoringHeartbeat = async (req, res) => {
   try {
     const userId = req.user.userId || req.user._id;

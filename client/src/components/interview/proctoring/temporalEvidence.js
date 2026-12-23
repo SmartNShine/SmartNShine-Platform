@@ -53,14 +53,30 @@ export class TemporalEvidence {
 
 // Translation/scale-invariant geometry, kept in memory only. This is a conservative
 // continuity signal for human review, not biometric identity verification.
-export function faceDescriptor(points) {
-  if (!points?.[454]) return null;
-  const distance = (a, b) => Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
+export function faceGeometryStatus(points, aspectRatio = 1) {
+  if (!points?.[454] || !points[33] || !points[263] || !points[1]) return "waiting";
+  const dx = (points[263].x - points[33].x) * aspectRatio;
+  const dy = points[263].y - points[33].y;
+  const width = Math.hypot(dx, dy);
+  if (!Number.isFinite(width)) return "waiting";
+  if (width / aspectRatio < 0.06) return "too-far";
+  // Ordinary head roll is acceptable; distances are rotation-invariant.
+  if (Math.abs(dy) / width > 0.57) return "head-tilted";
+  // Measure the nose along the eye axis so a tilted head does not look like yaw.
+  const noseX = (points[1].x - (points[33].x + points[263].x) / 2) * aspectRatio;
+  const noseY = points[1].y - (points[33].y + points[263].y) / 2;
+  const noseOffset = Math.abs(noseX * dx + noseY * dy) / (width * width);
+  if (!Number.isFinite(noseOffset)) return "waiting";
+  if (noseOffset > 0.3) return "face-turned";
+  return "clear";
+}
+
+export function faceDescriptor(points, aspectRatio = 1) {
+  if (faceGeometryStatus(points, aspectRatio) !== "clear") return null;
+  const distance = (a, b) => Math.hypot((points[a].x - points[b].x) * aspectRatio, points[a].y - points[b].y);
   const width = distance(33, 263);
-  if (width < 0.06 || Math.abs(points[33].y - points[263].y) / width > 0.2) return null;
-  const noseOffset = Math.abs(points[1].x - (points[33].x + points[263].x) / 2) / width;
-  if (noseOffset > 0.18) return null; // Only compare near-frontal observations.
-  return [[234, 454], [10, 152], [168, 1], [1, 152], [61, 291]].map(([a, b]) => distance(a, b) / width);
+  const descriptor = [[234, 454], [10, 152], [168, 1], [1, 152], [61, 291]].map(([a, b]) => distance(a, b) / width);
+  return descriptor.every(Number.isFinite) ? descriptor : null;
 }
 
 export class CandidateContinuity {

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getFaceLandmarker } from "@/lib/vision/visionModels";
-import { CandidateContinuity, faceDescriptor } from "../proctoring/temporalEvidence";
+import { CandidateContinuity, faceDescriptor, faceGeometryStatus } from "../proctoring/temporalEvidence";
 import {
   faceCenterFromLandmarks,
+  faceAnalysisSize,
   isBlackFrame,
   isFaceFramed,
 } from "@/lib/vision/frameQuality";
@@ -10,8 +11,6 @@ import {
 const SAMPLE_MS = 200;
 const STABLE_MS = 900;
 const MAX_FRAME_AGE_MS = 1000;
-const ANALYSIS_W = 160;
-const ANALYSIS_H = 120;
 
 const INITIAL = {
   status: "pending", // pending | ready | unavailable
@@ -22,6 +21,7 @@ const INITIAL = {
   framedOk: true,
   isBlack: false,
   continuityReady: false,
+  continuityStatus: "waiting",
   /** True when lighting + single face are all good (framing is soft). */
   pass: false,
 };
@@ -32,15 +32,21 @@ const INITIAL = {
  */
 export function useCameraReadiness({ videoRef, cameraStream, enabled = true, requireContinuity = false }) {
   const [state, setState] = useState(INITIAL);
+  const [checkAttempt, setCheckAttempt] = useState(0);
   const landmarkerRef = useRef(null);
   const canvasRef = useRef(null);
   const stableRef = useRef({ key: "", since: 0 });
   const baselineRef = useRef(null);
+  const recheckFace = useCallback(() => {
+    baselineRef.current = null;
+    setState(INITIAL);
+    setCheckAttempt((attempt) => attempt + 1);
+  }, []);
 
   const getContinuityBaseline = useCallback(() => {
     const captured = baselineRef.current;
     const track = videoRef.current?.srcObject?.getVideoTracks?.()[0];
-    if (!captured || captured.track !== track || track.readyState !== "live" ||
+    if (!captured || captured.track !== track || track?.readyState !== "live" ||
         track.muted || !track.enabled || performance.now() - captured.at > MAX_FRAME_AGE_MS) return null;
     return captured.baseline;
   }, [videoRef]);
@@ -72,7 +78,7 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
     return () => {
       cancelled = true;
     };
-  }, [enabled, cameraStream]);
+  }, [enabled, cameraStream, checkAttempt]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -115,6 +121,7 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
           previous.framedOk === sample.framedOk &&
           previous.isBlack === sample.isBlack &&
           previous.continuityReady === sample.continuityReady &&
+          previous.continuityStatus === sample.continuityStatus &&
           previous.pass === pass
         ) {
           return previous;
@@ -128,6 +135,7 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
           framedOk: sample.framedOk,
           isBlack: sample.isBlack,
           continuityReady: sample.continuityReady,
+          continuityStatus: sample.continuityStatus,
           pass,
         };
       });
@@ -164,8 +172,9 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
       if (!cameraReady || video.currentTime === lastVideoTime) {
         if (baselineRef.current && now - lastUsableAt > MAX_FRAME_AGE_MS) {
           baselineRef.current = null;
-          calibration = new CandidateContinuity();
-          setState((previous) => ({ ...previous, continuityReady: false }));
+          setState((previous) => previous.continuityReady || previous.continuityStatus !== "waiting"
+            ? { ...previous, continuityReady: false, continuityStatus: "waiting" }
+            : previous);
         }
         return;
       }
@@ -173,13 +182,16 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
 
       if (!canvasRef.current) {
         canvasRef.current = document.createElement("canvas");
-        canvasRef.current.width = ANALYSIS_W;
-        canvasRef.current.height = ANALYSIS_H;
       }
       const canvas = canvasRef.current;
+      const size = faceAnalysisSize(video);
+      if (canvas.width !== size.width || canvas.height !== size.height) {
+        canvas.width = size.width;
+        canvas.height = size.height;
+      }
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(video, 0, 0, ANALYSIS_W, ANALYSIS_H);
-      const imageData = ctx.getImageData(0, 0, ANALYSIS_W, ANALYSIS_H);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const black = isBlackFrame(imageData);
 
       const landmarker = landmarkerRef.current;
@@ -188,38 +200,44 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
       let faceCount = 0;
       let framedOk = true;
       let descriptor = null;
+      let geometryStatus = "waiting";
       try {
         const results = landmarker.detectForVideo(canvas, now);
         const faces = results.faceLandmarks || [];
         faceCount = faces.length;
         const center = faceCenterFromLandmarks(faces);
         framedOk = faceCount === 1 ? isFaceFramed(center) : faceCount === 0;
-        if (requireContinuity && faceCount === 1 && framedOk && !black) {
-          descriptor = faceDescriptor(faces[0]);
+        if (requireContinuity && faceCount === 1 && !black) {
+          geometryStatus = faceGeometryStatus(faces[0], canvas.width / canvas.height);
+          descriptor = faceDescriptor(faces[0], canvas.width / canvas.height);
         }
       } catch {
         if (requireContinuity) {
           baselineRef.current = null;
-          calibration = new CandidateContinuity();
-          setState((previous) => previous.continuityReady ? { ...previous, continuityReady: false } : previous);
+          setState((previous) => previous.continuityReady || previous.continuityStatus !== "waiting"
+            ? { ...previous, continuityReady: false, continuityStatus: "waiting" }
+            : previous);
         }
         return;
       }
 
       if (requireContinuity) {
-        if (descriptor && now - lastUsableAt <= MAX_FRAME_AGE_MS) {
+        if (descriptor) {
           const comparison = calibration.observe(descriptor, now);
-          if (comparison.changed) calibration = new CandidateContinuity();
-        } else {
-          calibration = new CandidateContinuity();
-          if (descriptor) calibration.observe(descriptor, now);
+          if (comparison.changed) {
+            baselineRef.current = null;
+            geometryStatus = "recheck";
+          } else if (calibration.baseline) {
+            baselineRef.current = { track, at: now, baseline: calibration.baseline };
+          }
+          lastUsableAt = now;
+        } else if (faceCount !== 1 || black || now - lastUsableAt > MAX_FRAME_AGE_MS) {
+          baselineRef.current = null;
         }
-        if (descriptor) lastUsableAt = now;
-        baselineRef.current = descriptor && calibration.baseline
-          ? { track, at: now, baseline: calibration.baseline }
-          : null;
       }
-      publish({ isBlack: black, faceCount, framedOk, continuityReady: Boolean(baselineRef.current) });
+      const continuityReady = Boolean(baselineRef.current && now - baselineRef.current.at <= MAX_FRAME_AGE_MS);
+      const continuityStatus = continuityReady ? "ready" : geometryStatus === "recheck" ? "recheck" : descriptor ? "calibrating" : geometryStatus;
+      publish({ isBlack: black, faceCount, framedOk, continuityReady, continuityStatus });
     };
 
     frameId = requestAnimationFrame(tick);
@@ -229,9 +247,9 @@ export function useCameraReadiness({ videoRef, cameraStream, enabled = true, req
       stableRef.current = { key: "", since: 0 };
       baselineRef.current = null;
     };
-  }, [enabled, videoRef, cameraStream, requireContinuity]);
+  }, [enabled, videoRef, cameraStream, requireContinuity, checkAttempt]);
 
-  return { ...state, getContinuityBaseline };
+  return { ...state, getContinuityBaseline, recheckFace };
 }
 
 export default useCameraReadiness;

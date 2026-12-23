@@ -3,7 +3,7 @@ import { recordProctoringEvent, sendProctoringHeartbeat } from "@/api/interview.
 import toast from "react-hot-toast";
 import { getFaceLandmarker, getObjectDetector } from "@/lib/vision/visionModels";
 import { extractHeadPose, extractGazeFromBlendshapes, isAttentionDiverted } from "@/lib/vision/gazeCalculator";
-import { isBlackFrame } from "@/lib/vision/frameQuality";
+import { faceAnalysisSize, isBlackFrame } from "@/lib/vision/frameQuality";
 import { TemporalEvidence, CandidateContinuity, ContinuityReview, faceDescriptor, DETECTOR_VERSION } from "../proctoring/temporalEvidence";
 
 const DETAILS = {
@@ -195,12 +195,15 @@ export function useProctoringEngine({
           try {
             if (!analysisCanvasRef.current) {
               analysisCanvasRef.current = document.createElement("canvas");
-              analysisCanvasRef.current.width = 320;
-              analysisCanvasRef.current.height = 240;
             }
             const canvas = analysisCanvasRef.current;
+            const size = faceAnalysisSize(video);
+            if (canvas.width !== size.width || canvas.height !== size.height) {
+              canvas.width = size.width;
+              canvas.height = size.height;
+            }
             const ctx = canvas.getContext("2d", { willReadFrequently: isProctored });
-            ctx.drawImage(video, 0, 0, 320, 240);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             const results = landmarkerRef.current.detectForVideo(canvas, now);
             healthRef.current.faceAt = Date.now();
             const faces = results.faceLandmarks || [];
@@ -208,9 +211,9 @@ export function useProctoringEngine({
             const common = { now, faceCount: faces.length, confidence: 0.8 };
             observe("MULTIPLE_FACES", { ...common, present: faces.length > 1 });
             observe("FACE_ABSENT", { ...common, present: faces.length === 0 });
-            const descriptor = faces.length === 1 ? faceDescriptor(faces[0]) : null;
+            const descriptor = faces.length === 1 ? faceDescriptor(faces[0], canvas.width / canvas.height) : null;
             if (review) {
-              const clearFace = descriptor && !isBlackFrame(ctx.getImageData(0, 0, 320, 240)) ? descriptor : null;
+              const clearFace = descriptor && !isBlackFrame(ctx.getImageData(0, 0, canvas.width, canvas.height)) ? descriptor : null;
               const event = review.observe(clearFace, now);
               if (event) queueReview(event);
             } else {

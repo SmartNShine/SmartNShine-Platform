@@ -22,6 +22,8 @@ import {
   Briefcase,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { IntegrityTimeline } from "@/components/interview/proctoring/IntegrityTimeline";
+import { getReportAudit } from "@/components/interview/proctoring/reportAudit";
 
 const SessionAuditDetail = ({
   selectedSessionId,
@@ -62,7 +64,8 @@ const SessionAuditDetail = ({
 
   const overallScore = sessionResult?.overallScore || calculatedAverage || 0;
   const needsIntegrityReview = sessionResult?.scoring?.integrityReviewRequired === true;
-  const continuityFindings = sessionResult?.proctoringAudit?.events || [];
+  const reportAudit = getReportAudit(sessionResult, sessionDetail);
+  const continuityFindings = reportAudit?.events || [];
   const hasFaceMismatch = continuityFindings.some((event) =>
     event.eventType === "IDENTITY_SWITCH" && event.meta?.rechecked === true);
   const hasFaceCoverageGap = continuityFindings.some((event) =>
@@ -683,6 +686,14 @@ const SessionAuditDetail = ({
                   </ul>
                 </div>
               </div>
+
+              {reportAudit && (
+                <IntegrityTimeline
+                  proctoringAudit={reportAudit}
+                  videoRecordingUrl={sessionResult?.videoRecordingUrl || sessionDetail.videoRecordingUrl}
+                  sessionId={selectedSessionId}
+                />
+              )}
 
               {/* Comprehensive Qualitative Feedback */}
               {qualitativeNotes && (

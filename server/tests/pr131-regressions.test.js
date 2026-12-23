@@ -58,6 +58,7 @@ test('completed reports include persisted screen-share status and frames', async
   const session = {
     _id: 'a'.repeat(24), status: 'in-progress', questions: [], role: 'Engineer',
     proctoringLevel: 'proctored', startedAt: new Date(), async save() {},
+    proctoringEvents: [{ eventType: 'PHONE_DETECTED', severity: 'high', timestampSeconds: 10, snapshotUrl: '/uploads/interviews/snapshots/example.webp' }],
     screenShare: { status: 'monitor', required: true, stoppedMsTotal: 1200,
       frames: [{ _id: 'f'.repeat(24), reason: 'periodic', timestampSeconds: 15 }] },
   };
@@ -77,4 +78,5 @@ test('completed reports include persisted screen-share status and frames', async
   assert.equal(share.required, true);
   assert.equal(share.stoppedMsTotal, 1200);
   assert.equal(String(share.frames[0].id), 'f'.repeat(24));
+  assert.equal(res.body.data.proctoringAudit.events[0].snapshotUrl, session.proctoringEvents[0].snapshotUrl);
 });

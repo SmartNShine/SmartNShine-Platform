@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TemporalEvidence, CandidateContinuity, ContinuityReview, faceDescriptor } from "../../client/src/components/interview/proctoring/temporalEvidence.js";
+import { TemporalEvidence, CandidateContinuity, ContinuityReview, faceDescriptor, faceGeometryStatus } from "../../client/src/components/interview/proctoring/temporalEvidence.js";
 import { normalizeProctoringEvent, scoreProctoringEvents, offlineEventFor } from "../services/proctoring-scoring.js";
 import { appendProctoringEvent, checkOfflineProctoring, startProctoringWatchdog } from "../services/proctoring.service.js";
 import { transitionTo } from "../services/interview-state.service.js";
@@ -149,6 +149,26 @@ test("face descriptors reject unusable landmarks and are translation/scale invar
   points[33] = { x: 0.3, y: 0.3 };
   points[263] = { x: 0.7, y: 0.3 };
   const original = faceDescriptor(points);
+  assert.equal(faceGeometryStatus(points), "clear");
+  assert.equal(faceGeometryStatus(points.map(({ x, y }) => ({ x: x * 0.1, y: y * 0.1 }))), "too-far");
+  const aspectRatio = 16 / 9;
+  const rotateFace = (degrees) => {
+    const angle = degrees * Math.PI / 180;
+    return points.map(({ x, y }) => {
+      const dx = (x - 0.5) * aspectRatio;
+      const dy = y - 0.5;
+      return {
+        x: 0.5 + (dx * Math.cos(angle) - dy * Math.sin(angle)) / aspectRatio,
+        y: 0.5 + dx * Math.sin(angle) + dy * Math.cos(angle),
+      };
+    });
+  };
+  const tilted = rotateFace(20);
+  assert.equal(faceGeometryStatus(tilted, aspectRatio), "clear");
+  const geometry = faceDescriptor(points, aspectRatio);
+  faceDescriptor(tilted, aspectRatio).forEach((value, index) => assert.ok(Math.abs(value - geometry[index]) < 1e-10));
+  assert.equal(faceGeometryStatus(rotateFace(45), aspectRatio), "head-tilted");
+  assert.equal(faceGeometryStatus(points.map((point, index) => index === 1 ? { ...point, x: 0.65 } : point)), "face-turned");
   const moved = faceDescriptor(points.map(({ x, y }) => ({ x: x * 0.5 + 0.1, y: y * 0.5 + 0.2 })));
   original.forEach((value, index) => assert.ok(Math.abs(value - moved[index]) < 1e-10));
 });
