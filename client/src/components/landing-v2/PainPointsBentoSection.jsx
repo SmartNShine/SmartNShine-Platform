@@ -1,787 +1,626 @@
-import React, { useRef, useState } from "react";
-import Dashboard3DButton from "@/components/dashboard/Dashboard3DButton";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  FileWarning,
-  CreditCard,
-  Globe2,
-  TrendingUp,
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  RefreshCw,
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useDarkMode } from "../../context/DarkModeContext";
+  motion,
+  AnimatePresence,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { Mic, Square } from "lucide-react";
+import Dashboard3DButton from "@/components/dashboard/Dashboard3DButton";
 
-// Magnetic Card with cursor physics, 3D tilt, and smooth return spring
-function MagneticCard({ children, className = "", style = {} }) {
-  const cardRef = useRef(null);
-  const rectRef = useRef(null);
-  const rafRef = useRef(null);
+// One workflow, told as four stacked colour cards: build → tailor → publish → practise.
+// Each card leads with what SmartNShine does and runs a live demo once it scrolls into view.
 
-  const handleMouseEnter = () => {
-    if (cardRef.current) {
-      rectRef.current = cardRef.current.getBoundingClientRect();
-    }
+const EASE = [0.16, 1, 0.3, 1];
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
+
+/* ---------- Card colours: the same pastel families as the bento section below ---------- */
+
+const palettes = {
+  amber: {
+    card: "bg-[#fffaf0]/80 border-amber-200/70 shadow-xl shadow-amber-100/70 dark:bg-[#21180a]/90 dark:border-amber-900/40 dark:shadow-amber-950/20",
+    panel: "bg-amber-50/70 border border-amber-200/60 dark:bg-white/[0.03] dark:border-amber-900/40",
+    tile: "bg-white border border-amber-200/80 dark:bg-zinc-900 dark:border-amber-800/50",
+    accent: "text-amber-600 dark:text-amber-400",
+    pill: "bg-amber-500",
+    pillText: "text-black",
+    button: "bg-amber-500 text-black hover:bg-amber-400 active:bg-amber-600",
+    link: "decoration-amber-500",
+    mark: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100",
+    scan: "via-amber-500",
+    bar: "bg-amber-500",
+  },
+  blue: {
+    card: "bg-[#f0f8ff]/80 border-blue-200/70 shadow-xl shadow-blue-100/70 dark:bg-[#0e1c2b]/90 dark:border-blue-900/40 dark:shadow-blue-950/20",
+    panel: "bg-blue-50/70 border border-blue-200/60 dark:bg-white/[0.03] dark:border-blue-900/40",
+    tile: "bg-white border border-blue-200/80 dark:bg-zinc-900 dark:border-blue-800/50",
+    accent: "text-blue-600 dark:text-blue-400",
+    pill: "bg-blue-600",
+    pillText: "text-white",
+    button: "bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700",
+    link: "decoration-blue-500",
+    mark: "bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-100",
+    scan: "via-blue-500",
+    bar: "bg-blue-500",
+  },
+  emerald: {
+    card: "bg-[#f1fbf5]/80 border-emerald-200/70 shadow-xl shadow-emerald-100/70 dark:bg-[#0e2417]/90 dark:border-emerald-900/40 dark:shadow-emerald-950/20",
+    panel: "bg-emerald-50/70 border border-emerald-200/60 dark:bg-white/[0.03] dark:border-emerald-900/40",
+    tile: "bg-white border border-emerald-200/80 dark:bg-zinc-900 dark:border-emerald-800/50",
+    accent: "text-emerald-600 dark:text-emerald-400",
+    pill: "bg-emerald-600",
+    pillText: "text-white",
+    button: "bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700",
+    link: "decoration-emerald-500",
+    mark: "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100",
+    scan: "via-emerald-500",
+    bar: "bg-emerald-500",
+  },
+  purple: {
+    card: "bg-[#f6f1ff]/80 border-purple-200/70 shadow-xl shadow-purple-100/70 dark:bg-[#181324]/90 dark:border-purple-900/40 dark:shadow-purple-950/20",
+    panel: "bg-purple-50/70 border border-purple-200/60 dark:bg-white/[0.03] dark:border-purple-900/40",
+    tile: "bg-white border border-purple-200/80 dark:bg-zinc-900 dark:border-purple-800/50",
+    accent: "text-purple-600 dark:text-purple-400",
+    pill: "bg-purple-600",
+    pillText: "text-white",
+    button: "bg-purple-600 text-white hover:bg-purple-500 active:bg-purple-700",
+    link: "decoration-purple-500",
+    mark: "bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-100",
+    scan: "via-purple-500",
+    bar: "bg-purple-500",
+  },
+};
+
+/* ---------- Shared bits ---------- */
+
+// Cycles through `count` states while the demo is on screen; stops for good once the visitor takes over.
+function useAutoCycle(count, ms, active) {
+  const [index, setIndex] = useState(0);
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    if (!active || manual) return undefined;
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), ms);
+    return () => clearInterval(id);
+  }, [active, manual, count, ms]);
+  const choose = (i) => {
+    setManual(true);
+    setIndex(i);
   };
+  return [index, choose];
+}
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      if (!cardRef.current) return;
-      if (!rectRef.current) {
-        rectRef.current = cardRef.current.getBoundingClientRect();
-      }
-      const rect = rectRef.current;
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
+function useDemoActive() {
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.45 });
+  const reduce = useReducedMotion();
+  return [ref, inView && !reduce, reduce];
+}
 
-      const rotateX = (-y / (rect.height / 2)) * 3;
-      const rotateY = (x / (rect.width / 2)) * 3;
-      const translateX = (x / (rect.width / 2)) * 4;
-      const translateY = (y / (rect.height / 2)) * 4;
-
-      cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, 0) scale3d(1.008, 1.008, 1.008)`;
-    });
-  };
-
-  const handleMouseLeave = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rectRef.current = null;
-    if (cardRef.current) {
-      cardRef.current.style.transform =
-        "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale3d(1, 1, 1)";
-    }
-  };
-
+function Segmented({ options, value, onChange, palette, label, groupId }) {
   return (
-    <div
-      ref={cardRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale3d(1, 1, 1)",
-        transition: "transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease",
-        willChange: "transform",
-        ...style,
-      }}
-      className={className}
-    >
-      {children}
+    <div className="inline-flex self-start rounded-xl bg-black/[0.06] p-1 dark:bg-white/[0.07]" role="group" aria-label={label}>
+      {options.map(({ key, label: text }) => {
+        const active = value === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(key)}
+            className={`relative rounded-lg px-3 py-1.5 text-sm cursor-pointer transition-colors ${focusRing} ${
+              active ? palette.pillText : "text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId={`${groupId}-pill`}
+                className={`absolute inset-0 rounded-lg shadow-sm ${palette.pill}`}
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
+            <span className="relative">{text}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
 
+/* ---------- Demo 1: build ---------- */
+
+const atsFields = [
+  ["name", "Priya Sharma"],
+  ["location", "Pune"],
+  ["title", "Software Engineer"],
+  ["dates", "2023 to present"],
+  ["skills", "node.js, postgresql, redis, kafka, aws"],
+];
+
+function BuildPreview({ palette }) {
+  const [ref, active, reduce] = useDemoActive();
+  const views = ["recruiter", "ats"];
+  const [i, choose] = useAutoCycle(2, 3800, active);
+  const view = views[i];
+
+  return (
+    <div ref={ref} className="flex flex-col gap-4">
+      <Segmented
+        groupId="build"
+        label="Resume view"
+        palette={palette}
+        value={view}
+        onChange={(k) => choose(views.indexOf(k))}
+        options={[
+          { key: "recruiter", label: "What a recruiter sees" },
+          { key: "ats", label: "What the ATS reads" },
+        ]}
+      />
+
+      <div className={`relative min-h-[236px] overflow-hidden rounded-xl p-5 shadow-sm ${palette.tile}`}>
+        <AnimatePresence mode="wait" initial={false}>
+          {view === "recruiter" ? (
+            <motion.div
+              key="recruiter"
+              initial={reduce ? false : { opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="space-y-3 text-zinc-900 dark:text-zinc-100"
+            >
+              <div>
+                <p className="text-lg font-semibold">Priya Sharma</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Backend engineer, Pune</p>
+              </div>
+              <div className="space-y-1 border-t border-black/10 pt-3 dark:border-white/10">
+                <p className="text-sm font-semibold">Experience</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">Software Engineer, Fintech startup, 2023 to now</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">Moved payment reconciliation from a nightly batch to a live queue.</p>
+              </div>
+              <div className="space-y-1 border-t border-black/10 pt-3 dark:border-white/10">
+                <p className="text-sm font-semibold">Skills</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">Node.js, PostgreSQL, Redis, Kafka, AWS</p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="ats" initial={false} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              {!reduce && (
+                <motion.div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 h-12 bg-gradient-to-b from-transparent ${palette.scan} to-transparent opacity-30`}
+                  initial={{ y: "-60px" }}
+                  animate={{ y: "260px" }}
+                  transition={{ duration: 1.1, ease: "easeInOut" }}
+                />
+              )}
+              <dl className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-x-4 gap-y-3 font-mono text-[13px] text-zinc-800 dark:text-zinc-200">
+                {atsFields.map(([k, v], n) => (
+                  <motion.div
+                    key={k}
+                    className="contents"
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: reduce ? 0 : 0.15 + n * 0.16 }}
+                  >
+                    <dt className="text-zinc-500">{k}</dt>
+                    <dd>
+                      <span className={`-mx-1 inline-block rounded px-1 ${palette.mark}`}>{v}</span>
+                    </dd>
+                  </motion.div>
+                ))}
+              </dl>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <p className="text-sm text-slate-600 dark:text-zinc-400">
+        Same resume, read two ways. Every field lands where the parser expects it.
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Demo 2: tailor ---------- */
+
+const jdParts = [
+  "Senior backend engineer. ",
+  { m: "Event-driven systems" },
+  ", ",
+  { m: "Kafka" },
+  ", ",
+  { m: "owning services end to end" },
+  ", ",
+  { m: "mentoring juniors" },
+  ".",
+];
+
+const tailoredParts = [
+  { m: "Owned" },
+  " the payments reconciliation service ",
+  { m: "end to end" },
+  ", moved it onto ",
+  { m: "Kafka events" },
+  ", and ",
+  { m: "mentored" },
+  " two new engineers through their first releases.",
+];
+
+const toWords = (parts) =>
+  parts.flatMap((p) => {
+    const text = typeof p === "string" ? p : p.m;
+    const marked = typeof p !== "string";
+    return text.split(/(\s+)/).filter(Boolean).map((w) => ({ w, marked }));
+  });
+
+const tailoredWords = toWords(tailoredParts);
+
+function TailorPreview({ palette }) {
+  const [ref, active, reduce] = useDemoActive();
+  const [i, choose] = useAutoCycle(2, 4200, active);
+  const tailored = i === 1;
+
+  return (
+    <div ref={ref} className="flex flex-col gap-4">
+      <div className={`rounded-xl p-4 shadow-sm ${palette.tile}`}>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Job description you pasted</p>
+        <p className="mt-1 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+          {jdParts.map((p, n) =>
+            typeof p === "string" ? (
+              <span key={n}>{p}</span>
+            ) : (
+              <span
+                key={n}
+                className={`-mx-0.5 rounded px-0.5 transition-colors duration-500 ${tailored ? palette.mark : "bg-transparent"}`}
+              >
+                {p.m}
+              </span>
+            )
+          )}
+        </p>
+      </div>
+
+      <div className={`min-h-[132px] rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live="polite">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{tailored ? "Tailored bullet" : "Your bullet"}</p>
+        <AnimatePresence mode="wait" initial={false}>
+          {tailored ? (
+            <motion.p key="after" className="mt-1 text-[15px] leading-relaxed text-zinc-900 dark:text-zinc-100" exit={{ opacity: 0 }}>
+              {tailoredWords.map(({ w, marked }, n) => (
+                <motion.span
+                  key={n}
+                  className={marked ? palette.mark : undefined}
+                  initial={reduce ? false : { opacity: 0, y: 6, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: reduce ? 0 : n * 0.025, duration: 0.3, ease: EASE }}
+                  style={{ display: "inline-block", whiteSpace: "pre" }}
+                >
+                  {w}
+                </motion.span>
+              ))}
+            </motion.p>
+          ) : (
+            <motion.p
+              key="before"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="mt-1 text-[15px] leading-relaxed text-zinc-500 dark:text-zinc-400"
+            >
+              Worked on the payments backend and helped new team members.
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <motion.button
+          type="button"
+          whileTap={reduce ? undefined : { scale: 0.96 }}
+          onClick={() => choose(tailored ? 0 : 1)}
+          className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${palette.button} ${focusRing}`}
+        >
+          {tailored ? "Show my original" : "Tailor to this job"}
+        </motion.button>
+        <span className="text-sm text-slate-600 dark:text-zinc-400">You review every change before it is saved.</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Demo 3: publish ---------- */
+
+const portfolioThemes = {
+  editorial: { label: "Editorial", bg: "#f6f1e7", fg: "#1d1a16", muted: "#6b6256", accent: "#b4532a", name: "font-serif text-2xl" },
+  terminal: { label: "Terminal", bg: "#0d1117", fg: "#e6edf3", muted: "#8b949e", accent: "#3fb950", name: "font-mono text-xl" },
+  minimal: { label: "Minimal", bg: "#ffffff", fg: "#18181b", muted: "#71717a", accent: "#0d9488", name: "text-2xl font-semibold tracking-tight" },
+};
+const themeKeys = Object.keys(portfolioThemes);
+
+function PublishPreview({ palette }) {
+  const [ref, active, reduce] = useDemoActive();
+  const [i, choose] = useAutoCycle(themeKeys.length, 2800, active);
+  const key = themeKeys[i];
+  const t = portfolioThemes[key];
+  const dur = reduce ? 0 : 0.6;
+
+  return (
+    <div ref={ref} className="flex flex-col gap-4">
+      <Segmented
+        groupId="publish"
+        label="Portfolio theme"
+        palette={palette}
+        value={key}
+        onChange={(k) => choose(themeKeys.indexOf(k))}
+        options={themeKeys.map((k) => ({ key: k, label: portfolioThemes[k].label }))}
+      />
+
+      <motion.div
+        className="space-y-4 rounded-xl p-6 shadow-lg"
+        initial={false}
+        animate={{ backgroundColor: t.bg, color: t.fg }}
+        transition={{ duration: dur, ease: EASE }}
+      >
+        <motion.p className="text-sm" initial={false} animate={{ color: t.muted }} transition={{ duration: dur }}>
+          smartnshine.in/u/priya-sharma
+        </motion.p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={key}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            <p className={t.name}>Priya Sharma</p>
+            <p className="mt-1 text-sm" style={{ color: t.muted }}>
+              Backend engineer building payment systems that reconcile themselves.
+            </p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          {[
+            ["ledger-stream", "Kafka consumer for live reconciliation"],
+            ["rate-guard", "Redis rate limiter for Express"],
+          ].map(([name, desc]) => (
+            <div key={name}>
+              <motion.p className="font-semibold" initial={false} animate={{ color: t.accent }} transition={{ duration: dur }}>
+                {name}
+              </motion.p>
+              <motion.p initial={false} animate={{ color: t.muted }} transition={{ duration: dur }}>
+                {desc}
+              </motion.p>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      <p className="text-sm text-slate-600 dark:text-zinc-400">
+        Built from your resume and GitHub. Switch the look any time; the link stays the same.
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Demo 4: practise ---------- */
+
+const feedback = [
+  { label: "Relevance", level: 0.86 },
+  { label: "Technical accuracy", level: 0.78 },
+  { label: "Clarity", level: 0.9 },
+  { label: "Confidence", level: 0.7 },
+  { label: "Role fit", level: 0.6 },
+];
+const bars = Array.from({ length: 32 }, (_, n) => 0.35 + ((n * 37) % 11) / 16);
+const practiceStates = ["idle", "answering", "done"];
+
+function PracticePreview({ palette }) {
+  const [ref, active, reduce] = useDemoActive();
+  const [i, choose] = useAutoCycle(3, 3200, active);
+  const state = practiceStates[i];
+
+  return (
+    <div ref={ref} className="flex flex-col gap-4">
+      <div className={`rounded-xl p-4 shadow-sm ${palette.tile}`}>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Interviewer</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-zinc-900 dark:text-zinc-100">
+          Tell me about a time a payment was processed twice. How did you stop it happening again?
+        </p>
+      </div>
+
+      <div className={`flex min-h-[176px] flex-col justify-center rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          {state === "answering" && (
+            <motion.div key="wave" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+              <div className="flex h-16 items-center justify-center gap-[3px]" aria-hidden="true">
+                {bars.map((h, n) => (
+                  <motion.span
+                    key={n}
+                    className={`h-full w-1.5 origin-center rounded-full ${palette.bar}`}
+                    initial={{ scaleY: reduce ? h * 0.6 : 0.15 }}
+                    animate={reduce ? { scaleY: h * 0.6 } : { scaleY: [0.15, h, 0.3, h * 0.8, 0.15] }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : { duration: 1.1 + (n % 5) * 0.12, repeat: Infinity, ease: "easeInOut", delay: (n % 7) * 0.05 }
+                    }
+                  />
+                ))}
+              </div>
+              <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">Listening. Answer out loud, the way you would in the room.</p>
+            </motion.div>
+          )}
+          {state === "done" && (
+            <motion.dl key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2.5 text-sm">
+              {feedback.map(({ label, level }, n) => (
+                <div key={label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-4">
+                  <dt className="font-medium text-zinc-900 dark:text-zinc-100">{label}</dt>
+                  <dd className="h-2 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
+                    <motion.span
+                      className={`block h-full origin-left rounded-full ${palette.bar}`}
+                      initial={reduce ? false : { scaleX: 0 }}
+                      animate={{ scaleX: level }}
+                      style={reduce ? { scaleX: level } : undefined}
+                      transition={{ delay: reduce ? 0 : 0.1 + n * 0.12, duration: 0.7, ease: EASE }}
+                    />
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
+          )}
+          {state === "idle" && (
+            <motion.p key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-sm text-zinc-600 dark:text-zinc-400">
+              Answer by voice. After every answer you see how it landed on five things interviewers listen for.
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <motion.button
+          type="button"
+          whileTap={reduce ? undefined : { scale: 0.96 }}
+          onClick={() => choose((i + 1) % 3)}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${palette.button} ${focusRing}`}
+        >
+          {state === "answering" ? <Square className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+          {state === "idle" ? "Start answering" : state === "answering" ? "Finish answer" : "Try again"}
+        </motion.button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Section ---------- */
+
+const steps = [
+  {
+    lead: "Build a resume", title: "every ATS can read.",
+    body: "Pick a template, write or import your experience, and export a clean PDF that parsers and people both understand.",
+    link: { to: "/templates", label: "Browse templates" },
+    palette: palettes.amber,
+    Preview: BuildPreview,
+  },
+  {
+    lead: "Tailor it to the job", title: "in one pass.",
+    body: "Paste a job description. SmartNShine rewrites your bullets around what that team is hiring for, and shows you every edit.",
+    link: { to: "/ats-analyzer", label: "Check a resume against a job" },
+    palette: palettes.blue,
+    Preview: TailorPreview,
+  },
+  {
+    lead: "Publish it", title: "as a live portfolio.",
+    body: "Turn the same resume and your GitHub into a hosted portfolio with its own link, ready for applications and your bio.",
+    link: { to: "/portfolio/new", label: "Create your portfolio" },
+    palette: palettes.emerald,
+    Preview: PublishPreview,
+  },
+  {
+    lead: "Practise the interview", title: "out loud.",
+    body: "Run a mock interview by voice for the role you applied to, and see where each answer was strong and where to tighten it.",
+    link: { to: "/interview/preview", label: "Try a mock interview" },
+    palette: palettes.purple,
+    Preview: PracticePreview,
+  },
+];
+
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return desktop;
+}
+
+function StepCard({ step, index, total, progress, stacking }) {
+  const { lead, title, body, link, palette, Preview } = step;
+  // Cards underneath shrink back and dim as the next one slides over them.
+  const start = index / total;
+  const scale = useTransform(progress, [start, 1], [1, 1 - (total - 1 - index) * 0.045]);
+  const dim = useTransform(progress, [start, 1], [0, (total - 1 - index) * 0.05]);
+
+  return (
+    <li className="lg:sticky" style={{ top: `${112 + index * 26}px`, zIndex: 10 + index }}>
+      <motion.article
+        style={stacking ? { scale, transformOrigin: "50% 0%" } : undefined}
+        className={`relative grid grid-cols-1 gap-8 overflow-hidden rounded-[32px] border p-6 backdrop-blur-xl sm:p-9 lg:min-h-[440px] lg:grid-cols-12 lg:gap-10 ${palette.card}`}
+      >
+        <div className="relative flex flex-col lg:col-span-5">
+          <h3 className="text-2xl font-normal leading-snug tracking-tight sm:text-3xl" style={{ overflowWrap: "break-word", minWidth: 0 }}>
+            <span className={`block ${palette.accent}`}>{lead}</span>
+            <span className="text-slate-900 dark:text-white">{title}</span>
+          </h3>
+          <p className="mt-3 text-sm font-light leading-relaxed text-slate-600 dark:text-zinc-400 sm:text-[15px]">{body}</p>
+          <Link
+            to={link.to}
+            className={`mt-6 self-start rounded text-sm font-semibold text-slate-900 underline decoration-2 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:text-white dark:hover:decoration-white lg:mt-auto ${palette.link} ${focusRing}`}
+          >
+            {link.label}
+          </Link>
+        </div>
+        <div className={`relative rounded-2xl p-5 sm:p-6 lg:col-span-7 ${palette.panel}`}>
+          <Preview palette={palette} />
+        </div>
+        {stacking && (
+          <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[32px] bg-black" style={{ opacity: dim }} />
+        )}
+      </motion.article>
+    </li>
+  );
+}
+
 export default function PainPointsBentoSection() {
-  const { isDarkMode } = useDarkMode();
-
-  // Interactive Live States
-  const [atsView, setAtsView] = useState("smartnshine"); // "canva" | "smartnshine"
-  const [billingPlan, setBillingPlan] = useState("smartnshine"); // "legacy" | "smartnshine"
-  const [portfolioTheme, setPortfolioTheme] = useState("magazine"); // "magazine" | "tech" | "minimal"
-  const [isRewriting, setIsRewriting] = useState(false);
-  const [showRewritten, setShowRewritten] = useState(true);
-
-  const handleTriggerRewrite = () => {
-    setIsRewriting(true);
-    setShowRewritten(false);
-    setTimeout(() => {
-      setIsRewriting(false);
-      setShowRewritten(true);
-    }, 450);
-  };
+  const listRef = useRef(null);
+  const reduce = useReducedMotion();
+  const desktop = useIsDesktop();
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start start", "end end"] });
+  const stacking = desktop && !reduce;
 
   return (
     <section
-      id="roadblocks-solved"
-      className={`relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-visible transition-colors duration-300 ${
-        isDarkMode ? "bg-[#08090e] text-zinc-100" : "bg-[#f7f8fc] text-slate-900"
-      }`}
+      id="workflow"
+      aria-labelledby="workflow-heading"
+      className="relative overflow-x-clip bg-[#faf9f6] px-4 py-24 font-scoutie text-slate-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-6 sm:py-32 lg:px-8"
     >
-      {/* Scoped CSS Keyframe Line & Laser Animations */}
-      <style>{`
-        @keyframes bentoScanLaser {
-          0%, 100% { transform: translateY(0px); opacity: 0.35; }
-          50% { transform: translateY(48px); opacity: 1; }
-        }
-        @keyframes bentoDashFlow {
-          to { stroke-dashoffset: -24; }
-        }
-        @keyframes bentoFloatGentle {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-4px) rotate(1deg); }
-        }
-        .anim-scan-laser {
-          animation: bentoScanLaser 2.2s ease-in-out infinite;
-        }
-        .anim-dash-flow {
-          stroke-dasharray: 5 5;
-          animation: bentoDashFlow 1.4s linear infinite;
-        }
-        .anim-float {
-          animation: bentoFloatGentle 3s ease-in-out infinite;
-        }
-      `}</style>
-
-      {/* Subtle background ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[500px] rounded-full blur-[160px] bg-rose-500/5 dark:bg-rose-500/10 pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto relative z-10 space-y-16">
-        {/* Section Header */}
+      <div className="relative mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={reduce ? false : { opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-3xl mx-auto space-y-4"
+          transition={{ duration: 0.7, ease: EASE }}
+          className="mx-auto max-w-3xl space-y-4 text-center"
         >
-          <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-            Why standard resumes <span className="font-light text-slate-400 dark:text-zinc-500">get silently rejected.</span>
+          <h2 id="workflow-heading" className="text-3xl font-normal leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+            From blank page to interview, <span className="font-light text-slate-400 dark:text-zinc-500">in one place.</span>
           </h2>
-
-          <p
-            className={`text-base sm:text-lg font-light leading-relaxed tracking-normal max-w-2xl mx-auto ${
-              isDarkMode ? "text-zinc-400" : "text-slate-600"
-            }`}
-          >
-            Click and test the live interactive simulators below to see why graphic tools fail and how SmartNShine
-            guarantees clean parsing.
+          <p className="text-base font-light leading-relaxed text-slate-600 dark:text-zinc-400 sm:text-lg">
+            Write your experience once. Every step after it builds on the last.
           </p>
         </motion.div>
 
-        {/* ================= STICKY SOLID PLAYFUL PLAYGROUND DECK ================= */}
-        <div className="relative pb-16 space-y-8">
-          {/* ================= CARD 1: ATS PARSER TRAP (SOLID CORAL / ROSE THEME) ================= */}
-          <div style={{ top: "100px", zIndex: 10 }} className="sticky">
-            <MagneticCard
-              className={`rounded-[32px] border p-8 sm:p-9 shadow-2xl transition-colors duration-300 ${
-                isDarkMode
-                  ? "bg-[#1c0e14] border-rose-900/50 shadow-black/80"
-                  : "bg-[#fff1f2] border-rose-200/80 shadow-rose-200/40"
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                {/* Left Side */}
-                <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-sm font-medium text-rose-500 dark:text-rose-400">/01</span>
-                        <span className="px-2.5 py-1 rounded-md text-xs font-mono font-medium tracking-wider uppercase bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-                          PARSER BOTTLENECK
-                        </span>
-                      </div>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-rose-500 text-white shadow-md shadow-rose-500/20 anim-float">
-                        <FileWarning className="w-5 h-5" />
-                      </div>
-                    </div>
+        <ol ref={listRef} className="relative mt-14 space-y-8 pb-8">
+          {steps.map((step, i) => (
+            <StepCard key={step.title} step={step} index={i} total={steps.length} progress={scrollYProgress} stacking={stacking} />
+          ))}
+        </ol>
 
-                    <div className="space-y-2">
-                      <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                        <span className="text-rose-600 dark:text-rose-400 block">The ATS Parser Trap,</span>
-                        <span className={isDarkMode ? "text-white" : "text-slate-900"}>
-                          why Canva graphic templates get silently dropped.
-                        </span>
-                      </h3>
-                      <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                        Canva flattens text into complex graphical vector layers. Enterprise ATS scanners (Workday,
-                        Taleo, Greenhouse) cannot parse multi-column bounding boxes, causing your resume to be read
-                        as corrupted symbols or dropped completely.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Solid Solution Callout */}
-                  <div
-                    className={`p-4 rounded-2xl border ${
-                      isDarkMode
-                        ? "bg-[#12090d] border-rose-900/60 text-zinc-100"
-                        : "bg-white border-rose-200/80 text-slate-900 shadow-sm"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-medium text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-1">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                      <span>SmartNShine Fix: Machine-Verified Single-Column Format</span>
-                    </div>
-                    <p className={`text-xs font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                      SmartNShine compiles pure semantic single-column templates that pass enterprise ATS scans with a
-                      clean 98%+ extraction rate.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Side: Solid Simulator Box */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl border ${
-                    isDarkMode
-                      ? "bg-[#12090d] border-rose-900/50 text-zinc-100"
-                      : "bg-white border-rose-200/80 text-slate-900 shadow-md"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-rose-100 dark:border-rose-900/40">
-                    <span className="text-xs font-mono font-medium text-slate-700 dark:text-zinc-300">
-                      Live ATS Simulator:
-                    </span>
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-rose-50/60 dark:bg-[#1a0c13] border border-rose-200/70 dark:border-rose-900/60">
-                      <button
-                        onClick={() => setAtsView("canva")}
-                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                          atsView === "canva"
-                            ? "bg-rose-500 text-white shadow-xs"
-                            : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                        }`}
-                      >
-                        Canva View
-                      </button>
-                      <button
-                        onClick={() => setAtsView("smartnshine")}
-                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                          atsView === "smartnshine"
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                        }`}
-                      >
-                        SmartNShine
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`my-4 p-4 rounded-xl border relative overflow-hidden min-h-[160px] flex flex-col justify-center ${
-                      isDarkMode
-                        ? "bg-[#1a0c13] border-rose-900/50 text-zinc-100"
-                        : "bg-rose-50/40 border-rose-200/60 text-slate-900"
-                    }`}
-                  >
-                    <div className="absolute inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-rose-500 to-transparent anim-scan-laser shadow-[0_0_12px_rgba(244,63,94,1)] z-20 pointer-events-none" />
-
-                    <AnimatePresence mode="wait">
-                      {atsView === "canva" ? (
-                        <motion.div
-                          key="canva-view"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          className="space-y-2 font-mono text-xs"
-                        >
-                          <div className="flex items-center justify-between text-rose-600 dark:text-rose-400 font-medium">
-                            <span className="flex items-center gap-1.5">
-                              <XCircle className="w-4 h-4" /> Workday Scanner Output
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-medium">
-                              23% (FAILED)
-                            </span>
-                          </div>
-                          <p className="text-slate-600 dark:text-zinc-400 text-xs font-sans font-light">
-                            [ERROR]: Vector text overlapping in Layer 4. Header "Work Experience" converted to
-                            unparsed glyphs. 4 skills dropped.
-                          </p>
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key="smartnshine-view"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          className="space-y-2 font-mono text-xs"
-                        >
-                          <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-                            <span className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Workday Scanner Output
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px] font-medium">
-                              98% (CLEAN MATCH)
-                            </span>
-                          </div>
-                          <p className="text-slate-700 dark:text-zinc-300 text-xs font-sans font-light">
-                            ✓ All key candidate details, employment dates, quantified bullets, and skills extracted
-                            without parsing errors.
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-light">
-                    <span>Click toggle to test simulator</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium font-mono text-[11px]">
-                      {atsView === "smartnshine" ? "✓ 98.4% PASS RATE" : "❌ 23% PARSING FAIL"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </MagneticCard>
+        <div className="mt-8 flex flex-col items-start justify-between gap-6 border-t border-zinc-200 pt-10 dark:border-zinc-800 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xl font-semibold tracking-tight">Start with your resume. It is free.</p>
+            <p className="mt-1 text-base text-zinc-600 dark:text-zinc-400">No card needed to build, check your ATS score and export a PDF.</p>
           </div>
-
-          {/* ================= CARD 2: SNEAKY AUTO-BILL (SOLID HONEY / AMBER THEME) ================= */}
-          <div style={{ top: "125px", zIndex: 11 }} className="sticky">
-            <MagneticCard
-              className={`rounded-[32px] border p-8 sm:p-9 shadow-2xl transition-colors duration-300 ${
-                isDarkMode
-                  ? "bg-[#1f1508] border-amber-900/50 shadow-black/80"
-                  : "bg-[#fffbeb] border-amber-200/80 shadow-amber-200/40"
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                {/* Left Side */}
-                <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-sm font-medium text-amber-500 dark:text-amber-400">/02</span>
-                        <span className="px-2.5 py-1 rounded-md text-xs font-mono font-medium tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-                          BILLING DECEPTION
-                        </span>
-                      </div>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-amber-500 text-white shadow-md shadow-amber-500/20 anim-float">
-                        <CreditCard className="w-5 h-5" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                        <span className="text-amber-600 dark:text-amber-400 block">The Sneaky $30/Mo Auto-Bill,</span>
-                        <span className={isDarkMode ? "text-white" : "text-slate-900"}>
-                          zero hidden credit card renewals or trial traps.
-                        </span>
-                      </h3>
-                      <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                        Traditional resume builders lure job seekers with an innocent '$2.95 trial', only to quietly
-                        lock your credit card into recurring $29.95+ monthly rebilling that requires filing support
-                        tickets to stop.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Solid Solution Callout */}
-                  <div
-                    className={`p-4 rounded-2xl border ${
-                      isDarkMode
-                        ? "bg-[#140d05] border-amber-900/60 text-zinc-100"
-                        : "bg-white border-amber-200/80 text-slate-900 shadow-sm"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-medium text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-1">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                      <span>SmartNShine Fix: Transparent Pricing & Generous Free Tier</span>
-                    </div>
-                    <p className={`text-xs font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                      We believe in honest pricing. Use our Free Tier with zero card required, or choose transparent
-                      One-Time passes (₹9) and simple Pro plans with zero hidden auto-renewal traps.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Side: Solid Pricing Simulator */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl border ${
-                    isDarkMode
-                      ? "bg-[#140d05] border-amber-900/50 text-zinc-100"
-                      : "bg-white border-amber-200/80 text-slate-900 shadow-md"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-amber-100 dark:border-amber-900/40">
-                    <span className="text-xs font-mono font-medium text-slate-700 dark:text-zinc-300">
-                      Pricing Comparison:
-                    </span>
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-amber-50/60 dark:bg-[#1f1406] border border-amber-200/70 dark:border-amber-900/60">
-                      <button
-                        onClick={() => setBillingPlan("legacy")}
-                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                          billingPlan === "legacy"
-                            ? "bg-rose-500 text-white shadow-xs"
-                            : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                        }`}
-                      >
-                        Legacy Builder
-                      </button>
-                      <button
-                        onClick={() => setBillingPlan("smartnshine")}
-                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                          billingPlan === "smartnshine"
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                        }`}
-                      >
-                        SmartNShine
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`my-4 p-4 rounded-xl border min-h-[160px] flex flex-col justify-center ${
-                      isDarkMode
-                        ? "bg-[#1f1406] border-amber-900/50 text-zinc-100"
-                        : "bg-amber-50/40 border-amber-200/60 text-slate-900"
-                    }`}
-                  >
-                    <AnimatePresence mode="wait">
-                      {billingPlan === "legacy" ? (
-                        <motion.div
-                          key="legacy-pricing"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          className="space-y-2"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                              Zety / Resume.io Auto-Bill:
-                            </span>
-                            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-rose-500 text-white">
-                              $359.40 / year
-                            </span>
-                          </div>
-                          <p className="text-xs font-light text-slate-600 dark:text-zinc-400 leading-relaxed">
-                            • Advertised as "$2.95 trial"<br />
-                            • Auto-bills $29.95 every 4 weeks silently<br />
-                            • Requires support tickets to stop charges
-                          </p>
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key="smartnshine-pricing"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          className="space-y-2"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                              <ShieldCheck className="w-4 h-4" /> SmartNShine Model:
-                            </span>
-                            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-emerald-600 text-white">
-                              100% Transparent
-                            </span>
-                          </div>
-                          <p className="text-xs font-light text-slate-700 dark:text-zinc-300 leading-relaxed">
-                            • <strong className="font-medium">Free Forever Tier:</strong> ₹0 (No card required)<br />
-                            • <strong className="font-medium">Tailored Pass:</strong> ₹9 one-time flash access<br />
-                            • <strong className="font-medium">Zero Sneaky Traps:</strong> Cancel anytime in 1 click
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-light">
-                    <span>Hidden credit card rebilling?</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium font-mono text-[11px]">
-                      {billingPlan === "smartnshine" ? "ZERO HIDDEN FEES" : "❌ $29.95/MO SNEAKY REBILL"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </MagneticCard>
-          </div>
-
-          {/* ================= CARD 3: LIVE PORTFOLIO THEME SWITCHER (SOLID SKY / CYAN THEME) ================= */}
-          <div style={{ top: "150px", zIndex: 12 }} className="sticky">
-            <MagneticCard
-              className={`rounded-[32px] border p-8 sm:p-9 shadow-2xl transition-colors duration-300 ${
-                isDarkMode
-                  ? "bg-[#091a27] border-sky-900/50 shadow-black/80"
-                  : "bg-[#f0f9ff] border-sky-200/80 shadow-sky-200/40"
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                {/* Left Side */}
-                <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-sm font-medium text-sky-500 dark:text-sky-400">/03</span>
-                        <span className="px-2.5 py-1 rounded-md text-xs font-mono font-medium tracking-wider uppercase bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
-                          PORTFOLIO GAP
-                        </span>
-                      </div>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-sky-500 text-white shadow-md shadow-sky-500/20 anim-float">
-                        <Globe2 className="w-5 h-5" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                        <span className="text-sky-600 dark:text-sky-400 block">The Dead-End Static PDF,</span>
-                        <span className={isDarkMode ? "text-white" : "text-slate-900"}>
-                          stand out with 1-click responsive live web portfolios.
-                        </span>
-                      </h3>
-                      <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                        A static PDF file cannot showcase your deployed applications, GitHub code, or interactive
-                        work to tech leads and hiring managers looking for verified proof of engineering talent.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Solid Solution Callout */}
-                  <div
-                    className={`p-4 rounded-2xl border ${
-                      isDarkMode
-                        ? "bg-[#06111a] border-sky-900/60 text-zinc-100"
-                        : "bg-white border-sky-200/80 text-slate-900 shadow-sm"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-medium text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-1">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                      <span>SmartNShine Fix: 1-Click Hosted Developer Portfolio</span>
-                    </div>
-                    <p className={`text-xs font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                      SmartNShine automatically transforms your resume data into a responsive live web portfolio with
-                      GitHub repository sync and a shareable public URL.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Side: Solid Theme Playground */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl border ${
-                    isDarkMode
-                      ? "bg-[#06111a] border-sky-900/50 text-zinc-100"
-                      : "bg-white border-sky-200/80 text-slate-900 shadow-md"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-sky-100 dark:border-sky-900/40">
-                    <span className="text-xs font-mono font-medium text-slate-700 dark:text-zinc-300">
-                      Switch Theme Live:
-                    </span>
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-sky-50/60 dark:bg-[#0c2233] border border-sky-200/70 dark:border-sky-900/60">
-                      {["magazine", "tech", "minimal"].map((theme) => (
-                        <button
-                          key={theme}
-                          onClick={() => setPortfolioTheme(theme)}
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-medium uppercase tracking-wider transition-all cursor-pointer ${
-                            portfolioTheme === theme
-                              ? "bg-sky-500 text-white shadow-xs"
-                              : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                          }`}
-                        >
-                          {theme}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div
-                    className={`my-4 p-3.5 rounded-xl border min-h-[160px] flex flex-col justify-between ${
-                      isDarkMode
-                        ? "bg-[#0c2233] border-sky-900/50 text-zinc-100"
-                        : "bg-sky-50/40 border-sky-200/60 text-slate-900"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between pb-2 border-b border-sky-100 dark:border-sky-900/40">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px] text-sky-600 dark:text-sky-300 font-medium">
-                        <Globe2 className="w-3 h-3 text-sky-500" />
-                        <span>smartnshine.in/p/alex-dev</span>
-                      </div>
-                      <span className="text-[9px] px-2 py-0.5 rounded font-mono font-medium bg-sky-500 text-white">
-                        {portfolioTheme.toUpperCase()} THEME
-                      </span>
-                    </div>
-
-                    <div className="py-2 space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-slate-900 dark:text-white">Alex Mercer</span>
-                        <span className="text-[10px] font-mono text-amber-500 font-medium">14 Repos • 420 ⭐</span>
-                      </div>
-                      <p className="text-[11px] font-light text-slate-600 dark:text-zinc-400 line-clamp-1">
-                        Full-Stack Engineer building distributed systems & high-throughput apps.
-                      </p>
-                      <div className="flex gap-1.5 pt-1">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
-                          React 19
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                          TypeScript
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          Node.js
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-sky-100 dark:border-sky-900/40 flex items-center justify-between text-[10px] text-zinc-400 font-light">
-                      <span>Click theme buttons to preview</span>
-                      <span className="text-sky-600 dark:text-sky-400 font-medium">1-Click Live Deploy</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-light">
-                    <span>Mobile & Desktop Responsive</span>
-                    <span className="text-sky-600 dark:text-sky-400 font-medium">Subdomain Included</span>
-                  </div>
-                </div>
-              </div>
-            </MagneticCard>
-          </div>
-
-          {/* ================= CARD 4: LIVE AI STAR BULLET REWRITER (SOLID ROYAL PURPLE THEME) ================= */}
-          <div style={{ top: "175px", zIndex: 13 }} className="sticky">
-            <MagneticCard
-              className={`rounded-[32px] border p-8 sm:p-9 shadow-2xl transition-colors duration-300 ${
-                isDarkMode
-                  ? "bg-[#170e24] border-purple-900/50 shadow-black/80"
-                  : "bg-[#f8f4ff] border-purple-200/80 shadow-purple-200/40"
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                {/* Left Side */}
-                <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-sm font-medium text-purple-500 dark:text-purple-400">/04</span>
-                        <span className="px-2.5 py-1 rounded-md text-xs font-mono font-medium tracking-wider uppercase bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">
-                          IMPACT REWRITING
-                        </span>
-                      </div>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-purple-500 text-white shadow-md shadow-purple-500/20 anim-float">
-                        <TrendingUp className="w-5 h-5" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                        <span className="text-purple-600 dark:text-purple-400 block">The Passive Duty List Trap,</span>
-                        <span className={isDarkMode ? "text-white" : "text-slate-900"}>
-                          turn raw notes into quantified STAR achievement metrics.
-                        </span>
-                      </h3>
-                      <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                        Listing generic daily tasks without measurable business ROI causes recruiters to skim and
-                        pass. Hiring managers look for quantified STAR achievement statements.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Solid Solution Callout */}
-                  <div
-                    className={`p-4 rounded-2xl border ${
-                      isDarkMode
-                        ? "bg-[#0e0717] border-purple-900/60 text-zinc-100"
-                        : "bg-white border-purple-200/80 text-slate-900 shadow-sm"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-medium text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-1">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                      <span>SmartNShine Fix: AI Quantified STAR Metric Rewriter</span>
-                    </div>
-                    <p className={`text-xs font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                      Our AI re-engineers passive duties into quantified STAR bullets (Action + Context + Quantified
-                      Outcome) that clearly prove your technical impact.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Side: Solid AI Bullet Rewriter */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl border ${
-                    isDarkMode
-                      ? "bg-[#0e0717] border-purple-900/50 text-zinc-100"
-                      : "bg-white border-purple-200/80 text-slate-900 shadow-md"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-purple-900/40">
-                    <span className="text-xs font-mono font-medium text-slate-700 dark:text-zinc-300">
-                      Live AI STAR Engine:
-                    </span>
-                    <button
-                      onClick={handleTriggerRewrite}
-                      disabled={isRewriting}
-                      className="px-3 py-1 rounded-lg text-xs font-medium text-white bg-purple-600 hover:bg-purple-500 shadow-sm flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
-                    >
-                      <Sparkles className={`w-3 h-3 ${isRewriting ? "animate-spin" : ""}`} />
-                      <span>{isRewriting ? "Optimizing..." : "✨ AI Enhance"}</span>
-                    </button>
-                  </div>
-
-                  <div
-                    className={`my-4 p-4 rounded-xl border min-h-[160px] flex flex-col justify-center space-y-2.5 ${
-                      isDarkMode
-                        ? "bg-[#1f1230] border-purple-900/50 text-zinc-100"
-                        : "bg-purple-50/40 border-purple-200/60 text-slate-900"
-                    }`}
-                  >
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono font-medium text-rose-500 block">
-                        ❌ RAW CANDIDATE DRAFT:
-                      </span>
-                      <p className="text-xs font-light text-slate-600 dark:text-zinc-400 italic">
-                        "Worked on improving database queries and made backend API faster."
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-purple-100 dark:border-purple-900/40">
-                      <span className="text-[10px] font-mono font-medium text-emerald-600 dark:text-emerald-400 block mb-1">
-                        ⚡ QUANTIFIED STAR REWRITE:
-                      </span>
-                      {isRewriting ? (
-                        <div className="flex items-center gap-2 text-xs font-mono text-purple-600 dark:text-purple-400 animate-pulse">
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>AI analyzing STAR impact metrics...</span>
-                        </div>
-                      ) : showRewritten ? (
-                        <motion.p
-                          initial={{ opacity: 0, y: 3 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="text-xs text-slate-900 dark:text-zinc-100 font-medium leading-relaxed"
-                        >
-                          "Architected async Redis caching layer across 8 microservices, cutting API response
-                          latency by 43% for 150K daily active users."
-                        </motion.p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-light">
-                    <span>Recruiter Callback Multiplier</span>
-                    <span className="text-purple-600 dark:text-purple-400 font-medium font-mono text-[11px]">
-                      +68% HIGHER RESPONSE
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </MagneticCard>
-          </div>
-        </div>
-
-        {/* Bottom Fast-Track Banner */}
-        <div
-          className={`p-6 sm:p-8 rounded-3xl border flex flex-col sm:flex-row items-center justify-between gap-6 overflow-hidden relative ${
-            isDarkMode
-              ? "bg-[#141520] border-zinc-800/90 shadow-xl"
-              : "bg-white border-slate-200 shadow-lg"
-          }`}
-        >
-          <div
-            className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-zinc-300 to-zinc-400 dark:from-zinc-600 dark:to-zinc-700 rounded-l-3xl"
-            aria-hidden
-          />
-          <div className="space-y-1 text-center sm:text-left pl-2 sm:pl-3">
-            <h4 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-              Avoid the traps. Build your ATS resume with confidence.
-            </h4>
-            <p className="text-xs sm:text-sm font-normal text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              No credit card required to start. Free tier includes live ATS diagnostic score and clean PDF export.
-            </p>
-          </div>
-
-          <Dashboard3DButton
-            to="/register"
-            variant="landing"
-            size="lg"
-            className="shrink-0"
-          >
-            <span>Start Building for Free</span>
-            <ArrowRight className="w-4 h-4" />
+          <Dashboard3DButton to="/register" variant="landing" size="lg" className="shrink-0">
+            Create a free account
           </Dashboard3DButton>
         </div>
       </div>
     </section>
   );
 }
-
