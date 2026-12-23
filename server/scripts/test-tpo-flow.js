@@ -36,6 +36,7 @@ async function runTests() {
     console.log("\n--- TEST 1: Institution & TPO Creation ---");
     const testInst = new Institution({
       name: "Apex Engineering Institute",
+      studentLimit: 500,
       shortName: "AEI",
       contactEmail: "admin@testuniv.edu.in",
       emailDomain: testEmailDomain,

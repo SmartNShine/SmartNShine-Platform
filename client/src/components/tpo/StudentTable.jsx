@@ -8,6 +8,7 @@ import {
   XCircle,
   Clock,
   Sparkles,
+  RefreshCw,
   UserCheck,
   UserX,
 } from "lucide-react";
@@ -21,6 +22,8 @@ export default function StudentTable({
   batches = [],
   onDeactivate,
   onReactivate,
+  canAdd,
+  onRenew,
   loading = false,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -87,7 +90,7 @@ export default function StudentTable({
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
-            placeholder="Search by name, email, roll no..."
+            placeholder="Search this page by name, email, roll no..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={`${inputClass} pl-9 pr-4 py-2`}
@@ -186,12 +189,16 @@ export default function StudentTable({
                           {s.name?.[0]?.toUpperCase() || "S"}
                         </div>
                         <div className="overflow-hidden">
-                          <Link
-                            to={`/tpo/students/${s.userId}`}
-                            className="font-semibold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors block truncate max-w-[180px] sm:max-w-xs"
-                          >
-                            {s.name}
-                          </Link>
+                          {s.status === "active" && s.consentGiven ? (
+                            <Link
+                              to={`/tpo/students/${s.userId}`}
+                              className="font-semibold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors block truncate max-w-[180px] sm:max-w-xs"
+                            >
+                              {s.name}
+                            </Link>
+                          ) : (
+                            <span className="font-semibold">{s.name}</span>
+                          )}
                           <p className="text-zinc-500 dark:text-zinc-400 text-xs truncate max-w-[180px] sm:max-w-xs">
                             {s.email}
                           </p>
@@ -238,32 +245,41 @@ export default function StudentTable({
 
                     <td className="py-3.5 px-4 sm:px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <TPO3DButton
-                          to={`/tpo/students/${s.userId}`}
-                          variant="ghost"
-                          size="icon"
-                          title="View Profile"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </TPO3DButton>
+                        {s.status === "active" && s.consentGiven && (
+                          <TPO3DButton
+                            to={`/tpo/students/${s.userId}`}
+                            variant="ghost"
+                            size="icon"
+                            title="View Profile"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </TPO3DButton>
+                        )}
+                        {s.status === "pending" && onRenew && s.email && (
+                          <TPO3DButton type="button" variant="ghost" size="icon"
+                            onClick={() => onRenew(s)} title="Renew invitation">
+                            <RefreshCw className="w-4 h-4" />
+                          </TPO3DButton>
+                        )}
 
-                        {s.status === "active" && onDeactivate && (
+                        {["active", "pending"].includes(s.status) && onDeactivate && (
                           <TPO3DButton
                             type="button"
                             variant="danger"
                             size="icon"
                             onClick={() => onDeactivate(s.userId)}
-                            title="Deactivate Student"
+                            title={s.status === "pending" ? "Cancel invitation" : "Deactivate Student"}
                           >
                             <UserX className="w-4 h-4" />
                           </TPO3DButton>
                         )}
 
-                        {s.status === "deactivated" && onReactivate && (
+                        {s.status === "deactivated" && s.consentGiven && onReactivate && (
                           <TPO3DButton
                             type="button"
                             variant="primary"
                             size="icon"
+                            disabled={!canAdd}
                             onClick={() => onReactivate(s.userId)}
                             title="Reactivate Student"
                           >

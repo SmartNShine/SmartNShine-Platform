@@ -1,6 +1,6 @@
 import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
-import { isTpo, validateStudentAccess, auditLog } from "../middleware/tpo.middleware.js";
+import { isTpo, requireCampusFeature, validateStudentAccess, auditLog } from "../middleware/tpo.middleware.js";
 import { authLimiter } from "../middleware/rateLimiter.middleware.js";
 
 // Controllers
@@ -135,6 +135,7 @@ router.post(
   "/students/bulk-import",
   authenticateToken,
   isTpo,
+  requireCampusFeature("bulkImport"),
   auditLog("student.import", "student"),
   bulkImportStudents
 );
@@ -143,6 +144,7 @@ router.get(
   "/students/:studentId",
   authenticateToken,
   isTpo,
+  validateStudentAccess,
   auditLog("student.view", "student"),
   getStudentProfile
 );
@@ -173,6 +175,7 @@ router.get(
   "/students/:studentId/activity",
   authenticateToken,
   isTpo,
+  validateStudentAccess,
   auditLog("student.view", "student"),
   getStudentActivity
 );
@@ -184,6 +187,7 @@ router.get(
   "/analytics/resume",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
   auditLog("resume.analytics", "resume"),
   getResumeAnalytics
 );
@@ -192,6 +196,8 @@ router.get(
   "/analytics/resume/:studentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
+  validateStudentAccess,
   auditLog("resume.view", "resume"),
   getStudentResumeAnalytics
 );
@@ -203,6 +209,7 @@ router.get(
   "/analytics/interview",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
   auditLog("interview.analytics", "interview"),
   getInterviewAnalytics
 );
@@ -211,6 +218,8 @@ router.get(
   "/analytics/interview/:studentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
+  validateStudentAccess,
   auditLog("interview.view", "interview"),
   getStudentInterviewAnalytics
 );
@@ -219,6 +228,7 @@ router.get(
   "/analytics/skill-gaps",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
   auditLog("interview.analytics", "interview"),
   getSkillGapAnalysis
 );
@@ -230,6 +240,7 @@ router.get(
   "/readiness",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
   auditLog("readiness.view", "student"),
   getInstitutionReadiness
 );
@@ -238,6 +249,8 @@ router.get(
   "/readiness/:studentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
+  validateStudentAccess,
   auditLog("readiness.view", "student"),
   getStudentReadiness
 );
@@ -246,6 +259,7 @@ router.post(
   "/readiness/refresh",
   authenticateToken,
   isTpo,
+  requireCampusFeature("analytics"),
   refreshAllReadiness
 );
 
@@ -256,6 +270,7 @@ router.post(
   "/assignments",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   auditLog("assignment.create", "assignment"),
   createAssignment
 );
@@ -264,6 +279,7 @@ router.get(
   "/assignments",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   getAssignments
 );
 
@@ -271,6 +287,7 @@ router.get(
   "/assignments/:assignmentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   getAssignment
 );
 
@@ -278,6 +295,7 @@ router.put(
   "/assignments/:assignmentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   auditLog("assignment.update", "assignment"),
   updateAssignment
 );
@@ -286,6 +304,7 @@ router.delete(
   "/assignments/:assignmentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   auditLog("assignment.delete", "assignment"),
   deleteAssignment
 );
@@ -294,6 +313,7 @@ router.get(
   "/assignments/:assignmentId/submissions",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   getAssignmentSubmissions
 );
 
@@ -301,6 +321,7 @@ router.get(
   "/assignments/:assignmentId/stats",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   getAssignmentStats
 );
 
@@ -308,6 +329,7 @@ router.put(
   "/assignments/:assignmentId/submissions/:userId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
   markSubmissionReviewed
 );
 
@@ -315,6 +337,8 @@ router.get(
   "/students/:studentId/assignments",
   authenticateToken,
   isTpo,
+  requireCampusFeature("assignments"),
+  validateStudentAccess,
   getStudentAssignments
 );
 
@@ -325,6 +349,7 @@ router.post(
   "/announcements",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   auditLog("announcement.create", "announcement"),
   createAnnouncement
 );
@@ -333,6 +358,7 @@ router.get(
   "/announcements",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   getAnnouncements
 );
 
@@ -340,6 +366,7 @@ router.get(
   "/announcements/:id",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   getAnnouncement
 );
 
@@ -347,6 +374,7 @@ router.put(
   "/announcements/:id",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   updateAnnouncement
 );
 
@@ -354,6 +382,7 @@ router.delete(
   "/announcements/:id",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   auditLog("announcement.delete", "announcement"),
   deleteAnnouncement
 );
@@ -362,6 +391,7 @@ router.put(
   "/announcements/:id/pin",
   authenticateToken,
   isTpo,
+  requireCampusFeature("announcements"),
   pinAnnouncement
 );
 
@@ -380,6 +410,7 @@ router.get(
   "/reports/department-readiness",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   getDepartmentReadinessReport
 );
@@ -388,6 +419,7 @@ router.get(
   "/reports/batch-performance",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   getBatchPerformanceReport
 );
@@ -396,6 +428,7 @@ router.get(
   "/reports/skill-gaps",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   getSkillGapReport
 );
@@ -404,6 +437,7 @@ router.get(
   "/reports/assignment-completion",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   getAssignmentCompletionReport
 );
@@ -412,6 +446,8 @@ router.get(
   "/reports/students/:studentId",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
+  validateStudentAccess,
   auditLog("report.export", "student"),
   getStudentProgressReport
 );
@@ -420,6 +456,7 @@ router.get(
   "/reports/export/students",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   exportStudentsCSV
 );
@@ -428,6 +465,7 @@ router.get(
   "/reports/export/readiness",
   authenticateToken,
   isTpo,
+  requireCampusFeature("reports"),
   auditLog("report.export", "institution"),
   exportReadinessCSV
 );

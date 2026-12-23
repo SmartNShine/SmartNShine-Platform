@@ -8,6 +8,11 @@ import logger from "../utils/logger.js";
 import Announcement from "../models/Announcement.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import mongoose from "mongoose";
+import { campusAccessError } from "../utils/campusSubscription.js";
+import {
+  countInstitutionStudentSeats,
+  getEffectiveStudentLimit,
+} from "../utils/institutionStudentLimit.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -39,19 +44,24 @@ function buildStudentAnnouncementFilter(studentLink) {
 }
 
 async function getStudentAnnouncementFilters(userId) {
-  const links = await StudentInstitution.find({ userId, status: "active" })
+  const links = await StudentInstitution.find({ userId, status: "active", consentGiven: true })
     .select("institutionId userId batchId departmentId")
     .populate({
       path: "institutionId",
-      select: "_id",
+      select: "_id status studentLimit campusSubscription",
       match: { status: { $nin: ["suspended", "rejected"] } },
     })
     .lean();
-  return links
-    .filter((link) => link.institutionId)
-    .map((link) =>
-      buildStudentAnnouncementFilter({ ...link, institutionId: link.institutionId._id }),
-    );
+  const filters = [];
+  for (const link of links) {
+    const limit = getEffectiveStudentLimit(link.institutionId);
+    if (limit === null || campusAccessError(link.institutionId, "announcements")) continue;
+    const institutionId = link.institutionId._id;
+    if (await countInstitutionStudentSeats(institutionId) <= limit) {
+      filters.push(buildStudentAnnouncementFilter({ ...link, institutionId }));
+    }
+  }
+  return filters;
 }
 
 // ---------------------------------------------------------------------------

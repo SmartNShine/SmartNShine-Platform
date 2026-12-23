@@ -5,6 +5,7 @@ import ATSScan from "../models/ATSScan.model.js";
 import Resume from "../models/Resume.model.js";
 import User from "../models/User.model.js";
 import { tailorResume } from "../services/aiRouter.service.js";
+import { getATSProviderBillingError } from "../utils/atsProviderErrors.js";
 import {
   buildTailoredResume,
   collectTailoringEvidence,
@@ -13,7 +14,7 @@ import {
 } from "../services/resumeTailoring.service.js";
 
 const leaseMs = 2 * 60 * 1000;
-const tailoringVersion = 5;
+const tailoringVersion = 6;
 const missingScan = (res) => res.status(404).json({
   error: "This scan is unavailable or has expired. Run a new scan to tailor your resume.",
 });
@@ -116,6 +117,9 @@ export async function tailorScannedResume(req, res) {
     return sendTailoring(req, res, tailoring);
   } catch (error) {
     console.error("ATS resume tailoring failed", error.name);
+    const billingError = getATSProviderBillingError(error, req.user.role);
+    if (billingError) return res.status(503).json(billingError);
+
     const rateLimited = error.status === 429;
     return res.status(rateLimited ? 429 : 502).json({
       error: rateLimited ? "The AI service is busy. Try again shortly." : "Tailoring couldn't finish. Your scan is still available so you can try again.",

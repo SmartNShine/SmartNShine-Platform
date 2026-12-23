@@ -1,4 +1,6 @@
 import logger from "../utils/logger.js";
+import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
+import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
 import Subscription from "../models/Subscription.model.js";
@@ -218,26 +220,27 @@ export async function getSubscriptionStatus(req, res) {
     const userId = req.user._id || req.user.userId;
 
     if (req.user?.role === "tpo" || req.user?.isTpo) {
+      const campus = req.institution;
+      const plan = campus.campusSubscription;
+      const access = campusAccess(campus);
       return res.json({
         success: true,
         subscription: {
           tier: "campus",
-          plan: "campus",
-          status: "active",
+          plan: plan?.plan ?? "campus",
+          status: access.status,
           isTpo: true,
-          institutionId: req.user.institutionId,
-          startDate: req.user.createdAt,
-          endDate: null,
-          daysRemaining: null,
+          institutionId: campus._id,
+          studentLimit: campus.studentLimit,
+          studentSeatsUsed: await countInstitutionStudentSeats(campus._id),
+          amount: plan?.amount,
+          currency: "INR",
+          paymentStatus: plan?.paymentStatus,
+          startDate: plan?.startDate ?? campus.createdAt,
+          endDate: plan?.endDate ?? null,
+          daysRemaining: plan ? Math.max(0, Math.ceil((Date.parse(plan.endDate + "T23:59:59.999+05:30") - Date.now()) / 86400000)) : null,
           autoRenew: false,
-          features: [
-            "Institutional TPO Dashboard",
-            "Unlimited Student Bulk Import",
-            "Placement Readiness Scoring",
-            "AI Mock Interview Simulator",
-            "ATS Resume Diagnostics & Branch Scoring",
-            "Campus-wide Assignments & Tracking",
-          ],
+          features: ["Institutional TPO Dashboard", ...access.features.map((key) => CAMPUS_FEATURES[key])],
         },
       });
     }

@@ -259,36 +259,13 @@ import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
 import {
   createInstitution,
+  listInstitutions,
   patchInstitution,
 } from "../controllers/adminInstitution.controller.js";
-import StudentInstitution from "../models/StudentInstitution.model.js";
-import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
-
 // Institutional TPO Oversight
 router.post("/institutions", createInstitution);
 router.patch("/institutions/:id", patchInstitution);
-router.get("/institutions", async (req, res) => {
-  try {
-    const list = await Institution.find().sort({ createdAt: -1 }).lean();
-    const usageRows = await StudentInstitution.aggregate([
-      {
-        $match: { status: { $in: ["pending", "active"] } },
-      },
-      { $group: { _id: "$institutionId", studentSeatsUsed: { $sum: 1 } } },
-    ]);
-    const usageMap = new Map(
-      usageRows.map((r) => [r._id.toString(), r.studentSeatsUsed]),
-    );
-    const institutions = list.map((inst) => ({
-      ...inst,
-      status: normalizeInstitutionStatus(inst.status),
-      studentSeatsUsed: usageMap.get(inst._id.toString()) || 0,
-    }));
-    res.json({ success: true, institutions });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+router.get("/institutions", listInstitutions);
 
 // Delete / Purge Institution (Admin cleanup)
 router.delete("/institutions/:id", async (req, res) => {

@@ -12,6 +12,17 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// Surface a plan change on the next protected request, even for an open tab.
+export function onCampusAccessBlocked(callback) {
+  const id = api.interceptors.response.use(undefined, (error) => {
+    if (error.response?.data?.code === "CAMPUS_ACCESS_BLOCKED") {
+      callback(error.response.data.message);
+    }
+    return Promise.reject(error);
+  });
+  return () => api.interceptors.response.eject(id);
+}
+
 // Inject auth token
 api.interceptors.request.use((cfg) => {
   const token = authStorage.getToken();

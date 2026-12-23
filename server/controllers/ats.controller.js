@@ -7,6 +7,7 @@ import ATSScan from "../models/ATSScan.model.js";
 import ATSAnalysis, { getJobDescriptionPreview } from "../models/ATSAnalysis.model.js";
 import { isValidObjectId } from "mongoose";
 import { snapshotResume } from "../services/resumeTailoring.service.js";
+import { getATSProviderBillingError } from "../utils/atsProviderErrors.js";
 
 const analysisStrings = (value) => Array.isArray(value)
   ? value.filter((item) => typeof item === "string")
@@ -166,6 +167,9 @@ export const analyzeResume = async (req, res) => {
       type: error.type,
       requestId: error.request_id,
     }, "ATS");
+
+    const billingError = getATSProviderBillingError(error, req.user.role);
+    if (billingError) return res.status(503).json(billingError);
 
     const quotaIndicators = [error.code, error.type, error.error?.code, error.error?.type];
     if (quotaIndicators.some((value) => value === "insufficient_quota" || value === "credit_balance_exhausted")) {
@@ -415,6 +419,9 @@ export const calculateMatchScore = async (req, res) => {
     });
   } catch (error) {
     logger.error("Match score calculation error", error, {}, "ATS");
+    const billingError = getATSProviderBillingError(error, req.user.role);
+    if (billingError) return res.status(503).json({ success: false, ...billingError });
+
     const isQuota =
       error.status === 429 ||
       error.code === "insufficient_quota" ||

@@ -3,16 +3,17 @@
  * fields, defaults, contacts, and section arrays are safely defined.
  *
  * @param {Object} rawData - Incoming resume object
+ * @param {Object} [options] - Whether to restore a theme from browser storage
  * @returns {Object} Cleaned, standardized resume object
  */
-export function normalizeResumeData(rawData) {
+export function normalizeResumeData(rawData, { restoreColorTheme = true } = {}) {
   const data = { ...(rawData || {}) };
 
   if (!data.targetJobRole) {
     data.targetJobRole = "software-engineer";
   }
 
-  if (!data.colorTheme) {
+  if (restoreColorTheme && !data.colorTheme) {
     const savedColorTheme = localStorage.getItem("selectedColorTheme");
     if (savedColorTheme) {
       data.colorTheme = savedColorTheme;

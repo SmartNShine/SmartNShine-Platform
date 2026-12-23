@@ -13,6 +13,7 @@ export const useEditorPersistence = ({
   saving,
   locationState,
   disableAutoSave = false,
+  excludedTailoringChanges,
 }) => {
   const {blockNavigation, unblockNavigation} = useNavigationBlocker();
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -71,6 +72,7 @@ export const useEditorPersistence = ({
                 usr: {
                   ...(window.history.state?.usr || {}),
                   resumeData: savedResume,
+                  ...(excludedTailoringChanges && {excludedTailoringChanges}),
                 },
               },
               ""
@@ -102,6 +104,7 @@ export const useEditorPersistence = ({
     };
   }, [
     disableAutoSave,
+    excludedTailoringChanges,
     hasUnsavedChanges,
     resumeData,
     saving,

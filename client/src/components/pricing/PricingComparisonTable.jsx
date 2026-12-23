@@ -1,15 +1,9 @@
 import React from "react";
 import {
-  Check,
-  X,
   HelpCircle,
   FileText,
   Lock,
   X as CloseIcon,
-  Sparkles,
-  Building2,
-  Phone,
-  Mail,
 } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks";
 
@@ -160,7 +154,7 @@ export function PricingComparisonTable() {
           free: "—",
           oneTime: "—",
           pro: "—",
-          campus: "Unlimited Bulk Upload",
+          campus: "Bulk upload by campus plan",
         },
         {
           name: "Placement Readiness Index & Leaderboards",

@@ -17,10 +17,7 @@ import {
   Search,
   Filter,
   ExternalLink,
-  Mail,
-  MapPin,
   RefreshCw,
-  AlertTriangle,
   Trash2,
   Plus,
   X,
@@ -28,6 +25,24 @@ import {
   Pencil,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import CampusSubscriptionFields from "./components/CampusSubscriptionFields";
+import {campusDateLabel} from "@/utils/campusSubscription";
+
+function readSubscriptionForm(form) {
+  const data = new FormData(form);
+  return {
+    studentLimit: Number(data.get("studentLimit")),
+    campusSubscription: {
+      plan: data.get("plan").trim(),
+      amount: Number(data.get("amount")),
+      startDate: data.get("startDate"),
+      endDate: data.get("endDate"),
+      paymentStatus: data.get("paymentStatus"),
+      status: data.get("planStatus"),
+      features: data.getAll("features"),
+    },
+  };
+}
 
 export default function InstitutionManagement() {
   const [institutions, setInstitutions] = useState([]);
@@ -50,8 +65,9 @@ export default function InstitutionManagement() {
     tpoEmail: "",
     tpoPassword: "",
     tpoDesignation: "Head of Training & Placement",
-    studentLimit: "500",
   });
+  const [subscriptionEdit, setSubscriptionEdit] = useState(null);
+  const [savingSubscription, setSavingSubscription] = useState(false);
   const [limitEdit, setLimitEdit] = useState(null);
   const [limitDraft, setLimitDraft] = useState("");
   const [savingLimit, setSavingLimit] = useState(false);
@@ -70,7 +86,6 @@ export default function InstitutionManagement() {
       tpoEmail: "",
       tpoPassword: "",
       tpoDesignation: "Head of Training & Placement",
-      studentLimit: "500",
     });
   };
 
@@ -123,11 +138,7 @@ export default function InstitutionManagement() {
       toast.error("TPO password must be at least 6 characters.");
       return;
     }
-    const seatLimit = parseInt(f.studentLimit, 10);
-    if (!Number.isFinite(seatLimit) || seatLimit < 1) {
-      toast.error("Enter a valid student seat limit (minimum 1).");
-      return;
-    }
+    const terms = readSubscriptionForm(e.currentTarget);
     try {
       setCreating(true);
       await createInstitution({
@@ -142,9 +153,9 @@ export default function InstitutionManagement() {
         tpoEmail: f.tpoEmail,
         tpoPassword: f.tpoPassword,
         tpoDesignation: f.tpoDesignation,
-        studentLimit: seatLimit,
+        ...terms,
       });
-      toast.success("Campus registered — primary TPO can sign in immediately.");
+      toast.success("Campus and subscription saved.");
       setShowCreate(false);
       resetCreateForm();
       fetchInstitutions();
@@ -155,12 +166,28 @@ export default function InstitutionManagement() {
     }
   };
 
+  const saveSubscription = async (event) => {
+    event.preventDefault();
+    const terms = readSubscriptionForm(event.currentTarget);
+    try {
+      setSavingSubscription(true);
+      await updateInstitution(subscriptionEdit._id, terms);
+      toast.success("Campus subscription updated.");
+      setSubscriptionEdit(null);
+      fetchInstitutions();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update subscription.");
+    } finally {
+      setSavingSubscription(false);
+    }
+  };
+
   const handleSaveSeatLimit = async (e) => {
     e.preventDefault();
     if (!limitEdit) return;
-    const parsed = parseInt(limitDraft, 10);
-    if (!Number.isFinite(parsed) || parsed < 1) {
-      toast.error("Seat limit must be at least 1.");
+    const parsed = Number(limitDraft);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 500000) {
+      toast.error("Enter a whole number from 1 to 500,000.");
       return;
     }
     try {
@@ -198,6 +225,9 @@ export default function InstitutionManagement() {
       filterStatus === "all" || normalized === filterStatus;
     const matchesSearch =
       searchTerm === "" ||
+      inst.primaryTpo?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inst.primaryTpo?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inst.campusSubscription?.plan?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inst.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inst.contactEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inst.shortName?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -220,8 +250,7 @@ export default function InstitutionManagement() {
             Campus & TPO Management
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-1">
-            Register institutions and primary TPO accounts directly. Suspend or
-            remove access when needed.
+            Manage campus subscriptions, student seats and TPO access.
           </p>
         </div>
 
@@ -258,7 +287,7 @@ export default function InstitutionManagement() {
 
         <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 rounded-2xl p-4">
           <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
-            Active
+            Active campuses
           </span>
           <span className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1 block">
             {counts.active}
@@ -267,7 +296,7 @@ export default function InstitutionManagement() {
 
         <div className="bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40 rounded-2xl p-4">
           <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">
-            Suspended
+            Suspended campuses
           </span>
           <span className="text-2xl font-extrabold text-rose-700 dark:text-rose-300 mt-1 block">
             {counts.suspended}
@@ -281,7 +310,7 @@ export default function InstitutionManagement() {
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by college name, email..."
+            placeholder="Search by campus, TPO, email or plan"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl pl-9 pr-4 py-2 text-xs sm:text-sm text-gray-900 dark:text-zinc-100 placeholder-gray-400 focus:outline-none focus:border-indigo-500"
@@ -310,10 +339,10 @@ export default function InstitutionManagement() {
               <tr>
                 <th className="py-3 px-4 sm:px-6">College / Institution</th>
                 <th className="py-3 px-4">Contact & Website</th>
-                <th className="py-3 px-4">City / State</th>
+                <th className="py-3 px-4">Primary TPO</th>
                 <th className="py-3 px-4 text-center">Student seats</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-center">Created</th>
+                <th className="py-3 px-4 text-center">Campus status</th>
+                <th className="py-3 px-4 text-center">Subscription</th>
                 <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -362,6 +391,10 @@ export default function InstitutionManagement() {
                               <span>• domain: @{inst.emailDomain}</span>
                             )}
                           </div>
+                          <p className="text-xs text-gray-500">
+                            {[inst.address?.city, inst.address?.state].filter(Boolean).join(", ")}
+                          </p>
+                          {inst.createdAt && <p className="text-xs text-gray-500">Created {campusDateLabel(inst.createdAt)}</p>}
                         </div>
                       </div>
                     </td>
@@ -386,17 +419,9 @@ export default function InstitutionManagement() {
                       )}
                     </td>
 
-                    {/* Location */}
-                    <td className="py-4 px-4 text-xs text-gray-600 dark:text-zinc-400">
-                      {inst.address?.city || inst.address?.state ? (
-                        <span>
-                          {[inst.address?.city, inst.address?.state]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
+                    <td className="py-4 px-4 text-xs">
+                      <div className="font-medium">{inst.primaryTpo?.name || "—"}</div>
+                      <div className="text-gray-500 dark:text-zinc-400">{inst.primaryTpo?.email}</div>
                     </td>
 
                     <td className="py-4 px-4 text-center">
@@ -438,9 +463,19 @@ export default function InstitutionManagement() {
                       )}
                     </td>
 
-                    {/* Registered Date */}
-                    <td className="py-4 px-4 text-center text-xs text-gray-500 dark:text-zinc-400">
-                      {new Date(inst.createdAt).toLocaleDateString()}
+                    <td className="min-w-48 py-4 px-4 text-center text-xs">
+                      <div className="font-semibold">{inst.campusSubscription?.plan || "Campus (legacy)"}</div>
+                      <div className={`mt-1 capitalize ${inst.subscriptionStatus === "active" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>
+                        {inst.subscriptionStatus || "Unconfigured"}
+                        {inst.campusSubscription && ` · ${inst.campusSubscription.paymentStatus}`}
+                      </div>
+                      <div className="mt-1 text-gray-500 dark:text-zinc-400">
+                        {inst.campusSubscription ? `₹${inst.campusSubscription.amount?.toLocaleString("en-IN") ?? "—"} · Ends ${campusDateLabel(inst.campusSubscription.endDate)}` : "No expiry"}
+                      </div>
+                      <button type="button" onClick={() => setSubscriptionEdit(inst)}
+                        className="mt-2 font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                        {inst.campusSubscription ? "Manage subscription" : "Assign subscription"}
+                      </button>
                     </td>
 
                     {/* Actions */}
@@ -627,28 +662,6 @@ export default function InstitutionManagement() {
                       className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
                     />
                   </label>
-                  <label className="sm:col-span-2 block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Student seat limit *
-                    </span>
-                    <input
-                      required
-                      type="number"
-                      min={1}
-                      value={createForm.studentLimit}
-                      onChange={(e) =>
-                        setCreateForm({
-                          ...createForm,
-                          studentLimit: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
-                    />
-                    <span className="text-[10px] text-gray-500 dark:text-zinc-500 mt-1 block">
-                      Maximum students (invited + active) who may use SmartNShine
-                      under this campus.
-                    </span>
-                  </label>
                 </div>
               </div>
 
@@ -719,10 +732,11 @@ export default function InstitutionManagement() {
                   </label>
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-zinc-500">
-                  The campus is active immediately. Share these credentials with
-                  the TPO so they can sign in at the TPO portal.
+                  Share the credentials with the primary TPO. Access follows the campus subscription.
                 </p>
               </div>
+
+              <CampusSubscriptionFields />
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -747,6 +761,31 @@ export default function InstitutionManagement() {
           </div>
         </div>
       ) : null}
+
+      {subscriptionEdit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <form role="dialog" aria-modal="true" aria-label="Manage subscription" onSubmit={saveSubscription}
+            className="max-h-[90vh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-950">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">{subscriptionEdit.name}</h2>
+              <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
+                {subscriptionEdit.primaryTpo?.email || subscriptionEdit.contactEmail} · All officers share these terms.
+              </p>
+            </div>
+            <CampusSubscriptionFields institution={subscriptionEdit} />
+            <div className="flex justify-end gap-2 text-xs font-semibold">
+              <button type="button" disabled={savingSubscription} onClick={() => setSubscriptionEdit(null)}
+                className="rounded-xl border border-gray-200 px-4 py-2 text-gray-700 dark:border-zinc-700 dark:text-zinc-300">
+                Cancel
+              </button>
+              <button type="submit" disabled={savingSubscription}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500 disabled:opacity-50">
+                {savingSubscription ? "Saving…" : "Save subscription"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {limitEdit ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
@@ -774,7 +813,8 @@ export default function InstitutionManagement() {
             </div>
             <input
               type="number"
-              min={limitEdit.studentSeatsUsed ?? 1}
+              min={Math.max(1, limitEdit.studentSeatsUsed ?? 1)}
+              max={500000}
               value={limitDraft}
               onChange={(e) => setLimitDraft(e.target.value)}
               className="w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"

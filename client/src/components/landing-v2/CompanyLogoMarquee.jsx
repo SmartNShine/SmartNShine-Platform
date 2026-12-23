@@ -1,6 +1,6 @@
 import amazon from "../../assets/company-logos/amazon.svg";
 import fyers from "../../assets/company-logos/fyers.svg";
-import solitics from "../../assets/company-logos/solitics.png";
+import solyticsPartners from "../../assets/company-logos/solytics-partners.png";
 import codity from "../../assets/company-logos/codity.png";
 import siemens from "../../assets/company-logos/siemens.svg";
 import zebra from "../../assets/company-logos/zebra.svg";
@@ -12,7 +12,7 @@ import "./CompanyLogoMarquee.css";
 const companies = [
   { name: "Amazon", logo: amazon },
   { name: "FYERS", logo: fyers },
-  { name: "Solitics", logo: solitics, logoBackground: "bg-[#141331]" },
+  { name: "Solytics Partners", logo: solyticsPartners },
   { name: "Codity.AI", logo: codity },
   { name: "Siemens", logo: siemens },
   { name: "Zebra", logo: zebra },
@@ -44,12 +44,12 @@ export default function CompanyLogoMarquee() {
                 className="company-marquee__group"
                 aria-hidden={duplicate ? true : undefined}
               >
-                {companies.map(({ name, logo, logoBackground = "bg-white", logoScale = "" }) => (
+                {companies.map(({ name, logo, logoScale = "" }) => (
                   <li
                     key={name}
                     className="flex w-32 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-zinc-200/90 bg-white px-2.5 py-3 shadow-sm shadow-zinc-950/5 dark:border-zinc-800 dark:bg-zinc-900 sm:w-36"
                   >
-                    <div className={`flex h-9 w-full items-center justify-center rounded-lg px-2 py-1 ${logoBackground}`}>
+                    <div className="flex h-9 w-full items-center justify-center rounded-lg bg-white px-2 py-1">
                       <img src={logo} alt="" className={`max-h-full max-w-full object-contain ${logoScale}`} />
                     </div>
                     <span className="text-[13px] font-semibold leading-5 text-zinc-700 dark:text-zinc-200">{name}</span>

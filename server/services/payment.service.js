@@ -90,7 +90,7 @@ export const PRICING = {
     badge: "COLLEGE & TPO",
     features: [
       "Dedicated Institutional TPO Dashboard",
-      "Unlimited student bulk import (CSV & Excel)",
+      "Bulk student import within the campus seat limit",
       "Automated Placement Readiness Engine",
       "AI Mock Interview Simulator (Tech & Voice)",
       "ATS Resume diagnostics & branch scoring",

@@ -228,21 +228,31 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
   }
   const evidenceByPath = new Map(evidence.map((entry) => [JSON.stringify(entry.path), entry]));
   const changedText = new Set();
-  let reordered = 0;
+  const reorderedLists = [];
   const sort = (items, prefix, edit = (item) => item) => {
     const ordered = items.map((item, i) => ({ value: edit(item, i), score: rank([...prefix, i]), index: i }))
       .sort((a, b) => b.score - a.score);
-    if (ordered.some(({ index }, position) => index !== position)) reordered++;
+    const promotedItems = [];
     ordered.forEach(({ value, index }, position) => {
       if (position >= index) return;
       const text = typeof value === "string" ? value : value?.name || value?.title || value?.category;
-      if (text) changedText.add(stripTags(text));
+      const item = typeof text === "string" ? stripTags(text) : "";
+      if (item) {
+        promotedItems.push(item);
+        changedText.add(item);
+      }
     });
+    if (ordered.some(({ index }, position) => index !== position)) {
+      const [section, parentIndex, field] = prefix;
+      const parent = source[section]?.[parentIndex];
+      const label = parent?.category || parent?.name || parent?.title || parent?.position || parent?.company || parent?.degree;
+      reorderedLists.push({ section, label, field, items: promotedItems, path: prefix, order: ordered.map(({ index }) => index) });
+    }
     return ordered.map(({ value }) => value);
   };
   const textChanges = [];
   const recordEdit = (path, before, after, label) => {
-    textChanges.push({ section: path[0], label, before, after });
+    textChanges.push({ section: path[0], label, before, after, path });
     changedText.add(stripTags(after));
   };
   const improve = (value, path) => {
@@ -300,10 +310,12 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
     !addsUnsupportedTerm(proposedSummary.text, summarySources) &&
     numbersIn(proposedSummary.text).every((number) => numbersIn(summarySources).includes(number))
     ? proposedSummary.text.trim() : "";
-  if (!tailoredSummary && draft.summary) draft.summary = improve(draft.summary, ["summary"]);
+  const sourceSummary = source.summary || "";
+  const polishedSummary = rank(["summary"]) ? polish(sourceSummary) : sourceSummary;
+  const revisedSummary = tailoredSummary || polishedSummary;
 
   // Fall back to complete source excerpts when there is no grounded summary rewrite.
-  const originalSummary = stripTags(draft.summary || "");
+  const originalSummary = stripTags(revisedSummary);
   const summarySkills = [...explicitMatches.values()].map(({ phrase }) => phrase)
     .filter((phrase) => !/[<>]/.test(phrase) && !containsPhrase(originalSummary, phrase)).slice(0, 4);
   const example = evidence.filter(({ id, path, text, label }) =>
@@ -315,26 +327,33 @@ export function buildTailoredResume(source, jobDescription, evidence, proposals,
   const sourceExcerpt = example ? `${example.label}: ${example.text}${/[.!?]$/.test(example.text) ? "" : "."}` : "";
   const summaryAddition = tailoredSummary ? "" : summarySkills.length
     ? `Relevant skills include ${summarySkills.join(", ")}.` : sourceExcerpt;
-  if (tailoredSummary && tailoredSummary !== (source.summary || "")) {
-    draft.summary = tailoredSummary;
-    recordEdit(["summary"], source.summary || "", tailoredSummary, "Summary");
-  } else if (summaryAddition) {
-    draft.summary = [summaryAddition, draft.summary].filter(Boolean).join(" ");
-  }
-  if (draft.summary && draft.summary !== source.summary) {
+  const finalSummary = [summaryAddition, revisedSummary].filter(Boolean).join(" ");
+  if (finalSummary !== sourceSummary) {
+    draft.summary = finalSummary;
+    recordEdit(["summary"], sourceSummary, finalSummary, "Summary");
     if (Array.isArray(draft.sectionOrder) && !draft.sectionOrder.includes("summary")) {
       const firstContent = draft.sectionOrder.findIndex((section) => !["layout", "personal"].includes(section));
       draft.sectionOrder.splice(firstContent < 0 ? draft.sectionOrder.length : firstContent, 0, "summary");
     }
   }
 
+  const changedSections = new Set([...textChanges, ...reorderedLists].map(({ section }) => section));
+  if (surfacedSkills.length) changedSections.add("skills");
+  if (draft.sectionOrder?.length !== source.sectionOrder?.length) changedSections.add("sectionOrder");
+  const selectionBase = Object.fromEntries([...changedSections].map((section) => [
+    section, source[section] ?? (section === "summary" ? "" : []),
+  ]));
   const edits = textChanges.length;
+  const reordered = reorderedLists.length;
   const hasChanges = Boolean(edits || surfacedSkills.length || reordered || summaryAddition);
   const highlights = [...new Set([
     summaryAddition, surfacedSkills.length ? "Project Technologies" : "", ...changedText,
   ])].filter(Boolean).slice(0, 60);
   return {
     resumeData: draft,
-    review: { requirements: [...requirements.values()], edits, textChanges, surfacedSkills, reordered, summaryAddition, hasChanges, highlights },
+    review: {
+      requirements: [...requirements.values()], edits, textChanges, surfacedSkills,
+      reordered, reorderedLists, summaryAddition, hasChanges, highlights, selectionBase,
+    },
   };
 }
