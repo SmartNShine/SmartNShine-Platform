@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CameraPreviewStage } from "./proctoring/CameraPreviewStage";
 import { checkInterviewEnvironment } from "./hooks/useEnvironmentGuard";
-import { useCameraReadiness } from "./hooks/useCameraReadiness";
 import { InterviewGateTrail } from "./InterviewGateTrail";
 import { SelectMenu } from "./SelectMenu";
 import {
@@ -28,13 +27,15 @@ const CheckRow = ({ icon: RowIcon, label, state, hint, actions }) => {
     pending: "bg-white/[0.04] text-neutral-400",
   }[state];
   return (
-    <li className="flex items-start gap-2.5 py-1.5">
+    <li className="flex items-start gap-3 py-2.5">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
         <RowIcon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1 pt-0.5">
         <span className="flex items-center justify-between gap-3">
-          <span className="text-[13px] font-medium text-neutral-100">{label}</span>
+          <span className="text-sm font-semibold text-neutral-100">{label}</span>
+          {state === "block" && <span className="ml-auto text-xs font-semibold text-rose-300">Action required</span>}
+          {state === "pending" && <span className="ml-auto text-xs font-medium text-sky-300">Checking</span>}
           {state === "ok" && <DoneIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
           {(state === "warn" || state === "block") && (
             <AlertIcon className={`h-3.5 w-3.5 shrink-0 ${state === "block" ? "text-rose-300" : "text-amber-300"}`} />
@@ -43,7 +44,7 @@ const CheckRow = ({ icon: RowIcon, label, state, hint, actions }) => {
             <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/15 border-t-sky-300 motion-safe:animate-spin" aria-label="Checking" />
           )}
         </span>
-        {hint && <span className="mt-0.5 block text-[11px] leading-snug text-neutral-400">{hint}</span>}
+        {hint && <span className={`mt-1 block text-sm leading-snug ${state === "block" ? "text-rose-200" : "text-neutral-300"}`}>{hint}</span>}
         {actions && <span className="mt-1.5 flex flex-wrap items-center gap-2">{actions}</span>}
       </span>
     </li>
@@ -70,8 +71,7 @@ export const MonitoringCheckStep = ({
   onBack,
   onBegin,
   cameraVideoRef,
-  /** Mutable ref to the live <video> element (for vision analysis). */
-  videoElementRef,
+  readiness,
   cameraStream,
   getMicStream,
   isCameraActive = false,
@@ -90,11 +90,6 @@ export const MonitoringCheckStep = ({
   const isProctored = proctoringLevel === "proctored";
   const [environment, setEnvironment] = useState(null);
   const [micHeard, setMicHeard] = useState(false);
-
-  const readiness = useCameraReadiness({
-    videoRef: videoElementRef || cameraVideoRef,
-    enabled: isCameraActive,
-  });
 
   // Monitoring starts as soon as this screen opens.
   useEffect(() => {
@@ -129,8 +124,8 @@ export const MonitoringCheckStep = ({
         key: "vision",
         icon: FaceScanIcon,
         label: "Face check",
-        state: "warn",
-        hint: "Couldn't load the face checker. You can still start; keep only yourself in view.",
+        state: isProctored ? "block" : "warn",
+        hint: isProctored ? "The camera check couldn't load. Restart the camera or reload this page." : "Couldn't load the face checker. Keep only yourself in view.",
       }];
     }
     if (readiness.status !== "ready") {
@@ -199,7 +194,7 @@ export const MonitoringCheckStep = ({
           : null,
       },
     ];
-  }, [isCameraActive, readiness]);
+  }, [isCameraActive, isProctored, readiness]);
 
   const guideStatus = !isCameraActive || readiness.status === "pending"
     ? "pending"
@@ -207,7 +202,7 @@ export const MonitoringCheckStep = ({
       ? "warn"
       : !readiness.pass
         ? "bad"
-        : readiness.framedOk
+        : (isProctored ? readiness.continuityReady : readiness.framedOk)
           ? "ok"
           : "warn";
 
@@ -229,7 +224,34 @@ export const MonitoringCheckStep = ({
     },
     ...visionChecks,
   ];
+  const poseHints = {
+    "too-far": "Move closer to the camera until your face is large enough in the guide.",
+    "head-tilted": "Adjust your head slightly so both eyes are visible to the camera.",
+    "face-turned": "Turn your face toward the camera so both eyes are clearly visible.",
+    calibrating: "Keep looking straight ahead for about two seconds while the camera check finishes.",
+    recheck: "A different face pattern was detected. Click Detect face to run the check again.",
+  };
+  const continuityHint = readiness.status === "unavailable"
+    ? "Camera verification could not load. Restart the camera or reload this page."
+    : !readiness.pass
+      ? "Make sure your camera is clear and only your face is visible."
+      : poseHints[readiness.continuityStatus] || "Look toward the camera, then click Detect face if the check does not finish.";
   if (isProctored) {
+    checks.push({
+      key: "continuity",
+      label: "Face continuity check",
+      icon: FaceScanIcon,
+      state: readiness.continuityReady ? "ok" : readiness.status === "unavailable" ? "block" : "pending",
+      hint: readiness.continuityReady ? null : continuityHint,
+      actions: readiness.continuityReady ? (
+        <button type="button" onClick={readiness.recheckFace}
+          disabled={!isCameraActive || isSubmitting}
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 text-sm font-semibold text-sky-200 transition-colors hover:bg-sky-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40">
+          <FaceScanIcon className="h-4 w-4" />
+          Detect face again
+        </button>
+      ) : null,
+    });
     const virtual = environment?.virtualDevices || [];
     checks.push(
       {
@@ -351,6 +373,7 @@ export const MonitoringCheckStep = ({
   }
   const visionBlocking = isCameraActive && readiness.status === "ready" && !readiness.pass;
   const visionPending = isCameraActive && readiness.status === "pending";
+  const continuityPending = isProctored && !readiness.continuityReady;
   const screenBlocked = isProctored && (
     screenCheck.state === "checking"
     || (screenCheck.state === "issues" && (screenShareRequired || !acceptScreenIssues))
@@ -359,9 +382,29 @@ export const MonitoringCheckStep = ({
     checks.some((check) => check.state === "block") ||
     visionBlocking ||
     visionPending ||
+    continuityPending ||
     screenBlocked ||
     (isProctored && !environment);
   const canBegin = !blocked && !isSubmitting;
+  const blockingChecks = checks.filter((check) =>
+    check.state === "block" || (check.state === "pending" && (
+      check.key === "continuity" ||
+      (visionPending && ["lighting", "face", "alone"].includes(check.key)) ||
+      (isProctored && (!environment || check.key === "apps") && check.key !== "mic")
+    ))
+  );
+  const primaryBlock = blockingChecks[0];
+  const blockingLabels = blockingChecks.map((check) => check.label).join(", ");
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.debug("[Interview readiness]", {
+        canBegin,
+        blockingChecks: blockingLabels,
+        cameraStatus: readiness.status,
+        continuityStatus: isProctored ? readiness.continuityStatus : undefined,
+      });
+    }
+  }, [blockingLabels, canBegin, isProctored, readiness.status, readiness.continuityStatus]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#08090D] font-sans text-neutral-100">
@@ -393,6 +436,9 @@ export const MonitoringCheckStep = ({
               onRetryCamera={onStartCamera}
               showGuideOval
               guideStatus={guideStatus}
+              guideLabel={isProctored && readiness.pass && !readiness.continuityReady
+                ? "Face check in progress"
+                : undefined}
               layout="center-stage"
             />
           </div>
@@ -476,6 +522,26 @@ export const MonitoringCheckStep = ({
           </div>
 
           <div className="shrink-0 space-y-2.5 border-t border-white/[0.06] pt-3">
+            {blocked && !isSubmitting && (
+              <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3" role="status" aria-live="polite">
+                <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
+                  <AlertIcon className="h-5 w-5 shrink-0" />
+                  {primaryBlock ? `Waiting for: ${primaryBlock.label}` : "Device checks are still in progress"}
+                </div>
+                <p className="mt-1 text-sm leading-relaxed text-amber-100">
+                  {primaryBlock?.hint || "Complete the highlighted checks above to start the interview."}
+                </p>
+                {blockingChecks.length > 1 && <p className="mt-1 text-xs text-amber-200">Also waiting for {blockingChecks.slice(1).map((check) => check.label).join(", ")}.</p>}
+                {continuityPending && (
+                  <button type="button" onClick={readiness.recheckFace}
+                    disabled={!isCameraActive || isSubmitting}
+                    className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-sky-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-sky-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40">
+                    <FaceScanIcon className="h-4 w-4" />
+                    Detect face
+                  </button>
+                )}
+              </div>
+            )}
             <button
               type="button"
               onClick={() => { if (canBegin) onBegin?.(); }}
@@ -501,7 +567,7 @@ export const MonitoringCheckStep = ({
                 </>
               )}
             </button>
-            <p className="text-center text-[11px] text-neutral-500">
+            {!blocked && <p className="text-center text-xs text-neutral-400">
               {screenCheck.state === "checking"
                 ? "Looking for meetings, chat and AI apps on your screen."
                 : screenCheck.state === "issues" && !acceptScreenIssues
@@ -515,7 +581,7 @@ export const MonitoringCheckStep = ({
                     : isProctored
                       ? "You'll share your screen first. If fullscreen needs another click, it stays on this screen."
                       : "The interviewer will greet you first."}
-            </p>
+            </p>}
           </div>
         </section>
       </main>

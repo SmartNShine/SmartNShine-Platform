@@ -2753,6 +2753,22 @@
         ]
       }
     },
+    "/api/interview/sessions/{sessionId}/camera-snapshots/{filename}": {
+      "get": {
+        "summary": "Get a recorded camera snapshot",
+        "responses": {
+          "200": { "description": "Camera image" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Snapshot not available" }
+        },
+        "tags": ["Interview"],
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "sessionId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "filename", "in": "path", "required": true, "schema": { "type": "string" } }
+        ]
+      }
+    },
     "/api/interview/sessions/{sessionId}/video-recording": {
       "post": {
         "summary": "Upload video recording",

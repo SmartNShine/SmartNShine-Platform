@@ -175,6 +175,12 @@ router.get(
   interviewController.getScreenFrame
 );
 
+router.get(
+  "/sessions/:sessionId/camera-snapshots/:filename",
+  authenticateToken,
+  interviewController.getCameraSnapshot
+);
+
 /**
  * Upload the recorded interview session video
  * POST /api/interview/sessions/:sessionId/video-recording

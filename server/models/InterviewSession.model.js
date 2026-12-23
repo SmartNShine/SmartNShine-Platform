@@ -417,6 +417,7 @@ const interviewSessionSchema = new mongoose.Schema(
         absent: { type: Number, default: 0 },
         tabSwitch: { type: Number, default: 0 },
         identitySwitch: { type: Number, default: 0 },
+        continuityUnverified: { type: Number, default: 0 },
         offline: { type: Number, default: 0 },
         virtualDevice: { type: Number, default: 0 },
         multiScreen: { type: Number, default: 0 },

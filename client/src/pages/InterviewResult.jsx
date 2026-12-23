@@ -54,6 +54,7 @@ import {
   Check,
 } from "lucide-react";
 import { IntegrityTimeline } from "@/components/interview/proctoring/IntegrityTimeline";
+import { getReportAudit } from "@/components/interview/proctoring/reportAudit";
 
 const typeIcons = {
   "resume-based": FileText,
@@ -262,7 +263,7 @@ ${result.overallFeedback}
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0a0d14] flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] flex flex-col items-center justify-center gap-4">
         <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
         <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
           Loading interview results and analytical breakdown...
@@ -273,8 +274,8 @@ ${result.overallFeedback}
 
   if (!result || !session) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0a0d14] flex flex-col items-center justify-center p-4">
-        <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-8 max-w-md text-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] flex flex-col items-center justify-center p-4">
+        <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-xl p-6 max-w-md text-center">
           <AlertCircle className="w-16 h-16 text-rose-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             Interview Report Not Found
@@ -308,10 +309,11 @@ ${result.overallFeedback}
     )?.length || 0;
   const totalCount = session.totalQuestions || session.questions?.length || 10;
   const isPartialSession = session.status !== "completed";
+  const reportAudit = getReportAudit(result, session);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0d14] py-8 transition-colors">
-      <div className="workspace-container space-y-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] py-5 sm:py-6 transition-colors">
+      <div className="workspace-container !max-w-[1280px] space-y-5">
         {/* Top Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
@@ -325,14 +327,14 @@ ${result.overallFeedback}
           <div className="flex items-center gap-3">
             <button
               onClick={handleDownloadReport}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 transition-all shadow-sm"
+              className="inline-flex min-h-9 items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 transition-colors"
             >
               <Download className="w-4 h-4 text-indigo-400" />
               Download Report
             </button>
             <Link
               to="/interview"
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white transition-all shadow-lg shadow-blue-500/20"
+              className="inline-flex min-h-9 items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors"
             >
               <Play className="w-4 h-4" />
               Start New Interview
@@ -341,16 +343,16 @@ ${result.overallFeedback}
         </div>
 
         {/* Main Overview Card */}
-        <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-gray-100 dark:border-white/10">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-blue-500/20 flex items-center justify-center shrink-0">
-                <Icon className="w-8 h-8 text-blue-400" />
+              <div className="w-11 h-11 rounded-lg bg-zinc-100 text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300 border border-zinc-200 dark:border-white/10 flex items-center justify-center shrink-0">
+                <Icon className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {session.role} Interview
+                  <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                    {session.role} Interview Report
                   </h1>
                   {isPartialSession && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/20 text-amber-400 capitalize">
@@ -361,7 +363,7 @@ ${result.overallFeedback}
                 <p className="text-gray-500 dark:text-gray-400 capitalize text-sm">
                   {session.interviewType?.replace("-", " ")} • {session.experienceLevel} Level
                 </p>
-                <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-xs text-gray-500 dark:text-gray-400">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-blue-400" />
                     {formatDate(result.createdAt || session.createdAt)}
@@ -381,10 +383,10 @@ ${result.overallFeedback}
             </div>
 
             {/* Score Ring */}
-            <div className="flex items-center gap-6 justify-center md:justify-end">
-              <div className="text-center">
-                <div className="relative w-28 h-28 mx-auto mb-2">
-                  <svg className="w-full h-full transform -rotate-90">
+            <div className="flex items-center justify-start sm:justify-end shrink-0">
+              <div className="flex items-center gap-3 text-left">
+                <div className="relative w-20 h-20 shrink-0">
+                  <svg viewBox="0 0 112 112" className="w-full h-full transform -rotate-90">
                     <circle
                       cx="56"
                       cy="56"
@@ -410,7 +412,7 @@ ${result.overallFeedback}
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className={`text-2xl font-bold ${getScoreColor(result.overallScore)}`}>
+                    <span className={`text-lg font-semibold tabular-nums ${getScoreColor(result.overallScore)}`}>
                       {result.overallScore || 0}%
                     </span>
                     <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -418,43 +420,48 @@ ${result.overallFeedback}
                     </span>
                   </div>
                 </div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                  Performance
-                </p>
-                <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                  Content score — separate from integrity
-                </p>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                    Performance
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                    {result.scoring?.version === "strict-v2" ? "Answer score" : "Interview score"}
+                  </p>
+                  {result.scoring?.integrityReviewRequired && (
+                    <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">Integrity review required</p>
+                  )}
 
-                {result.comparisonData && (
-                  <div className="flex items-center justify-center gap-1 text-xs">
-                    <TrendIcon
-                      className={`w-3.5 h-3.5 ${
-                        result.comparisonData.trend === "improving"
-                          ? "text-emerald-400"
+                  {result.comparisonData && (
+                    <div className="flex items-center justify-center gap-1 text-xs">
+                      <TrendIcon
+                        className={`w-3.5 h-3.5 ${
+                          result.comparisonData.trend === "improving"
+                            ? "text-emerald-400"
+                            : result.comparisonData.trend === "declining"
+                              ? "text-rose-400"
+                              : "text-gray-400"
+                        }`}
+                      />
+                      <span className="text-gray-500 dark:text-gray-400">
+                        {result.comparisonData.trend === "improving"
+                          ? `+${result.comparisonData.percentageChange}% improvement`
                           : result.comparisonData.trend === "declining"
-                            ? "text-rose-400"
-                            : "text-gray-400"
-                      }`}
-                    />
-                    <span className="text-gray-500 dark:text-gray-400">
-                      {result.comparisonData.trend === "improving"
-                        ? `+${result.comparisonData.percentageChange}% improvement`
-                        : result.comparisonData.trend === "declining"
-                          ? `${result.comparisonData.percentageChange}% decline`
-                          : "Steady"}
-                    </span>
-                  </div>
-                )}
+                            ? `${result.comparisonData.percentageChange}% decline`
+                            : "Steady"}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
           {/* Quick Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 pt-4">
+            <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
               <span className="text-xs text-gray-400 block mb-1">Answer Rate</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-gray-900 dark:text-white">
+                <span className="text-base font-semibold text-gray-900 dark:text-white">
                   {Math.round((answeredCount / totalCount) * 100)}%
                 </span>
                 <span className="text-xs text-gray-500">
@@ -463,10 +470,10 @@ ${result.overallFeedback}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+            <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
               <span className="text-xs text-gray-400 block mb-1">Best Question</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-emerald-400">
+                <span className="text-base font-semibold text-emerald-400">
                   {bestQuestion ? `Q${bestQuestion.index}` : "—"}
                 </span>
                 {bestQuestion && (
@@ -477,16 +484,16 @@ ${result.overallFeedback}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+            <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
               <span className="text-xs text-gray-400 block mb-1">Avg Response Depth</span>
-              <span className="text-lg font-bold text-indigo-400">
+              <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {result.overallScore >= 75 ? "Advanced" : result.overallScore >= 50 ? "Solid" : "Basic"}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+            <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
               <span className="text-xs text-gray-400 block mb-1">Assessment Level</span>
-              <span className="text-lg font-bold text-blue-400 capitalize">
+              <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100 capitalize">
                 {session.experienceLevel}
               </span>
             </div>
@@ -506,36 +513,11 @@ ${result.overallFeedback}
           )}
         </div>
 
-        {/* Integrity lane — does not change overallScore */}
-        {(result.proctoringAudit || session.proctoringSummary) && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <ShieldCheck className="h-5 w-5 text-emerald-400" />
-              <div>
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Integrity notes</h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Monitoring signals for review. They do not rewrite your performance score.
-                </p>
-              </div>
-            </div>
-            <IntegrityTimeline
-              proctoringAudit={result.proctoringAudit || {
-                integrityScore: session.proctoringSummary?.integrityScore ?? 100,
-                flagCounts: session.proctoringSummary?.flagCounts || {},
-                verdict: session.proctoringSummary?.verdict || "VERIFIED_CLEAN",
-                events: session.proctoringEvents || [],
-              }}
-              videoRecordingUrl={result.videoRecordingUrl || session.videoRecordingUrl}
-              sessionId={session._id || session.id || sessionId}
-            />
-          </div>
-        )}
-
         {/* Visual Analytics & Graphs Section */}
-        <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-blue-400" />
                 Performance Visual Analytics
               </h2>
@@ -544,12 +526,12 @@ ${result.overallFeedback}
               </p>
             </div>
 
-            <div className="flex rounded-xl bg-gray-100 dark:bg-white/5 p-1 border border-gray-200 dark:border-white/10 self-start sm:self-auto">
+            <div className="flex rounded-xl bg-gray-100 dark:bg-zinc-900 p-1 border border-gray-200 dark:border-white/10 self-start sm:self-auto">
               <button
                 onClick={() => setActiveChartTab("progression")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeChartTab === "progression"
-                    ? "bg-blue-600 text-white shadow-md"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -559,7 +541,7 @@ ${result.overallFeedback}
                 onClick={() => setActiveChartTab("radar")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeChartTab === "radar"
-                    ? "bg-blue-600 text-white shadow-md"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -597,7 +579,7 @@ ${result.overallFeedback}
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
                           return (
-                            <div className="bg-gray-900/95 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-2xl text-xs text-white">
+                            <div className="bg-zinc-950/95 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-2xl text-xs text-white">
                               <p className="font-bold text-sm text-indigo-300">{data.fullName}</p>
                               <p className="text-gray-400 mt-0.5 capitalize">{data.category} • {data.difficulty}</p>
                               <div className="mt-2 flex items-center justify-between gap-4 font-semibold">
@@ -680,7 +662,7 @@ ${result.overallFeedback}
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="bg-gray-900/95 backdrop-blur-md border border-white/10 p-2.5 rounded-xl shadow-xl text-xs text-white">
+                          <div className="bg-zinc-950/95 backdrop-blur-md border border-white/10 p-2.5 rounded-xl shadow-xl text-xs text-white">
                             <p className="font-bold text-indigo-300">{data.subject}</p>
                             <p className="mt-1 font-semibold text-emerald-400">{data.score}%</p>
                           </div>
@@ -697,7 +679,7 @@ ${result.overallFeedback}
 
         {/* Overall Feedback Box */}
         {result.overallFeedback && (
-          <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
             <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-blue-400" />
               Interviewer Summary & Strategic Feedback
@@ -708,10 +690,32 @@ ${result.overallFeedback}
           </div>
         )}
 
+        {/* Integrity lane — does not change overallScore */}
+        {reportAudit && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+              <div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Integrity notes</h2>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {result.scoring?.version === "strict-v2"
+                    ? "Review the monitoring signals alongside your answer score."
+                    : "Monitoring signals recorded during the interview."}
+                </p>
+              </div>
+            </div>
+            <IntegrityTimeline
+              proctoringAudit={reportAudit}
+              videoRecordingUrl={result.videoRecordingUrl || session.videoRecordingUrl}
+              sessionId={session._id || session.id || sessionId}
+            />
+          </div>
+        )}
+
         {/* Questions & Detailed Per-Question Metrics Section */}
-        <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-blue-400" />
               Per-Question Breakdown & Spoken Answers ({session.questions?.length || 0})
             </h3>
@@ -760,7 +764,7 @@ ${result.overallFeedback}
                         : score >= 50
                           ? "border-amber-500/30 bg-amber-500/5"
                           : "border-indigo-500/20 bg-indigo-500/5"
-                      : "border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 opacity-80"
+                      : "border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.025] opacity-80"
                   }`}
                 >
                   <button
@@ -822,7 +826,7 @@ ${result.overallFeedback}
                         <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                           Your Spoken Answer
                         </h4>
-                        <div className="text-gray-800 dark:text-gray-200 bg-white dark:bg-black/30 border border-gray-200 dark:border-white/10 p-3.5 rounded-xl leading-relaxed">
+                        <div className="text-gray-800 dark:text-gray-200 bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 p-3.5 rounded-xl leading-relaxed">
                           {hasAnswered ? (
                             ansText
                           ) : (
@@ -835,7 +839,7 @@ ${result.overallFeedback}
 
                       {/* Per-Question Multi-Dimension Score Meters */}
                       {hasAnswered && typeof score === "number" && (
-                        <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+                        <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/[0.025] border border-gray-100 dark:border-white/5">
                           <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <Activity className="w-3.5 h-3.5 text-blue-400" />
                             Question Scoring Breakdown
@@ -920,7 +924,7 @@ ${result.overallFeedback}
                             <Sparkles className="w-3.5 h-3.5" />
                             AI Evaluation & Feedback
                           </h4>
-                          <p className="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-white/5 p-3.5 rounded-xl border border-gray-100 dark:border-white/5 leading-relaxed">
+                          <p className="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-white/[0.025] p-3.5 rounded-xl border border-gray-100 dark:border-white/5 leading-relaxed">
                             {feedback}
                           </p>
                         </div>
@@ -989,7 +993,7 @@ ${result.overallFeedback}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 pb-12">
           <Link
             to="/interview"
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition-all text-sm"
+            className="w-full sm:w-auto px-8 py-3.5 bg-zinc-900 hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors text-sm"
           >
             <Play className="w-4 h-4" />
             Practice Another Interview

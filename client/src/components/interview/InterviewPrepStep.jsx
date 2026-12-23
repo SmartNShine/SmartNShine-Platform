@@ -136,6 +136,9 @@ export const InterviewPrepStep = ({
           {isProctored && (
             <div className="rounded-2xl bg-sky-400/[0.06] p-4 ring-1 ring-inset ring-sky-400/20">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sky-300/90">Quick room checklist</h2>
+              <p className="mt-2 text-[12px] leading-snug text-neutral-300">
+                The camera checks that the same person stays in view during the interview.
+              </p>
               <ul className="mt-2 grid gap-2 text-[12px] leading-snug text-neutral-300 sm:grid-cols-2">
                 <li className="flex items-start gap-2">
                   <DisplaysIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/80" />

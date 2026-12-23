@@ -25,6 +25,14 @@ export function isBlackFrame(imageData, { threshold = 16 } = {}) {
   return meanLuminance(imageData) < threshold;
 }
 
+/** Preserve the camera aspect ratio for both calibration and live face analysis. */
+export function faceAnalysisSize(video) {
+  const width = video?.videoWidth || 320;
+  const height = video?.videoHeight || 240;
+  const scale = Math.min(1, 320 / width);
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
 /**
  * Rough face center from MediaPipe landmarks (normalized 0–1 coords).
  * Returns null when there isn't exactly one face.

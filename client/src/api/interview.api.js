@@ -82,6 +82,12 @@ export const fetchScreenFrame = async (sessionId, frameId) => {
   return URL.createObjectURL(response.data);
 };
 
+export const fetchCameraSnapshot = async (sessionId, snapshotUrl) => {
+  const filename = snapshotUrl.split("/").at(-1);
+  const response = await api.get(`/interview/sessions/${sessionId}/camera-snapshots/${encodeURIComponent(filename)}`, { responseType: "blob", quietErrors: true });
+  return URL.createObjectURL(response.data);
+};
+
 /**
  * Submit text answer
  * @param {string} sessionId - Session ID

@@ -101,14 +101,17 @@ test("recommendation thresholds, and the model can only make it stricter", () =>
   assert.equal(report.hiringRecommendation.recommendation, "no-hire");
 });
 
-test("integrity verdict caps score and recommendation", () => {
+test("integrity verdict requests review alongside the answer score", () => {
   const questions = [q(90), q(88), q(92)];
-  const flagged = applyStrictReportScoring({}, { questions, proctoringSummary: { verdict: "FLAGGED_SUSPICIOUS" } });
-  assert.equal(flagged.overallScore, 40);
-  assert.equal(flagged.hiringRecommendation.recommendation, "no-hire");
-  const review = applyStrictReportScoring({}, { questions, proctoringSummary: { verdict: "REVIEW_RECOMMENDED" } });
-  assert.equal(review.overallScore, 90);
-  assert.equal(review.hiringRecommendation.recommendation, "maybe");
+  const baseline = applyStrictReportScoring({}, { questions });
+  assert.equal(baseline.scoring.integrityReviewRequired, false);
+  for (const verdict of ["FLAGGED_SUSPICIOUS", "REVIEW_RECOMMENDED"]) {
+    const report = applyStrictReportScoring({}, { questions, proctoringSummary: { verdict } });
+    assert.equal(report.overallScore, 90);
+    assert.equal(report.grade, baseline.grade);
+    assert.deepEqual(report.hiringRecommendation, baseline.hiringRecommendation);
+    assert.equal(report.scoring.integrityReviewRequired, true);
+  }
 });
 
 test("competency scores stay within 15 of the overall score", () => {

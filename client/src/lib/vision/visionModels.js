@@ -40,27 +40,38 @@ const FACE_LANDMARKER_MODEL =
 const OBJECT_DETECTOR_MODEL =
   "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite";
 
-let visionResolverInstance = null;
-let faceLandmarkerInstance = null;
-let objectDetectorInstance = null;
+let visionResolverPromise = null;
+let faceLandmarkerPromise = null;
+let objectDetectorPromise = null;
 let initPromise = null;
 
 /**
  * Obtain or initialize the FilesetResolver for MediaPipe Vision tasks
  */
-export async function getVisionResolver() {
-  if (!visionResolverInstance) {
-    visionResolverInstance = await FilesetResolver.forVisionTasks(WASM_CDN_PATH);
+export function getVisionResolver() {
+  if (!visionResolverPromise) {
+    visionResolverPromise = FilesetResolver.forVisionTasks(WASM_CDN_PATH).catch((error) => {
+      visionResolverPromise = null;
+      throw error;
+    });
   }
-  return visionResolverInstance;
+  return visionResolverPromise;
 }
 
 /**
  * Initialize FaceLandmarker with GPU delegate and CPU fallback
  */
-export async function getFaceLandmarker() {
-  if (faceLandmarkerInstance) return faceLandmarkerInstance;
+export function getFaceLandmarker() {
+  if (!faceLandmarkerPromise) {
+    const pending = initializeFaceLandmarker();
+    faceLandmarkerPromise = pending;
+    pending.catch(() => { if (faceLandmarkerPromise === pending) faceLandmarkerPromise = null; });
+  }
+  return faceLandmarkerPromise;
+}
 
+async function initializeFaceLandmarker() {
+  let faceLandmarkerInstance;
   const resolver = await getVisionResolver();
 
   try {
@@ -102,9 +113,17 @@ export async function getFaceLandmarker() {
  * Initialize ObjectDetector with GPU delegate and CPU fallback
  * Detects prohibited objects such as cell phones, books, and laptops
  */
-export async function getObjectDetector() {
-  if (objectDetectorInstance) return objectDetectorInstance;
+export function getObjectDetector() {
+  if (!objectDetectorPromise) {
+    const pending = initializeObjectDetector();
+    objectDetectorPromise = pending;
+    pending.catch(() => { if (objectDetectorPromise === pending) objectDetectorPromise = null; });
+  }
+  return objectDetectorPromise;
+}
 
+async function initializeObjectDetector() {
+  let objectDetectorInstance;
   const resolver = await getVisionResolver();
 
   try {
@@ -157,18 +176,13 @@ export async function preloadVisionModels() {
  * Cleanup vision model instances and free WebAssembly/WebGL memory
  */
 export function cleanupVisionModels() {
-  try {
-    if (faceLandmarkerInstance) {
-      faceLandmarkerInstance.close();
-      faceLandmarkerInstance = null;
-    }
-    if (objectDetectorInstance) {
-      objectDetectorInstance.close();
-      objectDetectorInstance = null;
-    }
-    initPromise = null;
-    console.log("Vision models disposed successfully");
-  } catch (err) {
-    console.warn("Error during vision models disposal:", err.message);
+  const pendingModels = [faceLandmarkerPromise, objectDetectorPromise].filter(Boolean);
+  faceLandmarkerPromise = null;
+  objectDetectorPromise = null;
+  initPromise = null;
+  for (const pending of pendingModels) {
+    pending.then((model) => model.close()).catch((error) => {
+      console.warn("Error during vision model disposal:", error.message);
+    });
   }
 }

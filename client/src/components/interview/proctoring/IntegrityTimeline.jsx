@@ -19,6 +19,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
 
   const isClean = verdict === "VERIFIED_CLEAN";
   const isReview = verdict === "REVIEW_RECOMMENDED";
+  const cameraSnapshots = events.filter((event) => event.snapshotUrl);
 
   const getEventIcon = (type) => {
     switch (type) {
@@ -30,6 +31,10 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
         return <Users className="w-4 h-4 text-rose-400" />;
       case "FACE_ABSENT":
         return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+      case "IDENTITY_SWITCH":
+        return <ShieldAlert className="w-4 h-4 text-amber-400" />;
+      case "CONTINUITY_UNVERIFIED":
+        return <CameraOff className="w-4 h-4 text-amber-400" />;
       case "TAB_SWITCH":
       case "WINDOW_BLUR":
       case "PASTE_ATTEMPT":
@@ -63,12 +68,12 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
   };
 
   return (
-    <div className="w-full rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200 dark:border-white/[0.08] p-6 shadow-sm">
+    <div className="w-full rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 p-4 sm:p-5">
       {/* Top Header: Trust Score & Verdict */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-gray-100 dark:border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-white/10">
         <div className="flex items-center gap-3">
           <div
-            className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+            className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${
               isClean
                 ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
                 : isReview
@@ -76,21 +81,21 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
                 : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
             }`}
           >
-            {isClean ? <ShieldCheck className="w-6 h-6" /> : <ShieldAlert className="w-6 h-6" />}
+            {isClean ? <ShieldCheck className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
           </div>
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-              AI Proctoring & Integrity Audit
+              Integrity audit
             </h3>
             <p className="text-xs text-gray-500 dark:text-neutral-400">
-              Automated on-device computer vision & behavioral focus verification
+              Monitoring activity and evidence
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <span className="text-2xl font-bold text-gray-900 dark:text-white">{integrityScore}%</span>
+            <span className="text-xl tabular-nums font-semibold text-gray-900 dark:text-white">{integrityScore}%</span>
             <span className="block text-[11px] text-gray-500 dark:text-neutral-400 uppercase tracking-wider font-semibold">
               Integrity Score
             </span>
@@ -110,38 +115,72 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
       </div>
 
       {/* Flag Metric Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 py-4">
-        <div className="p-3 rounded-xl bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/[0.04]">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-y-3 py-3">
+        <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
           <span className="text-[11px] text-gray-500 dark:text-neutral-400">Phone Detected</span>
-          <span className="block text-lg font-bold text-gray-900 dark:text-white mt-1">
+          <span className="block text-base font-semibold tabular-nums text-gray-900 dark:text-white mt-0.5">
             {flagCounts.phone || 0}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/[0.04]">
+        <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
           <span className="text-[11px] text-gray-500 dark:text-neutral-400">Looking Away</span>
-          <span className="block text-lg font-bold text-gray-900 dark:text-white mt-1">
+          <span className="block text-base font-semibold tabular-nums text-gray-900 dark:text-white mt-0.5">
             {flagCounts.gaze || 0}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/[0.04]">
+        <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
           <span className="text-[11px] text-gray-500 dark:text-neutral-400">Multiple Faces</span>
-          <span className="block text-lg font-bold text-gray-900 dark:text-white mt-1">
+          <span className="block text-base font-semibold tabular-nums text-gray-900 dark:text-white mt-0.5">
             {flagCounts.multipleFaces || 0}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/[0.04]">
+        <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
           <span className="text-[11px] text-gray-500 dark:text-neutral-400">Candidate Absent</span>
-          <span className="block text-lg font-bold text-gray-900 dark:text-white mt-1">
+          <span className="block text-base font-semibold tabular-nums text-gray-900 dark:text-white mt-0.5">
             {flagCounts.absent || 0}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/[0.04]">
+        <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
           <span className="text-[11px] text-gray-500 dark:text-neutral-400">Tab Switches</span>
-          <span className="block text-lg font-bold text-gray-900 dark:text-white mt-1">
+          <span className="block text-base font-semibold tabular-nums text-gray-900 dark:text-white mt-0.5">
             {flagCounts.tabSwitch || 0}
           </span>
         </div>
       </div>
+
+      {(sessionId && (cameraSnapshots.length > 0 || screenShare)) && (
+        <section className="space-y-3 border-t border-zinc-200 pt-3 dark:border-white/10" aria-label="Captured interview evidence">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Captured evidence</h4>
+            <p className="text-xs text-gray-500 dark:text-neutral-400">
+              {cameraSnapshots.length} camera snapshot{cameraSnapshots.length === 1 ? "" : "s"} · {screenShare?.frames?.length || 0} screen screenshot{screenShare?.frames?.length === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            {cameraSnapshots.length > 0 && (
+              <div className="shrink-0 sm:max-w-[360px]">
+                <h5 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-neutral-400">Camera snapshots</h5>
+                <ul className="flex max-h-56 flex-wrap gap-2 overflow-y-auto p-0.5" aria-label="Camera snapshots">
+                  {cameraSnapshots.map((event, index) => (
+                    <li key={event._id || `${event.snapshotUrl}-${index}`}>
+                      <button type="button" onClick={() => setSelectedSnapshot(event)}
+                        className="block w-24 sm:w-28 overflow-hidden rounded-md border border-zinc-200 text-left hover:border-zinc-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 dark:border-white/10 dark:bg-zinc-950 dark:hover:border-white/40">
+                        <ScreenFrameImage sessionId={sessionId} snapshotUrl={event.snapshotUrl} className="aspect-video w-full"
+                          alt={`Camera snapshot at ${formatSeconds(event.timestampSeconds || 0)}`} />
+                        <span title={event.details || event.eventType} className="block truncate px-1.5 py-1 text-[10px] tabular-nums text-gray-700 dark:text-neutral-300">
+                          {formatSeconds(event.timestampSeconds || 0)} · {event.eventType.replaceAll("_", " ").toLowerCase()}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {screenShare && <ScreenFrameStrip sessionId={sessionId} screenShare={screenShare}
+              onSelect={(frame) => setSelectedScreenFrame({ frameId: frame.id, timestampSeconds: frame.timestampSeconds })} />}
+          </div>
+        </section>
+      )}
 
       {/* Recorded Video Player preview if videoRecordingUrl exists */}
       {videoRecordingUrl && (
@@ -182,11 +221,11 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <div className="max-h-64 divide-y divide-zinc-200 overflow-y-auto rounded-lg border border-zinc-200 dark:divide-white/10 dark:border-white/10">
             {events.map((ev, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-neutral-900/60 border border-gray-200 dark:border-white/[0.06] text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-zinc-950 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-lg bg-black/20 dark:bg-black/40 flex items-center justify-center">
@@ -213,7 +252,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
                   )}
                   {ev.snapshotUrl && (
                     <button
-                      onClick={() => setSelectedSnapshot(ev.snapshotUrl)}
+                      onClick={() => setSelectedSnapshot(ev)}
                       className="px-2 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-[10px] font-medium border border-blue-500/20 transition-colors"
                     >
                       View Snapshot
@@ -234,14 +273,6 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
         )}
       </div>
 
-      {screenShare && sessionId && (
-        <ScreenFrameStrip
-          sessionId={sessionId}
-          screenShare={screenShare}
-          onSelect={(frame) => setSelectedScreenFrame({ frameId: frame.id, timestampSeconds: frame.timestampSeconds })}
-        />
-      )}
-
       {/* Screen frame modal */}
       {selectedScreenFrame && (
         <div
@@ -249,7 +280,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
           onClick={() => setSelectedScreenFrame(null)}
         >
           <div
-            className="max-w-4xl w-full rounded-2xl bg-neutral-900 border border-white/20 p-4 shadow-2xl"
+            className="max-w-4xl w-full rounded-2xl bg-zinc-950 border border-white/15 p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3 gap-3">
@@ -265,8 +296,8 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
                     Jump to {formatSeconds(selectedScreenFrame.timestampSeconds || 0)}
                   </button>
                 )}
-                <button onClick={() => setSelectedScreenFrame(null)} className="text-neutral-400 hover:text-white text-xs">
-                  <X className="inline h-3.5 w-3.5 -mt-px" aria-hidden="true" /> Close
+                <button onClick={() => setSelectedScreenFrame(null)} aria-label="Close screen screenshot" className="text-neutral-400 hover:text-white">
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -287,22 +318,25 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
           onClick={() => setSelectedSnapshot(null)}
         >
           <div
-            className="max-w-md w-full rounded-2xl bg-neutral-900 border border-white/20 p-4 shadow-2xl"
+            className="max-w-md w-full rounded-2xl bg-zinc-950 border border-white/15 p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-white">Captured Infraction Snapshot</span>
+              <span className="text-sm font-semibold text-white">Camera snapshot at {formatSeconds(selectedSnapshot.timestampSeconds || 0)}</span>
               <button
                 onClick={() => setSelectedSnapshot(null)}
-                className="text-neutral-400 hover:text-white text-xs"
+                aria-label="Close camera snapshot"
+                className="text-neutral-400 hover:text-white"
               >
-                <X className="inline h-3.5 w-3.5 -mt-px" aria-hidden="true" /> Close
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <img
-              src={selectedSnapshot}
+            <ScreenFrameImage
+              eager
+              sessionId={sessionId}
+              snapshotUrl={selectedSnapshot.snapshotUrl}
               alt="Infraction Evidence"
-              className="w-full rounded-xl border border-white/10 object-cover"
+              className="w-full aspect-video rounded-xl border border-white/10"
             />
           </div>
         </div>
