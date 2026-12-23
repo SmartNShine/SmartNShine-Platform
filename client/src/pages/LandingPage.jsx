@@ -7,6 +7,7 @@ import FAQSchema from "../components/common/FAQSchema";
 import { SYSTEM_FAQS } from "../components/landing-v2/faqData";
 
 // Lazy-load below-the-fold sections
+const AIInterviewShowcase = lazy(() => import("../components/landing-v2/AIInterviewShowcase"));
 const PainPointsBentoSection = lazy(() => import("../components/landing-v2/PainPointsBentoSection"));
 const PlayfulColorfulBento = lazy(() => import("../components/landing-v2/PlayfulColorfulBento"));
 const ScrollablePortfoliosSection = lazy(() => import("../components/landing-v2/ScrollablePortfoliosSection"));
@@ -24,6 +25,7 @@ export default function LandingPage() {
   // Stagger pre-warming of below-the-fold chunks sequentially during idle time so main thread never hitches
   useEffect(() => {
     const chunkLoaders = [
+      () => import("../components/landing-v2/AIInterviewShowcase"),
       () => import("../components/landing-v2/PainPointsBentoSection"),
       () => import("../components/landing-v2/PlayfulColorfulBento"),
       () => import("../components/landing-v2/ScrollablePortfoliosSection"),
@@ -76,7 +78,12 @@ export default function LandingPage() {
       <EvilChartsLandingMatrix />
       <CompanyLogoMarquee />
 
-      {/* 2. Four Roadblocks Solved (Pain-Point Bento Grid) */}
+      {/* 2. AI Interview — the flagship product */}
+      <SmoothLandingSection minHeight={1600}>
+        <AIInterviewShowcase />
+      </SmoothLandingSection>
+
+      {/* 3. One workflow: build, tailor, publish, practise */}
       <SmoothLandingSection minHeight={850}>
         <PainPointsBentoSection />
       </SmoothLandingSection>
