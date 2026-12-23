@@ -117,7 +117,7 @@ export default function EvilChartsLandingMatrix() {
       />
 
       {/* 4. Left Hero Content — stacked on mobile, overlaid on lg+ */}
-      <div className="relative lg:absolute lg:top-0 lg:left-0 lg:bottom-0 w-full lg:w-[470px] xl:w-[520px] z-30 flex flex-col justify-between px-4 sm:px-10 lg:px-12 pt-28 sm:pt-32 lg:pt-32 pb-4 lg:pb-0 pointer-events-none">
+      <div className="relative lg:absolute lg:top-0 lg:left-0 lg:bottom-0 w-full lg:w-[470px] xl:w-[520px] z-30 flex flex-col justify-between px-4 sm:px-10 lg:px-12 pt-28 sm:pt-32 lg:pt-32 pb-4 lg:pb-10 pointer-events-none">
         <div />
 
         {/* Center: Punchy Copy & Mode Motion Switcher */}
@@ -292,7 +292,7 @@ export default function EvilChartsLandingMatrix() {
 
       {/* 5. Right Side: Physical Continuous Gliding Canvas */}
       {/* On mobile: fixed-height preview below the hero text. On lg+: fills the right half behind the text overlay */}
-      <div className="relative z-10 lg:pl-[470px] xl:pl-[520px] p-1.5 sm:p-4 lg:p-6 pt-0 lg:pt-20 flex items-center h-[460px] sm:h-[560px] lg:min-h-screen overflow-hidden">
+      <div className="relative z-10 lg:pl-[470px] xl:pl-[520px] p-1.5 sm:p-4 lg:p-6 pt-0 lg:pt-20 lg:pb-14 flex items-center h-[460px] sm:h-[560px] lg:min-h-screen overflow-hidden">
         <div className="w-full max-w-[1700px] mx-auto overflow-hidden">
           <GlidingMotionCanvas activeMode={activeMode} isDarkMode={isDarkMode} />
         </div>

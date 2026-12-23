@@ -2141,7 +2141,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
         }`}
       />
       <div
-        className={`absolute bottom-0 inset-x-0 h-14 z-20 pointer-events-none transition-colors duration-300 ${
+        className={`absolute bottom-0 inset-x-0 h-14 lg:h-24 z-20 pointer-events-none transition-colors duration-300 ${
           isDarkMode ? "bg-gradient-to-t from-[#07080c] to-transparent" : "bg-gradient-to-t from-[#fbfbfa] to-transparent"
         }`}
       />
