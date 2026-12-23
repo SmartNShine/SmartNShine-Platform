@@ -78,6 +78,7 @@ try {
   await page.getByText("Text", { exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Continue to device checks" }).click();
   await page.getByRole("button", { name: "Start interview" }).click();
   await page.getByText("How do you design a reliable API?").waitFor();
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
