@@ -215,3 +215,38 @@ test("screen-frame endpoints: owner uploads, others are refused", async (t) => {
   await updateScreenShareStatus({ params: { sessionId }, user: { userId: "owner" }, body: { status: "hacked" } }, empty);
   assert.equal(empty.statusCode, 400);
 });
+
+test("camera snapshots serve recorded evidence only to its owner or an admin", async (t) => {
+  const { default: User } = await import("../models/User.model.js");
+  const { getCameraSnapshot } = await import("../controllers/interview.controller.js");
+  const sessionId = "b".repeat(24);
+  const filename = `snap-${sessionId}-${Date.now()}.webp`;
+  const directory = new URL("../uploads/interviews/snapshots/", import.meta.url);
+  const image = new URL(filename, directory);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(image, Buffer.from("test-only snapshot"));
+  t.after(() => fs.rmSync(image, { force: true }));
+  const stored = { userId: "owner", proctoringEvents: [{ snapshotUrl: `/uploads/interviews/snapshots/${filename}` }] };
+  t.mock.method(InterviewSession, "findById", () => ({ select: () => ({ lean: async () => stored }) }));
+  t.mock.method(User, "findById", (id) => ({ select: () => ({ lean: async () => ({ role: id === "admin" ? "admin" : "user" }) }) }));
+  const request = async (userId, name = filename) => {
+    const response = {
+      statusCode: 200, headers: {},
+      status(code) { this.statusCode = code; return this; },
+      json(body) { this.body = body; return this; },
+      set(key, value) { this.headers[key] = value; return this; },
+      sendFile(file) { this.file = file; return this; },
+    };
+    await getCameraSnapshot({ params: { sessionId, filename: name }, user: { userId } }, response);
+    return response;
+  };
+  for (const userId of ["owner", "admin"]) {
+    const response = await request(userId);
+    assert.equal(response.statusCode, 200);
+    assert.equal(path.basename(response.file), filename);
+    assert.equal(response.headers["Cache-Control"], "private, no-store");
+  }
+  assert.equal((await request("stranger")).statusCode, 403);
+  assert.equal((await request("owner", "../other.webp")).statusCode, 404);
+  assert.equal((await request("owner", `snap-${sessionId}-0.webp`)).statusCode, 404);
+});

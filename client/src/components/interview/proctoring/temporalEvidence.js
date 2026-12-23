@@ -1,5 +1,7 @@
 // v3: phone sensitivity restored (2026-11-23).
 export const DETECTOR_VERSION = "temporal-vision-3";
+export const CONTINUITY_DETECTOR_VERSION = "face-continuity-1";
+const CLEAR_FACE_GRACE_MS = 15000;
 
 const RULES = {
   // EfficientDet-Lite0 scores a hand-held phone ~0.4–0.6 and flickers between
@@ -51,18 +53,34 @@ export class TemporalEvidence {
 
 // Translation/scale-invariant geometry, kept in memory only. This is a conservative
 // continuity signal for human review, not biometric identity verification.
-export function faceDescriptor(points) {
-  if (!points?.[454]) return null;
-  const distance = (a, b) => Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
+export function faceGeometryStatus(points, aspectRatio = 1) {
+  if (!points?.[454] || !points[33] || !points[263] || !points[1]) return "waiting";
+  const dx = (points[263].x - points[33].x) * aspectRatio;
+  const dy = points[263].y - points[33].y;
+  const width = Math.hypot(dx, dy);
+  if (!Number.isFinite(width)) return "waiting";
+  if (width / aspectRatio < 0.06) return "too-far";
+  // Ordinary head roll is acceptable; distances are rotation-invariant.
+  if (Math.abs(dy) / width > 0.57) return "head-tilted";
+  // Measure the nose along the eye axis so a tilted head does not look like yaw.
+  const noseX = (points[1].x - (points[33].x + points[263].x) / 2) * aspectRatio;
+  const noseY = points[1].y - (points[33].y + points[263].y) / 2;
+  const noseOffset = Math.abs(noseX * dx + noseY * dy) / (width * width);
+  if (!Number.isFinite(noseOffset)) return "waiting";
+  if (noseOffset > 0.3) return "face-turned";
+  return "clear";
+}
+
+export function faceDescriptor(points, aspectRatio = 1) {
+  if (faceGeometryStatus(points, aspectRatio) !== "clear") return null;
+  const distance = (a, b) => Math.hypot((points[a].x - points[b].x) * aspectRatio, points[a].y - points[b].y);
   const width = distance(33, 263);
-  if (width < 0.06 || Math.abs(points[33].y - points[263].y) / width > 0.2) return null;
-  const noseOffset = Math.abs(points[1].x - (points[33].x + points[263].x) / 2) / width;
-  if (noseOffset > 0.18) return null; // Only compare near-frontal observations.
-  return [[234, 454], [10, 152], [168, 1], [1, 152], [61, 291]].map(([a, b]) => distance(a, b) / width);
+  const descriptor = [[234, 454], [10, 152], [168, 1], [1, 152], [61, 291]].map(([a, b]) => distance(a, b) / width);
+  return descriptor.every(Number.isFinite) ? descriptor : null;
 }
 
 export class CandidateContinuity {
-  constructor() { this.baseline = null; this.calibration = []; this.lastSampleAt = null; }
+  constructor(baseline = null) { this.baseline = baseline; this.calibration = []; this.lastSampleAt = null; }
 
   observe(descriptor, now) {
     if (!descriptor) {
@@ -84,5 +102,60 @@ export class CandidateContinuity {
     }
     const difference = descriptor.reduce((sum, value, index) => sum + Math.abs(value - this.baseline[index]) / Math.max(0.1, this.baseline[index]), 0) / descriptor.length;
     return { changed: difference > 0.22, confidence: Math.min(0.9, difference * 3), difference };
+  }
+}
+
+/** Review-only pilot. Each suspicious observation needs a fresh confirmation window. */
+export class ContinuityReview {
+  constructor(baseline, now) {
+    this.candidate = new CandidateContinuity(baseline);
+    this.evidence = null;
+    this.firstMismatch = null;
+    this.lastClearAt = now;
+    this.reportedMismatch = false;
+    this.reportedGap = false;
+  }
+
+  checkCoverage(now) {
+    const hasBaseline = Boolean(this.candidate.baseline);
+    if (this.reportedGap || (hasBaseline && now - this.lastClearAt < CLEAR_FACE_GRACE_MS)) return null;
+    this.reportedGap = true;
+    return {
+      eventType: "CONTINUITY_UNVERIFIED",
+      durationMs: hasBaseline ? now - this.lastClearAt : 0,
+      detectorVersion: CONTINUITY_DETECTOR_VERSION,
+      meta: { reason: hasBaseline ? "clear_face_gap" : "baseline_missing" },
+    };
+  }
+
+  observe(descriptor, now) {
+    if (!this.candidate.baseline) return null;
+    const consecutive = now - this.lastClearAt <= 1000;
+    if (descriptor) this.lastClearAt = now;
+    if (this.reportedMismatch) return null;
+    const comparison = this.candidate.observe(descriptor, now);
+    if (!consecutive || !comparison.changed || comparison.confidence < 0.7) {
+      this.firstMismatch = null;
+      this.evidence = null;
+      if (!comparison.changed || comparison.confidence < 0.7) return null;
+    }
+    this.evidence ??= new TemporalEvidence();
+    const event = this.evidence.observe("IDENTITY_SWITCH", {
+      present: true, confidence: comparison.confidence, faceCount: 1, now,
+    });
+    if (!event) return null;
+    if (!this.firstMismatch) {
+      this.firstMismatch = event;
+      this.evidence = null;
+      return null;
+    }
+    this.reportedMismatch = true;
+    return {
+      ...event,
+      durationMs: event.durationMs + this.firstMismatch.durationMs,
+      evidenceCount: event.evidenceCount + this.firstMismatch.evidenceCount,
+      detectorVersion: CONTINUITY_DETECTOR_VERSION,
+      meta: { rechecked: true, signal: "face-geometry-continuity" },
+    };
   }
 }

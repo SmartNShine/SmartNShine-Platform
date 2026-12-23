@@ -27,6 +27,7 @@ import {
   useInterviewRecording,
   useInterviewSession,
   useCameraStream,
+  useCameraReadiness,
   useVideoRecorder,
   useProctoringEngine,
   useInterviewTurnFlow,
@@ -255,6 +256,14 @@ const AIInterview = () => {
 
   // 4. Hook for Camera Video Stream
   const camera = useCameraStream({ autoStart: false });
+  const isProctored = session.proctoringLevel === "proctored";
+  const continuitySessionRef = useRef(null);
+  const cameraReadiness = useCameraReadiness({
+    videoRef: camera.videoRef,
+    cameraStream: camera.stream,
+    enabled: session.step === "setup" && isMonitoringCheckOpen && camera.isCameraActive,
+    requireContinuity: isProctored,
+  });
 
   // 5. Hook for Session Video Recording
   const videoRecorder = useVideoRecorder();
@@ -268,6 +277,8 @@ const AIInterview = () => {
   const proctoring = useProctoringEngine({
     videoRef: camera.videoRef,
     sessionId: activeSessionId,
+    proctoringLevel: session.session?.proctoringLevel || session.proctoringLevel,
+    continuitySessionRef,
     isInterviewActive: session.step === "interview" && session.interviewPhase !== "completing" && session.interviewPhase !== "report-error",
     interviewStartTime: session.session?.startedAt
       ? new Date(session.session.startedAt).getTime()
@@ -275,7 +286,6 @@ const AIInterview = () => {
   });
 
   // 7. Screen sharing (proctored): still frames every 15 s and when the candidate leaves.
-  const isProctored = session.proctoringLevel === "proctored";
   const isLiveInterview = session.step === "interview" && session.interviewPhase !== "completing" && session.interviewPhase !== "report-error";
   const screenShare = useScreenShare({
     active: isProctored && isLiveInterview,
@@ -371,6 +381,7 @@ const AIInterview = () => {
   useEffect(() => {
     if (session.step !== "setup") setGateStep(null);
     if (session.step === "interview") return;
+    continuitySessionRef.current = null;
     clearPendingShare();
     exitInterviewFullscreen();
     screenShare.stop();
@@ -481,6 +492,12 @@ const AIInterview = () => {
     check?.state === "checking" || (check?.state === "issues" && (SCREEN_SHARE_REQUIRED || !acceptScreenIssues));
 
   const beginProctoredInterview = async (share, check = screenCheck) => {
+    const baseline = cameraReadiness.getContinuityBaseline();
+    if (!baseline) {
+      exitInterviewFullscreen();
+      toast.error("Center your face to finish the camera check.");
+      return;
+    }
     screenShare.adopt(share, {
       checked: check?.state === "ok" || check?.state === "issues",
       acknowledgedIssues: check?.state === "issues" ? check.issues : null,
@@ -490,7 +507,10 @@ const AIInterview = () => {
     setShareGuard(null);
     setScreenCheck(IDLE_SCREEN_CHECK);
     setAcceptScreenIssues(false);
-    const started = await session.handleStartInterview({ screenShare: { status: share.status } });
+    const started = await session.handleStartInterview({
+      screenShare: { status: share.status },
+      onSessionStarted: (sessionId) => { continuitySessionRef.current = { sessionId, baseline }; },
+    });
     if (started !== true) closeMonitoringCheck();
   };
 
@@ -510,6 +530,10 @@ const AIInterview = () => {
     }
     if (!isProctored) {
       if (await session.handleStartInterview() !== true) closeMonitoringCheck();
+      return;
+    }
+    if (!cameraReadiness.getContinuityBaseline()) {
+      toast.error("Center your face to finish the camera check.");
       return;
     }
 
@@ -793,7 +817,7 @@ const AIInterview = () => {
           cameraStream={camera.stream}
           getMicStream={recording.getMicStream}
           cameraVideoRef={camera.attachVideoRef}
-          videoElementRef={camera.videoRef}
+          readiness={cameraReadiness}
           isCameraActive={camera.isCameraActive}
           cameraError={camera.cameraError}
           isCameraInitializing={camera.isInitializing}

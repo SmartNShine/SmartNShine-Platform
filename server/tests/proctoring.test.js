@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TemporalEvidence, CandidateContinuity, faceDescriptor } from "../../client/src/components/interview/proctoring/temporalEvidence.js";
+import { TemporalEvidence, CandidateContinuity, ContinuityReview, faceDescriptor, faceGeometryStatus } from "../../client/src/components/interview/proctoring/temporalEvidence.js";
 import { normalizeProctoringEvent, scoreProctoringEvents, offlineEventFor } from "../services/proctoring-scoring.js";
 import { appendProctoringEvent, checkOfflineProctoring, startProctoringWatchdog } from "../services/proctoring.service.js";
 import { transitionTo } from "../services/interview-state.service.js";
@@ -87,12 +87,88 @@ test("candidate replacement is stabilized against the original calibrated face",
   assert.ok(events[0].durationMs >= 3000);
 });
 
+const referenceFace = [1.5, 2, 0.4, 1.1, 0.7];
+const replacementFace = [2.1, 2.8, 0.56, 1.54, 0.98];
+
+function sampleContinuity(review, descriptor, start, end) {
+  const events = [];
+  for (let now = start; now <= end; now += 250) {
+    const evidence = review.observe(descriptor, now);
+    if (evidence) events.push(evidence);
+  }
+  return events;
+}
+
+test("same-person variation and a recovered mismatch complete quietly", () => {
+  const review = new ContinuityReview(referenceFace, 0);
+  assert.deepEqual(sampleContinuity(review, referenceFace.map(value => value * 1.12), 0, 2000), []);
+  assert.deepEqual(sampleContinuity(review, replacementFace, 2250, 5500), []);
+  assert.deepEqual(sampleContinuity(review, null, 5750, 6500), []);
+  assert.deepEqual(sampleContinuity(review, referenceFace, 6750, 9000), []);
+  assert.equal(review.checkCoverage(9000), null);
+});
+
+test("a person swap after reconnect must pass two clear comparison windows", () => {
+  const review = new ContinuityReview(referenceFace, 0);
+  assert.deepEqual(sampleContinuity(review, referenceFace, 0, 2500), []);
+  assert.deepEqual(sampleContinuity(review, null, 2750, 4500), []);
+  assert.deepEqual(sampleContinuity(review, replacementFace, 4750, 8750), []);
+  const [event] = sampleContinuity(review, replacementFace, 9000, 11750);
+  assert.equal(event.eventType, "IDENTITY_SWITCH");
+  assert.equal(event.meta.rechecked, true);
+  assert.ok(event.durationMs >= 6000);
+  assert.deepEqual(sampleContinuity(review, replacementFace, 12000, 16000), []);
+  assert.equal(review.checkCoverage(16000), null);
+});
+
+test("reload and prolonged coverage loss record uncertainty without enrolling a new face", () => {
+  const afterReload = new ContinuityReview(null, 0);
+  const unverified = afterReload.checkCoverage(0);
+  assert.equal(unverified.meta.reason, "baseline_missing");
+  assert.deepEqual(sampleContinuity(afterReload, replacementFace, 0, 16000), []);
+  assert.equal(afterReload.checkCoverage(16000), null);
+  const lost = new ContinuityReview(referenceFace, 0);
+  assert.equal(lost.checkCoverage(14999), null);
+  assert.equal(lost.checkCoverage(15000).meta.reason, "clear_face_gap");
+  assert.equal(lost.checkCoverage(20000), null);
+});
+
+test("continuity uncertainty and rechecked mismatches request proctored review", () => {
+  const gaze = normalizeProctoringEvent({ eventType: "GAZE_DEVIATION" });
+  const unverified = normalizeProctoringEvent({ eventType: "CONTINUITY_UNVERIFIED" });
+  const mismatch = normalizeProctoringEvent({ eventType: "IDENTITY_SWITCH", meta: { rechecked: true } });
+  assert.equal(scoreProctoringEvents(Array(25).fill(gaze), { level: "proctored" }).verdict, "VERIFIED_CLEAN");
+  const report = scoreProctoringEvents([gaze, unverified, mismatch], { level: "proctored" });
+  assert.equal(report.flagCounts.continuityUnverified, 1);
+  assert.equal(report.verdict, "REVIEW_RECOMMENDED");
+});
+
 test("face descriptors reject unusable landmarks and are translation/scale invariant", () => {
   assert.equal(faceDescriptor([]), null);
   const points = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5 }));
   points[33] = { x: 0.3, y: 0.3 };
   points[263] = { x: 0.7, y: 0.3 };
   const original = faceDescriptor(points);
+  assert.equal(faceGeometryStatus(points), "clear");
+  assert.equal(faceGeometryStatus(points.map(({ x, y }) => ({ x: x * 0.1, y: y * 0.1 }))), "too-far");
+  const aspectRatio = 16 / 9;
+  const rotateFace = (degrees) => {
+    const angle = degrees * Math.PI / 180;
+    return points.map(({ x, y }) => {
+      const dx = (x - 0.5) * aspectRatio;
+      const dy = y - 0.5;
+      return {
+        x: 0.5 + (dx * Math.cos(angle) - dy * Math.sin(angle)) / aspectRatio,
+        y: 0.5 + dx * Math.sin(angle) + dy * Math.cos(angle),
+      };
+    });
+  };
+  const tilted = rotateFace(20);
+  assert.equal(faceGeometryStatus(tilted, aspectRatio), "clear");
+  const geometry = faceDescriptor(points, aspectRatio);
+  faceDescriptor(tilted, aspectRatio).forEach((value, index) => assert.ok(Math.abs(value - geometry[index]) < 1e-10));
+  assert.equal(faceGeometryStatus(rotateFace(45), aspectRatio), "head-tilted");
+  assert.equal(faceGeometryStatus(points.map((point, index) => index === 1 ? { ...point, x: 0.65 } : point)), "face-turned");
   const moved = faceDescriptor(points.map(({ x, y }) => ({ x: x * 0.5 + 0.1, y: y * 0.5 + 0.2 })));
   original.forEach((value, index) => assert.ok(Math.abs(value - moved[index]) < 1e-10));
 });
@@ -275,6 +351,40 @@ test("event endpoint preserves enriched response contract and zero values", asyn
   assert.equal(res.body.data.event.confidence, 0);
   assert.equal(res.body.data.event.evidenceCount, 20);
   assert.equal(res.body.data.summary.flagCounts.absent, 1);
+});
+
+test("proctored continuity reports discard face data and deduplicate retries", async (t) => {
+  const session = { _id: "session", status: "in-progress", proctoringLevel: "proctored", proctoringEvents: [] };
+  t.mock.method(InterviewSession, "findOne", () => ({
+    then: (resolve, reject) => Promise.resolve(session).then(resolve, reject),
+    lean: async () => session,
+  }));
+  t.mock.method(InterviewSession, "findOneAndUpdate", async (_query, update) => {
+    session.proctoringEvents.push(update.$push.proctoringEvents);
+    session.proctoringSummary = update.$set.proctoringSummary;
+    return session;
+  });
+  t.mock.method(logger, "proctor", () => {});
+  const request = {
+    params: { sessionId: "session" },
+    user: { userId: "candidate" },
+    body: {
+      eventType: "IDENTITY_SWITCH",
+      severity: "high",
+      detectorVersion: "face-continuity-1",
+      meta: { rechecked: true, rawLandmarks: [1, 2, 3] },
+      snapshotData: "data:image/png;base64,c21va2U=",
+    },
+  };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const res = responseStub();
+    await recordProctoringEvent(request, res);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.summary.verdict, "REVIEW_RECOMMENDED");
+  }
+  assert.equal(session.proctoringEvents.length, 1);
+  assert.equal(session.proctoringEvents[0].snapshotUrl, null);
+  assert.deepEqual(session.proctoringEvents[0].meta, { signal: "face-geometry-continuity", rechecked: true });
 });
 
 test("session and result schemas retain enriched evidence and new counters", () => {

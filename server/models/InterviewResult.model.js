@@ -179,6 +179,7 @@ const interviewResultSchema = new mongoose.Schema(
         absent: { type: Number, default: 0 },
         tabSwitch: { type: Number, default: 0 },
         identitySwitch: { type: Number, default: 0 },
+        continuityUnverified: { type: Number, default: 0 },
         offline: { type: Number, default: 0 },
         virtualDevice: { type: Number, default: 0 },
         multiScreen: { type: Number, default: 0 },
@@ -264,6 +265,7 @@ const interviewResultSchema = new mongoose.Schema(
     // How the score was decided (interview-scoring.service.js); absent on older results.
     scoring: {
       version: String,
+      integrityReviewRequired: Boolean,
       answeredCount: Number,
       skippedCount: Number,
       notes: [String],

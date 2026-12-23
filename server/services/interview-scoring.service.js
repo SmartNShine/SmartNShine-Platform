@@ -7,11 +7,11 @@
  *     dimensions, then hard caps (too short, non-English, buzzwords, missing STAR parts)
  *   - overall: weighted mean of every answered AND skipped question (skips count 0),
  *     never the model's own overall number
- *   - integrity: a flagged session is capped and cannot be recommended
+ *   - integrity: the session verdict is independent of answer scores
  *   - recommendation: fixed thresholds; the model can only make it stricter
  */
 
-export const SCORING_VERSION = "strict-v1";
+export const SCORING_VERSION = "strict-v2";
 
 /** Shared calibration text for every prompt that produces a score. */
 export const SCORE_CALIBRATION = `SCORING CALIBRATION (STRICT — follow exactly):
@@ -248,21 +248,11 @@ function capCompetencies(value, ceiling) {
  */
 export function applyStrictReportScoring(report = {}, { questions = [], proctoringSummary } = {}) {
   const totals = computeOverallScore(questions);
-  let overallScore = totals.overallScore;
+  const overallScore = totals.overallScore;
   const notes = [];
 
   const verdict = proctoringSummary?.verdict;
-  let ceiling = "strong-hire";
-  if (verdict === "FLAGGED_SUSPICIOUS") {
-    if (overallScore > 40) {
-      overallScore = 40;
-      notes.push("Score capped at 40 because the integrity check flagged this interview");
-    }
-    ceiling = "no-hire";
-  } else if (verdict === "REVIEW_RECOMMENDED") {
-    ceiling = "maybe";
-    notes.push("Recommendation limited until the integrity review is complete");
-  }
+  const integrityReviewRequired = verdict === "FLAGGED_SUSPICIOUS" || verdict === "REVIEW_RECOMMENDED";
   if (totals.counted && totals.skipped / totals.counted > 0.3) {
     notes.push(`${totals.skipped} of ${totals.counted} questions were skipped and scored 0`);
   }
@@ -271,7 +261,6 @@ export function applyStrictReportScoring(report = {}, { questions = [], proctori
   const aiValue = typeof aiRec === "string" ? aiRec.toLowerCase() : aiRec?.recommendation;
   let recommendation = recommendationFor(overallScore, totals);
   if (RECOMMENDATIONS.includes(aiValue)) recommendation = stricter(recommendation, aiValue);
-  recommendation = stricter(recommendation, ceiling);
 
   const competencyCeiling = Math.min(100, overallScore + 15);
   return {
@@ -289,6 +278,7 @@ export function applyStrictReportScoring(report = {}, { questions = [], proctori
     },
     scoring: {
       version: SCORING_VERSION,
+      integrityReviewRequired,
       answeredCount: totals.answered,
       skippedCount: totals.skipped,
       notes,

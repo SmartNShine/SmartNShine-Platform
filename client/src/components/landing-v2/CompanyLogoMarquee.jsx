@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Pause, Play } from "lucide-react";
 import amazon from "../../assets/company-logos/amazon.svg";
 import fyers from "../../assets/company-logos/fyers.svg";
 import solyticsPartners from "../../assets/company-logos/solytics-partners.png";
@@ -24,35 +22,21 @@ const companies = [
 ];
 
 export default function CompanyLogoMarquee() {
-  const [paused, setPaused] = useState(false);
-  const motionLabel = paused ? "Resume logo scroll" : "Pause logo scroll";
-
   return (
     <section
       aria-labelledby="company-logo-heading"
       className="border-y border-zinc-200/80 bg-[#fbfbfa] bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.08),_transparent_65%)] px-4 py-7 font-scoutie text-zinc-900 dark:border-zinc-800 dark:bg-[#090909] dark:text-zinc-100 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="company-marquee__header mb-4 sm:mb-5">
-          <h2
-            id="company-logo-heading"
-            className="text-balance text-center text-base font-semibold leading-snug tracking-tight sm:text-xl"
-          >
-            Resumes built with our templates were selected at these companies
-          </h2>
-          <button
-            type="button"
-            className="company-marquee__control size-10 items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-700 transition-colors hover:border-amber-400 hover:bg-amber-50 hover:text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-500 dark:hover:bg-amber-950/40 dark:hover:text-white"
-            aria-label={motionLabel}
-            title={motionLabel}
-            onClick={() => setPaused((previous) => !previous)}
-          >
-            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-          </button>
-        </div>
+        <h2
+          id="company-logo-heading"
+          className="mb-4 text-balance text-center text-base font-semibold leading-snug tracking-tight sm:mb-5 sm:text-xl"
+        >
+          Resumes built with our templates were selected at these companies
+        </h2>
 
         <div className="company-marquee__viewport">
-          <div className="company-marquee__track" data-paused={paused}>
+          <div className="company-marquee__track">
             {[false, true].map((duplicate) => (
               <ul
                 key={String(duplicate)}

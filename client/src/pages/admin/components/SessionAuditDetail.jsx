@@ -22,6 +22,8 @@ import {
   Briefcase,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { IntegrityTimeline } from "@/components/interview/proctoring/IntegrityTimeline";
+import { getReportAudit } from "@/components/interview/proctoring/reportAudit";
 
 const SessionAuditDetail = ({
   selectedSessionId,
@@ -61,6 +63,13 @@ const SessionAuditDetail = ({
       : (sessionDetail?.averageScore || 0);
 
   const overallScore = sessionResult?.overallScore || calculatedAverage || 0;
+  const needsIntegrityReview = sessionResult?.scoring?.integrityReviewRequired === true;
+  const reportAudit = getReportAudit(sessionResult, sessionDetail);
+  const continuityFindings = reportAudit?.events || [];
+  const hasFaceMismatch = continuityFindings.some((event) =>
+    event.eventType === "IDENTITY_SWITCH" && event.meta?.rechecked === true);
+  const hasFaceCoverageGap = continuityFindings.some((event) =>
+    event.eventType === "CONTINUITY_UNVERIFIED");
 
   const readiness =
     sessionResult?.metrics?.jobReadinessScore ||
@@ -517,10 +526,10 @@ const SessionAuditDetail = ({
 
                 {/* AI Recommendation Card */}
                 <div className="md:col-span-2 p-6 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#121214] shadow-sm flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-purple-500" />
-                      AI Hiring Recommendation
+                      {needsIntegrityReview ? "AI Answer Assessment" : "AI Hiring Recommendation"}
                     </span>
                     {sessionResult?.hiringRecommendation?.recommendation ? (
                       <span
@@ -542,6 +551,14 @@ const SessionAuditDetail = ({
                       </span>
                     )}
                   </div>
+
+                  {needsIntegrityReview && (
+                    <div className="mb-3 text-sm text-amber-700 dark:text-amber-300">
+                      <p className="font-semibold">Integrity review required</p>
+                      {hasFaceMismatch && <p>The face comparison differed across two clear observation windows.</p>}
+                      {hasFaceCoverageGap && <p>Face continuity could not be verified for part of the session.</p>}
+                    </div>
+                  )}
 
                   <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed italic">
                     "{sessionResult?.hiringRecommendation?.reasoning ||
@@ -669,6 +686,14 @@ const SessionAuditDetail = ({
                   </ul>
                 </div>
               </div>
+
+              {reportAudit && (
+                <IntegrityTimeline
+                  proctoringAudit={reportAudit}
+                  videoRecordingUrl={sessionResult?.videoRecordingUrl || sessionDetail.videoRecordingUrl}
+                  sessionId={selectedSessionId}
+                />
+              )}
 
               {/* Comprehensive Qualitative Feedback */}
               {qualitativeNotes && (

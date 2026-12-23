@@ -10,6 +10,7 @@ export const CameraPreviewStage = ({
   showGuideOval = false,
   /** pending | ok | warn | bad — tints the setup guide oval */
   guideStatus = "pending",
+  guideLabel,
   layout = "center-stage", // "center-stage" | "pip" | "split" | "setup"
   userName = "Candidate",
 }) => {
@@ -87,7 +88,7 @@ export const CameraPreviewStage = ({
       {showGuideOval && isCameraActive && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
           <div
-            className={`w-32 h-44 sm:w-40 sm:h-52 rounded-[50%] border-2 border-dashed flex items-center justify-center transition-colors duration-300 ${
+            className={`w-[48%] max-w-[360px] aspect-[3/4] max-h-[76%] rounded-[50%] border-2 border-dashed flex items-center justify-center transition-colors duration-300 ${
               guideStatus === "ok"
                 ? "border-emerald-400/55"
                 : guideStatus === "bad"
@@ -98,7 +99,7 @@ export const CameraPreviewStage = ({
             }`}
           >
             <span
-              className={`text-[10px] font-medium bg-black/60 backdrop-blur-sm px-2.5 py-0.5 rounded-full ${
+              className={`absolute bottom-5 max-w-[90%] rounded-full bg-black/80 px-4 py-2 text-center text-sm font-semibold backdrop-blur-sm ${
                 guideStatus === "ok"
                   ? "text-emerald-300/80"
                   : guideStatus === "bad"
@@ -108,7 +109,7 @@ export const CameraPreviewStage = ({
                       : "text-sky-300/75"
               }`}
             >
-              {guideStatus === "ok" ? "Looking good" : guideStatus === "bad" ? "Fix camera view" : "Center Face Here"}
+              {guideLabel || (guideStatus === "ok" ? "Looking good" : guideStatus === "bad" ? "Fix camera view" : "Center your face here")}
             </span>
           </div>
         </div>
