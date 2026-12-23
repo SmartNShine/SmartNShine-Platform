@@ -3,6 +3,7 @@ import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
 import jwt from "jsonwebtoken";
+import { campusAccessError } from "../utils/campusSubscription.js";
 import crypto from "crypto";
 import TPOAuditLog from "../models/TPOAuditLog.model.js";
 
@@ -83,6 +84,10 @@ export const loginTpo = async (req, res) => {
       });
     }
 
+    const institution = await Institution.findById(tpo.institutionId).lean();
+    const denied = campusAccessError(institution);
+    if (denied) return res.status(403).json(denied);
+
     // Auto-migrate legacy user into TPO model seamlessly
     if (isLegacyUser && tpo.institutionId) {
       try {
@@ -110,12 +115,6 @@ export const loginTpo = async (req, res) => {
       } catch (migErr) {
         console.warn("Legacy TPO auto-migration warning:", migErr.message);
       }
-    }
-
-    // Fetch linked institution
-    let institution = null;
-    if (tpo.institutionId) {
-      institution = await Institution.findById(tpo.institutionId);
     }
 
     const token = generateTPOToken(tpo);
@@ -164,6 +163,8 @@ export const loginTpo = async (req, res) => {
             name: institution.name,
             shortName: institution.shortName,
             status: institution.status,
+            studentLimit: institution.studentLimit,
+            campusSubscription: institution.campusSubscription,
             contactEmail: institution.contactEmail,
             departments: institution.departments,
             batches: institution.batches,
@@ -271,7 +272,7 @@ export const getTpoProfile = async (req, res) => {
       });
     }
 
-    const institution = await Institution.findById(tpo.institutionId).lean();
+    const institution = req.institution;
 
     return res.json({
       success: true,

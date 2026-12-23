@@ -1,11 +1,14 @@
 import logger from "../utils/logger.js";
 import mongoose from "mongoose";
+import { campusAccess, campusPlanError } from "../utils/campusSubscription.js";
+import AdminLog from "../models/AdminLog.model.js";
+import StudentInstitution from "../models/StudentInstitution.model.js";
+import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
 import Institution from "../models/Institution.model.js";
 import TPO from "../models/TPO.model.js";
 import User from "../models/User.model.js";
-import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
 import TPOAuditLog from "../models/TPOAuditLog.model.js";
-import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
+import { parseStudentLimit, SeatError, SEAT_STATUSES, withStudentSeatTransaction } from "../utils/institutionStudentLimit.js";
 
 const DEFAULT_DEPARTMENTS = [
   { name: "Computer Science & Engineering", code: "CSE", type: "Engineering" },
@@ -13,8 +16,42 @@ const DEFAULT_DEPARTMENTS = [
   { name: "Electronics & Communication", code: "ECE", type: "Engineering" },
 ];
 
+function readCampusPlan(value) {
+  const error = campusPlanError(value);
+  if (error) throw new SeatError(400, error);
+  const { plan, amount, startDate, endDate, status, paymentStatus, features } = value;
+  return { plan: plan.trim(), amount, startDate, endDate, status, paymentStatus, features: [...new Set(features)] };
+}
+
+export const listInstitutions = async (req, res) => {
+  try {
+    const [list, usage, officers, legacyOfficers] = await Promise.all([
+      Institution.find().sort({ createdAt: -1 }).lean(),
+      StudentInstitution.aggregate([
+        { $match: { status: { $in: SEAT_STATUSES } } },
+        { $group: { _id: "$institutionId", used: { $sum: 1 } } },
+      ]),
+      TPO.find({ isPrimary: true }).select("institutionId name email").lean(),
+      User.find({ role: "tpo", "tpoProfile.isPrimary": true }).select("institutionId name email").lean(),
+    ]);
+    const usageMap = new Map(usage.map((row) => [String(row._id), row.used]));
+    const contacts = new Map([...legacyOfficers, ...officers].map((officer) => [String(officer.institutionId), officer]));
+    const institutions = list.map((inst) => ({
+      ...inst,
+      status: normalizeInstitutionStatus(inst.status),
+      primaryTpo: contacts.get(String(inst._id)),
+      studentSeatsUsed: usageMap.get(String(inst._id)) || 0,
+      subscriptionStatus: campusAccess(inst).status,
+    }));
+    return res.json({ success: true, institutions });
+  } catch (error) {
+    logger.error("listInstitutions error", error, {}, "ADMIN_INSTITUTION");
+    return res.status(500).json({ success: false, message: "Failed to load institutions." });
+  }
+};
+
 /**
- * Admin provisions a campus + primary TPO (immediate active access).
+ * Admin provisions a campus and primary TPO with shared subscription terms.
  * POST /api/admin/institutions
  */
 export const createInstitution = async (req, res) => {
@@ -57,20 +94,16 @@ export const createInstitution = async (req, res) => {
       });
     }
 
-    const parsedStudentLimit = parseInt(studentLimit, 10);
-    if (!Number.isFinite(parsedStudentLimit) || parsedStudentLimit < 1) {
+    const parsedStudentLimit = parseStudentLimit(studentLimit);
+    if (!parsedStudentLimit) {
       return res.status(400).json({
         success: false,
-        message: "Student seat limit is required and must be at least 1.",
-      });
-    }
-    if (parsedStudentLimit > 500000) {
-      return res.status(400).json({
-        success: false,
-        message: "Student seat limit cannot exceed 500,000.",
+        message: "Student seat limit must be a whole number from 1 to 500,000.",
       });
     }
 
+    const campusSubscription = req.body.campusSubscription === undefined
+      ? undefined : readCampusPlan(req.body.campusSubscription);
     const normalizedTpoEmail = tpoEmail.toLowerCase().trim();
     const normalizedInstEmail = institutionEmail.toLowerCase().trim();
 
@@ -122,6 +155,7 @@ export const createInstitution = async (req, res) => {
       },
       emailDomain: emailDomain?.toLowerCase().trim() || undefined,
       studentLimit: parsedStudentLimit,
+      campusSubscription,
       status: "active",
       departments: parsedDepartments,
       batches: [
@@ -160,7 +194,7 @@ export const createInstitution = async (req, res) => {
         institutionId: institution._id,
         tpoUserId: tpoUser._id,
         tpoModel: "TPO",
-        action: "admin.institution.create",
+        action: "institution.create",
         targetType: "institution",
         targetId: institution._id,
         description: `Campus provisioned by admin: ${institution.name}`,
@@ -173,7 +207,7 @@ export const createInstitution = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Campus and primary TPO account created. TPO can sign in immediately.",
+      message: "Campus and primary TPO account created.",
       institution,
       tpo: {
         _id: tpoUser._id,
@@ -182,6 +216,7 @@ export const createInstitution = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error instanceof SeatError) return res.status(error.status).json({ success: false, message: error.message });
     logger.error("createInstitution error", error, {}, "ADMIN_INSTITUTION");
     return res.status(500).json({
       success: false,
@@ -204,73 +239,54 @@ export const patchInstitution = async (req, res) => {
       });
     }
 
-    const institution = await Institution.findById(instId);
-    if (!institution) {
-      return res.status(404).json({
-        success: false,
-        message: "Institution not found.",
-      });
-    }
-
     const { studentLimit, status } = req.body;
-
-    if (status !== undefined) {
-      const nextStatus = normalizeInstitutionStatus(status);
-      if (!["active", "suspended"].includes(nextStatus)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Status must be "active" or "suspended".',
-        });
-      }
-      institution.status = nextStatus;
-
-      if (nextStatus === "suspended") {
-        await TPO.updateMany(
-          { institutionId: institution._id },
-          { $set: { status: "disabled" } },
-        );
-        await User.updateMany(
-          { institutionId: institution._id, role: "tpo" },
-          { $set: { status: "disabled" } },
-        );
-      } else {
-        await TPO.updateMany(
-          { institutionId: institution._id },
-          { $set: { status: "active" } },
-        );
-        await User.updateMany(
-          { institutionId: institution._id, role: "tpo" },
-          { $set: { status: "active" } },
-        );
-      }
+    const changes = {};
+    if (req.body.campusSubscription !== undefined) {
+      changes.campusSubscription = readCampusPlan(req.body.campusSubscription);
     }
-
     if (studentLimit !== undefined) {
-      const parsed = parseInt(studentLimit, 10);
-      if (!Number.isFinite(parsed) || parsed < 1) {
-        return res.status(400).json({
-          success: false,
-          message: "Student seat limit must be at least 1.",
-        });
+      changes.studentLimit = parseStudentLimit(studentLimit);
+      if (!changes.studentLimit) {
+        throw new SeatError(400, "Student seat limit must be a whole number from 1 to 500,000.");
       }
-      if (parsed > 500000) {
-        return res.status(400).json({
-          success: false,
-          message: "Student seat limit cannot exceed 500,000.",
-        });
+    }
+    if (status !== undefined) {
+      if (!["active", "suspended"].includes(status)) {
+        throw new SeatError(400, 'Status must be "active" or "suspended".');
       }
-
-      const used = await countInstitutionStudentSeats(institution._id);
-      if (parsed < used) {
-        return res.status(400).json({
-          success: false,
-          message: `Cannot set limit below current seat usage (${used} students enrolled or invited).`,
-        });
-      }
-      institution.studentLimit = parsed;
+      changes.status = status;
     }
 
-    await institution.save();
+    const institution = await withStudentSeatTransaction(instId, async ({ institution: previous, used, session }) => {
+      if (changes.campusSubscription && !parseStudentLimit(changes.studentLimit ?? previous.studentLimit)) {
+        throw new SeatError(400, "Set a valid student limit with the subscription.");
+      }
+      if (changes.studentLimit !== undefined && changes.studentLimit < used) {
+        throw new SeatError(400, `Cannot set limit below current seat usage (${used} students enrolled or invited).`);
+      }
+      const updated = await Institution.findByIdAndUpdate(
+        instId, { $set: changes }, { session, new: true, runValidators: true },
+      );
+      if (status !== undefined) {
+        const update = { $set: { status: status === "suspended" ? "disabled" : "active" } };
+        await TPO.updateMany({ institutionId: instId }, update, { session });
+        await User.updateMany({ institutionId: instId, role: "tpo" }, update, { session });
+      }
+      if (changes.campusSubscription || changes.studentLimit !== undefined) {
+        await AdminLog.create([{
+          adminId: req.user.userId,
+          action: "settings_updated",
+          targetType: "system",
+          targetId: previous._id,
+          description: `Updated campus subscription for ${previous.name}`,
+          metadata: {
+            previousPlan: previous.campusSubscription, previousLimit: previous.studentLimit,
+            plan: updated.campusSubscription, studentLimit: updated.studentLimit,
+          },
+        }], { session });
+      }
+      return updated;
+    });
 
     return res.json({
       success: true,
@@ -278,10 +294,13 @@ export const patchInstitution = async (req, res) => {
       institution,
     });
   } catch (error) {
+    if (error instanceof SeatError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
     logger.error("patchInstitution error", error, {}, "ADMIN_INSTITUTION");
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to update institution.",
+      message: "Failed to update institution.",
     });
   }
 };

@@ -3,6 +3,8 @@ import rateLimit, {ipKeyGenerator} from "express-rate-limit";
 import InterviewSession from "../models/InterviewSession.model.js";
 import TPO from "../models/TPO.model.js";
 import User from "../models/User.model.js";
+import Institution from "../models/Institution.model.js";
+import { campusAccessError } from "../utils/campusSubscription.js";
 
 /**
  * Interview Middleware
@@ -61,6 +63,12 @@ export async function loadInterviewAccount(req, res, next) {
       return res.status(404).json({ success: false, error: "Your account could not be found." });
     }
 
+    if (user.role === "tpo") {
+      const campus = await Institution.findById(user.institutionId).lean();
+      const denied = campusAccessError(campus);
+      if (denied) return res.status(403).json(denied);
+      if (user.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
+    }
     req.user = user;
     next();
   } catch (error) {

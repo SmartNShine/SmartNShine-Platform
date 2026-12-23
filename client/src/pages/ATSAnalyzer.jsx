@@ -224,6 +224,10 @@ function ATSScanner({ user, owner }) {
       const { data } = await resumeAPI.tailorScannedResume(analysisResult.scanId, { signal: controller.signal });
       if (controller.signal.aborted) return;
       const { resumeData, resumePatch, sourceResumeId, sourceUpdatedAt, review } = data;
+      if (review?.hasChanges && !review.selectionBase) {
+        setTailoringError("This result needs a new ATS scan before you can choose individual edits.");
+        return;
+      }
       const templateId = Object.hasOwn(TEMPLATE_COMPONENTS, resumeData?.templateId)
         ? resumeData.templateId : "classic";
       navigate("/editor", {
@@ -239,6 +243,7 @@ function ATSScanner({ user, owner }) {
           fromATS: true,
           tailoringOwnerId: user._id || user.id,
           tailoringReview: review,
+          openTailoringReview: Boolean(review?.hasChanges),
         },
       });
     } catch (error) {
@@ -421,7 +426,7 @@ function ATSScanner({ user, owner }) {
               <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-bold">Tailor this resume</h2>
                 <p className="text-xs text-gray-600 dark:text-zinc-400">
-                  Apply job-specific edits to {completedScan.sourceLabel || "your resume"} and review them in Resume Studio.
+                  Open {completedScan.sourceLabel || "your resume"} with the suggested edits applied. Choose which changes to keep in Resume Studio.
                 </p>
                 {inputsChanged && (
                   <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
@@ -443,7 +448,7 @@ function ATSScanner({ user, owner }) {
               >
                 {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   : <Sparkles className="h-4 w-4" aria-hidden="true" />}
-                {tailoring ? "Tailoring resume…" : "Apply Job-Specific Edits"}
+                {tailoring ? "Preparing suggestions…" : "Review Job-Specific Edits"}
               </button>
             </section>
 

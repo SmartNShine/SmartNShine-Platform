@@ -1,4 +1,7 @@
 import mongoose from "mongoose";
+import {
+  CAMPUS_FEATURES, PAYMENT_STATES, PLAN_STATES, isCampusDate, validCampusAmount,
+} from "../utils/campusSubscription.js";
 import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
 
 /**
@@ -26,6 +29,16 @@ const batchSchema = new mongoose.Schema(
   },
   { _id: true, timestamps: true }
 );
+
+const campusSubscriptionSchema = new mongoose.Schema({
+  plan: { type: String, trim: true, required: true, maxlength: 80 },
+  amount: { type: Number, required: true, validate: validCampusAmount },
+  startDate: { type: String, required: true, validate: isCampusDate },
+  endDate: { type: String, required: true, validate: isCampusDate },
+  status: { type: String, required: true, enum: PLAN_STATES },
+  paymentStatus: { type: String, required: true, enum: PAYMENT_STATES },
+  features: { type: [String], enum: Object.keys(CAMPUS_FEATURES), required: true, default: undefined },
+}, { _id: false });
 
 const institutionSchema = new mongoose.Schema(
   {
@@ -82,8 +95,12 @@ const institutionSchema = new mongoose.Schema(
     studentLimit: {
       type: Number,
       min: 1,
-      default: null,
+      max: 500000,
+      validate: Number.isInteger,
+      required: true,
     },
+    campusSubscription: { type: campusSubscriptionSchema, default: undefined },
+    studentSeatVersion: { type: Number, select: false },
     // Institution-level settings
     settings: {
       allowStudentSelfLink: { type: Boolean, default: true },

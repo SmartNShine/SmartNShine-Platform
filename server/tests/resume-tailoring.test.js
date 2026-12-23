@@ -54,6 +54,10 @@ test("tailoring reorders source evidence, keeps claim context and ignores genera
   assert.equal(resumeData.experience[0].startDate, "2023");
   assert.equal(resumeData.experience[0].bullets[0], "Helped package services to support 3 test systems.");
   assert.deepEqual(review.surfacedSkills, ["Docker Compose", "PostgreSQL"]);
+  assert.deepEqual(review.reorderedLists.map(({ section, label, items }) => ({ section, label, items })), [
+    { section: "experience", label: "Intern", items: [resumeData.experience[0].bullets[0]] },
+    { section: "projects", label: undefined, items: ["Deploy"] },
+  ]);
   assert.deepEqual(review.requirements.map(({ status }) => status), ["direct", "direct", "related", "missing"]);
   assert.match(resumeData.summary, /^Relevant skills include Docker Compose, PostgreSQL\./);
   assert.doesNotMatch(JSON.stringify(resumeData), /Kubernetes|Led 100|Invented job term/);
@@ -69,6 +73,9 @@ test("a job match visibly changes an already well-written resume when AI overloo
   assert.equal(result.resumeData.summary, `Relevant skills include Python. ${source.summary}`);
   assert.deepEqual(result.resumeData.skills[0].items, ["Python", "TypeScript"]);
   assert.equal(result.review.reordered, 1);
+  assert.deepEqual(result.review.reorderedLists, [
+    { section: "skills", label: "Languages", field: "items", items: ["Python"], path: ["skills", 0, "items"], order: [1, 0] },
+  ]);
   assert.deepEqual(result.review.requirements.map(({ status }) => status), ["direct", "missing"]);
   assert.doesNotMatch(JSON.stringify(result.resumeData), /Kubernetes/);
   const unrelated = buildTailoredResume(source, "Use Java and Kubernetes.", evidence, { requirements: [] });
@@ -174,7 +181,7 @@ test("snapshot and original resume lookups are account- and expiry-scoped", asyn
   const sourceResumeId = "000000000000000000000003";
   const source = { summary: "Used Python." };
   const updatedAt = new Date("2026-01-01T00:00:00Z");
-  const tailoring = { version: 5, resumePatch: { summary: "Built tools with Python." } };
+  const tailoring = { version: 6, resumePatch: { summary: "Built tools with Python." } };
   const lookup = t.mock.method(ATSScan, "findOne", (query) => {
     assert.equal(query._id, scanId);
     assert.equal(query.userId, userId);
@@ -196,7 +203,7 @@ test("snapshot and original resume lookups are account- and expiry-scoped", asyn
   await loadTailoringScan(req, cached, () => assert.fail("Cached tailoring should return without another call"));
   assert.deepEqual(cached.body, { ...tailoring, sourceResumeId, sourceUpdatedAt: updatedAt });
 
-  lookup.mock.mockImplementation(() => ({ lean: async () => ({ sourceResumeId, source, tailoring: { version: 4 } }) }));
+  lookup.mock.mockImplementation(() => ({ lean: async () => ({ sourceResumeId, source, tailoring: { version: 5 } }) }));
   const next = t.mock.fn();
   await loadTailoringScan(req, response(), next);
   assert.equal(next.mock.callCount(), 1);

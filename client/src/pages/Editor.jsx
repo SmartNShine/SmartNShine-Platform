@@ -42,11 +42,13 @@ import DesktopFloatingSectionNav from "@/components/editor/navigation/DesktopFlo
 import EditorFloatingActionRail from "@/components/editor/navigation/EditorFloatingActionRail";
 import EditorMiniScoreBar from "@/components/editor/navigation/EditorMiniScoreBar";
 import AnalysisDrawer from "@/components/editor/panels/AnalysisDrawer";
+import TailoringReview from "@/components/editor/panels/TailoringReview";
 import UnsavedChangesModal from "@/components/editor/modals/UnsavedChangesModal";
 import EditorSectionRenderer from "@/components/editor/sections/EditorSectionRenderer";
 import useResumeDataOperations from "@/components/editor/hooks/useResumeDataOperations";
 import { mergeGitHubImportData } from "@/components/editor/utils/githubResumeImporter";
 import { normalizeResumeData } from "@/components/editor/utils/resumeInitializer";
+import { getTailoringChangeIds, getTailoringFields, updateTailoringSelection } from "@/components/editor/utils/tailoringSelection";
 import { useNavigationBlocker } from "@/context/NavigationBlockerContext";
 
 const Editor = () => {
@@ -76,6 +78,7 @@ const Editor = () => {
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [originalResumeData, setOriginalResumeData] = useState(null);
   const [tailoringReview, setTailoringReview] = useState(null);
+  const [excludedTailoringChanges, setExcludedTailoringChanges] = useState([]);
   const [tailoringBaseUpdatedAt, setTailoringBaseUpdatedAt] = useState(undefined);
   const tailoringPending = tailoringBaseUpdatedAt !== undefined &&
     (originalResumeData?.updatedAt ?? null) === tailoringBaseUpdatedAt;
@@ -237,6 +240,7 @@ const Editor = () => {
     setUpgradeMessage,
     showUpgradeModalTrue,
     expectedUpdatedAt: tailoringPending ? tailoringBaseUpdatedAt : undefined,
+    excludedTailoringChanges: tailoringReview?.selectionBase ? excludedTailoringChanges : undefined,
   });
 
   const {
@@ -256,6 +260,7 @@ const Editor = () => {
     saving,
     locationState: location.state,
     disableAutoSave: tailoringPending,
+    excludedTailoringChanges: tailoringReview?.selectionBase ? excludedTailoringChanges : undefined,
   });
 
   useEffect(() => {
@@ -290,12 +295,16 @@ const Editor = () => {
     let isMounted = true;
 
     const loadResumeData = async () => {
-      const { tailoringOwnerId, tailoringPatch, tailoringSourceUpdatedAt, tailoringReview } = location.state || {};
+      const {
+        tailoringOwnerId, tailoringPatch, tailoringSourceUpdatedAt, tailoringReview,
+        excludedTailoringChanges: initialExcluded,
+      } = location.state || {};
       if (tailoringOwnerId && tailoringOwnerId !== userId) {
         navigate("/ats-analyzer", { replace: true });
         return;
       }
       setTailoringReview(null);
+      setExcludedTailoringChanges(initialExcluded || []);
       setTailoringBaseUpdatedAt(undefined);
       const stateData = location.state?.resumeData;
       const pendingTemplate = sessionStorage.getItem("templatePreSelected");
@@ -325,14 +334,21 @@ const Editor = () => {
           const hasTailoringEdits = tailoringPatch && Object.keys(tailoringPatch).length > 0;
           if (hasTailoringEdits && loadedData.access?.canEdit === false) {
             initializeResumeData(loadedData);
+            if (tailoringReview?.selectionBase) {
+              setExcludedTailoringChanges(getTailoringChangeIds(tailoringReview));
+              setTailoringReview(tailoringReview);
+            }
             toast.error(loadedData.access?.lockReason || "This resume cannot be edited.");
             return;
           }
-          initializeResumeData(loadedData, hasTailoringEdits ? tailoringPatch : undefined);
+          const selectedPatch = hasTailoringEdits && tailoringReview?.selectionBase && initialExcluded
+            ? getTailoringFields(tailoringReview, initialExcluded)
+            : tailoringPatch;
+          initializeResumeData(loadedData, selectedPatch);
           if (hasTailoringEdits) setTailoringBaseUpdatedAt(loadedUpdatedAt);
           if (tailoringReview) {
             if (loadedData.templateId) setSelectedTemplate(loadedData.templateId);
-            const tailoredOrder = tailoringPatch?.sectionOrder || loadedData.sectionOrder;
+            const tailoredOrder = selectedPatch?.sectionOrder || loadedData.sectionOrder;
             if (Array.isArray(tailoredOrder)) {
               setSectionOrder(Array.from(new Set([...tailoredOrder, "customSections"])));
             }
@@ -359,7 +375,11 @@ const Editor = () => {
 
       if (!isMounted) return;
       if (entryTemplate) setSelectedTemplate(entryTemplate);
-      initializeResumeData(stateData || { name: "" });
+      const selectedFields = tailoringReview?.selectionBase && initialExcluded
+        ? getTailoringFields(tailoringReview, initialExcluded)
+        : undefined;
+      initializeResumeData(stateData || { name: "" }, selectedFields, tailoringReview?.selectionBase);
+      if (selectedFields?.sectionOrder) setSectionOrder(selectedFields.sectionOrder);
       setTailoringReview(tailoringReview);
       if (pendingTemplate) {
         sessionStorage.removeItem("templatePreSelected");
@@ -367,11 +387,14 @@ const Editor = () => {
       }
     };
 
-    const initializeResumeData = (data, patch) => {
+    const initializeResumeData = (data, patch, sourceFields) => {
       if (!isMounted) return;
       const normalized = normalizeResumeData(data);
-      setResumeData(patch ? normalizeResumeData({ ...data, ...patch }) : normalized);
-      setOriginalResumeData(JSON.parse(JSON.stringify(normalized)));
+      setResumeData(patch ? normalizeResumeData({ ...normalized, ...patch }, { restoreColorTheme: false }) : normalized);
+      const original = sourceFields
+        ? normalizeResumeData({ ...normalized, ...sourceFields }, { restoreColorTheme: false })
+        : normalized;
+      setOriginalResumeData(JSON.parse(JSON.stringify(original)));
     };
 
     queueMicrotask(() => {
@@ -394,6 +417,21 @@ const Editor = () => {
   const lockedResumeMessage =
     resumeAccess.lockReason ||
     "Paid actions are locked for your current subscription. You can still edit this resume manually.";
+
+  const changeTailoringSelection = (id, include) => {
+    if (isReadOnlyResume || saving || autoSaving || !tailoringReview?.selectionBase) return;
+    const nextExcluded = include
+      ? excludedTailoringChanges.filter((changeId) => changeId !== id)
+      : [...excludedTailoringChanges, id];
+    const patch = updateTailoringSelection(resumeData, tailoringReview, excludedTailoringChanges, nextExcluded);
+    if (!patch) {
+      toast.error("This resume section has been edited in the editor. Adjust the change there to keep your manual edits.");
+      return;
+    }
+    setResumeData((current) => ({ ...current, ...patch }));
+    if (patch.sectionOrder) setSectionOrder(patch.sectionOrder);
+    setExcludedTailoringChanges(nextExcluded);
+  };
 
   // Extracted encapsulated data operations
   const {
@@ -877,7 +915,6 @@ const Editor = () => {
         isExportLocked={isExportLocked}
         showPreview={showPreview}
         onTogglePreview={isMobile ? handleMobileTogglePreview : togglePreview}
-        tailoringReview={!isMobile ? tailoringReview : null}
       />
 
       {/* ── Main content area: flex column so workspace fills remaining viewport ── */}
@@ -888,7 +925,6 @@ const Editor = () => {
           showPreview={showPreview}
           onTogglePreview={handleMobileTogglePreview}
           onSave={guardedHandleSave}
-          tailoringReview={isMobile ? tailoringReview : null}
           saving={saving}
           autoSaving={autoSaving}
           hasUnsavedChanges={hasUnsavedChanges}
@@ -937,6 +973,17 @@ const Editor = () => {
           onSelectSection={scrollToSection}
           onMoveSection={handleMoveSection}
         />
+
+        {tailoringReview && (
+          <TailoringReview
+            review={tailoringReview}
+            excludedChanges={excludedTailoringChanges}
+            onChange={changeTailoringSelection}
+            onBackToScan={handleGoBack}
+            openOnLoad={Boolean(location.state?.openTailoringReview && (location.state.tailoringPatch || !resumeData._id))}
+            disabled={isReadOnlyResume || saving || autoSaving}
+          />
+        )}
 
         {/* ATS Recommendation Action Banner */}
         {atsRecommendation && (

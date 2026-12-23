@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from "react";
-import { FileDiff, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { FileDiff, Plus, Undo2, X } from "lucide-react";
 import { SECTION_META } from "../constants/editorConstants";
+import "./TailoringReview.css";
 
 const statuses = {
   direct: "Direct evidence",
@@ -8,43 +9,111 @@ const statuses = {
   missing: "No evidence in the source",
 };
 
-export default function TailoringReview({ review, inActionBar = false }) {
-  const { requirements, textChanges = [], surfacedSkills, reordered = 0, summaryAddition, hasChanges } = review;
+export default function TailoringReview({ review, excludedChanges = [], onChange, onBackToScan, openOnLoad, disabled }) {
+  const {
+    requirements = [], textChanges = [], surfacedSkills = [], reordered = 0,
+    reorderedLists = [], summaryAddition, hasChanges, selectionBase,
+  } = review;
   const dialogRef = useRef(null);
+  const trailRef = useRef(null);
+  const trailPathRef = useRef(null);
   const dialogId = useId();
   const [view, setView] = useState("changes");
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (openOnLoad && dialog && !dialog.open) dialog.showModal();
+  }, [openOnLoad]);
+
+  useEffect(() => {
+    const trail = trailRef.current;
+    const path = trailPathRef.current;
+    const measure = () => {
+      if (!trail.clientWidth || !trail.clientHeight) return;
+      trail.style.setProperty("--tailoring-trail-perimeter", `${path.getTotalLength()}px`);
+      trail.dataset.ready = "true";
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(trail);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+
   const showRequirements = !hasChanges || view === "requirements";
   const actionLabel = hasChanges ? "Review edits" : "Review match";
+  const isIncluded = (id) => !excludedChanges.includes(id);
+  const summaryExcerpt = !selectionBase && summaryAddition;
+  const changeCount = textChanges.length + reorderedLists.length + surfacedSkills.length;
   const reminder = hasChanges
-    ? "Please review the applied edits before you save or share your resume."
+    ? selectionBase ? "Remove any edits you don’t want. You can add them back here." : "Reopen tailoring from your ATS scan to choose individual edits."
     : "This scan found no resume edits to apply.";
+  const changedSections = new Set([
+    ...textChanges.filter((_, index) => isIncluded(`text:${index}`)).map(({ section }) => section),
+    ...reorderedLists.filter((_, index) => isIncluded(`order:${index}`)).map(({ section }) => section),
+  ]);
+  if (summaryExcerpt) changedSections.add("summary");
+  if (surfacedSkills.some((_, index) => isIncluded(`skill:${index}`))) changedSections.add("skills");
+  const hasAppliedChanges = selectionBase ? changedSections.size > 0 : hasChanges;
+  const sectionLabels = Object.entries(SECTION_META)
+    .filter(([section]) => changedSections.has(section))
+    .map(([, { label }]) => label);
   const groups = new Map();
 
-  for (const change of textChanges) {
+  for (const [index, change] of textChanges.entries()) {
     const { section, label } = change;
     const sectionLabel = SECTION_META[section]?.label || "Resume";
     const entryLabel = section === "summary" ? "" : label;
     const key = JSON.stringify([section, entryLabel]);
     if (!groups.has(key)) groups.set(key, { sectionLabel, label: entryLabel, changes: [] });
-    groups.get(key).changes.push(change);
+    groups.get(key).changes.push({ ...change, id: `text:${index}` });
   }
+
+  const renderChangeAction = (id, label) => {
+    if (!selectionBase) return null;
+    const included = isIncluded(id);
+    const Icon = included ? Undo2 : Plus;
+    const action = included ? "Remove change" : "Add change";
+
+    return (
+      <button
+        type="button"
+        aria-label={`${action} for ${label}`}
+        disabled={disabled}
+        onClick={() => onChange(id, !included)}
+        className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:hover:bg-zinc-200"
+      >
+        <Icon className="size-3" aria-hidden="true" />
+        {action}
+      </button>
+    );
+  };
 
   return (
     <>
-      <span className="sr-only" role="status">{reminder}</span>
-      <button
-        type="button"
-        aria-label={actionLabel}
-        aria-haspopup="dialog"
-        aria-controls={dialogId}
-        onClick={() => dialogRef.current?.showModal()}
-        className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-blue-400/25 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/20 ${
-          inActionBar ? "h-11 min-w-0 flex-col gap-0.5 text-[10px]" : "min-h-9 gap-1.5 px-3 text-xs"
-        }`}
-      >
-        <FileDiff className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {inActionBar ? "Review" : actionLabel}
-      </button>
+      <div className="no-print relative mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-300/70 bg-gradient-to-r from-slate-100 via-blue-50/60 to-slate-100 px-3 py-2 text-blue-950 dark:border-slate-700/60 dark:from-zinc-900 dark:via-slate-950 dark:to-zinc-900 dark:text-blue-100">
+        <span className="tailoring-stripe-edge text-slate-600 dark:text-slate-400" aria-hidden="true">
+          <svg ref={trailRef} className="tailoring-stripe-trail" fill="none" stroke="currentColor" strokeLinecap="round">
+            <rect ref={trailPathRef} />
+          </svg>
+        </span>
+        <FileDiff className="h-5 w-5 shrink-0 text-blue-700 dark:text-blue-300" aria-hidden="true" />
+        <div className="min-w-[12rem] flex-1" role="status">
+          <p className="text-sm font-semibold">
+            {hasAppliedChanges ? "Resume tailored to the job description" : hasChanges ? "Job-specific edits ready to review" : "No job-specific edits applied"}
+          </p>
+          {hasChanges && sectionLabels.length > 0 && (
+            <p className="text-xs text-blue-800 dark:text-blue-200">Updated {sectionLabels.join(", ")}</p>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls={dialogId}
+          onClick={() => dialogRef.current?.showModal()}
+          className="ml-auto min-h-9 shrink-0 rounded-lg border border-blue-200 bg-white px-3 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-blue-400/25 dark:bg-blue-950/50 dark:text-blue-100 dark:hover:bg-blue-500/20"
+        >
+          {actionLabel}
+        </button>
+      </div>
 
       <dialog
         ref={dialogRef}
@@ -68,6 +137,23 @@ export default function TailoringReview({ review, inActionBar = false }) {
             <p id={`${dialogId}-description`} className="mt-0.5 text-xs leading-relaxed text-gray-600 dark:text-zinc-400">
               {reminder}
             </p>
+            {hasChanges && selectionBase && (
+              <p role="status" className="mt-1 text-xs font-semibold text-blue-800 dark:text-blue-200">
+                {changeCount - excludedChanges.length} of {changeCount} changes added
+              </p>
+            )}
+            {hasChanges && !selectionBase && (
+              <button
+                type="button"
+                onClick={() => {
+                  dialogRef.current?.close();
+                  onBackToScan();
+                }}
+                className="mt-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              >
+                Back to ATS scan
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -119,11 +205,42 @@ export default function TailoringReview({ review, inActionBar = false }) {
             ) : <p className="text-sm text-gray-600 dark:text-zinc-400">No job requirements were identified in this scan.</p>
           ) : (
             <div className="space-y-3">
-              {(summaryAddition || reordered > 0 || surfacedSkills.length > 0) && (
+              {(summaryExcerpt || reordered > 0 || surfacedSkills.length > 0) && (
                 <ul className="space-y-1.5 rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-700 dark:bg-zinc-900 dark:text-zinc-300">
-                  {summaryAddition && <li><strong>Added to Summary</strong> · {summaryAddition}</li>}
-                  {reordered > 0 && <li>Moved job-relevant items higher in {reordered === 1 ? "one list" : `${reordered} lists`}.</li>}
-                  {surfacedSkills.length > 0 && <li>Added {surfacedSkills.join(", ")} to Skills from your projects.</li>}
+                  {summaryExcerpt && <li><strong>Added to Summary</strong> · {summaryExcerpt}</li>}
+                  {reordered > 0 && reorderedLists.length === 0 && (
+                    <li>Moved job-relevant items higher in {reordered === 1 ? "one list" : `${reordered} lists`}.</li>
+                  )}
+                  {reorderedLists.map(({ section, label, field, items }, index) => (
+                    <li key={index} className="break-words">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <strong>{isIncluded(`order:${index}`) ? "Moved higher in" : "Move higher in"} {SECTION_META[section]?.label || "Resume"}</strong>
+                          {label && <span> · {label}</span>}
+                          {field && field !== "items" && <span> · {field}</span>}
+                        </div>
+                        {renderChangeAction(`order:${index}`, `new order for ${[SECTION_META[section]?.label, label, field].filter(Boolean).join(" ")}`)}
+                      </div>
+                      {items.length > 0 && (
+                        <ul className="list-disc space-y-1 pl-4">
+                          {items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                  {surfacedSkills.length > 0 && (
+                    <li>
+                      <strong>{selectionBase ? "Skills from your projects" : "Skills added from your projects"}</strong>
+                      <ul className="space-y-1 pl-4">
+                        {surfacedSkills.map((skill, index) => (
+                          <li key={skill} className="flex items-center justify-between gap-2 break-words">
+                            <span className="min-w-0">{skill}</span>
+                            {renderChangeAction(`skill:${index}`, `${skill} in Skills`)}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )}
                 </ul>
               )}
               {[...groups.entries()].map(([key, { sectionLabel, label, changes }]) => (
@@ -132,19 +249,26 @@ export default function TailoringReview({ review, inActionBar = false }) {
                     {sectionLabel}{label && label !== sectionLabel && <span className="font-medium text-gray-600 dark:text-zinc-400"> · {label}</span>}
                   </h3>
                   <div className="divide-y divide-gray-200 dark:divide-zinc-800">
-                    {changes.map(({ before, after }, index) => (
-                      <dl key={index} className={`grid text-xs leading-relaxed ${before ? "min-[480px]:grid-cols-2" : ""}`}>
-                        {before && (
-                          <div className="min-w-0 break-words px-3 py-2 text-gray-600 dark:text-zinc-400">
-                            <dt className="text-[11px] font-bold">Before</dt>
-                            <dd>{before}</dd>
+                    {changes.map(({ before, after, id }, index) => (
+                      <div key={id}>
+                        <dl className={`grid text-xs leading-relaxed ${before ? "min-[480px]:grid-cols-2" : ""}`}>
+                          {before && (
+                            <div className="min-w-0 break-words px-3 py-2 text-gray-600 dark:text-zinc-400">
+                              <dt className="text-[11px] font-bold">Before</dt>
+                              <dd className="whitespace-pre-wrap">{before}</dd>
+                            </div>
+                          )}
+                          <div className={`min-w-0 break-words px-3 py-2 text-gray-900 dark:text-zinc-100 ${isIncluded(id) ? "bg-emerald-50/75 dark:bg-emerald-500/10" : "bg-blue-50/75 dark:bg-blue-500/10"}`}>
+                            <dt className="text-[11px] font-bold">{isIncluded(id) ? before ? "After" : "Added" : "Suggested"}</dt>
+                            <dd className="whitespace-pre-wrap">{after}</dd>
+                          </div>
+                        </dl>
+                        {selectionBase && (
+                          <div className="flex justify-end border-t border-gray-200 px-2 py-1.5 dark:border-zinc-800">
+                            {renderChangeAction(id, `${label || sectionLabel} edit${changes.length > 1 ? ` ${index + 1}` : ""}`)}
                           </div>
                         )}
-                        <div className="min-w-0 break-words bg-emerald-50/75 px-3 py-2 text-gray-900 dark:bg-emerald-500/10 dark:text-zinc-100">
-                          <dt className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">{before ? "After" : "Added"}</dt>
-                          <dd>{after}</dd>
-                        </div>
-                      </dl>
+                      </div>
                     ))}
                   </div>
                 </section>

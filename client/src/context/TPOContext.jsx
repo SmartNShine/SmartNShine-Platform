@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { tpoAuthAPI } from "@/api/tpo.api";
+import { onCampusAccessBlocked, tpoAuthAPI } from "@/api/tpo.api";
 import { authStorage } from "@/utils/storage";
 import { isCampusSuspended } from "@/utils/campusStatus";
 
@@ -9,6 +9,9 @@ export const TPOProvider = ({ children }) => {
   const [tpoUser, setTpoUser] = useState(null);
   const [institution, setInstitution] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [accessError, setAccessError] = useState("");
+
+  useEffect(() => onCampusAccessBlocked(setAccessError), []);
 
   const loadProfile = async () => {
     const token = authStorage.getToken();
@@ -39,6 +42,7 @@ export const TPOProvider = ({ children }) => {
   const loginTpo = async (credentials) => {
     const res = await tpoAuthAPI.login(credentials);
     const { token, user, institution: inst } = res.data;
+    setAccessError("");
     authStorage.setToken(token);
     authStorage.setUser(user);
     setTpoUser(user);
@@ -47,6 +51,7 @@ export const TPOProvider = ({ children }) => {
   };
 
   const setAuthData = (token, user, inst) => {
+    setAccessError("");
     if (token) authStorage.setToken(token);
     if (user) authStorage.setUser(user);
     if (user) setTpoUser(user);
@@ -54,6 +59,7 @@ export const TPOProvider = ({ children }) => {
   };
 
   const logoutTpo = () => {
+    setAccessError("");
     authStorage.clearAuth();
     setTpoUser(null);
     setInstitution(null);
@@ -64,6 +70,7 @@ export const TPOProvider = ({ children }) => {
       const res = await tpoAuthAPI.getProfile();
       const user = res.data?.data?.user;
       const inst = res.data?.data?.institution;
+      setAccessError("");
       if (user) setTpoUser(user);
       if (inst) setInstitution(inst);
       return {
@@ -83,6 +90,7 @@ export const TPOProvider = ({ children }) => {
         tpoUser,
         institution,
         loading,
+        accessError,
         loginTpo,
         logoutTpo,
         refreshProfile,

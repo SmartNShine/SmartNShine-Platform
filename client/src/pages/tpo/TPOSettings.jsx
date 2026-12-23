@@ -1,5 +1,6 @@
 import {useState, useEffect} from "react";
 import {tpoSettingsAPI, tpoAuthAPI} from "@/api/tpo.api";
+import {campusDateLabel, campusFeatures} from "@/utils/campusSubscription";
 import {useTPO} from "@/context/TPOContext";
 import {
   Settings,
@@ -8,8 +9,6 @@ import {
   Sliders,
   Plus,
   Trash2,
-  CheckCircle2,
-  ShieldCheck,
   Save,
   UserPlus,
   GraduationCap,
@@ -20,6 +19,8 @@ import TPO3DButton from "@/components/tpo/TPO3DButton";
 
 export default function TPOSettings() {
   const {institution, refreshProfile} = useTPO();
+  const [subscription, setSubscription] = useState(institution?.campusSubscription);
+  const [seats, setSeats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -68,6 +69,8 @@ export default function TPOSettings() {
       const res = await tpoSettingsAPI.get();
       const inst = res.data.data?.institution;
       if (inst) {
+        setSubscription(inst.campusSubscription);
+        setSeats(res.data.data.seatUsage);
         setInstForm({
           name: inst.name || "",
           shortName: inst.shortName || "",
@@ -153,7 +156,7 @@ export default function TPOSettings() {
       await tpoSettingsAPI.removeDepartment(deptId);
       toast.success(`Branch "${name}" deactivated.`);
       fetchSettings();
-    } catch (err) {
+    } catch {
       toast.error("Failed to deactivate branch.");
     }
   };
@@ -187,7 +190,7 @@ export default function TPOSettings() {
       await tpoSettingsAPI.removeBatch(batchId);
       toast.success(`Batch "${name}" deactivated.`);
       fetchSettings();
-    } catch (err) {
+    } catch {
       toast.error("Failed to deactivate batch.");
     }
   };
@@ -224,6 +227,25 @@ export default function TPOSettings() {
           scoring weights.
         </p>
       </div>
+
+      <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-semibold text-zinc-900 dark:text-white">
+            {loading ? "Loading subscription…" : `${subscription?.plan || "Campus"} · Active`}
+          </h3>
+          {seats && <span className="text-sm text-indigo-600 dark:text-indigo-400">
+            {seats.used} of {seats.limit ?? "—"} student seats used
+          </span>}
+        </div>
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          {subscription
+            ? `${campusDateLabel(subscription.startDate)} – ${campusDateLabel(subscription.endDate)} (IST) · Payment ${subscription.paymentStatus}`
+            : "Legacy campus plan with no expiry date"}
+        </p>
+        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          {(subscription?.features || Object.keys(campusFeatures)).map(key => campusFeatures[key]).join(" · ") || "Core campus features only"}
+        </p>
+      </section>
 
       <form onSubmit={handleSaveSettings} className="space-y-8">
         {/* Card 1: Institution Profile */}

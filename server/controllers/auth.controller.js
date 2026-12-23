@@ -1,5 +1,7 @@
 import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
+import Institution from "../models/Institution.model.js";
+import { campusAccessError } from "../utils/campusSubscription.js";
 import {generateToken} from "../middleware/auth.middleware.js";
 import crypto from "crypto";
 import {
@@ -78,6 +80,12 @@ export const login = async (req, res) => {
       return res.status(401).json({error: "Invalid credentials"});
     }
 
+    if (user.role === "tpo") {
+      const denied = campusAccessError(await Institution.findById(user.institutionId).lean());
+      if (denied) return res.status(403).json(denied);
+      if (user.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
+    }
+
     // Generate token
     const token = generateToken(user._id, user.email);
 
@@ -113,6 +121,9 @@ export const getCurrentUser = async (req, res) => {
           .select("-password")
           .populate("institutionId");
         if (tpo) {
+          const denied = campusAccessError(tpo.institutionId);
+          if (denied) return res.status(403).json(denied);
+          if (tpo.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
           return res.json({
             user: {
               _id: tpo._id,
@@ -132,6 +143,11 @@ export const getCurrentUser = async (req, res) => {
       return res.status(404).json({error: "User not found"});
     }
 
+    if (user.role === "tpo") {
+      const denied = campusAccessError(await Institution.findById(user.institutionId).lean());
+      if (denied) return res.status(403).json(denied);
+      if (user.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
+    }
     res.json({user});
   } catch (error) {
     logger.error("Get current user error", error, {}, "AUTH");

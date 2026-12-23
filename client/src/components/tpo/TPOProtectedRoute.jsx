@@ -1,10 +1,11 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { canOpenCampusPage } from "@/utils/campusSubscription";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useTPO } from "@/context/TPOContext";
 import { AlertCircle } from "lucide-react";
 import { isCampusSuspended } from "@/utils/campusStatus";
 
 const TPOProtectedRoute = ({ children }) => {
-  const { tpoUser, institution, loading } = useTPO();
+  const { tpoUser, institution, loading, accessError } = useTPO();
   const location = useLocation();
 
   if (loading) {
@@ -18,11 +19,11 @@ const TPOProtectedRoute = ({ children }) => {
     );
   }
 
-  if (!tpoUser || tpoUser.role !== "tpo") {
+  if (!accessError && (!tpoUser || tpoUser.role !== "tpo")) {
     return <Navigate to="/tpo/login" state={{ from: location }} replace />;
   }
 
-  if (isCampusSuspended(institution?.status)) {
+  if (accessError || isCampusSuspended(institution?.status)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-black px-4">
         <div className="max-w-md w-full p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-center space-y-3">
@@ -31,14 +32,17 @@ const TPOProtectedRoute = ({ children }) => {
             Campus access unavailable
           </h1>
           <p className="text-sm text-zinc-500">
-            This campus is suspended. Contact SmartNShine
-            support for assistance.
+            {accessError || "This campus is suspended. Contact SmartNShine support for assistance."}
           </p>
+          <Link className="inline-block text-sm text-indigo-500" to="/tpo/login">Back to sign in</Link>
         </div>
       </div>
     );
   }
 
+  if (!canOpenCampusPage(institution, location.pathname)) {
+    return <Navigate to="/tpo/dashboard" replace />;
+  }
   return children;
 };
 

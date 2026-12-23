@@ -15,8 +15,12 @@ dotenv.config({ path: path.join(__dirname, "../.env") });
 import Institution from "../models/Institution.model.js";
 import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
+import { parseStudentLimit } from "../utils/institutionStudentLimit.js";
 
 async function main() {
+  const studentLimit = parseStudentLimit(
+    process.argv.find((arg) => arg.startsWith("--student-limit="))?.slice("--student-limit=".length),
+  );
   const args = process.argv.slice(2);
   const emailArg = args
     .find((a) => a.startsWith("--email="))
@@ -42,7 +46,7 @@ async function main() {
   if (!emailArg) {
     console.log("\nUsage:");
     console.log(
-      '  node scripts/create-tpo.js --email=tpo@college.edu [--college="College Name"] [--name="TPO Name"] [--password="secret123"]\n',
+      '  node scripts/create-tpo.js --email=tpo@college.edu [--college="College Name"] [--student-limit=500] [--name="TPO Name"] [--password="secret123"]\n',
     );
     console.log("Examples:");
     console.log("  1. Promote existing user:");
@@ -51,7 +55,7 @@ async function main() {
     );
     console.log("  2. Create brand new TPO and verified College:");
     console.log(
-      '     node scripts/create-tpo.js --email=placement@nit.edu --college="National Institute of Technology" --name="Dr. Sharma" --password="Pass123!"\n',
+      '     node scripts/create-tpo.js --email=placement@nit.edu --student-limit=500 --college="National Institute of Technology" --name="Dr. Sharma" --password="Pass123!"\n',
     );
     process.exit(1);
   }
@@ -72,7 +76,11 @@ async function main() {
     let institution = await Institution.findOne({ name: collegeName });
 
     if (!institution) {
+      if (!studentLimit) {
+        throw new Error("New campuses require --student-limit=<number> between 1 and 500000.");
+      }
       institution = new Institution({
+        studentLimit,
         name: collegeName,
         shortName: collegeName
           .split(" ")

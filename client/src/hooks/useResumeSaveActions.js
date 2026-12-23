@@ -13,6 +13,7 @@ export const useResumeSaveActions = ({
   setUpgradeMessage,
   showUpgradeModalTrue,
   expectedUpdatedAt,
+  excludedTailoringChanges,
 }) => {
   const [saving, setSaving] = useState(false);
 
@@ -121,6 +122,7 @@ export const useResumeSaveActions = ({
                   usr: {
                     ...(window.history.state?.usr || {}),
                     resumeData: savedResume,
+                    ...(excludedTailoringChanges && {excludedTailoringChanges}),
                     ...(expectedUpdatedAt !== undefined && {
                       tailoringPatch: undefined,
                       tailoringSourceUpdatedAt: undefined,
@@ -177,6 +179,7 @@ export const useResumeSaveActions = ({
       setUpgradeMessage,
       showUpgradeModalTrue,
       expectedUpdatedAt,
+      excludedTailoringChanges,
     ]
   );
 

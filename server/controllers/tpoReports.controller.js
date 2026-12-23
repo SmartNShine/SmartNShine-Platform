@@ -552,6 +552,8 @@ export const exportStudentsCSV = async (req, res) => {
   try {
     const activeLinks = await StudentInstitution.find({
       institutionId: req.institutionId,
+      status: "active",
+      consentGiven: true,
     })
       .populate("userId", "name email lastLogin createdAt usage")
       .lean();

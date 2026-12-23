@@ -27,10 +27,18 @@ import {
   Users,
 } from "lucide-react";
 import { tpoReportsAPI } from "@/api/tpo.api";
+import { canUseCampusFeature, canOpenCampusPage } from "@/utils/campusSubscription";
 import { useTPO } from "@/context/TPOContext";
 import { useDarkMode } from "@/context/DarkModeContext";
 import ReadinessGauge from "@/components/tpo/ReadinessGauge";
 import TPO3DButton from "@/components/tpo/TPO3DButton";
+
+const EMPTY_DISTRIBUTION = {
+  excellent: 0,
+  good: 0,
+  average: 0,
+  needsWork: 0,
+};
 
 const BANDS = [
   { key: "excellent", name: "Ready", range: "80+", color: "#10b981" },
@@ -120,6 +128,7 @@ function StatCard({ label, value, hint, icon: Icon, tint }) {
 
 export default function TPODashboard() {
   const { institution } = useTPO();
+  const analytics = canUseCampusFeature(institution, "analytics");
   const { isDarkMode } = useDarkMode();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -157,12 +166,7 @@ export default function TPODashboard() {
     avgReadiness: 0,
   };
 
-  const dist = overview?.readinessDistribution || {
-    excellent: 0,
-    good: 0,
-    average: 0,
-    needsWork: 0,
-  };
+  const dist = overview?.readinessDistribution || EMPTY_DISTRIBUTION;
 
   const totalAssessed =
     dist.excellent + dist.good + dist.average + dist.needsWork;
@@ -299,10 +303,10 @@ export default function TPODashboard() {
                 Latest score band for each assessed student.
               </p>
             </div>
-            <TPO3DButton to="/tpo/readiness" variant="surface" size="sm">
+            {analytics && <TPO3DButton to="/tpo/readiness" variant="surface" size="sm">
               Open readiness engine
               <ArrowUpRight className="w-3.5 h-3.5" />
-            </TPO3DButton>
+            </TPO3DButton>}
           </div>
 
           <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-zinc-100 dark:bg-zinc-900 mb-5">
@@ -511,7 +515,7 @@ export default function TPODashboard() {
           )}
 
           <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-900 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {SHORTCUTS.map((item) => {
+            {SHORTCUTS.filter((item) => canOpenCampusPage(institution, item.to)).map((item) => {
               const Icon = item.icon;
               return (
                 <TPO3DButton
@@ -544,27 +548,29 @@ export default function TPODashboard() {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 text-xs text-zinc-500">
-          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-indigo-500">
-            <BarChart3 className="w-4 h-4" />
+      {analytics && (
+        <div className="p-4 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs text-zinc-500">
+            <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-indigo-500">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                Deeper campus cuts
+              </p>
+              <p className="text-[11px]">Resume quality and interview benchmarks.</p>
+            </div>
           </div>
-          <div>
-            <p className="font-medium text-zinc-800 dark:text-zinc-200">
-              Deeper campus cuts
-            </p>
-            <p className="text-[11px]">Resume quality and interview benchmarks.</p>
+          <div className="flex flex-wrap gap-2">
+            <TPO3DButton to="/tpo/resume-analytics" variant="surface" size="sm">
+              Resume intelligence
+            </TPO3DButton>
+            <TPO3DButton to="/tpo/interview-analytics" variant="primary" size="sm">
+              Interview analytics
+            </TPO3DButton>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <TPO3DButton to="/tpo/resume-analytics" variant="surface" size="sm">
-            Resume intelligence
-          </TPO3DButton>
-          <TPO3DButton to="/tpo/interview-analytics" variant="primary" size="sm">
-            Interview analytics
-          </TPO3DButton>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { canOpenCampusPage } from "@/utils/campusSubscription";
 import { useTPO } from "@/context/TPOContext";
 import { isCampusSuspended, normalizeCampusStatus } from "@/utils/campusStatus";
 import TPO3DButton from "./TPO3DButton";
@@ -63,6 +64,12 @@ const navigationGroups = [
     group: "Campus Operations",
     items: [
       {
+        path: "/tpo/assignments",
+        label: "Assignments",
+        icon: GraduationCap,
+        accentColor: "text-blue-500",
+      },
+      {
         path: "/tpo/announcements",
         label: "Announcements",
         icon: Megaphone,
@@ -92,6 +99,10 @@ const navigationGroups = [
 export default function TPOSidebar({ mobileOpen, onClose }) {
   const { institution } = useTPO();
 
+  const groups = navigationGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canOpenCampusPage(institution, item.path)),
+  })).filter((group) => group.items.length > 0);
   const campusStatus = normalizeCampusStatus(institution?.status);
   const suspended = isCampusSuspended(institution?.status);
 
@@ -153,7 +164,7 @@ export default function TPOSidebar({ mobileOpen, onClose }) {
                     suspended ? "bg-rose-500" : "bg-emerald-500"
                   }`}
                 />
-                {campusStatus}
+                {institution.campusSubscription?.plan || "Campus"} · {campusStatus}
               </span>
             </div>
           </div>
@@ -161,7 +172,7 @@ export default function TPOSidebar({ mobileOpen, onClose }) {
       )}
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {navigationGroups.map((group) => (
+        {groups.map((group) => (
           <div key={group.group} className="space-y-1">
             <div className="px-3 pb-1.5 text-[10px] font-mono font-semibold tracking-wider uppercase text-zinc-400 dark:text-zinc-500">
               {group.group}

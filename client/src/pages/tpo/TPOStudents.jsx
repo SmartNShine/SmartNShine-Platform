@@ -17,6 +17,9 @@ export default function TPOStudents() {
   const [departments, setDepartments] = useState([]);
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [seatUsage, setSeatUsage] = useState(null);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
+  const [renewal, setRenewal] = useState(false);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteForm, setInviteForm] = useState({
     name: "",
@@ -27,10 +30,12 @@ export default function TPOStudents() {
   });
   const [inviteLoading, setInviteLoading] = useState(false);
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (page = 1) => {
     try {
       setLoading(true);
-      const res = await tpoStudentsAPI.list({ limit: 100 });
+      const res = await tpoStudentsAPI.list({ limit: 100, page, status: "all" });
+      setSeatUsage(res.data.data.seatUsage);
+      setPagination(res.data.data.pagination);
       setStudents(res.data.data?.students || []);
     } catch (err) {
       console.error(err);
@@ -77,8 +82,12 @@ export default function TPOStudents() {
         departmentId: "",
         batchId: "",
       });
-      fetchStudents();
+      fetchStudents(pagination.page);
     } catch (err) {
+      if (err.response?.data?.seatUsage) {
+        setSeatUsage(err.response.data.seatUsage);
+        setInviteModalOpen(false);
+      }
       toast.error(err.response?.data?.message || "Failed to invite student.");
     } finally {
       setInviteLoading(false);
@@ -98,9 +107,9 @@ export default function TPOStudents() {
         "Deactivated from TPO Dashboard"
       );
       toast.success("Student deactivated.");
-      fetchStudents();
+      fetchStudents(pagination.page);
     } catch (err) {
-      toast.error("Failed to deactivate student.");
+      toast.error(err.response?.data?.message || "Failed to deactivate student.");
     }
   };
 
@@ -108,14 +117,25 @@ export default function TPOStudents() {
     try {
       await tpoStudentsAPI.reactivate(studentId);
       toast.success("Student reactivated.");
-      fetchStudents();
+      fetchStudents(pagination.page);
     } catch (err) {
-      toast.error("Failed to reactivate student.");
+      if (err.response?.data?.seatUsage) setSeatUsage(err.response.data.seatUsage);
+      toast.error(err.response?.data?.message || "Failed to reactivate student.");
     }
   };
 
-  const activeCount = students.filter((s) => s.status === "active").length;
-  const pendingCount = students.filter((s) => s.status === "pending").length;
+  const full = seatUsage?.limit != null && seatUsage.used >= seatUsage.limit;
+  const openInvite = (student) => {
+    setRenewal(Boolean(student));
+    setInviteForm({
+      email: student?.email || "",
+      name: student?.name || "",
+      rollNumber: student?.rollNumber || "",
+      departmentId: student?.departmentId || "",
+      batchId: student?.batchId || "",
+    });
+    setInviteModalOpen(true);
+  };
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto font-sans antialiased">
@@ -125,9 +145,16 @@ export default function TPOStudents() {
           <p className={tpoPageSubtitle}>
             Add students by email invite. They join after accepting and giving consent.
           </p>
-          {!loading && students.length > 0 && (
+          {seatUsage && (
             <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-2 tabular-nums">
-              {activeCount} active · {pendingCount} pending
+              {seatUsage.limit == null
+                ? "Student seat limit missing. Contact SmartNShine to enable enrollment."
+                : `${seatUsage.used} of ${seatUsage.limit} seats used, including pending invitations.`}
+              {full && (
+                <span className="block text-amber-700 dark:text-amber-400">
+                  Seat limit reached. Free a seat or contact SmartNShine to increase capacity.
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -137,7 +164,7 @@ export default function TPOStudents() {
             type="button"
             variant="surface"
             size="icon"
-            onClick={() => fetchStudents()}
+            onClick={() => fetchStudents(pagination.page)}
             title="Refresh list"
             aria-label="Refresh list"
           >
@@ -147,7 +174,8 @@ export default function TPOStudents() {
             type="button"
             variant="primary"
             size="md"
-            onClick={() => setInviteModalOpen(true)}
+            disabled={loading || seatUsage?.limit == null || full}
+            onClick={() => openInvite()}
           >
             <UserPlus className="w-4 h-4" />
             Add student
@@ -161,8 +189,20 @@ export default function TPOStudents() {
         batches={batches}
         onDeactivate={handleDeactivate}
         onReactivate={handleReactivate}
+        canAdd={seatUsage?.limit != null && !full}
+        onRenew={seatUsage?.limit != null && seatUsage.used <= seatUsage.limit ? openInvite : null}
         loading={loading}
       />
+
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center justify-end gap-3 text-sm">
+          <TPO3DButton variant="surface" disabled={loading || pagination.page <= 1}
+            onClick={() => fetchStudents(pagination.page - 1)}>Previous</TPO3DButton>
+          Page {pagination.page} of {pagination.totalPages}
+          <TPO3DButton variant="surface" disabled={loading || pagination.page >= pagination.totalPages}
+            onClick={() => fetchStudents(pagination.page + 1)}>Next</TPO3DButton>
+        </div>
+      )}
 
       {inviteModalOpen && (
         <div className={tpoModalOverlay}>
@@ -170,10 +210,12 @@ export default function TPOStudents() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">
-                  Add student
+                  {renewal ? "Renew invitation" : "Add student"}
                 </h2>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  We&apos;ll email an invite to join your campus.
+                  {renewal
+                    ? "This replaces the previous invitation and keeps the same seat."
+                    : "A pending invitation reserves one student seat."}
                 </p>
               </div>
               <TPO3DButton
@@ -197,6 +239,7 @@ export default function TPOStudents() {
                   required
                   autoFocus
                   placeholder="student@college.edu"
+                  readOnly={renewal}
                   value={inviteForm.email}
                   onChange={(e) =>
                     setInviteForm({ ...inviteForm, email: e.target.value })
@@ -292,7 +335,7 @@ export default function TPOStudents() {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={inviteLoading}
+                  disabled={inviteLoading || (!renewal && full)}
                 >
                   {inviteLoading ? "Sending…" : "Send invite"}
                 </TPO3DButton>

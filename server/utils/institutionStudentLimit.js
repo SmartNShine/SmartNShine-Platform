@@ -1,54 +1,65 @@
 import Institution from "../models/Institution.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
+import { campusAccessError } from "./campusSubscription.js";
 
-const SEAT_STATUSES = ["pending", "active"];
+export const SEAT_STATUSES = ["pending", "active"];
 
-export function getEffectiveStudentLimit(institution) {
-  if (!institution) return null;
-  const limit = institution.studentLimit;
-  if (limit === undefined || limit === null) return null;
-  const n = Number(limit);
-  if (!Number.isFinite(n) || n < 1) return null;
-  return Math.floor(n);
+export function parseStudentLimit(value) {
+  if (typeof value === "string" && /^\d+$/.test(value.trim())) {
+    value = Number(value);
+  }
+  return Number.isInteger(value) && value >= 1 && value <= 500000 ? value : null;
 }
 
-export async function countInstitutionStudentSeats(institutionId) {
+export function getEffectiveStudentLimit(institution) {
+  const limit = institution?.studentLimit;
+  return typeof limit === "number" ? parseStudentLimit(limit) : null;
+}
+
+export function countInstitutionStudentSeats(institutionId, session = null) {
   return StudentInstitution.countDocuments({
     institutionId,
     status: { $in: SEAT_STATUSES },
-  });
+  }).session(session);
 }
 
-/**
- * @returns {{ ok: boolean, status?: number, message?: string, used?: number, limit?: number|null }}
- */
-export async function checkInstitutionStudentCapacity(
-  institutionId,
-  slotsNeeded = 1,
-) {
-  const institution = await Institution.findById(institutionId).select(
-    "studentLimit name",
-  );
-  if (!institution) {
-    return { ok: false, status: 404, message: "Institution not found." };
+export class SeatError extends Error {
+  constructor(status, message, seatUsage) {
+    super(message);
+    this.status = status;
+    this.seatUsage = seatUsage;
   }
+}
 
+export function assertStudentCapacity(institution, used, additional, feature) {
+  if (!institution) throw new SeatError(404, "Institution not found.");
+  const denied = campusAccessError(institution, feature);
+  if (denied) throw new SeatError(403, denied.message);
   const limit = getEffectiveStudentLimit(institution);
-  const used = await countInstitutionStudentSeats(institutionId);
-
   if (limit === null) {
-    return { ok: true, used, limit: null };
+    throw new SeatError(403, "Student seat limit is not configured. Contact SmartNShine.", { used, limit });
   }
-
-  if (used + slotsNeeded > limit) {
-    return {
-      ok: false,
-      status: 403,
-      message: `Student seat limit reached (${used} of ${limit} in use). Contact SmartNShine to increase capacity.`,
-      used,
-      limit,
-    };
+  if (used + additional > limit) {
+    throw new SeatError(
+      403,
+      `Student seat limit reached (${used} of ${limit} in use). Contact SmartNShine to increase capacity.`,
+      { used, limit },
+    );
   }
+}
 
-  return { ok: true, used, limit };
+// Every admission and admin limit change writes the same campus document first.
+// MongoDB retries conflicting transactions with a fresh snapshot. A count alone
+// would allow two different student links to claim the last seat concurrently.
+export function withStudentSeatTransaction(institutionId, work) {
+  return Institution.db.transaction(async (session) => {
+    const institution = await Institution.findByIdAndUpdate(
+      institutionId,
+      { $inc: { studentSeatVersion: 1 } },
+      { session, new: true, timestamps: false },
+    ).lean();
+    if (!institution) throw new SeatError(404, "Institution not found.");
+    const used = await countInstitutionStudentSeats(institutionId, session);
+    return work({ institution, used, session });
+  });
 }

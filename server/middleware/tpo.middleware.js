@@ -4,7 +4,7 @@ import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import TPOAuditLog from "../models/TPOAuditLog.model.js";
-import { isInstitutionAccessBlocked } from "../utils/institutionStatus.js";
+import { campusAccessError } from "../utils/campusSubscription.js";
 
 /**
  * Middleware: Verify user is an authorized TPO and their campus is active.
@@ -58,20 +58,20 @@ export const isTpo = async (req, res, next) => {
     req.institution = institution;
     req.institutionId = institution._id;
 
-    if (isInstitutionAccessBlocked(institution.status)) {
-      return res.status(403).json({
-        success: false,
-        message:
-          "This campus is suspended. Contact SmartNShine support to restore access.",
-        institutionStatus: "suspended",
-      });
-    }
+    const denied = campusAccessError(institution);
+    if (denied) return res.status(403).json(denied);
 
     next();
   } catch (error) {
     logger.error("TPO middleware error", error, {}, "TPO");
     res.status(500).json({ success: false, message: "Authorization check failed" });
   }
+};
+
+export const requireCampusFeature = (feature) => (req, res, next) => {
+  const denied = campusAccessError(req.institution, feature);
+  if (denied) return res.status(403).json(denied);
+  next();
 };
 
 /**

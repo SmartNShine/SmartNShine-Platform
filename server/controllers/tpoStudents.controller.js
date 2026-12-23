@@ -8,8 +8,15 @@ import Resume from "../models/Resume.model.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
 import ReadinessSnapshot from "../models/ReadinessSnapshot.model.js";
-import TPOAuditLog from "../models/TPOAuditLog.model.js";
-import { checkInstitutionStudentCapacity } from "../utils/institutionStudentLimit.js";
+import validator from "validator";
+import {
+  assertStudentCapacity,
+  countInstitutionStudentSeats,
+  getEffectiveStudentLimit,
+  SeatError,
+  SEAT_STATUSES,
+  withStudentSeatTransaction,
+} from "../utils/institutionStudentLimit.js";
 
 /**
  * List institution students with filters, pagination, and readiness scores
@@ -53,14 +60,14 @@ export const getStudents = async (req, res) => {
 
     const studentLinks = await StudentInstitution.find(query)
       .populate("userId", "name email profilePicture lastLogin usage")
-      .sort({ [sortBy]: sortOrder === "asc" ? 1 : -1 })
+      .sort({ [sortBy]: sortOrder === "asc" ? 1 : -1, _id: -1 })
       .skip(skip)
       .limit(limitNum)
       .lean();
 
     // Fetch institution department & batch names for display
     const institution = await Institution.findById(req.institutionId)
-      .select("departments batches")
+      .select("departments batches studentLimit")
       .lean();
 
     const deptMap = {};
@@ -94,7 +101,8 @@ export const getStudents = async (req, res) => {
     // Filter by search keyword on name/email if provided
     let results = studentLinks.map((link) => {
       const u = link.userId || {};
-      const snap = snapshotMap[u._id?.toString()];
+      const canView = link.status === "active" && link.consentGiven;
+      const snap = canView ? snapshotMap[u._id?.toString()] : null;
 
       return {
         _id: link._id,
@@ -115,11 +123,11 @@ export const getStudents = async (req, res) => {
           : "N/A",
         status: link.status,
         consentGiven: link.consentGiven,
-        lastActiveAt: link.lastActiveAt || u.lastLogin,
+        lastActiveAt: canView ? link.lastActiveAt || u.lastLogin : null,
         linkedAt: link.linkedAt || link.createdAt,
         readinessScore: snap?.overallScore ?? null,
         readinessComponents: snap?.components ?? null,
-        resumesCreated: u.usage?.resumesCreated || 0,
+        resumesCreated: canView ? u.usage?.resumesCreated || 0 : null,
       };
     });
 
@@ -137,6 +145,10 @@ export const getStudents = async (req, res) => {
       success: true,
       data: {
         students: results,
+        seatUsage: {
+          used: await countInstitutionStudentSeats(req.institutionId),
+          limit: getEffectiveStudentLimit(institution),
+        },
         pagination: {
           total,
           page: pageNum,
@@ -278,647 +290,433 @@ export const getStudentProfile = async (req, res) => {
   }
 };
 
-/**
- * Invite an individual student
- * POST /api/tpo/students/invite
- */
-export const inviteStudent = async (req, res) => {
-  try {
-    const { email, name, rollNumber, departmentId, batchId } = req.body;
-
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: "Student email is required.",
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-
-    // Find or create placeholder user
-    let user = await User.findOne({ email: normalizedEmail });
-    if (!user) {
-      // Create user account with a secure temporary password
-      const tempPassword = crypto.randomBytes(8).toString("hex") + "A1!";
-      user = new User({
-        name: name?.trim() || normalizedEmail.split("@")[0],
-        email: normalizedEmail,
-        password: tempPassword,
-        role: "user",
-      });
-      await user.save();
-    }
-
-    // Check if already linked
-    let link = await StudentInstitution.findOne({
-      userId: user._id,
-      institutionId: req.institutionId,
+function studentFailure(res, error, operation) {
+  if (error instanceof SeatError) {
+    return res.status(error.status).json({
+      success: false, message: error.message, seatUsage: error.seatUsage,
     });
+  }
+  logger.error(operation, error, {}, "TPO_STUDENTS");
+  return res.status(500).json({ success: false, message: operation });
+}
 
-    if (link && link.status === "active") {
-      return res.status(409).json({
-        success: false,
-        message:
-          "This student is already actively enrolled in your institution.",
-      });
+function resolveImportFields(institution, item, { defaultDepartmentId, defaultBatchId }) {
+  // Build lookup maps for departments
+  const deptByCode = new Map();
+  const deptByName = new Map();
+  const deptMap = new Map(); // id -> name
+  (institution.departments || []).forEach((d) => {
+    if (d.isActive !== false) {
+      if (d.code) deptByCode.set(d.code.toLowerCase().trim(), d);
+      if (d.name) deptByName.set(d.name.toLowerCase().trim(), d);
+      deptMap.set(d._id.toString(), d.name);
     }
+  });
 
-    const inviteToken = crypto.randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+  // Build lookup maps for batches
+  const batchByName = new Map();
+  const batchByYear = new Map();
+  const batchMap = new Map(); // id -> name
+  (institution.batches || []).forEach((b) => {
+    if (b.isActive !== false) {
+      if (b.name) batchByName.set(b.name.toLowerCase().trim(), b);
+      if (b.endYear) batchByYear.set(Number(b.endYear), b);
+      batchMap.set(b._id.toString(), b.name);
+    }
+  });
 
-    const needsNewSeat =
-      !link ||
-      (link.status !== "pending" && link.status !== "active");
+  // 1. Resolve Department / Branch
+  let matchedDeptId = null;
+  let matchedDeptName = "Unassigned";
 
-    if (needsNewSeat) {
-      const capacity = await checkInstitutionStudentCapacity(
-        req.institutionId,
-        1,
-      );
-      if (!capacity.ok) {
-        return res.status(capacity.status || 403).json({
-          success: false,
-          message: capacity.message,
-          seatUsage: { used: capacity.used, limit: capacity.limit },
+  if (item.departmentId && mongoose.Types.ObjectId.isValid(item.departmentId)) {
+    matchedDeptId = new mongoose.Types.ObjectId(item.departmentId);
+    matchedDeptName = deptMap.get(item.departmentId.toString()) || "Custom Branch";
+  } else {
+    const rawBranch = (
+      item.branch ||
+      item.department ||
+      item.dept ||
+      item.branchCode ||
+      item.stream ||
+      item.course ||
+      ""
+    ).toString().trim();
+
+    if (rawBranch) {
+      const bClean = rawBranch.toLowerCase();
+
+      // Try exact code match (e.g., "CSE")
+      let foundDept = deptByCode.get(bClean);
+
+      // Try exact name match (e.g., "Computer Science")
+      if (!foundDept) foundDept = deptByName.get(bClean);
+
+      // Try partial / common abbreviation matching
+      if (!foundDept) {
+        for (const [nameKey, deptObj] of deptByName.entries()) {
+          if (nameKey.includes(bClean) || bClean.includes(nameKey)) {
+            foundDept = deptObj;
+            break;
+          }
+        }
+      }
+
+      // Auto-create department if not present in college's database
+      if (!foundDept && rawBranch.length > 0) {
+        const autoCode =
+          rawBranch.length <= 6
+            ? rawBranch.toUpperCase()
+            : rawBranch
+                .split(/\s+/)
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()
+                .slice(0, 6) || "DEPT";
+
+        institution.departments.push({
+          name: rawBranch,
+          code: autoCode,
+          type: "Engineering",
+          isActive: true,
         });
+        foundDept = institution.departments[institution.departments.length - 1];
+      }
+
+      if (foundDept) {
+        matchedDeptId = foundDept._id;
+        matchedDeptName = foundDept.name;
       }
     }
 
-    if (!link) {
-      link = new StudentInstitution({
-        userId: user._id,
-        institutionId: req.institutionId,
-        departmentId: departmentId
-          ? new mongoose.Types.ObjectId(departmentId)
-          : undefined,
-        batchId: batchId ? new mongoose.Types.ObjectId(batchId) : undefined,
-        rollNumber: rollNumber?.trim(),
-        status: "pending",
-        invitedBy: req.user.userId,
-        invitedAt: new Date(),
-        inviteToken,
-        inviteTokenExpires: expiresAt,
-        consentGiven: false,
-      });
-    } else {
-      link.status = "pending";
-      link.invitedAt = new Date();
-      link.inviteToken = inviteToken;
-      link.inviteTokenExpires = expiresAt;
-      if (departmentId)
-        link.departmentId = new mongoose.Types.ObjectId(departmentId);
-      if (batchId) link.batchId = new mongoose.Types.ObjectId(batchId);
-      if (rollNumber) link.rollNumber = rollNumber.trim();
+    // Fallback to defaultDepartmentId if supplied
+    if (!matchedDeptId && defaultDepartmentId && mongoose.Types.ObjectId.isValid(defaultDepartmentId)) {
+      matchedDeptId = new mongoose.Types.ObjectId(defaultDepartmentId);
+      matchedDeptName = deptMap.get(defaultDepartmentId.toString()) || "Default Branch";
+    }
+  }
+
+  // 2. Resolve Batch
+  let matchedBatchId = null;
+  let matchedBatchName = "Unassigned";
+
+  if (item.batchId && mongoose.Types.ObjectId.isValid(item.batchId)) {
+    matchedBatchId = new mongoose.Types.ObjectId(item.batchId);
+    matchedBatchName = batchMap.get(item.batchId.toString()) || "Custom Batch";
+  } else {
+    const rawBatch = (
+      item.batch ||
+      item.batchName ||
+      item.year ||
+      item.graduationYear ||
+      item.passoutYear ||
+      ""
+    ).toString().trim();
+
+    if (rawBatch) {
+      const batchClean = rawBatch.toLowerCase();
+      let foundBatch = batchByName.get(batchClean);
+
+      const numYear = Number(rawBatch);
+      if (!foundBatch && !isNaN(numYear)) {
+        foundBatch = batchByYear.get(numYear);
+      }
+
+      // Auto-create batch if format matches year (e.g., 2025 or 2021-2025)
+      if (!foundBatch && (rawBatch.includes("-") || !isNaN(numYear))) {
+        const endYear = rawBatch.includes("-")
+          ? Number(rawBatch.split("-")[1]?.trim()) || new Date().getFullYear() + 4
+          : numYear;
+        const startYear = rawBatch.includes("-")
+          ? Number(rawBatch.split("-")[0]?.trim()) || endYear - 4
+          : endYear - 4;
+        const bName = rawBatch.includes("-") ? rawBatch : `${startYear}-${endYear}`;
+
+        institution.batches.push({
+          name: bName,
+          startYear,
+          endYear,
+          isActive: true,
+        });
+        foundBatch = institution.batches[institution.batches.length - 1];
+      }
+
+      if (foundBatch) {
+        matchedBatchId = foundBatch._id;
+        matchedBatchName = foundBatch.name;
+      }
     }
 
-    await link.save();
+    // Fallback to defaultBatchId if supplied
+    if (!matchedBatchId && defaultBatchId && mongoose.Types.ObjectId.isValid(defaultBatchId)) {
+      matchedBatchId = new mongoose.Types.ObjectId(defaultBatchId);
+      matchedBatchName = batchMap.get(defaultBatchId.toString()) || "Default Batch";
+    }
+  }
 
-    const inviteLink = `/tpo/accept-invite?token=${inviteToken}`;
+  // Extract roll number and section
+  const rollNumber = (
+    item.rollNumber ||
+    item.roll_number ||
+    item.rollNo ||
+    item.usn ||
+    item.regNo ||
+    item.prn ||
+    ""
+  ).toString().trim();
 
+  const section = (
+    item.section ||
+    item.division ||
+    item.sec ||
+    ""
+  ).toString().trim();
+
+  return {
+    departmentId: matchedDeptId, batchId: matchedBatchId, rollNumber, section,
+    matchedDeptName, matchedBatchName,
+  };
+}
+
+function studentEmail(item) {
+  return typeof item?.email === "string" ? item.email.trim().toLowerCase() : "";
+}
+
+// Keep all writes, including placeholder accounts and auto-created departments,
+// in the same transaction as the seat check. The callback may be retried.
+async function inviteOne(req, item, bulk = false) {
+  const email = studentEmail(item);
+  if (!validator.isEmail(email)) {
+    throw new SeatError(400, "Missing or invalid email address.");
+  }
+  if (!bulk && [item.departmentId, item.batchId].some((id) => id && !mongoose.isObjectIdOrHexString(id))) {
+    throw new SeatError(400, "Invalid department or batch.");
+  }
+  const { institutionId } = req;
+  return withStudentSeatTransaction(institutionId, async ({ institution, used, session }) => {
+    let user = await User.findOne({ email }).select("name email").session(session);
+    let link = user && await StudentInstitution.findOne({ userId: user._id, institutionId }).session(session);
+    if (link?.status === "active") {
+      throw new SeatError(409, "This student is already actively enrolled in your institution.");
+    }
+    assertStudentCapacity(institution, used, link?.status === "pending" ? 0 : 1, bulk ? "bulkImport" : undefined);
+
+    if (!user) {
+      user = new User({
+        name: (typeof item.name === "string" && item.name.trim()) || email.split("@")[0],
+        email,
+        password: crypto.randomBytes(16).toString("hex") + "A1!",
+        role: "user",
+      });
+      await user.save({ session });
+    }
+    let fields = item;
+    if (bulk) {
+      const campus = Institution.hydrate(institution);
+      fields = resolveImportFields(campus, item, req.body);
+      if (campus.isModified()) await campus.save({ session });
+    }
+    link ??= new StudentInstitution({ userId: user._id, institutionId });
+    link.status = "pending";
+    link.invitedBy = req.user.userId;
+    link.invitedAt = new Date();
+    link.inviteToken = crypto.randomBytes(32).toString("hex");
+    link.inviteTokenExpires = new Date(Date.now() + (bulk ? 14 : 7) * 86400000);
+    link.consentGiven = false;
+    link.consentGivenAt = undefined;
+    link.deactivatedAt = undefined;
+    link.deactivatedReason = undefined;
+    if (fields.departmentId) link.departmentId = fields.departmentId;
+    if (fields.batchId) link.batchId = fields.batchId;
+    if (fields.rollNumber) link.rollNumber = String(fields.rollNumber).trim();
+    if (bulk && fields.section) link.section = fields.section;
+    await link.save({ session });
+    return {
+      student: { userId: user._id, name: user.name, email: user.email },
+      inviteToken: link.inviteToken,
+      inviteLink: `/tpo/accept-invite?token=${link.inviteToken}`,
+      expiresAt: link.inviteTokenExpires,
+      ...(bulk && { branch: fields.matchedDeptName, batch: fields.matchedBatchName }),
+    };
+  });
+}
+
+export const inviteStudent = async (req, res) => {
+  try {
+    const data = await inviteOne(req, req.body);
     return res.status(201).json({
       success: true,
-      message: `Invitation generated for ${normalizedEmail}`,
-      data: {
-        student: {
-          userId: user._id,
-          name: user.name,
-          email: user.email,
-        },
-        inviteToken,
-        inviteLink,
-        expiresAt,
-      },
+      message: `Invitation generated for ${data.student.email}`,
+      data,
     });
   } catch (error) {
-    logger.error("inviteStudent error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Failed to invite student.",
-    });
+    return studentFailure(res, error, "Failed to invite student.");
   }
 };
 
-/**
- * Bulk import students via CSV/JSON payload
- * Handles auto-categorization by branch/department and batch
- * POST /api/tpo/students/bulk-import
- */
 export const bulkImportStudents = async (req, res) => {
   try {
-    const { students, defaultDepartmentId, defaultBatchId } = req.body;
-
-    if (!Array.isArray(students) || students.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide an array of student records to import.",
-      });
+    const { students } = req.body || {};
+    if (!Array.isArray(students) || !students.length) {
+      throw new SeatError(400, "Please provide an array of student records to import.");
     }
-
-    const institution = await Institution.findById(req.institutionId);
-    if (!institution) {
-      return res.status(404).json({
-        success: false,
-        message: "Institution not found.",
-      });
-    }
-
-    let institutionModified = false;
-
-    const initialCapacity = await checkInstitutionStudentCapacity(
-      req.institutionId,
-      0,
-    );
-    let seatsRemaining =
-      initialCapacity.limit === null
-        ? Number.POSITIVE_INFINITY
-        : Math.max(0, initialCapacity.limit - initialCapacity.used);
-
-    // Build lookup maps for departments
-    const deptByCode = new Map();
-    const deptByName = new Map();
-    const deptMap = new Map(); // id -> name
-    (institution.departments || []).forEach((d) => {
-      if (d.isActive !== false) {
-        if (d.code) deptByCode.set(d.code.toLowerCase().trim(), d);
-        if (d.name) deptByName.set(d.name.toLowerCase().trim(), d);
-        deptMap.set(d._id.toString(), d.name);
-      }
-    });
-
-    // Build lookup maps for batches
-    const batchByName = new Map();
-    const batchByYear = new Map();
-    const batchMap = new Map(); // id -> name
-    (institution.batches || []).forEach((b) => {
-      if (b.isActive !== false) {
-        if (b.name) batchByName.set(b.name.toLowerCase().trim(), b);
-        if (b.endYear) batchByYear.set(Number(b.endYear), b);
-        batchMap.set(b._id.toString(), b.name);
-      }
-    });
-
     const results = {
       total: students.length,
       invited: 0,
       alreadyActive: 0,
-      categorizedByBranch: {},
-      categorizedByBatch: {},
+      categorizedByBranch: Object.create(null),
+      categorizedByBatch: Object.create(null),
       errors: [],
     };
-
-    for (let i = 0; i < students.length; i++) {
-      const item = students[i];
-      const email = item.email?.toLowerCase().trim();
-
-      if (!email || !email.includes("@")) {
-        results.errors.push({ row: i + 1, error: "Missing or invalid email address." });
-        continue;
-      }
-
+    const invitedEmails = new Set();
+    // Commit separately so a large file does not hold a transaction open
+    // across hundreds of password hashes. Report errors against the input row.
+    for (const [i, item] of students.entries()) {
       try {
-        // 1. Resolve Department / Branch
-        let matchedDeptId = null;
-        let matchedDeptName = "Unassigned";
-
-        if (item.departmentId && mongoose.Types.ObjectId.isValid(item.departmentId)) {
-          matchedDeptId = new mongoose.Types.ObjectId(item.departmentId);
-          matchedDeptName = deptMap.get(item.departmentId.toString()) || "Custom Branch";
-        } else {
-          const rawBranch = (
-            item.branch ||
-            item.department ||
-            item.dept ||
-            item.branchCode ||
-            item.stream ||
-            item.course ||
-            ""
-          ).toString().trim();
-
-          if (rawBranch) {
-            const bClean = rawBranch.toLowerCase();
-
-            // Try exact code match (e.g., "CSE")
-            let foundDept = deptByCode.get(bClean);
-
-            // Try exact name match (e.g., "Computer Science")
-            if (!foundDept) foundDept = deptByName.get(bClean);
-
-            // Try partial / common abbreviation matching
-            if (!foundDept) {
-              for (const [nameKey, deptObj] of deptByName.entries()) {
-                if (nameKey.includes(bClean) || bClean.includes(nameKey)) {
-                  foundDept = deptObj;
-                  break;
-                }
-              }
-            }
-
-            // Auto-create department if not present in college's database
-            if (!foundDept && rawBranch.length > 0) {
-              const autoCode =
-                rawBranch.length <= 6
-                  ? rawBranch.toUpperCase()
-                  : rawBranch
-                      .split(/\s+/)
-                      .map((w) => w[0])
-                      .join("")
-                      .toUpperCase()
-                      .slice(0, 6) || "DEPT";
-
-              institution.departments.push({
-                name: rawBranch,
-                code: autoCode,
-                type: "Engineering",
-                isActive: true,
-              });
-              foundDept = institution.departments[institution.departments.length - 1];
-              deptByCode.set(autoCode.toLowerCase(), foundDept);
-              deptByName.set(rawBranch.toLowerCase(), foundDept);
-              deptMap.set(foundDept._id.toString(), foundDept.name);
-              institutionModified = true;
-            }
-
-            if (foundDept) {
-              matchedDeptId = foundDept._id;
-              matchedDeptName = foundDept.name;
-            }
-          }
-
-          // Fallback to defaultDepartmentId if supplied
-          if (!matchedDeptId && defaultDepartmentId && mongoose.Types.ObjectId.isValid(defaultDepartmentId)) {
-            matchedDeptId = new mongoose.Types.ObjectId(defaultDepartmentId);
-            matchedDeptName = deptMap.get(defaultDepartmentId.toString()) || "Default Branch";
-          }
+        const email = studentEmail(item);
+        if (invitedEmails.has(email)) {
+          throw new SeatError(400, "Duplicate email in this import.");
         }
-
-        // 2. Resolve Batch
-        let matchedBatchId = null;
-        let matchedBatchName = "Unassigned";
-
-        if (item.batchId && mongoose.Types.ObjectId.isValid(item.batchId)) {
-          matchedBatchId = new mongoose.Types.ObjectId(item.batchId);
-          matchedBatchName = batchMap.get(item.batchId.toString()) || "Custom Batch";
-        } else {
-          const rawBatch = (
-            item.batch ||
-            item.batchName ||
-            item.year ||
-            item.graduationYear ||
-            item.passoutYear ||
-            ""
-          ).toString().trim();
-
-          if (rawBatch) {
-            const batchClean = rawBatch.toLowerCase();
-            let foundBatch = batchByName.get(batchClean);
-
-            const numYear = Number(rawBatch);
-            if (!foundBatch && !isNaN(numYear)) {
-              foundBatch = batchByYear.get(numYear);
-            }
-
-            // Auto-create batch if format matches year (e.g., 2025 or 2021-2025)
-            if (!foundBatch && (rawBatch.includes("-") || !isNaN(numYear))) {
-              const endYear = rawBatch.includes("-")
-                ? Number(rawBatch.split("-")[1]?.trim()) || new Date().getFullYear() + 4
-                : numYear;
-              const startYear = rawBatch.includes("-")
-                ? Number(rawBatch.split("-")[0]?.trim()) || endYear - 4
-                : endYear - 4;
-              const bName = rawBatch.includes("-") ? rawBatch : `${startYear}-${endYear}`;
-
-              institution.batches.push({
-                name: bName,
-                startYear,
-                endYear,
-                isActive: true,
-              });
-              foundBatch = institution.batches[institution.batches.length - 1];
-              batchByName.set(bName.toLowerCase(), foundBatch);
-              batchByYear.set(endYear, foundBatch);
-              batchMap.set(foundBatch._id.toString(), foundBatch.name);
-              institutionModified = true;
-            }
-
-            if (foundBatch) {
-              matchedBatchId = foundBatch._id;
-              matchedBatchName = foundBatch.name;
-            }
-          }
-
-          // Fallback to defaultBatchId if supplied
-          if (!matchedBatchId && defaultBatchId && mongoose.Types.ObjectId.isValid(defaultBatchId)) {
-            matchedBatchId = new mongoose.Types.ObjectId(defaultBatchId);
-            matchedBatchName = batchMap.get(defaultBatchId.toString()) || "Default Batch";
-          }
-        }
-
-        // Extract roll number and section
-        const rollNumber = (
-          item.rollNumber ||
-          item.roll_number ||
-          item.rollNo ||
-          item.usn ||
-          item.regNo ||
-          item.prn ||
-          ""
-        ).toString().trim();
-
-        const section = (
-          item.section ||
-          item.division ||
-          item.sec ||
-          ""
-        ).toString().trim();
-
-        // 3. Find or Create User Account
-        let user = await User.findOne({ email });
-        if (!user) {
-          const tempPassword = crypto.randomBytes(8).toString("hex") + "A1!";
-          user = new User({
-            name: item.name?.trim() || email.split("@")[0],
-            email,
-            password: tempPassword,
-            role: "user",
-          });
-          await user.save();
-        }
-
-        // 4. Link Student to Institution
-        const existingLink = await StudentInstitution.findOne({
-          userId: user._id,
-          institutionId: req.institutionId,
-        });
-
-        if (existingLink && existingLink.status === "active") {
-          results.alreadyActive++;
-          continue;
-        }
-
-        const reusesSeat =
-          existingLink &&
-          (existingLink.status === "pending" ||
-            existingLink.status === "active");
-
-        if (!reusesSeat) {
-          if (seatsRemaining <= 0) {
-            results.errors.push({
-              row: i + 1,
-              email,
-              error: "Student seat limit reached for this institution.",
-            });
-            continue;
-          }
-          seatsRemaining -= 1;
-        }
-
-        const inviteToken = crypto.randomBytes(32).toString("hex");
-        const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-
-        if (!existingLink) {
-          const newLink = new StudentInstitution({
-            userId: user._id,
-            institutionId: req.institutionId,
-            departmentId: matchedDeptId || undefined,
-            batchId: matchedBatchId || undefined,
-            rollNumber: rollNumber || undefined,
-            section: section || undefined,
-            status: "pending",
-            invitedBy: req.user.userId,
-            invitedAt: new Date(),
-            inviteToken,
-            inviteTokenExpires: expiresAt,
-            consentGiven: false,
-          });
-          await newLink.save();
-        } else {
-          existingLink.status = "pending";
-          existingLink.inviteToken = inviteToken;
-          existingLink.inviteTokenExpires = expiresAt;
-          if (matchedDeptId) existingLink.departmentId = matchedDeptId;
-          if (matchedBatchId) existingLink.batchId = matchedBatchId;
-          if (rollNumber) existingLink.rollNumber = rollNumber;
-          if (section) existingLink.section = section;
-          await existingLink.save();
-        }
-
+        const { branch, batch } = await inviteOne(req, item, true);
+        invitedEmails.add(email);
         results.invited++;
-
-        // Track categorization breakdown
-        results.categorizedByBranch[matchedDeptName] =
-          (results.categorizedByBranch[matchedDeptName] || 0) + 1;
-        results.categorizedByBatch[matchedBatchName] =
-          (results.categorizedByBatch[matchedBatchName] || 0) + 1;
-      } catch (err) {
-        results.errors.push({ row: i + 1, email, error: err.message });
+        results.categorizedByBranch[branch] = (results.categorizedByBranch[branch] || 0) + 1;
+        results.categorizedByBatch[batch] = (results.categorizedByBatch[batch] || 0) + 1;
+      } catch (error) {
+        if (error instanceof SeatError && error.status === 409) {
+          results.alreadyActive++;
+        } else if (error instanceof SeatError && (error.status === 400 || error.seatUsage)) {
+          results.errors.push({ row: i + 1, email: item?.email, error: error.message });
+        } else if (error instanceof mongoose.Error.ValidationError || error.code === 11000) {
+          results.errors.push({ row: i + 1, email: item?.email, error: "Invalid or duplicate student record." });
+        } else {
+          throw error;
+        }
       }
     }
-
-    if (institutionModified) {
-      await institution.save();
-    }
-
     return res.json({
       success: true,
       message: `Bulk import completed: ${results.invited} students invited and categorized.`,
       results,
     });
   } catch (error) {
-    logger.error("bulkImportStudents error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: "Bulk import operation failed.",
-    });
+    return studentFailure(res, error, "Bulk import operation failed.");
   }
 };
 
-/**
- * Accept invite token (Public endpoint)
- * POST /api/tpo/students/accept-invite
- */
+function pendingInvitation(token) {
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+    throw new SeatError(400, "Invalid invitation token.");
+  }
+  return { status: "pending", inviteToken: token, inviteTokenExpires: { $gt: new Date() } };
+}
+
 export const acceptInvite = async (req, res) => {
   try {
-    const { token } = req.body;
-
-    if (!token) {
-      return res.status(400).json({
-        success: false,
-        message: "Invitation token is required.",
-      });
+    const link = await StudentInstitution.findOne(pendingInvitation(req.body?.token))
+      .populate("institutionId", "name shortName logoUrl status studentLimit campusSubscription")
+      .populate("userId", "name email")
+      .lean();
+    if (!link?.institutionId || !link.userId) {
+      throw new SeatError(400, "Invalid or expired invitation token.");
     }
-
-    const link = await StudentInstitution.findOne({
-      inviteToken: token,
-      inviteTokenExpires: { $gt: new Date() },
-    })
-      .populate("institutionId", "name shortName logoUrl")
-      .populate("userId", "name email");
-
-    if (!link) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired invitation token.",
-      });
-    }
-
+    const { _id, name, shortName, logoUrl } = link.institutionId;
+    assertStudentCapacity(link.institutionId, await countInstitutionStudentSeats(_id), 0);
     return res.json({
       success: true,
       data: {
-        institution: link.institutionId,
-        student: {
-          name: link.userId?.name,
-          email: link.userId?.email,
-          userId: link.userId?._id,
-        },
+        institution: { _id, name, shortName, logoUrl },
+        student: { name: link.userId.name, email: link.userId.email, userId: link.userId._id },
         rollNumber: link.rollNumber,
       },
     });
   } catch (error) {
-    logger.error("acceptInvite error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: "Failed to verify invitation token.",
-    });
+    return studentFailure(res, error, "Failed to verify invitation token.");
   }
 };
 
-/**
- * Student gives consent to institution linking (Authenticated student)
- * POST /api/tpo/students/consent
- */
 export const giveConsent = async (req, res) => {
   try {
-    const { token, institutionId } = req.body;
-
-    const query = { userId: req.user.userId };
-    if (token) query.inviteToken = token;
-    if (institutionId) query.institutionId = institutionId;
-
-    const link = await StudentInstitution.findOne(query);
-
-    if (!link) {
-      return res.status(404).json({
-        success: false,
-        message: "No pending institution invitation found for your account.",
-      });
+    const { token, institutionId } = req.body || {};
+    const userId = req.user.userId;
+    const query = { ...pendingInvitation(token), userId };
+    if (institutionId !== undefined) {
+      if (!mongoose.isObjectIdOrHexString(institutionId)) {
+        throw new SeatError(400, "Invalid institution ID.");
+      }
+      query.institutionId = institutionId;
     }
+    const pending = await StudentInstitution.findOne(query).select("institutionId").lean();
+    if (!pending) throw new SeatError(404, "No valid pending invitation found for your account.");
 
-    link.consentGiven = true;
-    link.consentGivenAt = new Date();
-    link.status = "active";
-    link.linkedAt = new Date();
-    link.inviteToken = undefined;
-    link.inviteTokenExpires = undefined;
-
-    await link.save();
-
+    await withStudentSeatTransaction(pending.institutionId, async ({ institution, used, session }) => {
+      assertStudentCapacity(institution, used, 0);
+      const now = new Date();
+      const result = await StudentInstitution.updateOne(
+        { ...pendingInvitation(token), _id: pending._id, userId, institutionId: institution._id },
+        {
+          $set: { status: "active", consentGiven: true, consentGivenAt: now, linkedAt: now },
+          $unset: { inviteToken: 1, inviteTokenExpires: 1 },
+        },
+        { session },
+      );
+      if (!result.matchedCount) throw new SeatError(404, "Invitation expired or no longer valid.");
+    });
     return res.json({
       success: true,
       message: "Institution enrollment confirmed and consent recorded.",
-      data: {
-        institutionId: link.institutionId,
-        status: link.status,
-      },
+      data: { institutionId: pending.institutionId, status: "active" },
     });
   } catch (error) {
-    logger.error("giveConsent error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: "Failed to submit consent.",
-    });
+    return studentFailure(res, error, "Failed to submit consent.");
   }
 };
 
-/**
- * Deactivate a student's institution access
- * PUT /api/tpo/students/:studentId/deactivate
- */
 export const deactivateStudent = async (req, res) => {
   try {
     const { studentId } = req.params;
-    const { reason } = req.body;
-
-    const link = await StudentInstitution.findOne({
-      userId: studentId,
-      institutionId: req.institutionId,
-    });
-
-    if (!link) {
-      return res.status(404).json({
-        success: false,
-        message: "Student enrollment not found.",
-      });
-    }
-
-    link.status = "deactivated";
-    link.deactivatedAt = new Date();
-    link.deactivatedReason = reason?.trim() || "Deactivated by TPO";
-
-    await link.save();
-
-    return res.json({
-      success: true,
-      message: "Student deactivated successfully.",
-    });
+    if (!mongoose.isObjectIdOrHexString(studentId)) throw new SeatError(400, "Invalid student ID.");
+    const result = await StudentInstitution.updateOne(
+      { userId: studentId, institutionId: req.institutionId, status: { $in: SEAT_STATUSES } },
+      {
+        $set: {
+          status: "deactivated",
+          deactivatedAt: new Date(),
+          deactivatedReason: req.body?.reason?.trim() || "Deactivated by TPO",
+        },
+        $unset: { inviteToken: 1, inviteTokenExpires: 1 },
+      },
+    );
+    if (!result.matchedCount) throw new SeatError(404, "Student enrollment not found.");
+    return res.json({ success: true, message: "Student deactivated successfully." });
   } catch (error) {
-    logger.error("deactivateStudent error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: "Failed to deactivate student.",
-    });
+    return studentFailure(res, error, "Failed to deactivate student.");
   }
 };
 
-/**
- * Reactivate student
- * PUT /api/tpo/students/:studentId/reactivate
- */
 export const reactivateStudent = async (req, res) => {
   try {
     const { studentId } = req.params;
-
-    const link = await StudentInstitution.findOne({
-      userId: studentId,
-      institutionId: req.institutionId,
-    });
-
-    if (!link) {
-      return res.status(404).json({
-        success: false,
-        message: "Student enrollment not found.",
-      });
-    }
-
-    if (link.status !== "active" && link.status !== "pending") {
-      const capacity = await checkInstitutionStudentCapacity(
-        req.institutionId,
-        1,
-      );
-      if (!capacity.ok) {
-        return res.status(capacity.status || 403).json({
-          success: false,
-          message: capacity.message,
-          seatUsage: { used: capacity.used, limit: capacity.limit },
-        });
+    if (!mongoose.isObjectIdOrHexString(studentId)) throw new SeatError(400, "Invalid student ID.");
+    await withStudentSeatTransaction(req.institutionId, async ({ institution, used, session }) => {
+      const link = await StudentInstitution.findOne({
+        userId: studentId, institutionId: req.institutionId,
+      }).session(session);
+      if (!link) throw new SeatError(404, "Student enrollment not found.");
+      if (link.status !== "deactivated" || !link.consentGiven) {
+        throw new SeatError(409, "Only deactivated students who previously consented can be reactivated. Otherwise send an invitation.");
       }
-    }
-
-    link.status = "active";
-    link.deactivatedAt = undefined;
-    link.deactivatedReason = undefined;
-
-    await link.save();
-
-    return res.json({
-      success: true,
-      message: "Student reactivated successfully.",
+      assertStudentCapacity(institution, used, 1);
+      link.status = "active";
+      link.deactivatedAt = undefined;
+      link.deactivatedReason = undefined;
+      link.inviteToken = undefined;
+      link.inviteTokenExpires = undefined;
+      await link.save({ session });
     });
+    return res.json({ success: true, message: "Student reactivated successfully." });
   } catch (error) {
-    logger.error("reactivateStudent error", error, {}, "TPO_STUDENTS");
-    return res.status(500).json({
-      success: false,
-      message: "Failed to reactivate student.",
-    });
+    return studentFailure(res, error, "Failed to reactivate student.");
   }
 };
 

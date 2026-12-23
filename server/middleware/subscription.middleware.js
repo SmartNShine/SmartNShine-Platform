@@ -2,6 +2,8 @@ import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import Subscription from "../models/Subscription.model.js";
 import TPO from "../models/TPO.model.js";
+import Institution from "../models/Institution.model.js";
+import { campusAccessError } from "../utils/campusSubscription.js";
 
 const ACTIVE_TIERS = ["free", "one-time", "pro"];
 const ACTION_FIELD_MAP = {
@@ -29,37 +31,32 @@ export async function checkSubscription(req, res, next) {
     console.log("  - userId:", userId);
     console.log("  - req.user:", JSON.stringify(req.user, null, 2));
 
-    // Support TPO accounts (stored in TPO collection)
-    if (req.user?.role === "tpo" || req.user?.userType === "tpo") {
-      const tpo = await TPO.findById(userId).populate("institutionId");
-      if (tpo) {
-        req.user = tpo;
-        req.user.subscription = {
-          tier: "campus",
-          plan: "campus",
-          status: "active",
-          autoRenew: false,
-          features: {
-            canEdit: true,
-            canDownload: true,
-            canUseAI: true,
-            canView: true,
-          },
-          hasActiveSubscription: true,
+    const isOfficer = req.user?.role === "tpo" || req.user?.userType === "tpo";
+    const user = (isOfficer && await TPO.findById(userId)) || await User.findById(userId);
+    if (user?.role === "tpo") {
+      const campus = await Institution.findById(user.institutionId).lean();
+      const denied = campusAccessError(campus);
+      if (denied) return res.status(403).json(denied);
+      if (user.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
+      req.institution = campus;
+      req.user = user;
+      req.user.isTpo = true;
+      // The dedicated TPO collection has no consumer subscription document.
+      if (user instanceof TPO) {
+        const plan = campus.campusSubscription;
+        user.subscription = {
+          tier: "campus", plan: plan?.plan ?? "campus", status: "active",
+          startDate: plan?.startDate ?? user.createdAt, endDate: plan?.endDate ?? null,
+          autoRenew: false, hasActiveSubscription: true,
+          features: { canEdit: true, canDownload: true, canUseAI: true, canView: true },
         };
-        req.user.role = "tpo";
-        req.user.isTpo = true;
-        if (!req.user.getUsageLimit) req.user.getUsageLimit = () => Infinity;
-        if (!req.user.hasReachedLimit) req.user.hasReachedLimit = () => false;
-        if (!req.user.isPremiumUser) req.user.isPremiumUser = () => true;
-        if (!req.user.canAccessFeature) req.user.canAccessFeature = () => true;
-        console.log("✅ TPO user recognized in checkSubscription:", tpo.email);
-        return next();
+        user.getUsageLimit = () => Infinity;
+        user.hasReachedLimit = () => false;
+        user.isPremiumUser = () => true;
+        user.canAccessFeature = () => true;
       }
+      return next();
     }
-
-    // Fetch user with subscription details
-    const user = await User.findById(userId);
     if (!user) {
       logger.error("User not found during subscription check", null, {}, "SUBSCRIPTION");
       return res.status(404).json({
@@ -584,8 +581,8 @@ export async function getUserUsageStats(req, res) {
           coverLetters: { used: 0, limit: Infinity, unlimited: true },
         },
         subscription: {
-          startDate: user.createdAt,
-          endDate: null,
+          startDate: req.institution?.campusSubscription?.startDate ?? user.createdAt,
+          endDate: req.institution?.campusSubscription?.endDate ?? null,
           autoRenew: false,
         },
       });
