@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import crypto from "crypto";
 import mongoose from "mongoose";
 import User from "../models/User.model.js";
@@ -145,7 +146,7 @@ export const getStudents = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getStudents error:", error);
+    logger.error("getStudents error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve students list.",
@@ -269,7 +270,7 @@ export const getStudentProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getStudentProfile error:", error);
+    logger.error("getStudentProfile error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve student profile.",
@@ -389,7 +390,7 @@ export const inviteStudent = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("inviteStudent error:", error);
+    logger.error("inviteStudent error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to invite student.",
@@ -723,7 +724,7 @@ export const bulkImportStudents = async (req, res) => {
       results,
     });
   } catch (error) {
-    console.error("bulkImportStudents error:", error);
+    logger.error("bulkImportStudents error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Bulk import operation failed.",
@@ -773,7 +774,7 @@ export const acceptInvite = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("acceptInvite error:", error);
+    logger.error("acceptInvite error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to verify invitation token.",
@@ -820,7 +821,7 @@ export const giveConsent = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("giveConsent error:", error);
+    logger.error("giveConsent error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to submit consent.",
@@ -860,7 +861,7 @@ export const deactivateStudent = async (req, res) => {
       message: "Student deactivated successfully.",
     });
   } catch (error) {
-    console.error("deactivateStudent error:", error);
+    logger.error("deactivateStudent error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to deactivate student.",
@@ -913,7 +914,7 @@ export const reactivateStudent = async (req, res) => {
       message: "Student reactivated successfully.",
     });
   } catch (error) {
-    console.error("reactivateStudent error:", error);
+    logger.error("reactivateStudent error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to reactivate student.",
@@ -962,7 +963,7 @@ export const updateStudentDepartmentBatch = async (req, res) => {
       data: { link },
     });
   } catch (error) {
-    console.error("updateStudentDepartmentBatch error:", error);
+    logger.error("updateStudentDepartmentBatch error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to update student details.",
@@ -1019,7 +1020,7 @@ export const getStudentActivity = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getStudentActivity error:", error);
+    logger.error("getStudentActivity error", error, {}, "TPO_STUDENTS");
     return res.status(500).json({
       success: false,
       message: "Failed to load student activity.",

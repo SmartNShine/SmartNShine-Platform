@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import Resume from "../models/Resume.model.js";
 import User from "../models/User.model.js";
 import Subscription from "../models/Subscription.model.js";
@@ -248,7 +249,7 @@ export const uploadResume = async (req, res) => {
       extractionsRemaining: hasExtractionLimit ? limit - (used + 1) : null,
     });
   } catch (error) {
-    console.error("Upload error:", error);
+    logger.error("Upload error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to process resume",
     });
@@ -313,7 +314,7 @@ export const enhanceContent = async (req, res) => {
       enhanced: enhancedContent,
     });
   } catch (error) {
-    console.error("Enhance error:", error);
+    logger.error("Enhance error", error, {}, "RESUME");
 
     // Track failed AI usage
     const userId = req.user?._id || req.user?.userId;
@@ -393,7 +394,7 @@ export const generateSummary = async (req, res) => {
       summary,
     });
   } catch (error) {
-    console.error("Generate summary error:", error);
+    logger.error("Generate summary error", error, {}, "RESUME");
 
     // Track failed AI usage
     const userId = req.user?._id || req.user?.userId;
@@ -544,7 +545,7 @@ export const saveResume = async (req, res) => {
     // Return the full resume object
     res.status(201).json(resume);
   } catch (error) {
-    console.error("Save resume error:", error);
+    logger.error("Save resume error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to save resume",
     });
@@ -559,7 +560,15 @@ export const updateResume = async (req, res) => {
   try {
     const userId = req.user._id || req.user.userId;
     const {id} = req.params;
-    const resumeData = {...req.body};
+    const {expectedUpdatedAt, ...resumeData} = req.body;
+    const filter = {_id: id, userId};
+    if (expectedUpdatedAt !== undefined) {
+      if (expectedUpdatedAt !== null &&
+          (typeof expectedUpdatedAt !== "string" || !Number.isFinite(Date.parse(expectedUpdatedAt)))) {
+        return res.status(400).json({error: "Invalid resume version"});
+      }
+      filter.updatedAt = expectedUpdatedAt === null ? null : new Date(expectedUpdatedAt);
+    }
 
     // Strip immutable / version fields that cause VersionError during concurrent autosaves
     delete resumeData._id;
@@ -607,15 +616,17 @@ export const updateResume = async (req, res) => {
       updateFields.achievements = normalizeAchievementsHelper(resumeData.achievements);
     }
 
-    // Execute atomic update without optimistic concurrency lock collisions
     const updatedResume = await Resume.findOneAndUpdate(
-      {_id: id, userId},
+      filter,
       {$set: updateFields},
       {new: true, runValidators: true}
     );
 
     if (!updatedResume) {
-      console.error(`❌ [DB SAVE FAILED] Resume ${id} not found for user ${userId}`);
+      if (expectedUpdatedAt !== undefined) {
+        return res.status(409).json({error: "This resume changed while you were editing it. Run a new ATS scan to tailor the latest version."});
+      }
+      logger.error("Resume not found during update", null, {}, "RESUME");
       return res.status(404).json({error: "Resume not found"});
     }
 
@@ -634,7 +645,7 @@ export const updateResume = async (req, res) => {
     // Return the updated resume object
     res.json(updatedResume);
   } catch (error) {
-    console.error("Update resume error:", error);
+    logger.error("Update resume error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to update resume",
     });
@@ -668,7 +679,7 @@ export const getResumes = async (req, res) => {
       resumes: resumesWithAccess,
     });
   } catch (error) {
-    console.error("Get resumes error:", error);
+    logger.error("Get resumes error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to retrieve resumes",
     });
@@ -711,7 +722,7 @@ export const getResumeById = async (req, res) => {
 
     res.json(resumeObject);
   } catch (error) {
-    console.error("Get resume error:", error);
+    logger.error("Get resume error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to retrieve resume",
     });
@@ -737,7 +748,7 @@ export const deleteResume = async (req, res) => {
       message: "Resume deleted successfully",
     });
   } catch (error) {
-    console.error("Delete resume error:", error);
+    logger.error("Delete resume error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to delete resume",
     });
@@ -798,7 +809,7 @@ export const categorizeSkills = async (req, res) => {
       skills: categorizedSkills,
     });
   } catch (error) {
-    console.error("Categorize skills error:", error);
+    logger.error("Categorize skills error", error, {}, "RESUME");
 
     // Track failed AI usage
     if (req.user?.userId || req.user?._id) {
@@ -874,7 +885,7 @@ export const segregateAchievements = async (req, res) => {
       categorized: segregatedAchievements,
     });
   } catch (error) {
-    console.error("Segregate achievements error:", error);
+    logger.error("Segregate achievements error", error, {}, "RESUME");
 
     // Track failed AI usage
     if (req.user?.userId || req.user?._id) {
@@ -945,7 +956,7 @@ export const processCustomSection = async (req, res) => {
       items: Array.isArray(processedContent) ? processedContent : [],
     });
   } catch (error) {
-    console.error("Process custom section error:", error);
+    logger.error("Process custom section error", error, {}, "RESUME");
 
     // Track failed AI usage
     if (req.user?.userId || req.user?._id) {
@@ -994,7 +1005,7 @@ export const trackDownload = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Track download error:", error);
+    logger.error("Track download error", error, {}, "RESUME");
     res.status(500).json({
       error: error.message || "Failed to track download",
     });
@@ -1063,7 +1074,7 @@ export const exportResumePdf = async (req, res) => {
     res.setHeader("Content-Length", pdfBuffer.length);
     res.send(pdfBuffer);
   } catch (error) {
-    console.error("PDF export error:", error);
+    logger.error("PDF export error", error, {}, "RESUME");
     res.status(500).json({
       success: false,
       message: error.message || "Failed to export resume PDF",
@@ -1090,7 +1101,7 @@ export const getPublicTemplates = async (req, res) => {
       data: templates,
     });
   } catch (error) {
-    console.error("Get public templates error:", error);
+    logger.error("Get public templates error", error, {}, "RESUME");
     res.status(500).json({
       success: false,
       message: "Failed to fetch public templates",
@@ -1144,7 +1155,7 @@ export const tailorResume = async (req, res) => {
       aiModel: result.aiModel,
     });
   } catch (error) {
-    console.error("❌ Tailor resume error:", error);
+    logger.error("Tailor resume error", error, {}, "RESUME");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to tailor resume",
@@ -1190,7 +1201,7 @@ export const compressResume = async (req, res) => {
       aiModel: result.aiModel,
     });
   } catch (error) {
-    console.error("❌ Compress resume error:", error);
+    logger.error("Compress resume error", error, {}, "RESUME");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to compress resume",
@@ -1243,7 +1254,7 @@ export const getBulletRewrites = async (req, res) => {
       aiModel: result.aiModel,
     });
   } catch (error) {
-    console.error("❌ Bullet rewrite error:", error);
+    logger.error("Bullet rewrite error", error, {}, "RESUME");
     res.status(500).json({
       success: false,
       error: error.message || "Failed to generate bullet variations",

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 
 // Middleware to check if user is admin
@@ -31,7 +32,7 @@ export const isAdmin = async (req, res, next) => {
     req.adminUser = user;
     next();
   } catch (error) {
-    console.error("Admin middleware error:", error);
+    logger.error("Admin middleware error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Server error during authorization",

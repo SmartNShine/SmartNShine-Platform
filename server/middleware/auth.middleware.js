@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import jwt from "jsonwebtoken";
 
 /**
@@ -10,15 +11,13 @@ export const authenticateToken = (req, res, next) => {
     const token = authHeader && authHeader.split(" ")[1]; // Bearer TOKEN
 
     if (!token) {
-      console.log("🔒 Auth failed: No token provided");
+      logger.error("Authentication failed: no token provided", null, {}, "AUTH");
       return res.status(401).json({error: "Access token required"});
     }
     // Verify token
     jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
       if (err) {
-        console.error("🔒 Auth failed: Token verification error:", err.message);
-        console.error("  - Error type:", err.name);
-        console.error("  - Error details:", err);
+        logger.error("🔒 Auth failed: Token verification error", err, {}, "AUTH");
 
         if (err.name === "TokenExpiredError") {
           return res.status(401).json({
@@ -43,7 +42,7 @@ export const authenticateToken = (req, res, next) => {
       next();
     });
   } catch (error) {
-    console.error("❌ Auth middleware error:", error);
+    logger.error("Auth middleware error", error, {}, "AUTH");
     res.status(500).json({error: "Authentication failed"});
   }
 };

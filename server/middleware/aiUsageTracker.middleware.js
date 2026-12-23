@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
 
@@ -51,7 +52,7 @@ const getUsageCount = async (userId, startDate) => {
     });
     return count;
   } catch (error) {
-    console.error("Error fetching usage count:", error);
+    logger.error("Error fetching usage count", error, {}, "AI_USAGE_TRACKER");
     return 0;
   }
 };
@@ -79,7 +80,7 @@ export const checkAIQuota = async (req, res, next) => {
     const userId = req.user?.userId || req.user?._id;
 
     if (!userId) {
-      console.error("❌ checkAIQuota: No user ID found in req.user:", req.user);
+      logger.error("AI quota check failed: no user ID", null, {}, "AI_USAGE_TRACKER");
       return res.status(401).json({
         success: false,
         error: "Authentication required",
@@ -107,7 +108,7 @@ export const checkAIQuota = async (req, res, next) => {
       const subscriptionStartDate = req.user.subscription?.startDate;
 
       if (!subscriptionStartDate) {
-        console.error("❌ One-time user has no subscription start date");
+        logger.error("One-time user has no subscription start date", null, {}, "AI_USAGE_TRACKER");
         return res.status(400).json({
           success: false,
           error: "Invalid subscription",
@@ -283,7 +284,7 @@ export const checkAIQuota = async (req, res, next) => {
     );
     next();
   } catch (error) {
-    console.error("❌ AI Quota check error:", error);
+    logger.error("AI Quota check error", error, {}, "AI_USAGE_TRACKER");
     // Don't block the request on quota check errors
     // Log the error and allow the request to proceed
     next();
@@ -337,7 +338,7 @@ export const trackAIUsage = async (
     );
     return usageRecord;
   } catch (error) {
-    console.error("❌ AI Usage tracking error:", error);
+    logger.error("AI Usage tracking error", error, {}, "AI_USAGE_TRACKER");
     // Don't throw error - usage tracking failure shouldn't break the app
     return null;
   }
@@ -410,7 +411,7 @@ export const getQuotaStatus = async (userId, userRole) => {
       },
     };
   } catch (error) {
-    console.error("[AI Usage] Error getting quota status:", error);
+    logger.error("[AI Usage] Error getting quota status", error, {}, "AI_USAGE_TRACKER");
     return null;
   }
 };

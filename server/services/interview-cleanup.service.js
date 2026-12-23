@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { isStateConflict, STATES, transitionTo } from "./interview-state.service.js";
 import { purgeExpiredScreenFrames } from "./screen-share.service.js";
@@ -61,12 +62,12 @@ export const startCleanupJob = () => {
         console.log(`🧹 Cleanup complete: Abandoned ${staleSessions.length} stale sessions and ${ancientPausedSessions.length} expired paused sessions.`);
       }
     } catch (error) {
-      console.error("❌ Error in interview session cleanup job:", error);
+      logger.error("Error in interview session cleanup job", error, {}, "INTERVIEW_CLEANUP");
     }
   }, 10 * 60 * 1000);
 
   // Screen-share frames: retention sweep shortly after start, then daily.
-  const runPurge = () => purgeScreenFrames().catch((error) => console.error("❌ Screen frame purge failed:", error.message));
+  const runPurge = () => purgeScreenFrames().catch((error) => logger.error("Screen frame purge failed", error, {}, "INTERVIEW_CLEANUP"));
   setTimeout(runPurge, 60 * 1000);
   setInterval(runPurge, 24 * 60 * 60 * 1000);
 };

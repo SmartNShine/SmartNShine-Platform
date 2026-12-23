@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
 import Subscription from "../models/Subscription.model.js";
@@ -21,7 +22,7 @@ export async function getPricing(req, res) {
       promotion,
     });
   } catch (error) {
-    console.error("❌ Get pricing error:", error.message);
+    logger.error("Get pricing error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get pricing information",
@@ -54,7 +55,7 @@ export async function createPaymentOrder(req, res) {
       key: process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
-    console.error("❌ Create payment order error:", error.message);
+    logger.error("Create payment order error", error, {}, "SUBSCRIPTION");
     const statusCode = error.message?.includes("Invalid subscription") ||
       error.message?.includes("select a resume") ||
       error.message?.includes("Selected resume")
@@ -89,13 +90,7 @@ export async function verifyPayment(req, res) {
 
     // Validate inputs
     if (!orderId || !paymentId || !tier || !plan) {
-      console.error("❌ Missing required fields:", {
-        orderId: !!orderId,
-        paymentId: !!paymentId,
-        signature: !!signature,
-        tier: !!tier,
-        plan: !!plan,
-      });
+      logger.error("Required payment fields are missing", null, {}, "SUBSCRIPTION");
       return res.status(400).json({
         success: false,
         message: "Missing required payment details",
@@ -131,7 +126,7 @@ export async function verifyPayment(req, res) {
     }
 
     if (!isValid) {
-      console.error("❌ Payment verification failed");
+      logger.error("Payment verification failed", null, {}, "SUBSCRIPTION");
       return res.status(400).json({
         success: false,
         message: "Invalid payment signature or payment verification failed",
@@ -147,7 +142,7 @@ export async function verifyPayment(req, res) {
     );
 
     if (!isOrderValid) {
-      console.error("❌ Payment order validation failed");
+      logger.error("Payment order validation failed", null, {}, "SUBSCRIPTION");
       return res.status(400).json({
         success: false,
         message: "Payment order does not match selected subscription plan",
@@ -200,7 +195,7 @@ export async function verifyPayment(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Verify payment error:", error.message);
+    logger.error("Verify payment error", error, {}, "SUBSCRIPTION");
     const statusCode =
       error.message?.includes("Invalid subscription") ||
       error.message?.includes("amount does not match") ||
@@ -297,7 +292,7 @@ export async function getSubscriptionStatus(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Get subscription status error:", error.message);
+    logger.error("Get subscription status error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get subscription status",
@@ -339,8 +334,7 @@ export async function getSubscriptionHistory(req, res) {
       count: history?.length || 0,
     });
   } catch (error) {
-    console.error("❌ Get subscription history error:", error.message);
-    console.error("❌ Stack trace:", error.stack);
+    logger.error("Get subscription history error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get subscription history",
@@ -372,7 +366,7 @@ export async function cancelSubscription(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Cancel subscription error:", error.message);
+    logger.error("Cancel subscription error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: error.message || "Failed to cancel subscription",
@@ -412,7 +406,7 @@ export async function renewSubscription(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Renew subscription error:", error.message);
+    logger.error("Renew subscription error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: error.message || "Failed to renew subscription",
@@ -488,7 +482,7 @@ export async function getUsageStats(req, res) {
       detailed: detailedUsage,
     });
   } catch (error) {
-    console.error("❌ Get usage stats error:", error.message);
+    logger.error("Get usage stats error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get usage statistics",
@@ -674,7 +668,7 @@ export async function getAdvancedAnalytics(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Get advanced analytics error:", error.message);
+    logger.error("Get advanced analytics error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get advanced analytics",
@@ -697,7 +691,7 @@ export async function handleWebhook(req, res) {
 
     res.json({success: true});
   } catch (error) {
-    console.error("❌ Webhook handling error:", error.message);
+    logger.error("Webhook handling error", error, {}, "SUBSCRIPTION");
     res.status(400).json({
       success: false,
       message: "Webhook processing failed",
@@ -752,7 +746,7 @@ export async function comparePlans(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Compare plans error:", error.message);
+    logger.error("Compare plans error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to compare plans",
@@ -783,7 +777,7 @@ export async function getAIConfig(req, res) {
       config,
     });
   } catch (error) {
-    console.error("❌ Get AI config error:", error.message);
+    logger.error("Get AI config error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get AI configuration",
@@ -808,7 +802,7 @@ export async function updateAIPreference(req, res) {
       provider: "openai",
     });
   } catch (error) {
-    console.error("❌ Update AI preference error:", error.message);
+    logger.error("Update AI preference error", error, {}, "SUBSCRIPTION");
     res.status(500).json({
       success: false,
       message: "Failed to get AI configuration",

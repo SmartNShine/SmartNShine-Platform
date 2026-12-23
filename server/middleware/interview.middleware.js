@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import rateLimit, {ipKeyGenerator} from "express-rate-limit";
 import InterviewSession from "../models/InterviewSession.model.js";
 import TPO from "../models/TPO.model.js";
@@ -63,7 +64,7 @@ export async function loadInterviewAccount(req, res, next) {
     req.user = user;
     next();
   } catch (error) {
-    console.error("Failed to load interview account:", error);
+    logger.error("Failed to load interview account", error, {}, "INTERVIEW");
     res.status(500).json({ success: false, error: "Failed to load your account." });
   }
 }
@@ -96,7 +97,7 @@ export async function validateSessionOwnership(req, res, next) {
     req.interviewSession = session;
     next();
   } catch (error) {
-    console.error("❌ Session validation error:", error);
+    logger.error("Session validation error", error, {}, "INTERVIEW");
     res.status(500).json({
       success: false,
       error: "Failed to validate session",

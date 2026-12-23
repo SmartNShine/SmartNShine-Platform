@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import User from "../models/User.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
@@ -407,10 +408,7 @@ export const getInstitutionReadiness = async (req, res) => {
         try {
           await computeStudentReadiness(uid, req.institutionId);
         } catch (err) {
-          console.error(
-            `Readiness refresh error for user ${uid}:`,
-            err.message,
-          );
+          logger.error(`Readiness refresh error for user ${uid}`, err, {}, "TPO_READINESS");
         }
       }
     }
@@ -546,7 +544,7 @@ export const getInstitutionReadiness = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getInstitutionReadiness error:", error);
+    logger.error("getInstitutionReadiness error", error, {}, "TPO_READINESS");
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve readiness data.",
@@ -595,7 +593,7 @@ export const getStudentReadiness = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getStudentReadiness error:", error);
+    logger.error("getStudentReadiness error", error, {}, "TPO_READINESS");
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve student readiness.",
@@ -626,7 +624,7 @@ export const refreshAllReadiness = async (req, res) => {
         await computeStudentReadiness(uid, req.institutionId);
         processed++;
       } catch (err) {
-        console.error("Recompute error for user:", uid, err.message);
+        logger.error("Student readiness recompute failed", err, {}, "TPO_READINESS");
       }
     }
 
@@ -639,7 +637,7 @@ export const refreshAllReadiness = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("refreshAllReadiness error:", error);
+    logger.error("refreshAllReadiness error", error, {}, "TPO_READINESS");
     return res.status(500).json({
       success: false,
       message: "Failed to refresh readiness scores.",

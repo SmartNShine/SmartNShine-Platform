@@ -4,6 +4,7 @@
  * All queries are scoped to institutionId for strict data isolation.
  */
 
+import logger from "../utils/logger.js";
 import Assignment from "../models/Assignment.model.js";
 import AssignmentSubmission from "../models/AssignmentSubmission.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
@@ -176,7 +177,7 @@ export const createAssignment = async (req, res) => {
 
     return res.status(201).json({ success: true, data: assignment });
   } catch (error) {
-    console.error("❌ createAssignment error:", error);
+    logger.error("createAssignment error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to create assignment." });
@@ -224,7 +225,7 @@ export const getAssignments = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ getAssignments error:", error);
+    logger.error("getAssignments error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch assignments." });
@@ -270,7 +271,7 @@ export const getAssignment = async (req, res) => {
       data: { ...assignment, submissionBreakdown: breakdown },
     });
   } catch (error) {
-    console.error("❌ getAssignment error:", error);
+    logger.error("getAssignment error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch assignment." });
@@ -337,7 +338,7 @@ export const updateAssignment = async (req, res) => {
 
     return res.json({ success: true, data: assignment });
   } catch (error) {
-    console.error("❌ updateAssignment error:", error);
+    logger.error("updateAssignment error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to update assignment." });
@@ -373,7 +374,7 @@ export const deleteAssignment = async (req, res) => {
       data: { message: "Assignment cancelled successfully.", assignment },
     });
   } catch (error) {
-    console.error("❌ deleteAssignment error:", error);
+    logger.error("deleteAssignment error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to cancel assignment." });
@@ -413,7 +414,7 @@ export const getAssignmentSubmissions = async (req, res) => {
 
     return res.json({ success: true, data: { assignment, submissions } });
   } catch (error) {
-    console.error("❌ getAssignmentSubmissions error:", error);
+    logger.error("getAssignmentSubmissions error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch submissions." });
@@ -461,7 +462,7 @@ export const getStudentAssignments = async (req, res) => {
 
     return res.json({ success: true, data: submissions });
   } catch (error) {
-    console.error("❌ getStudentAssignments error:", error);
+    logger.error("getStudentAssignments error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch student assignments." });
@@ -514,7 +515,7 @@ export const markSubmissionReviewed = async (req, res) => {
 
     return res.json({ success: true, data: submission });
   } catch (error) {
-    console.error("❌ markSubmissionReviewed error:", error);
+    logger.error("markSubmissionReviewed error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to mark submission as reviewed." });
@@ -633,7 +634,7 @@ export const getAssignmentStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ getAssignmentStats error:", error);
+    logger.error("getAssignmentStats error", error, {}, "TPO_ASSIGNMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch assignment stats." });

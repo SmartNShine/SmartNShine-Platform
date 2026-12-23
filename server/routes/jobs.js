@@ -1,6 +1,7 @@
 import express from "express";
 const router = express.Router();
 import fetch from "node-fetch";
+import logger from "../utils/logger.js";
 
 // GET /api/jobs/adzuna?query=software+developer&country=us&page=1&city=Mumbai&category=it-jobs
 router.get("/adzuna", async (req, res) => {
@@ -212,7 +213,7 @@ router.post("/smart-match", async (req, res) => {
 
     const response = await fetch(url);
     if (!response.ok) {
-      console.error("❌ Adzuna API error:", response.status);
+      logger.error("Adzuna API request failed", null, {status: response.status}, "JOBS");
       return res
         .status(response.status)
         .json({error: "Failed to fetch jobs from Adzuna"});

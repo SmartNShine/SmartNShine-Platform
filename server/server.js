@@ -50,7 +50,6 @@ import careerRoutes from "./routes/career.routes.js";
 import careerApplicationRoutes from "./routes/careerApplication.routes.js";
 import tpoRoutes from "./routes/tpo.routes.js";
 import logRoutes from "./routes/log.routes.js";
-import Template from "./models/Template.model.js";
 import Portfolio from "./models/Portfolio.model.js";
 import Settings from "./models/Settings.model.js";
 import {apiLimiter} from "./middleware/rateLimiter.middleware.js";
@@ -64,6 +63,12 @@ import {notifySystemError} from "./services/adminNotification.service.js";
 import {startCleanupJob} from "./services/interview-cleanup.service.js";
 import {startProctoringWatchdog} from "./services/proctoring.service.js";
 import {assertRequiredSecrets, getSessionSecret} from "./utils/requiredSecrets.js";
+import logger from "./utils/logger.js";
+
+// This monitor also receives fatal unhandled rejections under Node's default policy.
+process.on("uncaughtExceptionMonitor", (error, origin) => {
+  logger.error("Fatal process error", error, {origin}, "PROCESS");
+});
 
 // =========================================
 // ENVIRONMENT VALIDATION
@@ -74,10 +79,7 @@ const requiredEnvVars = ["MONGODB_URI", "JWT_SECRET"];
 const missingEnvVars = requiredEnvVars.filter((envVar) => !process.env[envVar]);
 
 if (missingEnvVars.length > 0) {
-  console.error("❌ Missing required environment variables:");
-  missingEnvVars.forEach((envVar) => {
-    console.error(`   - ${envVar}`);
-  });
+  logger.error("Missing required environment variables", null, {variables: missingEnvVars}, "STARTUP");
   console.error("\n💡 Please check your .env file");
   process.exit(1);
 }
@@ -86,7 +88,7 @@ if (missingEnvVars.length > 0) {
 try {
   assertRequiredSecrets();
 } catch (error) {
-  console.error(`❌ ${error.message}`);
+  logger.error("Required secrets validation failed", error, {}, "STARTUP");
   process.exit(1);
 }
 
@@ -94,7 +96,7 @@ try {
 if (process.env.OPENAI_API_KEY) {
   const apiKey = process.env.OPENAI_API_KEY.trim();
   if (apiKey.length < 20) {
-    console.error("❌ OPENAI_API_KEY appears to be invalid (too short)");
+    logger.error("OpenAI API key is too short", null, {}, "STARTUP");
   } else {
     console.log("✅ OPENAI_API_KEY is configured");
   }
@@ -225,7 +227,7 @@ mongoConnectPromise
         console.log("🔐 [SECURITY] Removed stored API keys from MongoDB Settings");
       }
     } catch (purgeErr) {
-      console.warn("⚠️  Could not remove stored API keys from Settings:", purgeErr.message);
+      logger.error("Could not remove stored API keys from Settings", purgeErr, {}, "MONGODB");
     }
 
     app.listen(PORT, () => {
@@ -237,7 +239,7 @@ mongoConnectPromise
     });
   })
   .catch((err) => {
-    console.error("❌ MongoDB connection error:", err.message);
+    logger.error("MongoDB startup connection failed", err, {}, "MONGODB");
     console.error("💡 Possible fixes:");
     console.error("   1. Check if your IP is whitelisted in MongoDB Atlas");
     console.error("   2. Verify your MongoDB connection string in server/.env");
@@ -259,7 +261,7 @@ mongoConnectPromise
 
 // Handle mongoose connection events
 mongoose.connection.on("error", (err) => {
-  console.error("MongoDB connection error:", err);
+  logger.error("MongoDB connection error", err, {}, "MONGODB");
 });
 
 mongoose.connection.on("disconnected", () => {
@@ -470,86 +472,14 @@ app.get(["/u/:slug", "/portfolio/:slug"], async (req, res, next) => {
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
     return res.send(html);
   } catch (error) {
-    console.error("Error serving public portfolio SEO page:", error);
+    logger.error("Error serving public portfolio SEO page", error, {}, "PORTFOLIO");
     next();
   }
 });
 
-// Dynamic Real-time XML Sitemap for Search Crawlers
-app.get(["/sitemap.xml", "/api/sitemap.xml"], async (req, res) => {
-  try {
-    const baseUrl = "https://smartnshine.in";
-    const today = new Date().toISOString().split("T")[0];
-
-    // Query active templates from MongoDB
-    const activeTemplates = await Template.find({ isActive: true })
-      .select("templateId category updatedAt createdAt")
-      .lean();
-
-    const staticRoutes = [
-      { url: "/", changefreq: "daily", priority: "1.0" },
-      { url: "/templates", changefreq: "daily", priority: "1.0" },
-      { url: "/templates?category=professional", changefreq: "weekly", priority: "0.95" },
-      { url: "/templates?category=tech", changefreq: "weekly", priority: "0.95" },
-      { url: "/templates?category=leadership", changefreq: "weekly", priority: "0.95" },
-      { url: "/templates?category=creative", changefreq: "weekly", priority: "0.90" },
-      { url: "/templates?category=modern", changefreq: "weekly", priority: "0.90" },
-      { url: "/templates?category=minimal", changefreq: "weekly", priority: "0.90" },
-      { url: "/ats-analyzer", changefreq: "weekly", priority: "0.90" },
-      { url: "/job-search", changefreq: "daily", priority: "0.85" },
-      { url: "/smart-job-match", changefreq: "weekly", priority: "0.85" },
-      { url: "/ai-interview", changefreq: "weekly", priority: "0.85" },
-      { url: "/pricing", changefreq: "weekly", priority: "0.80" },
-      { url: "/contact", changefreq: "monthly", priority: "0.60" },
-      { url: "/privacy-policy", changefreq: "monthly", priority: "0.40" },
-      { url: "/terms", changefreq: "monthly", priority: "0.40" },
-      { url: "/refund-policy", changefreq: "monthly", priority: "0.40" },
-      { url: "/shipping-policy", changefreq: "monthly", priority: "0.40" },
-    ];
-
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd http://www.google.com/schemas/sitemap-image/1.1 http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd">\n`;
-
-    // Static Routes
-    staticRoutes.forEach((route) => {
-      xml += `  <url>\n`;
-      xml += `    <loc>${baseUrl}${route.url}</loc>\n`;
-      xml += `    <lastmod>${today}</lastmod>\n`;
-      xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
-      xml += `    <priority>${route.priority}</priority>\n`;
-      xml += `    <image:image>\n`;
-      xml += `      <image:loc>${baseUrl}/social-preview.png</image:loc>\n`;
-      xml += `      <image:title>SmartNShine ATS Resume Builder</image:title>\n`;
-      xml += `    </image:image>\n`;
-      xml += `  </url>\n`;
-    });
-
-    // Dynamic Templates from Database
-    activeTemplates.forEach((tpl) => {
-      const lastMod = tpl.updatedAt
-        ? new Date(tpl.updatedAt).toISOString().split("T")[0]
-        : today;
-      xml += `  <url>\n`;
-      xml += `    <loc>${baseUrl}/templates?template=${encodeURIComponent(tpl.templateId)}</loc>\n`;
-      xml += `    <lastmod>${lastMod}</lastmod>\n`;
-      xml += `    <changefreq>weekly</changefreq>\n`;
-      xml += `    <priority>0.90</priority>\n`;
-      xml += `    <image:image>\n`;
-      xml += `      <image:loc>${baseUrl}/social-preview.png</image:loc>\n`;
-      xml += `      <image:title>${tpl.name || "Professional"} ATS Resume Template</image:title>\n`;
-      xml += `    </image:image>\n`;
-      xml += `  </url>\n`;
-    });
-
-    xml += `</urlset>`;
-
-    res.setHeader("Content-Type", "application/xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600");
-    res.send(xml);
-  } catch (error) {
-    console.error("Dynamic sitemap generation error:", error);
-    res.status(500).send("Error generating dynamic sitemap");
-  }
+// The frontend publishes the canonical sitemap; keep old API links working.
+app.get(["/sitemap.xml", "/api/sitemap.xml"], (req, res) => {
+  res.redirect(308, "https://smartnshine.in/sitemap.xml");
 });
 
 // Health check endpoint
@@ -582,7 +512,7 @@ app.use((err, req, res, next) => {
   // Only trigger admin notification for actual internal server errors (5xx)
   // to avoid flooding notification logs with client 4xx / unauthorized / CORS errors
   if (status >= 500) {
-    console.error("Server Error [500]:", err);
+    logger.error("Express request failed", err, {method: req.method, route: req.route?.path, status}, "EXPRESS");
     notifySystemError({
       source: "express",
       error: err,

@@ -11,9 +11,14 @@ import {
   uploadLimiter,
 } from "../middleware/rateLimiter.middleware.js";
 import {checkAIQuota} from "../middleware/aiUsageTracker.middleware.js";
-import {validateATSAnalysis} from "../middleware/validation.middleware.js";
+import { checkSubscription, checkUsageLimit } from "../middleware/subscription.middleware.js";
+import { loadTailoringScan, tailorScannedResume } from "../controllers/atsTailoring.controller.js";
+import { getATSAnalysis, listATSAnalyses } from "../controllers/atsHistory.controller.js";
 
 const router = express.Router();
+
+router.get("/history", authenticateToken, listATSAnalyses);
+router.get("/history/:id", authenticateToken, getATSAnalysis);
 
 // Configure multer for file upload (store in memory)
 const upload = multer({
@@ -38,11 +43,23 @@ const upload = multer({
 router.post(
   "/analyze-resume",
   authenticateToken,
-  uploadLimiter, // Limit file uploads
-  aiLimiter, // Limit AI usage
-  checkAIQuota, // Check AI quota
+  checkSubscription,
+  aiLimiter,
+  checkAIQuota,
   upload.single("resumeFile"),
+  (req, res, next) => req.file ? uploadLimiter(req, res, next) : next(),
   analyzeResume
+);
+
+router.post(
+  "/tailor-resume",
+  authenticateToken,
+  aiLimiter,
+  loadTailoringScan,
+  checkSubscription,
+  checkUsageLimit("aiGenerationsPerMonth"),
+  checkAIQuota,
+  tailorScannedResume
 );
 
 // Calculate match score between resume data and job description

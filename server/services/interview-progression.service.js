@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { generateQuestion } from "./interview.service.js";
 import { COGNITIVE_LEVELS, TURN_DECISIONS, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
@@ -277,7 +278,7 @@ export function scheduleInterviewWork(turn, questionNumber, user) {
   const question = turn.session.questions.find((item) => item.questionNumber === questionNumber);
   if (question?.evaluationPending) {
     void evaluatePendingAnswer(turn.session, question).catch((error) => {
-      console.error("Interview answer evaluation failed:", error.message);
+      logger.error("Interview answer evaluation failed", error, {}, "INTERVIEW_PROGRESSION");
     });
   }
   if (turn.accepted && !turn.data.isComplete) {

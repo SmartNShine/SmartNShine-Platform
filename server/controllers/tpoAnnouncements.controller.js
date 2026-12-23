@@ -4,6 +4,7 @@
  * All queries are scoped to institutionId for strict data isolation.
  */
 
+import logger from "../utils/logger.js";
 import Announcement from "../models/Announcement.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import mongoose from "mongoose";
@@ -106,7 +107,7 @@ export const createAnnouncement = async (req, res) => {
 
     return res.status(201).json({ success: true, data: announcement });
   } catch (error) {
-    console.error("❌ createAnnouncement error:", error);
+    logger.error("createAnnouncement error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to create announcement." });
@@ -161,7 +162,7 @@ export const getAnnouncements = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ getAnnouncements error:", error);
+    logger.error("getAnnouncements error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch announcements." });
@@ -199,7 +200,7 @@ export const getAnnouncement = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ getAnnouncement error:", error);
+    logger.error("getAnnouncement error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch announcement." });
@@ -254,7 +255,7 @@ export const updateAnnouncement = async (req, res) => {
 
     return res.json({ success: true, data: announcement });
   } catch (error) {
-    console.error("❌ updateAnnouncement error:", error);
+    logger.error("updateAnnouncement error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to update announcement." });
@@ -290,7 +291,7 @@ export const deleteAnnouncement = async (req, res) => {
       data: { message: "Announcement cancelled successfully.", announcement },
     });
   } catch (error) {
-    console.error("❌ deleteAnnouncement error:", error);
+    logger.error("deleteAnnouncement error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to cancel announcement." });
@@ -330,7 +331,7 @@ export const pinAnnouncement = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("❌ pinAnnouncement error:", error);
+    logger.error("pinAnnouncement error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to toggle pin." });
@@ -378,7 +379,7 @@ export const getStudentAnnouncements = async (req, res) => {
 
     return res.json({ success: true, data: enriched });
   } catch (error) {
-    console.error("❌ getStudentAnnouncements error:", error);
+    logger.error("getStudentAnnouncements error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to fetch student announcements." });
@@ -420,7 +421,7 @@ export const markRead = async (req, res) => {
       data: { message: "Announcement marked as read.", alreadyRead },
     });
   } catch (error) {
-    console.error("❌ markRead error:", error);
+    logger.error("markRead error", error, {}, "TPO_ANNOUNCEMENTS");
     return res
       .status(500)
       .json({ success: false, message: "Failed to mark announcement as read." });

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import CareerProfile from "../models/CareerProfile.model.js";
 import CareerQA from "../models/CareerQA.model.js";
 import AdminQuestion from "../models/AdminQuestion.model.js";
@@ -140,7 +141,7 @@ export const seedAdminQuestionsIfEmpty = async (userId = null) => {
       console.log("✅ Seeded Admin Master Questions Bank successfully");
     }
   } catch (err) {
-    console.error("Error auto-seeding Admin Questions:", err);
+    logger.error("Error auto-seeding Admin Questions", err, {}, "CAREER");
   }
 };
 
@@ -164,7 +165,7 @@ export const getActiveMasterQuestions = async (filter = {}) => {
     }
     return DEFAULT_QUESTIONS;
   } catch (err) {
-    console.error("Error fetching master questions from DB:", err);
+    logger.error("Error fetching master questions from DB", err, {}, "CAREER");
     return DEFAULT_QUESTIONS;
   }
 };
@@ -350,7 +351,7 @@ async function executeAIPrompt(systemPrompt, userPrompt, user) {
       if (textResult) return textResult;
     }
   } catch (error) {
-    console.error("OpenAI Career AI Generation Error:", error.message);
+    logger.error("OpenAI Career AI Generation Error", error, {}, "CAREER");
   }
 
   // Graceful structured fallback
@@ -553,7 +554,7 @@ Extract and structure the data now. Return ONLY JSON.`;
     const cleaned = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
     return JSON.parse(cleaned);
   } catch (err) {
-    console.error("Failed to parse structured JSON from AI response:", rawJson);
+    logger.error("Failed to parse structured JSON from AI response", err, {}, "CAREER");
     throw new Error("Could not parse AI structured response. Please try again.");
   }
 };
@@ -755,7 +756,7 @@ Generate the personalized response in JSON now.`;
     const cleaned = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
     return JSON.parse(cleaned);
   } catch (err) {
-    console.error("Failed to parse JSON for answer generation:", rawJson);
+    logger.error("Failed to parse JSON for answer generation", err, {}, "CAREER");
     return {
       answer: rawJson.trim(),
       talkingPoints: ["Clear narrative grounded in your real profile", "Directly addresses the question"],

@@ -12,6 +12,7 @@
  *   req.tpoUser        — authenticated TPO User document (lean or full)
  */
 
+import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import Resume from "../models/Resume.model.js";
@@ -281,7 +282,7 @@ export const getResumeAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[tpoAnalytics] getResumeAnalytics error:", error);
+    logger.error("[tpoAnalytics] getResumeAnalytics error", error, {}, "TPO_ANALYTICS");
     return res.status(500).json({ success: false, message: "Failed to fetch resume analytics." });
   }
 };
@@ -368,7 +369,7 @@ export const getStudentResumeAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[tpoAnalytics] getStudentResumeAnalytics error:", error);
+    logger.error("[tpoAnalytics] getStudentResumeAnalytics error", error, {}, "TPO_ANALYTICS");
     return res.status(500).json({ success: false, message: "Failed to fetch student resume analytics." });
   }
 };
@@ -575,7 +576,7 @@ export const getInterviewAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[tpoAnalytics] getInterviewAnalytics error:", error);
+    logger.error("[tpoAnalytics] getInterviewAnalytics error", error, {}, "TPO_ANALYTICS");
     return res.status(500).json({ success: false, message: "Failed to fetch interview analytics." });
   }
 };
@@ -671,7 +672,7 @@ export const getStudentInterviewAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[tpoAnalytics] getStudentInterviewAnalytics error:", error);
+    logger.error("[tpoAnalytics] getStudentInterviewAnalytics error", error, {}, "TPO_ANALYTICS");
     return res.status(500).json({ success: false, message: "Failed to fetch student interview analytics." });
   }
 };
@@ -773,7 +774,7 @@ export const getSkillGapAnalysis = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[tpoAnalytics] getSkillGapAnalysis error:", error);
+    logger.error("[tpoAnalytics] getSkillGapAnalysis error", error, {}, "TPO_ANALYTICS");
     return res.status(500).json({ success: false, message: "Failed to fetch skill gap analysis." });
   }
 };

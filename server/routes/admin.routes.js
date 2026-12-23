@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { isAdmin, logAdminAction } from "../middleware/admin.middleware.js";
@@ -321,7 +322,7 @@ router.delete("/institutions/:id", async (req, res) => {
       message: `Institution ${inst.name} removed successfully.`,
     });
   } catch (err) {
-    console.error("Institution deletion error:", err);
+    logger.error("Institution deletion error", err, {}, "ADMIN");
     return res
       .status(500)
       .json({

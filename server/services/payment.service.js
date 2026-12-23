@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import Razorpay from "razorpay";
 import crypto from "crypto";
 import Subscription from "../models/Subscription.model.js";
@@ -159,7 +160,7 @@ export async function getDynamicPricing() {
 
     return {pricing, promotion: promo};
   } catch (err) {
-    console.error("Error getting dynamic pricing from settings:", err.message);
+    logger.error("Error getting dynamic pricing from settings", err, {}, "PAYMENT");
     return {pricing: PRICING, promotion: null};
   }
 }
@@ -356,11 +357,7 @@ export async function createOrder(tier, plan, userId, resumeId = null) {
       resumeId: normalizedResumeId,
     };
   } catch (error) {
-    console.error("❌ Razorpay order creation error:", error);
-    console.error("❌ Error type:", typeof error);
-    console.error("❌ Error message:", error.message);
-    console.error("❌ Error stack:", error.stack);
-    console.error("❌ Full error object:", JSON.stringify(error, null, 2));
+    logger.error("Razorpay order creation error", error, {}, "PAYMENT");
 
     const errorMessage =
       error.message ||
@@ -388,7 +385,7 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
 
     return generated_signature === signature;
   } catch (error) {
-    console.error("❌ Signature verification error:", error.message);
+    logger.error("Signature verification error", error, {}, "PAYMENT");
     return false;
   }
 }
@@ -403,7 +400,7 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
 export async function verifyPaymentViaAPI(paymentId, orderId, amount) {
   try {
     if (!razorpay) {
-      console.error("❌ Razorpay not configured");
+      logger.error("Razorpay is not configured", null, {}, "PAYMENT");
       return false;
     }
 
@@ -427,16 +424,16 @@ export async function verifyPaymentViaAPI(paymentId, orderId, amount) {
     if (isValid) {
       console.log("✅ Payment verified via Razorpay API");
     } else {
-      console.error("❌ Payment verification failed:", {
+      logger.error("Payment verification failed", null, {
         statusMatch: payment.status === "captured",
         orderIdMatch: payment.order_id === orderId,
         amountMatch: payment.amount === amount * 100,
-      });
+      }, "PAYMENT");
     }
 
     return isValid;
   } catch (error) {
-    console.error("❌ Razorpay API verification error:", error.message);
+    logger.error("Razorpay API verification error", error, {}, "PAYMENT");
     return false;
   }
 }
@@ -469,24 +466,12 @@ export async function verifyOrderForPlan(
       (tier !== "one-time" || orderResumeId === expectedResumeId);
 
     if (!isValid) {
-      console.error("❌ Razorpay order metadata mismatch:", {
-        orderId,
-        expectedAmount,
-        actualAmount: order.amount,
-        expectedTier: tier,
-        actualTier: order.notes?.tier,
-        expectedPlan: plan,
-        actualPlan: order.notes?.plan,
-        expectedUserId: userId.toString(),
-        actualUserId: orderUserId,
-        expectedResumeId,
-        actualResumeId: orderResumeId,
-      });
+      logger.error("Razorpay order metadata mismatch", null, {}, "PAYMENT");
     }
 
     return isValid;
   } catch (error) {
-    console.error("❌ Razorpay order validation error:", error.message);
+    logger.error("Razorpay order validation error", error, {}, "PAYMENT");
     return false;
   }
 }
@@ -609,16 +594,13 @@ export async function createSubscription(
       });
       console.log(`📧 Payment confirmation email sent to ${user.email}`);
     } catch (emailError) {
-      console.error(
-        "❌ Failed to send payment confirmation email:",
-        emailError.message
-      );
+      logger.error("Failed to send payment confirmation email", emailError, {}, "PAYMENT");
       // Don't throw error - payment was successful even if email fails
     }
 
     return subscription;
   } catch (error) {
-    console.error("❌ Subscription creation error:", error.message);
+    logger.error("Subscription creation error", error, {}, "PAYMENT");
     throw new Error(`Failed to create subscription: ${error.message}`);
   }
 }
@@ -660,7 +642,7 @@ export async function cancelSubscription(userId, reason = "User requested") {
 
     return subscription;
   } catch (error) {
-    console.error("❌ Subscription cancellation error:", error.message);
+    logger.error("Subscription cancellation error", error, {}, "PAYMENT");
     throw new Error(`Failed to cancel subscription: ${error.message}`);
   }
 }
@@ -716,7 +698,7 @@ export async function renewSubscription(userId, paymentId, orderId) {
 
     return currentSub;
   } catch (error) {
-    console.error("❌ Subscription renewal error:", error.message);
+    logger.error("Subscription renewal error", error, {}, "PAYMENT");
     throw new Error(`Failed to renew subscription: ${error.message}`);
   }
 }
@@ -763,7 +745,7 @@ export async function handleWebhook(event, signature, rawBody = null) {
         console.log(`Unhandled webhook event: ${eventType}`);
     }
   } catch (error) {
-    console.error("❌ Webhook handling error:", error.message);
+    logger.error("Webhook handling error", error, {}, "PAYMENT");
     throw error;
   }
 }
@@ -783,7 +765,7 @@ function verifyWebhookSignature(body, signature) {
 
     return generated_signature === signature;
   } catch (error) {
-    console.error("❌ Webhook signature verification error:", error.message);
+    logger.error("Webhook signature verification error", error, {}, "PAYMENT");
     return false;
   }
 }
@@ -802,7 +784,7 @@ async function handlePaymentCaptured(payment) {
  * Handle payment failed event
  */
 async function handlePaymentFailed(payment) {
-  console.log(`❌ Payment failed: ${payment.id}`);
+  logger.error("Razorpay reported a failed payment", null, {}, "PAYMENT");
 
   // Update subscription status if exists
   const subscription = await Subscription.findOne({
@@ -836,7 +818,7 @@ export async function getPaymentDetails(paymentId) {
     const payment = await razorpay.payments.fetch(paymentId);
     return payment;
   } catch (error) {
-    console.error("❌ Get payment details error:", error.message);
+    logger.error("Get payment details error", error, {}, "PAYMENT");
     throw new Error(`Failed to get payment details: ${error.message}`);
   }
 }
@@ -859,7 +841,7 @@ export async function refundPayment(paymentId, amount = null) {
     );
     return refund;
   } catch (error) {
-    console.error("❌ Refund error:", error.message);
+    logger.error("Refund error", error, {}, "PAYMENT");
     throw new Error(`Failed to process refund: ${error.message}`);
   }
 }

@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import express from "express";
 import {authenticateToken} from "../middleware/auth.middleware.js";
 import {interviewTurnLimiter} from "../middleware/interview.middleware.js";
@@ -140,7 +141,7 @@ router.get("/tts/health", async (req, res) => {
       try {
         chatterboxHealth = await chatterboxService.getHealth();
       } catch (error) {
-        console.error("Chatterbox health check error:", error);
+        logger.error("Chatterbox health check error", error, {}, "VOICE");
       }
     }
 
@@ -180,7 +181,7 @@ router.get("/tts/health", async (req, res) => {
         : "browser",
     });
   } catch (error) {
-    console.error("TTS health check error:", error);
+    logger.error("TTS health check error", error, {}, "VOICE");
     res.json({
       success: false,
       error: error.message,
@@ -336,7 +337,7 @@ router.post(
         },
       });
     } catch (err) {
-      console.error("❌ Transcription error:", err);
+      logger.error("Transcription error", err, {}, "VOICE");
       return res.status(500).json({
         success: false,
         error: err.message || "Failed to transcribe audio",
@@ -456,7 +457,7 @@ router.post("/tts/synthesize", authenticateToken, interviewTurnLimiter, async (r
 
           return res.send(audioBuffer);
         } catch (sarvamError) {
-          console.error("❌ Sarvam AI TTS failed:", sarvamError.message);
+          logger.error("Sarvam AI TTS failed", sarvamError, {}, "VOICE");
           return res.status(503).json({
             success: false,
             error: `Sarvam AI TTS error: ${sarvamError.message}`,
@@ -534,7 +535,7 @@ router.post("/tts/synthesize", authenticateToken, interviewTurnLimiter, async (r
       fallback: "browser",
     });
   } catch (error) {
-    console.error("TTS route error:", error);
+    logger.error("TTS route error", error, {}, "VOICE");
     res.status(500).json({
       success: false,
       error: "Internal server error",
@@ -615,7 +616,7 @@ router.post("/tts/test", authenticateToken, async (req, res) => {
       fallback: "browser",
     });
   } catch (error) {
-    console.error("❌ TTS test route error:", error);
+    logger.error("TTS test route error", error, {}, "VOICE");
     return res.status(500).json({
       success: false,
       error: "TTS test failed: " + error.message,

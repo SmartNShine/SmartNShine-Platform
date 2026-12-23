@@ -1,3 +1,4 @@
+import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import Resume from "../models/Resume.model.js";
 import Contact from "../models/Contact.js";
@@ -10,6 +11,8 @@ import Feedback from "../models/Feedback.model.js";
 import Settings from "../models/Settings.model.js";
 import Subscription from "../models/Subscription.model.js";
 import InterviewSession from "../models/InterviewSession.model.js";
+import ATSAnalysis from "../models/ATSAnalysis.model.js";
+import ATSScan from "../models/ATSScan.model.js";
 import { getPlanAmount, PLAN_DURATIONS } from "../services/payment.service.js";
 import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
@@ -335,7 +338,7 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get dashboard stats error:", error);
+    logger.error("Get dashboard stats error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch dashboard statistics",
@@ -443,7 +446,7 @@ export const getAllUsers = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all users error:", error);
+    logger.error("Get all users error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch users",
@@ -753,7 +756,7 @@ export const getUserDetails = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get user details error:", error);
+    logger.error("Get user details error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch user details",
@@ -806,7 +809,7 @@ export const updateUserStatus = async (req, res) => {
       data: user,
     });
   } catch (error) {
-    console.error("Update user status error:", error);
+    logger.error("Update user status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update user status",
@@ -857,7 +860,7 @@ export const updateUserRole = async (req, res) => {
       data: user,
     });
   } catch (error) {
-    console.error("Update user role error:", error);
+    logger.error("Update user role error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update user role",
@@ -998,7 +1001,7 @@ export const activateUserSubscription = async (req, res) => {
       data: { subscription, user },
     });
   } catch (error) {
-    console.error("Activate user subscription error:", error);
+    logger.error("Activate user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to activate subscription",
@@ -1089,7 +1092,7 @@ export const extendUserSubscription = async (req, res) => {
       data: { subscription: activeSubscription, user },
     });
   } catch (error) {
-    console.error("Extend user subscription error:", error);
+    logger.error("Extend user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to extend subscription",
@@ -1146,7 +1149,7 @@ export const cancelUserSubscription = async (req, res) => {
       data: { subscription: activeSubscription, user },
     });
   } catch (error) {
-    console.error("Cancel user subscription error:", error);
+    logger.error("Cancel user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to cancel subscription",
@@ -1209,7 +1212,7 @@ export const downgradeUserSubscription = async (req, res) => {
       data: { user },
     });
   } catch (error) {
-    console.error("Downgrade user subscription error:", error);
+    logger.error("Downgrade user subscription error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to downgrade subscription",
@@ -1237,6 +1240,9 @@ export const deleteUser = async (req, res) => {
     // Delete user's AI usage records
     await AIUsage.deleteMany({ userId });
 
+    await ATSAnalysis.deleteMany({userId});
+    await ATSScan.deleteMany({userId});
+
     // Delete user
     await User.findByIdAndDelete(userId);
 
@@ -1255,7 +1261,7 @@ export const deleteUser = async (req, res) => {
       message: "User deleted successfully",
     });
   } catch (error) {
-    console.error("Delete user error:", error);
+    logger.error("Delete user error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete user",
@@ -1595,7 +1601,7 @@ export const getAIAnalytics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get AI analytics error:", error);
+    logger.error("Get AI analytics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch AI analytics",
@@ -1649,7 +1655,7 @@ export const getContactMessages = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get contact messages error:", error);
+    logger.error("Get contact messages error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch contact messages",
@@ -1695,7 +1701,7 @@ export const updateContactStatus = async (req, res) => {
       data: contact,
     });
   } catch (error) {
-    console.error("Update contact status error:", error);
+    logger.error("Update contact status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update contact status",
@@ -1723,7 +1729,7 @@ export const deleteContactMessage = async (req, res) => {
       message: "Contact message deleted successfully",
     });
   } catch (error) {
-    console.error("Delete contact message error:", error);
+    logger.error("Delete contact message error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete contact message",
@@ -1778,7 +1784,7 @@ export const getContactStatistics = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get contact statistics error:", error);
+    logger.error("Get contact statistics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch contact statistics",
@@ -1832,7 +1838,7 @@ export const getAdminLogs = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get admin logs error:", error);
+    logger.error("Get admin logs error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch admin logs",
@@ -1911,7 +1917,7 @@ export const getAllTemplates = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all templates error:", error);
+    logger.error("Get all templates error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch templates",
@@ -1954,7 +1960,7 @@ export const getTemplateStats = async (req, res) => {
       data: stats,
     });
   } catch (error) {
-    console.error("Get template statistics error:", error);
+    logger.error("Get template statistics error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch template statistics",
@@ -2230,7 +2236,7 @@ export const syncDefaultTemplates = async (req, res) => {
       data: results,
     });
   } catch (error) {
-    console.error("Sync default templates error:", error);
+    logger.error("Sync default templates error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to sync standard templates",
@@ -2309,7 +2315,7 @@ export const createTemplate = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Create template error:", error);
+    logger.error("Create template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to create template",
@@ -2355,7 +2361,7 @@ export const updateTemplate = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Update template error:", error);
+    logger.error("Update template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update template",
@@ -2421,7 +2427,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
           ? aiResult
           : aiResult?.text || JSON.stringify(aiResult || {});
     } catch (aiErr) {
-      console.error("OpenAI SEO generation error:", aiErr.message);
+      logger.error("OpenAI SEO generation error", aiErr, {}, "ADMIN");
       // High-quality fallback if API key offline
       return res.json({
         success: true,
@@ -2471,7 +2477,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
         .trim();
       parsedData = JSON.parse(cleanJson);
     } catch (parseErr) {
-      console.error("Failed to parse AI JSON response:", parseErr, textContent);
+      logger.error("Failed to parse AI JSON response", parseErr, {}, "ADMIN");
       parsedData = {
         metaTitle: `${name || "Professional"} Resume Template - ATS Optimized | SmartNShine`,
         metaDescription: `Create a professional ATS-friendly resume using the ${name} template. Optimized layout with ${atsScore || 95}% compatibility rating.`,
@@ -2503,7 +2509,7 @@ Target Audience / Roles: ${targetAudience || "Job Seekers, Software Engineers, M
       data: parsedData,
     });
   } catch (error) {
-    console.error("Generate template SEO error:", error);
+    logger.error("Generate template SEO error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to generate SEO metadata with AI",
@@ -2551,7 +2557,7 @@ export const updateTemplateStatus = async (req, res) => {
       data: template,
     });
   } catch (error) {
-    console.error("Update template status error:", error);
+    logger.error("Update template status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update template status",
@@ -2592,7 +2598,7 @@ export const deleteTemplate = async (req, res) => {
       message: `Template '${template.name}' deleted successfully`,
     });
   } catch (error) {
-    console.error("Delete template error:", error);
+    logger.error("Delete template error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete template",
@@ -2639,7 +2645,7 @@ export const getAllFeedback = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all feedback error:", error);
+    logger.error("Get all feedback error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch feedback" });
   }
 };
@@ -2674,7 +2680,7 @@ export const updateFeedbackStatus = async (req, res) => {
       feedback,
     });
   } catch (error) {
-    console.error("Update feedback status error:", error);
+    logger.error("Update feedback status error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to update feedback" });
   }
 };
@@ -2694,7 +2700,7 @@ export const deleteFeedbackAdmin = async (req, res) => {
 
     res.json({ message: "Feedback deleted successfully" });
   } catch (error) {
-    console.error("Delete feedback error:", error);
+    logger.error("Delete feedback error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to delete feedback" });
   }
 };
@@ -2762,7 +2768,7 @@ export const getFeedbackStatistics = async (req, res) => {
       topFeedback,
     });
   } catch (error) {
-    console.error("Get feedback statistics error:", error);
+    logger.error("Get feedback statistics error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch statistics" });
   }
 };
@@ -2990,7 +2996,7 @@ export const getUserQuotaStatus = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get user quota status error:", error);
+    logger.error("Get user quota status error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch user quota status" });
   }
 };
@@ -3120,7 +3126,7 @@ export const getUserQuotaDetails = async (req, res) => {
       recentRequests,
     });
   } catch (error) {
-    console.error("Get user quota details error:", error);
+    logger.error("Get user quota details error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch user quota details" });
   }
 };
@@ -3158,7 +3164,7 @@ export const updateUserTier = async (req, res) => {
       tier: user.subscription.tier,
     });
   } catch (error) {
-    console.error("Update user tier error:", error);
+    logger.error("Update user tier error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to update user tier" });
   }
 };
@@ -3234,7 +3240,7 @@ export const resetUserDailyQuota = async (req, res) => {
       note: "All usage counters reset to 0, usage records preserved for analytics",
     });
   } catch (error) {
-    console.error("Reset user daily quota error:", error);
+    logger.error("Reset user daily quota error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to reset daily quota" });
   }
 };
@@ -3254,7 +3260,7 @@ export const getSettings = async (req, res) => {
     delete settings.aiApiKeys;
     res.json({ settings });
   } catch (error) {
-    console.error("Get settings error:", error);
+    logger.error("Get settings error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch settings" });
   }
 };
@@ -3296,7 +3302,7 @@ export const updateSettings = async (req, res) => {
       settings,
     });
   } catch (error) {
-    console.error("Update settings error:", error);
+    logger.error("Update settings error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to update settings" });
   }
 };
@@ -3322,7 +3328,7 @@ export const resetSettings = async (req, res) => {
       settings,
     });
   } catch (error) {
-    console.error("Reset settings error:", error);
+    logger.error("Reset settings error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to reset settings" });
   }
 };
@@ -3401,7 +3407,7 @@ export const getSystemStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get system stats error:", error);
+    logger.error("Get system stats error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to fetch system statistics" });
   }
 };
@@ -3442,7 +3448,7 @@ export const updateAIQuotaLimits = async (req, res) => {
       aiQuota: settings.aiQuota,
     });
   } catch (error) {
-    console.error("Update AI quota limits error:", error);
+    logger.error("Update AI quota limits error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to update AI quota limits" });
   }
 };
@@ -3475,7 +3481,7 @@ export const toggleFeature = async (req, res) => {
       features: settings.features,
     });
   } catch (error) {
-    console.error("Toggle feature error:", error);
+    logger.error("Toggle feature error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to toggle feature" });
   }
 };
@@ -3513,7 +3519,7 @@ export const updateRateLimits = async (req, res) => {
       rateLimits: settings.rateLimits,
     });
   } catch (error) {
-    console.error("Update rate limits error:", error);
+    logger.error("Update rate limits error", error, {}, "ADMIN");
     res.status(500).json({ error: "Failed to update rate limits" });
   }
 };
@@ -3632,7 +3638,7 @@ export const getAIExtractionUsage = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get AI extraction usage error:", error);
+    logger.error("Get AI extraction usage error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch AI extraction usage",
@@ -3686,7 +3692,7 @@ export const resetUserExtractionCounter = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Reset extraction counter error:", error);
+    logger.error("Reset extraction counter error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to reset extraction counter",
@@ -3723,7 +3729,7 @@ export const updatePromotionSettings = async (req, res) => {
       promotion: settings.promotion,
     });
   } catch (error) {
-    console.error("Update promotion settings error:", error);
+    logger.error("Update promotion settings error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       error: "Failed to update promotion settings",
@@ -3761,7 +3767,7 @@ export const togglePromotion = async (req, res) => {
       promotion: settings.promotion,
     });
   } catch (error) {
-    console.error("Toggle promotion error:", error);
+    logger.error("Toggle promotion error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       error: "Failed to toggle promotion",
@@ -3859,7 +3865,7 @@ export const adminGlobalSearch = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Admin global search error:", error);
+    logger.error("Admin global search error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to perform global search",
@@ -3923,7 +3929,7 @@ export const getPortfolioAdminStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get portfolio admin stats error:", error);
+    logger.error("Get portfolio admin stats error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch portfolio stats",
@@ -4002,7 +4008,7 @@ export const getAllAdminPortfolios = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get all admin portfolios error:", error);
+    logger.error("Get all admin portfolios error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to fetch admin portfolios",
@@ -4058,7 +4064,7 @@ export const updateAdminPortfolioStatus = async (req, res) => {
       data: portfolio,
     });
   } catch (error) {
-    console.error("Update admin portfolio status error:", error);
+    logger.error("Update admin portfolio status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to update portfolio status",
@@ -4102,7 +4108,7 @@ export const deleteAdminPortfolio = async (req, res) => {
       message: "Portfolio and related assets deleted successfully",
     });
   } catch (error) {
-    console.error("Delete admin portfolio error:", error);
+    logger.error("Delete admin portfolio error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to delete portfolio",
@@ -4143,7 +4149,7 @@ Return a valid JSON object strictly matching this schema:
       data: rawResponse,
     });
   } catch (error) {
-    console.error("Generate portfolio SEO error:", error);
+    logger.error("Generate portfolio SEO error", error, {}, "ADMIN");
     // Fallback if AI service times out
     res.json({
       success: true,
@@ -4176,7 +4182,7 @@ export const getOpenAICreditStatus = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Get OpenAI credit status error:", error);
+    logger.error("Get OpenAI credit status error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to retrieve OpenAI credit status",
@@ -4208,7 +4214,7 @@ export const refillOpenAICredits = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Refill OpenAI credits error:", error);
+    logger.error("Refill OpenAI credits error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to refill OpenAI credits",
@@ -4236,7 +4242,7 @@ export const setExactOpenAIBalance = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Set exact OpenAI balance error:", error);
+    logger.error("Set exact OpenAI balance error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to set exact OpenAI balance",
@@ -4265,7 +4271,7 @@ export const updateOpenAICreditSettings = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    console.error("Update OpenAI credit settings error:", error);
+    logger.error("Update OpenAI credit settings error", error, {}, "ADMIN");
     res.status(400).json({
       success: false,
       message: error.message || "Failed to update OpenAI credit settings",
@@ -4286,7 +4292,7 @@ export const checkOpenAIQuotaHealth = async (req, res) => {
       data: health,
     });
   } catch (error) {
-    console.error("Check OpenAI quota health error:", error);
+    logger.error("Check OpenAI quota health error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: "Failed to perform OpenAI quota health check",
@@ -4379,7 +4385,7 @@ export const sendCustomAdminEmail = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("Send custom admin email error:", error);
+    logger.error("Send custom admin email error", error, {}, "ADMIN");
     res.status(500).json({
       success: false,
       message: error.message || "Failed to send email",

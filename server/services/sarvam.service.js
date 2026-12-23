@@ -8,6 +8,7 @@
  */
 
 import { SarvamAIClient } from "sarvamai";
+import logger from "../utils/logger.js";
 
 let clientInstance = null;
 let lastApiKey = null;
@@ -163,7 +164,7 @@ export async function textToSpeech(text, options = {}) {
     return audioBuffer;
   } catch (error) {
     const errorDetails = error.message || error;
-    console.error(`❌ [Sarvam TTS] Error: ${errorDetails}`);
+    logger.error("Sarvam TTS synthesis failed", error, {}, "SARVAM");
     throw new Error(`Sarvam TTS synthesis failed: ${errorDetails}`);
   }
 }
@@ -228,7 +229,7 @@ export async function speechToText(audioData, options = {}) {
     };
   } catch (error) {
     const errorDetails = error.message || error;
-    console.error(`❌ [Sarvam STT] Error: ${errorDetails}`);
+    logger.error("Sarvam STT transcription failed", error, {}, "SARVAM");
     throw new Error(`Sarvam STT transcription failed: ${errorDetails}`);
   }
 }

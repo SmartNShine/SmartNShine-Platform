@@ -323,11 +323,21 @@ export const resumeAPI = {
   analyzeResume: (formData, { signal } = {}) => {
     return api.post("/ats/analyze-resume", formData, {
       signal,
+      quietErrors: true,
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
   },
+
+  tailorScannedResume: (scanId, { signal } = {}) =>
+    api.post("/ats/tailor-resume", { scanId }, { signal, timeout: 70_000 }),
+
+  listATSAnalyses: ({ before, signal } = {}) =>
+    api.get("/ats/history", { params: { before }, signal, quietErrors: true }),
+
+  getATSAnalysis: (id, { signal } = {}) =>
+    api.get(`/ats/history/${id}`, { signal, quietErrors: true }),
 
   /**
    * Fetch active templates catalog with dynamic SEO and scores

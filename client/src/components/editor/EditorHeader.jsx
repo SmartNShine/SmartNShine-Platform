@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { DarkModeToggle } from "@/components/common";
 import Logo from "@/components/common/Logo";
+import TailoringReview from "./panels/TailoringReview";
 
 export default function EditorHeader({
   onGoBack,
@@ -32,6 +33,7 @@ export default function EditorHeader({
   isExportLocked,
   showPreview,
   onTogglePreview,
+  tailoringReview,
 }) {
   const [showColorDropdown, setShowColorDropdown] = useState(false);
   const colorDropdownRef = useRef(null);
@@ -186,6 +188,8 @@ export default function EditorHeader({
           {showPreview ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           <span>{showPreview ? "Preview On" : "Preview Off"}</span>
         </button>
+
+        {tailoringReview && <TailoringReview review={tailoringReview} />}
 
         {/* Save Button */}
         <button
