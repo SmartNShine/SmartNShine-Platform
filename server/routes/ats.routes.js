@@ -11,7 +11,7 @@ import {
   uploadLimiter,
 } from "../middleware/rateLimiter.middleware.js";
 import {checkAIQuota} from "../middleware/aiUsageTracker.middleware.js";
-import { checkSubscription, checkUsageLimit } from "../middleware/subscription.middleware.js";
+import { checkSubscription, checkUsageLimit, trackUsage } from "../middleware/subscription.middleware.js";
 import { loadTailoringScan, tailorScannedResume } from "../controllers/atsTailoring.controller.js";
 import { getATSAnalysis, listATSAnalyses } from "../controllers/atsHistory.controller.js";
 
@@ -44,8 +44,10 @@ router.post(
   "/analyze-resume",
   authenticateToken,
   checkSubscription,
+  checkUsageLimit("atsScansPerMonth"),
   aiLimiter,
   checkAIQuota,
+  trackUsage("ats"),
   upload.single("resumeFile"),
   (req, res, next) => req.file ? uploadLimiter(req, res, next) : next(),
   analyzeResume

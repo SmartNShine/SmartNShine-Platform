@@ -34,6 +34,7 @@ const normalizeUsageData = (data) => {
 export const UsageBadge = ({compact = false}) => {
   const [usage, setUsage] = useState(null);
   const [tier, setTier] = useState("free");
+  const [campus, setCampus] = useState(null);
 
   useEffect(() => {
     fetchUsage();
@@ -46,7 +47,9 @@ export const UsageBadge = ({compact = false}) => {
 
       const user = authStorage.getUser() || {};
       const isProOrAdmin = data?.stats?.tier === "pro" || data?.stats?.isAdmin || user?.role === "admin";
-      setTier(isProOrAdmin ? "pro" : (user.subscription?.tier || "free"));
+      const campus = data?.stats?.campus;
+      setCampus(campus || null);
+      setTier(isProOrAdmin ? "pro" : campus ? "campus" : (user.subscription?.tier || "free"));
     } catch (error) {
       console.error("Failed to fetch usage:", error);
     }
@@ -57,6 +60,7 @@ export const UsageBadge = ({compact = false}) => {
       free: "bg-gray-500",
       "one-time": "bg-blue-500",
       pro: "bg-amber-500",
+      campus: "bg-emerald-600",
     };
     return colors[tier] || "bg-gray-500";
   };
@@ -84,7 +88,9 @@ export const UsageBadge = ({compact = false}) => {
           )} text-white text-sm font-semibold hover:opacity-90 transition-all relative`}
         >
           <FaCrown className="text-xs" />
-          <span>{tier.toUpperCase()}</span>
+          <span title={campus ? `Provided by ${campus.institutionName}` : undefined}>
+            {tier === "campus" ? (campus?.kind === "trial" ? "CAMPUS TRIAL" : "CAMPUS") : tier.toUpperCase()}
+          </span>
           {hasWarning() && (
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"></div>
           )}
@@ -102,7 +108,12 @@ export const UsageBadge = ({compact = false}) => {
       >
         <FaCrown className="text-xl" />
         <div>
-          <div className="font-bold text-sm">{tier.toUpperCase()} Plan</div>
+          <div className="font-bold text-sm">
+            {tier === "campus" ? `${campus?.kind === "trial" ? "Campus trial" : "Campus plan"}` : `${tier.toUpperCase()} Plan`}
+          </div>
+          {tier === "campus" && (
+            <div className="text-xs mt-0.5 opacity-90">Provided by {campus?.institutionName}</div>
+          )}
           {hasWarning() && (
             <div className="text-xs flex items-center gap-1 mt-1">
               <FaExclamationTriangle className="text-xs" />

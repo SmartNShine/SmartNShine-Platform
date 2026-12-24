@@ -11,6 +11,7 @@ import {
   checkUsageLimit,
   checkResumeActionAccess,
   checkResumeSubscriptionAccess,
+  checkTemplateAccess,
 } from "../middleware/subscription.middleware.js";
 import {
   validateResumeCreate,
@@ -176,6 +177,7 @@ router.post(
   authenticateToken,
   checkSubscription,
   checkResumeActionAccess("download"),
+  checkTemplateAccess,
   checkUsageLimit("resumeDownloadsPerMonth"),
   trackDownload
 );
@@ -185,6 +187,7 @@ router.post(
   authenticateToken,
   checkSubscription,
   checkResumeActionAccess("download"),
+  checkTemplateAccess,
   checkUsageLimit("resumeDownloadsPerMonth"),
   exportResumePdf
 );

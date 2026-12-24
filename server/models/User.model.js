@@ -255,6 +255,7 @@ userSchema.methods.hasActiveSubscription = function () {
 userSchema.methods.isPremiumUser = function () {
   return (
     this.role === "admin" ||
+    Boolean(this.$locals?.campusPlan) ||
     (this.hasActiveSubscription() &&
       ["one-time", "pro"].includes(this.subscription.tier))
   );
@@ -284,7 +285,11 @@ userSchema.methods.canAccessFeature = function (feature) {
     ],
   };
 
-  return featureAccess[tier]?.includes(feature) || false;
+  return (
+    featureAccess[tier]?.includes(feature) ||
+    this.$locals?.campusPlan?.features?.includes(feature) ||
+    false
+  );
 };
 
 userSchema.methods.getUsageLimit = function (limitType) {
@@ -299,7 +304,7 @@ userSchema.methods.getUsageLimit = function (limitType) {
     free: {
       resumesPerMonth: 1,
       resumeDownloadsPerMonth: 1,
-      atsScansPerMonth: 0,
+      atsScansPerMonth: 1, // "Basic Check" on the pricing page: one scan a month
       jobMatchesPerDay: 0,
       coverLettersPerMonth: 0,
       aiGenerationsPerMonth: 10, // 10 AI feature usage for free users
@@ -325,7 +330,10 @@ userSchema.methods.getUsageLimit = function (limitType) {
     },
   };
 
-  return limits[tier]?.[limitType] || 0;
+  // A student linked to an active campus gets the more generous of the two plans.
+  const personal = limits[tier]?.[limitType] ?? 0;
+  const campus = this.$locals?.campusPlan?.limits?.[limitType] ?? 0;
+  return Math.max(personal, campus);
 };
 
 userSchema.methods.hasReachedLimit = function (limitType) {
@@ -373,10 +381,13 @@ userSchema.methods.incrementUsage = async function (usageType) {
 
   const fields = usageMap[usageType];
   if (fields) {
-    this.usage[fields.total]++;
-    if (fields.monthly) this.usage[fields.monthly]++;
-    if (fields.daily) this.usage[fields.daily]++;
-    await this.save();
+    // Atomic, so concurrent requests can't overwrite each other's counts.
+    const inc = {};
+    for (const key of [fields.total, fields.monthly, fields.daily].filter(Boolean)) {
+      inc[`usage.${key}`] = 1;
+      this.usage[key] = (this.usage[key] || 0) + 1;
+    }
+    await this.constructor.updateOne({_id: this._id}, {$inc: inc});
   }
 };
 

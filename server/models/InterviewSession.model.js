@@ -262,7 +262,7 @@ const interviewSessionSchema = new mongoose.Schema(
     },
     accessTier: {
       type: String,
-      enum: ["free", "pro"],
+      enum: ["free", "pro", "campus"],
     },
     stateHistory: [
       {

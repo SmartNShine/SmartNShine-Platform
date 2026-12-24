@@ -100,6 +100,8 @@ const institutionSchema = new mongoose.Schema(
       required: true,
     },
     campusSubscription: { type: campusSubscriptionSchema, default: undefined },
+    // Trial reminder keys already sent, e.g. "2027-01-15:3d" (see campusTrialReminder.service).
+    trialRemindersSent: { type: [String], default: undefined },
     studentSeatVersion: { type: Number, select: false },
     // Institution-level settings
     settings: {

@@ -12,6 +12,7 @@ import {
   useResumeSaveActions,
 } from "@/hooks";
 import { resumeAPI } from "@/api/api";
+import { getUsageStats } from "@/api/subscription.api";
 import { parseValidationErrors } from "@/utils/errorHandler";
 import logger from "@/utils/logger";
 import toast from "react-hot-toast";
@@ -57,6 +58,26 @@ const Editor = () => {
   const { user } = useAuth();
   const userId = user?._id || user?.id;
   const isAdmin = user?.role === "admin";
+
+  // Premium templates come from the server (Template.isPremium), so the picker
+  // shows the same locks the download check enforces.
+  const [lockedTemplateIds, setLockedTemplateIds] = useState([]);
+  useEffect(() => {
+    if (isAdmin) return undefined;
+    let cancelled = false;
+    Promise.all([resumeAPI.getPublicTemplates(), getUsageStats()])
+      .then(([templatesResponse, usage]) => {
+        if (cancelled || usage?.stats?.canUseAllTemplates) return;
+        const premium = (templatesResponse.data?.data || [])
+          .filter((template) => template.isPremium)
+          .map((template) => template.templateId);
+        setLockedTemplateIds(premium);
+      })
+      .catch((error) => logger.warn("Could not load template access:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
   const { unblockNavigation } = useNavigationBlocker();
   const resumePreviewRef = useRef(null);
   const previewSectionRef = useRef(null);
@@ -474,7 +495,7 @@ const Editor = () => {
     }
 
     try {
-      await resumeAPI.trackDownload(resumeData?._id);
+      await resumeAPI.trackDownload(resumeData?._id, selectedTemplate);
       if (resumePreviewRef.current) {
         resumePreviewRef.current.downloadPDF();
         toast.success("Resume download started!", { duration: 2000 });
@@ -1192,6 +1213,7 @@ const Editor = () => {
         resumeData={resumeData}
         selectedTemplate={selectedTemplate}
         onApplyTemplate={handleApplyTemplate}
+        lockedTemplateIds={lockedTemplateIds}
       />
 
       <AnalysisDrawer

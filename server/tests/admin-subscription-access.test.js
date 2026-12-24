@@ -9,6 +9,7 @@ import AIUsage from "../models/AIUsage.model.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import Resume from "../models/Resume.model.js";
 import Subscription from "../models/Subscription.model.js";
+import StudentInstitution from "../models/StudentInstitution.model.js";
 import User from "../models/User.model.js";
 import interviewRoutes from "../routes/interview.routes.js";
 import resumeRoutes from "../routes/resume.routes.js";
@@ -128,6 +129,9 @@ test("admins can upload, save, edit and export without a paid resume entitlement
   t.mock.method(User, "findByIdAndUpdate", async () => {});
   t.mock.method(AIUsage, "create", async () => ({}));
   t.mock.method(Subscription, "updateMany", async () => ({}));
+  t.mock.method(StudentInstitution, "find", () => ({
+    select() { return this; }, populate() { return this; }, lean: async () => [],
+  }));
   const linkPlan = t.mock.method(Subscription, "findOne", () => {
     assert.fail("Admin resumes should not consume a paid plan");
   });

@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {campusFeatures, campusToday} from "@/utils/campusSubscription";
+import {campusFeatures, campusToday, addCampusDays, TRIAL_SLOT_DAYS} from "@/utils/campusSubscription";
 
 const inputClass = "mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-gray-900 dark:text-white";
 
@@ -17,7 +17,35 @@ export default function CampusSubscriptionFields({institution}) {
   const [end, setEnd] = useState(plan?.endDate || yearEnd(today));
   const [payment, setPayment] = useState(plan?.paymentStatus || "pending");
   const [status, setStatus] = useState(plan?.status || "active");
+  const [planName, setPlanName] = useState(plan?.plan || "Campus");
+  const [amount, setAmount] = useState(plan?.amount ?? "");
   const used = institution?.studentSeatsUsed || 0;
+  const isTrial = payment === "trial";
+
+  // A free trial is ₹0 and runs in whole 15-day slots.
+  const startTrial = () => {
+    setPayment("trial");
+    setStatus("active");
+    setPlanName("Free trial");
+    setAmount(0);
+    setStart(today);
+    setEnd(addCampusDays(today, TRIAL_SLOT_DAYS - 1));
+  };
+
+  const extendTrial = () => {
+    if (end && end >= today) {
+      setEnd(addCampusDays(end, TRIAL_SLOT_DAYS));
+    } else {
+      setStart(today);
+      setEnd(addCampusDays(today, TRIAL_SLOT_DAYS - 1));
+    }
+  };
+
+  const choosePayment = (value) => {
+    if (value === "trial") return startTrial();
+    setPayment(value);
+    if (planName === "Free trial") setPlanName("Campus");
+  };
 
   const extendYear = () => {
     if (end && end >= today) {
@@ -34,17 +62,30 @@ export default function CampusSubscriptionFields({institution}) {
     <fieldset className="space-y-4 border-t border-gray-100 pt-5 text-xs text-gray-700 dark:border-zinc-800 dark:text-zinc-300">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold uppercase tracking-wider">Campus subscription</h3>
-        {plan && (
-          <button type="button" onClick={extendYear}
-            className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-            Renew for one year
-          </button>
-        )}
+        <div className="flex flex-wrap gap-3">
+          {isTrial ? (
+            <button type="button" onClick={extendTrial}
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Extend trial by {TRIAL_SLOT_DAYS} days
+            </button>
+          ) : (
+            <button type="button" onClick={startTrial}
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Start {TRIAL_SLOT_DAYS}-day free trial
+            </button>
+          )}
+          {plan && !isTrial && (
+            <button type="button" onClick={extendYear}
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Renew for one year
+            </button>
+          )}
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Plan name *
           <input className={inputClass} required maxLength={80} name="plan" pattern=".*\S.*"
-            defaultValue={plan?.plan || "Campus"} placeholder="Campus Pro" />
+            value={planName} onChange={(event) => setPlanName(event.target.value)} placeholder="Campus Pro" />
         </label>
         <label>Student seat limit *
           <input className={inputClass} name="studentLimit" type="number" required
@@ -52,15 +93,17 @@ export default function CampusSubscriptionFields({institution}) {
             defaultValue={institution?.studentLimit ?? (institution ? Math.max(1, used) : 500)} />
         </label>
         <label>Amount (₹ INR) *
-          <input className={inputClass} name="amount" type="number" min="0" step="0.01" required
-            placeholder="0.00" defaultValue={plan?.amount ?? ""} />
+          <input className={inputClass} name="amount" type="number" min="0" max={isTrial ? 0 : undefined}
+            step="0.01" required readOnly={isTrial}
+            placeholder="0.00" value={amount} onChange={(event) => setAmount(event.target.value)} />
         </label>
         <label>Payment status
           <select className={inputClass} name="paymentStatus" value={payment}
-            onChange={(event) => setPayment(event.target.value)}>
+            onChange={(event) => choosePayment(event.target.value)}>
             <option value="pending">Pending</option>
             <option value="paid">Paid</option>
             <option value="waived">Waived</option>
+            <option value="trial">Free trial</option>
           </select>
         </label>
         <label>Start date *
@@ -69,7 +112,7 @@ export default function CampusSubscriptionFields({institution}) {
         </label>
         <label>Expiry date *
           <input className={inputClass} type="date" name="endDate" required min={start}
-            value={end} onChange={(event) => setEnd(event.target.value)} />
+            readOnly={isTrial} value={end} onChange={(event) => setEnd(event.target.value)} />
         </label>
         <label>Subscription status
           <select className={inputClass} name="planStatus" value={status}
@@ -101,6 +144,8 @@ export default function CampusSubscriptionFields({institution}) {
           : status !== "active" ? "This status blocks campus access."
           : payment === "pending" ? "Pending payment blocks access for all campus officers."
           : start > today ? "Access will start on the selected date."
+          : isTrial && end < today ? "This free trial has ended. Extend it to restore access."
+          : isTrial ? `Free trial: officers and linked students have access through ${end} (IST). Extend in ${TRIAL_SLOT_DAYS}-day slots, or switch to Paid to convert.`
           : end < today ? "This subscription has expired. Renew it to restore access."
           : "All campus officers will share this subscription."}
         {" "}Confirm the payment status before saving. No payment is collected here.

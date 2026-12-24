@@ -4,6 +4,7 @@ import Subscription from "../models/Subscription.model.js";
 import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
 import { campusAccessError } from "../utils/campusSubscription.js";
+import { attachCampusPlan, campusPlanOf, campusPlanSummary } from "../services/campusEntitlement.service.js";
 
 const ACTIVE_TIERS = ["free", "one-time", "pro"];
 const ACTION_FIELD_MAP = {
@@ -108,6 +109,10 @@ export async function checkSubscription(req, res, next) {
       await user.save();
     }
 
+    await resetMonthlyUsageIfDue(user, now);
+    // Students linked to a campus on an active plan or trial get campus limits.
+    await attachCampusPlan(user, now);
+
     // Attach updated user to request
     req.user = user;
 
@@ -126,11 +131,34 @@ export async function checkSubscription(req, res, next) {
 }
 
 /**
+ * Monthly counters reset at the start of each calendar month (UTC).
+ * One-time purchases are scoped to their 21-day window instead; payment resets them.
+ */
+export async function resetMonthlyUsageIfDue(user, now = new Date()) {
+  if (user.subscription?.tier === "one-time") return false;
+  const last = user.usage?.lastResetDate;
+  if (!last) {
+    user.usage.lastResetDate = now;
+    await user.save();
+    return false;
+  }
+  const lastReset = new Date(last);
+  const newMonth =
+    now.getUTCFullYear() * 12 + now.getUTCMonth() >
+    lastReset.getUTCFullYear() * 12 + lastReset.getUTCMonth();
+  if (!newMonth) return false;
+  await user.resetMonthlyUsage();
+  return true;
+}
+
+/**
  * Check if user has reached usage limit for a specific feature
  * @param {string} limitType - Type of limit to check (resumes, atsScans, jobMatches, coverLetters)
  */
+const named = (name, fn) => Object.defineProperty(fn, "name", {value: name});
+
 export function checkUsageLimit(limitType) {
-  return async (req, res, next) => {
+  return named(`checkUsageLimit:${limitType}`, async (req, res, next) => {
     try {
       const user = req.user;
 
@@ -228,9 +256,9 @@ export function checkUsageLimit(limitType) {
           },
           atsScansPerMonth: {
             free: {
-              title: "ATS Scan Not Available",
+              title: "ATS Scan Limit Reached",
               message:
-                "ATS scanning is not available on the free plan. Upgrade to unlock ATS analysis!",
+                "You've used your free ATS scan for this month. Upgrade for more scans!",
               action: "Upgrade Now",
             },
             "one-time": {
@@ -320,7 +348,7 @@ export function checkUsageLimit(limitType) {
         message: "Failed to check usage limit. Please try again.",
       });
     }
-  };
+  });
 }
 
 /**
@@ -433,7 +461,7 @@ export function requireFeature(feature) {
  * @param {string} usageType - Type of usage to track (resume, atsScan, jobMatch, coverLetter)
  */
 export function trackUsage(usageType) {
-  return async (req, res, next) => {
+  return named(`trackUsage:${usageType}`, async (req, res, next) => {
     // Store original res.json to intercept it
     const originalJson = res.json;
 
@@ -460,7 +488,7 @@ export function trackUsage(usageType) {
     };
 
     next();
-  };
+  });
 }
 
 /**
@@ -590,6 +618,7 @@ export async function getUserUsageStats(req, res) {
 
     const stats = {
       tier: user.subscription?.tier || "free",
+      campus: campusPlanSummary(user),
       status: user.subscription?.status || "active",
       usage: {
         resumes: {
@@ -655,6 +684,16 @@ export async function getResumeAccess(user, resume) {
       canDownload: true,
       canUseAI: true,
       accessTier: user.role === "tpo" ? "campus" : "admin",
+    };
+  }
+
+  if (campusPlanOf(user)) {
+    return {
+      ...baseAccess,
+      canEdit: true,
+      canDownload: true,
+      canUseAI: true,
+      accessTier: "campus",
     };
   }
 
@@ -794,6 +833,77 @@ export function checkResumeActionAccess(action = "edit") {
   };
 }
 
+const hasStaffAccess = (user) => user?.role === "admin" || user?.role === "tpo" || user?.isTpo;
+
+/**
+ * Premium templates (Template.isPremium, set by an admin) export only on plans
+ * with "all-templates". Runs after checkResumeActionAccess, which loads req.resume.
+ */
+export async function checkTemplateAccess(req, res, next) {
+  try {
+    const user = req.user;
+    if (hasStaffAccess(user) || user.canAccessFeature("all-templates")) return next();
+
+    const templateId = req.body?.template || req.body?.templateId || req.resume?.templateId || "classic";
+    const Template = (await import("../models/Template.model.js")).default;
+    const template = await Template.findOne({templateId}).select("name isPremium").lean();
+    if (!template?.isPremium) return next();
+
+    return res.status(403).json({
+      success: false,
+      code: "TEMPLATE_LOCKED",
+      error: "Premium template",
+      message: `${template.name || "This template"} is a premium template. Switch to a free template or upgrade to download it.`,
+      templateId,
+      upgradeRequired: true,
+      upgradeUrl: "/pricing",
+    });
+  } catch (error) {
+    logger.error("Template access check error", error, {}, "SUBSCRIPTION");
+    return res.status(500).json({message: "Failed to verify template access"});
+  }
+}
+
+/** Live portfolios: Pro and campus unlimited, one-time 1, free preview only. */
+export const ONE_TIME_LIVE_PORTFOLIOS = 1;
+
+export async function checkPortfolioPublishAccess(req, res, next) {
+  try {
+    const user = req.user;
+    if (hasStaffAccess(user) || user.canAccessFeature("portfolio")) return next();
+
+    if (user.subscription?.tier === "one-time" && user.hasActiveSubscription()) {
+      const Portfolio = (await import("../models/Portfolio.model.js")).default;
+      const live = await Portfolio.countDocuments({
+        userId: user._id,
+        status: "published",
+        _id: {$ne: req.params.id},
+      });
+      if (live < ONE_TIME_LIVE_PORTFOLIOS) return next();
+      return res.status(403).json({
+        success: false,
+        code: "PORTFOLIO_LIMIT_REACHED",
+        error: "Live portfolio limit reached",
+        message: "Your one-time plan includes 1 live portfolio. Unpublish it or upgrade to Pro for unlimited portfolios.",
+        upgradeRequired: true,
+        upgradeUrl: "/pricing",
+      });
+    }
+
+    return res.status(403).json({
+      success: false,
+      code: "PORTFOLIO_PUBLISH_LOCKED",
+      error: "Publishing requires a paid plan",
+      message: "You can build and preview your portfolio for free. Upgrade to publish it live.",
+      upgradeRequired: true,
+      upgradeUrl: "/pricing",
+    });
+  } catch (error) {
+    logger.error("Portfolio publish check error", error, {}, "SUBSCRIPTION");
+    return res.status(500).json({message: "Failed to verify portfolio access"});
+  }
+}
+
 /**
  * Backward-compatible alias for AI/edit access checks.
  */
@@ -812,5 +922,7 @@ export default {
   getResumeAccess,
   checkResumeActionAccess,
   checkResumeSubscriptionAccess,
+  checkTemplateAccess,
+  checkPortfolioPublishAccess,
 };
 

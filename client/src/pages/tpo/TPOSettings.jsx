@@ -239,7 +239,7 @@ export default function TPOSettings() {
         </div>
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
           {subscription
-            ? `${campusDateLabel(subscription.startDate)} – ${campusDateLabel(subscription.endDate)} (IST) · Payment ${subscription.paymentStatus}`
+            ? `${campusDateLabel(subscription.startDate)} – ${campusDateLabel(subscription.endDate)} (IST) · ${subscription.paymentStatus === "trial" ? "Free trial" : `Payment ${subscription.paymentStatus}`}`
             : "Legacy campus plan with no expiry date"}
         </p>
         <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">

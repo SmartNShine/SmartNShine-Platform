@@ -26,6 +26,12 @@ export function canOpenCampusPage(institution, path) {
   return !feature || canUseCampusFeature(institution, feature);
 }
 
+export const TRIAL_SLOT_DAYS = 15;
+
+export function addCampusDays(date, days) {
+  return new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
+}
+
 export function campusToday() {
   return new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Kolkata"}).format(new Date());
 }
@@ -34,4 +40,11 @@ export function campusDateLabel(date) {
   return date ? new Date(date).toLocaleDateString("en-IN", {
     timeZone: "UTC", day: "numeric", month: "short", year: "numeric",
   }) : "No expiry";
+}
+
+/** Days of trial access left, counting today (IST). Null when the campus is not on a trial. */
+export function campusTrialDaysLeft(institution) {
+  const plan = institution?.campusSubscription;
+  if (plan?.paymentStatus !== "trial") return null;
+  return Math.max(0, Math.round((Date.parse(plan.endDate) - Date.parse(campusToday())) / 86400000) + 1);
 }
