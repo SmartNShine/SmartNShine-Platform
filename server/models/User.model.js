@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import {PLAN_FEATURES, PLAN_LIMITS} from "../config/plans.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -266,24 +267,7 @@ userSchema.methods.canAccessFeature = function (feature) {
 
   const tier = this.subscription.tier;
 
-  const featureAccess = {
-    free: ["basic-resume", "one-template"],
-    "one-time": [
-      "basic-resume",
-      "all-templates",
-      "ats-score",
-    ],
-    pro: [
-      "unlimited-resumes",
-      "all-templates",
-      "ats-score",
-      "cover-letter",
-      "job-match",
-      "portfolio",
-      "analytics",
-      "ai-resume-extraction",
-    ],
-  };
+  const featureAccess = PLAN_FEATURES;
 
   return (
     featureAccess[tier]?.includes(feature) ||
@@ -300,35 +284,8 @@ userSchema.methods.getUsageLimit = function (limitType) {
 
   const tier = this.subscription.tier;
 
-  const limits = {
-    free: {
-      resumesPerMonth: 1,
-      resumeDownloadsPerMonth: 1,
-      atsScansPerMonth: 1, // "Basic Check" on the pricing page: one scan a month
-      jobMatchesPerDay: 0,
-      coverLettersPerMonth: 0,
-      aiGenerationsPerMonth: 10, // 10 AI feature usage for free users
-      aiResumeExtractionsPerDay: 1, // 1 AI resume extraction per day for free users
-    },
-    "one-time": {
-      resumesPerMonth: 1, // One-time purchase allows creating only 1 NEW resume
-      resumeDownloadsPerMonth: Infinity, // Unlimited downloads
-      atsScansPerMonth: 1,
-      jobMatchesPerDay: 0,
-      coverLettersPerMonth: 0,
-      aiGenerationsPerMonth: 150, // 150 AI requests for 21-day period (not monthly!)
-      aiResumeExtractionsPerDay: 0,
-    },
-    pro: {
-      resumesPerMonth: Infinity,
-      resumeDownloadsPerMonth: Infinity,
-      atsScansPerMonth: Infinity,
-      jobMatchesPerDay: 0,
-      coverLettersPerMonth: Infinity,
-      aiResumeExtractionsPerDay: 2,
-      aiGenerationsPerMonth: Infinity,
-    },
-  };
+  const limits = PLAN_LIMITS;
+
 
   // A student linked to an active campus gets the more generous of the two plans.
   const personal = limits[tier]?.[limitType] ?? 0;

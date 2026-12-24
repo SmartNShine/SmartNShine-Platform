@@ -7,6 +7,9 @@ import mongoose from "mongoose";
 import { generateToken } from "../middleware/auth.middleware.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import User from "../models/User.model.js";
+import Institution from "../models/Institution.model.js";
+import StudentInstitution from "../models/StudentInstitution.model.js";
+import { trialPlan } from "../utils/campusSubscription.js";
 import interviewRoutes from "../routes/interview.routes.js";
 import { getInterviewAccess } from "../services/interview-access.service.js";
 import { PRICING } from "../services/payment.service.js";
@@ -170,6 +173,38 @@ test("interview access is enforced by the authenticated API and serialized in Mo
 
     await User.updateOne({ _id: candidate._id }, { "subscription.status": "cancelled" });
     assert.equal((await request(candidate, "access")).body.data.remainingSeconds, 1800);
+  });
+
+  await t.test("a campus trial student spends the campus monthly allowance and loses it when the campus is suspended", async () => {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const campus = await Institution.create({
+      name: "Trial College", contactEmail: "office@trial.test", studentLimit: 10, campusSubscription: trialPlan(today),
+    });
+    const candidate = await createUser("campus-student");
+    await StudentInstitution.create({ userId: candidate._id, institutionId: campus._id, status: "active", consentGiven: true });
+    await InterviewSession.insertMany(Array.from({ length: 2 }, () => ({
+      ...interview, userId: candidate._id, status: "completed", accessTier: "campus", startedAt: new Date(),
+    })));
+
+    const access = (await request(candidate, "access")).body.data;
+    assert.equal(access.tier, "campus");
+    assert.equal(access.institutionName, "Trial College");
+    assert.equal(access.remainingInterviews, 1);
+
+    const drafts = await Promise.all([createDraft(candidate), createDraft(candidate)]);
+    const started = await request(candidate, `sessions/${drafts[0]}/start`, {});
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    assert.equal((await InterviewSession.findById(drafts[0])).accessTier, "campus");
+    assert.equal((await request(candidate, `sessions/${drafts[0]}/abandon`, {})).status, 200);
+
+    const rejected = await request(candidate, `sessions/${drafts[1]}/start`, {});
+    assert.equal(rejected.status, 403);
+    assert.equal(rejected.body.code, "CAMPUS_INTERVIEW_LIMIT_REACHED");
+
+    await Institution.updateOne({ _id: campus._id }, { status: "suspended" });
+    const fallback = (await request(candidate, "access")).body.data;
+    assert.equal(fallback.tier, "free");
+    assert.equal(fallback.remainingSeconds, 1800);
   });
 
   await t.test("an already started interview survives subscription expiry", async () => {

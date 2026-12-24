@@ -65,7 +65,14 @@ export async function runTrialReminders(now = new Date()) {
       endDate,
       daysLeft: due.daysLeft,
     });
-    if (delivered) sent += 1;
+    if (!delivered) {
+      // Release the claim so the next run retries (for example after an SMTP outage).
+      await Institution.updateOne({ _id: institution._id }, { $pull: { trialRemindersSent: due.key } });
+      logger.error("Campus trial reminder not delivered; will retry", null,
+        { institutionId: String(institution._id), reminder: due.key, recipients: recipients.length }, "CAMPUS");
+      continue;
+    }
+    sent += 1;
 
     await createAdminNotification({
       type: "system",
@@ -73,7 +80,7 @@ export async function runTrialReminders(now = new Date()) {
       title: due.daysLeft === 0
         ? `Campus trial ended: ${institution.name}`
         : `Campus trial ends in ${due.daysLeft} ${due.daysLeft === 1 ? "day" : "days"}: ${institution.name}`,
-      message: `Trial end date ${endDate} (IST). ${delivered ? `Reminder emailed to ${recipients.length} campus contact(s).` : "The reminder email could not be sent."} Extend or convert it from Admin → Institutions.`,
+      message: `Trial end date ${endDate} (IST). Reminder emailed to ${recipients.length} campus contact(s). Extend or convert it from Admin → Institutions.`,
       targetType: "system",
       targetId: institution._id,
       actionUrl: "/admin/institutions",

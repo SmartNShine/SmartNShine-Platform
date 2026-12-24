@@ -2,6 +2,7 @@ import logger from "../utils/logger.js";
 import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
 import User from "../models/User.model.js";
+import {AI_QUOTA_LIMITS} from "../config/plans.js";
 import {resolveCampusPlan} from "../services/campusEntitlement.service.js";
 
 // ============================================
@@ -18,25 +19,7 @@ import {resolveCampusPlan} from "../services/campusEntitlement.service.js";
 // - Admin bypass capability
 //
 // Configuration: User tier limits
-const QUOTA_LIMITS = {
-  free: {
-    daily: Infinity, // No daily limit for free users (only monthly)
-    monthly: 10, // 10 AI requests per month for free users
-  },
-  "one-time": {
-    daily: Infinity, // No daily limit
-    period: 21, // 21-day period instead of monthly
-    periodLimit: 150, // 150 AI requests for 21-day period from purchase date
-  },
-  pro: {
-    daily: Infinity, // No daily limit
-    monthly: Infinity, // Unlimited for pro users
-  },
-  admin: {
-    daily: Infinity, // Unlimited for admins
-    monthly: Infinity,
-  },
-};
+const QUOTA_LIMITS = AI_QUOTA_LIMITS;
 
 /**
  * Get user's AI usage for a specific time period
