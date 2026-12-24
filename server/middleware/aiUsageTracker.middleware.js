@@ -1,6 +1,7 @@
 import logger from "../utils/logger.js";
 import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
+import User from "../models/User.model.js";
 
 // ============================================
 // AI USAGE TRACKING & QUOTA MIDDLEWARE
@@ -70,6 +71,16 @@ const getUserTier = (user) => {
 };
 
 /**
+ * The JWT payload only carries {userId, email}; routes that skip
+ * checkSubscription would otherwise be rated as the free tier.
+ */
+async function loadQuotaAccount(user, userId) {
+  if (user?.subscription || user?.isTpo) return user;
+  if (user?.role === "tpo" || user?.userType === "tpo") return {role: "tpo"};
+  return User.findById(userId).select("role subscription").lean();
+}
+
+/**
  * Middleware: Check if user has exceeded their AI quota
  * This runs BEFORE the AI request is made
  */
@@ -89,7 +100,16 @@ export const checkAIQuota = async (req, res, next) => {
 
     console.log("🔍 checkAIQuota middleware for user:", userId);
 
-    const userTier = getUserTier(req.user);
+    const account = await loadQuotaAccount(req.user, userId);
+    if (!account) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+    if (account.role === "tpo" || account.isTpo) return next();
+
+    const userTier = getUserTier(account);
 
     // Admins bypass quota checks
     if (userTier === "admin") {
@@ -105,7 +125,7 @@ export const checkAIQuota = async (req, res, next) => {
 
     // Special handling for one-time subscriptions: 21-day period from purchase date
     if (userTier === "one-time") {
-      const subscriptionStartDate = req.user.subscription?.startDate;
+      const subscriptionStartDate = account.subscription?.startDate;
 
       if (!subscriptionStartDate) {
         logger.error("One-time user has no subscription start date", null, {}, "AI_USAGE_TRACKER");

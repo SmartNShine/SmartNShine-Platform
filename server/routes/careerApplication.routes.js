@@ -1,6 +1,8 @@
 import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { contactLimiter } from "../middleware/rateLimiter.middleware.js";
+import { isAdmin } from "../middleware/admin.middleware.js";
+import { isAdmin } from "../middleware/admin.middleware.js";
 import {
   submitApplication,
   getAllApplications,
@@ -16,12 +18,13 @@ const router = express.Router();
 // Public submission route (rate limited to prevent spam)
 router.post("/submit", contactLimiter, submitApplication);
 
-// Admin dashboard routes (Protected)
-router.get("/", authenticateToken, getAllApplications);
-router.get("/:id", authenticateToken, getApplicationById);
-router.patch("/:id/status", authenticateToken, updateApplicationStatus);
-router.patch("/:id/notes", authenticateToken, addFounderNote);
-router.patch("/:id/rating", authenticateToken, updateApplicationRating);
-router.delete("/:id", authenticateToken, deleteApplication);
+// Admin dashboard routes (admin role required)
+router.use(authenticateToken, isAdmin);
+router.get("/", getAllApplications);
+router.get("/:id", getApplicationById);
+router.patch("/:id/status", updateApplicationStatus);
+router.patch("/:id/notes", addFounderNote);
+router.patch("/:id/rating", updateApplicationRating);
+router.delete("/:id", deleteApplication);
 
 export default router;

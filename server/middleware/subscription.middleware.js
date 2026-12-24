@@ -108,6 +108,8 @@ export async function checkSubscription(req, res, next) {
       await user.save();
     }
 
+    await resetMonthlyUsageIfDue(user, now);
+
     // Attach updated user to request
     req.user = user;
 
@@ -123,6 +125,27 @@ export async function checkSubscription(req, res, next) {
       message: "Failed to check subscription status. Please try again.",
     });
   }
+}
+
+/**
+ * Monthly counters reset at the start of each calendar month (UTC).
+ * One-time purchases are scoped to their 21-day window instead; payment resets them.
+ */
+export async function resetMonthlyUsageIfDue(user, now = new Date()) {
+  if (user.subscription?.tier === "one-time") return false;
+  const last = user.usage?.lastResetDate;
+  if (!last) {
+    user.usage.lastResetDate = now;
+    await user.save();
+    return false;
+  }
+  const lastReset = new Date(last);
+  const newMonth =
+    now.getUTCFullYear() * 12 + now.getUTCMonth() >
+    lastReset.getUTCFullYear() * 12 + lastReset.getUTCMonth();
+  if (!newMonth) return false;
+  await user.resetMonthlyUsage();
+  return true;
 }
 
 /**
