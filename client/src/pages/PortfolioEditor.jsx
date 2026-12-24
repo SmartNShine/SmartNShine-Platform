@@ -708,7 +708,9 @@ export default function PortfolioEditor() {
       );
       toast.success("Portfolio published live!");
     } catch (error) {
-      toast.error(error.response?.data?.error || "Publish action failed");
+      toast.error(
+        error.response?.data?.message || error.response?.data?.error || "Publish action failed"
+      );
       console.error(error);
     }
   };

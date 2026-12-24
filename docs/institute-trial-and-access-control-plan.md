@@ -1,6 +1,6 @@
 # Institute free trial + access control plan
 
-Date: 2026-12-24 · Status: Phases 0–2 built on `feat/campus-trial-access-control`; Phase 3 pending
+Date: 2026-12-24 · Status: Phases 0–3 built on `feat/campus-trial-access-control`
 
 ## 1. Where we are today (audit findings)
 
@@ -110,11 +110,17 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 - TPO banner and read-only mode on expiry; student "provided by college" badge.
 - Daily reminder job and emails.
 
-**Phase 3: close the remaining feature gaps (about 1 day)**
-- A4 enforce and count ATS scans.
-- A5 gate portfolio publish and cover letter with `requireFeature`.
-- A6 premium templates (server check on download, lock icon in the picker).
-- The client reads `/entitlements` once (context) instead of checking `subscription.tier` in 14 places.
+**Phase 3: close the remaining feature gaps (built)**
+- A4 `/api/ats/analyze-resume` checks `atsScansPerMonth` and counts successful scans (`trackUsage("ats")`). Free: 1 scan a month, one-time: 1, Pro: unlimited, campus trial: 20, paid campus: unlimited.
+- A5 `POST /api/portfolio/:id/publish` runs `checkPortfolioPublishAccess`. Free: build and preview only; one-time: 1 live portfolio; Pro and campus students: unlimited. Portfolios that are already live are not taken down. There is no cover-letter endpoint, so there is nothing to lock.
+- A6 `/resume/track-download` and `/resume/export-pdf` run `checkTemplateAccess`. A template with `Template.isPremium = true` downloads only on plans with `all-templates` (one-time, Pro, campus). No template is premium yet: an admin marks one with `PUT /api/admin/templates/:id {"isPremium": true}`. The Editor sends the selected template, so an unsaved switch is checked too.
+- `incrementUsage` now uses an atomic `$inc`.
+- Tests: `server/tests/feature-gates.test.js` (part of `npm run test:access`).
+
+**Still open**
+- The template picker does not show a lock icon yet; the user sees the upgrade modal when they download.
+- Browser-print downloads are checked through `track-download`, which the client calls before printing. A modified client could skip that call.
+- The client still reads `subscription.tier` in about 14 places instead of one entitlements context.
 
 ## 5. Decisions needed
 
@@ -127,4 +133,4 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 | After expiry | Students → personal plan, data kept; TPO dashboard read-only |
 | Who can start a trial | Admin only (no self-serve sign-up yet) |
 | Existing campuses | Migrated to `paid` with no end date (no behaviour change) |
-| Free plan after the fixes | Enforce what the pricing page says (3 templates, ATS "basic", portfolio preview only); this tightens access for existing free users |
+| Free plan after the fixes | **Built:** 1 ATS scan a month, portfolio preview only, premium templates locked once an admin flags them. **Still to decide:** which templates are premium (pricing says 3 free) |

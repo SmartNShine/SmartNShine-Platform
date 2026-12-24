@@ -474,7 +474,7 @@ const Editor = () => {
     }
 
     try {
-      await resumeAPI.trackDownload(resumeData?._id);
+      await resumeAPI.trackDownload(resumeData?._id, selectedTemplate);
       if (resumePreviewRef.current) {
         resumePreviewRef.current.downloadPDF();
         toast.success("Resume download started!", { duration: 2000 });

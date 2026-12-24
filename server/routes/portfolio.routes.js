@@ -3,6 +3,7 @@ import {authenticateToken} from "../middleware/auth.middleware.js";
 import {
   checkSubscription,
   checkUsageLimit,
+  checkPortfolioPublishAccess,
 } from "../middleware/subscription.middleware.js";
 import {
   aiLimiter,
@@ -96,6 +97,7 @@ router.post(
   "/:id/publish",
   authenticateToken,
   checkSubscription,
+  checkPortfolioPublishAccess,
   publishPortfolio
 );
 router.post(

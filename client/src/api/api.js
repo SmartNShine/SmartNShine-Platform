@@ -385,7 +385,8 @@ export const resumeAPI = {
    * @param {string} resumeId - Resume ID to track download for
    * @returns {Promise} Axios response confirming tracking
    */
-  trackDownload: (resumeId) => api.post("/resume/track-download", {resumeId}),
+  trackDownload: (resumeId, templateId) =>
+    api.post("/resume/track-download", {resumeId, templateId}),
 
   /**
    * Export current resume data as a server-generated PDF
