@@ -90,6 +90,7 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 ### Trial reminders
 - `services/campusTrialReminder.service.js` runs every 6 hours.
 - It emails the campus contact and all active officers 3 days before the end, 1 day before, and once when the trial ends (within 3 days of the end). It also creates an admin notification.
+- If an email fails, the claim is released and the next run retries it.
 - Sent reminders are recorded in `Institution.trialRemindersSent` (key `endDate:3d` / `:1d` / `:ended`) and claimed atomically, so several servers never send the same email twice.
 - An extension moves the end date, so its reminders are new.
 
@@ -141,3 +142,6 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 | Who can start a trial | Admin only (no self-serve sign-up yet) |
 | Existing campuses | Migrated to `paid` with no end date (no behaviour change) |
 | Free plan after the fixes | **Built:** 1 ATS scan a month, portfolio preview only, premium templates locked once an admin flags them. **Still to decide:** which templates are premium (pricing says 3 free) |
+
+## 6. Single limits table (built)
+`server/config/plans.js` holds every plan limit and feature: `PLAN_LIMITS`, `PLAN_FEATURES`, `CAMPUS_STUDENT_LIMITS`, `AI_QUOTA_LIMITS` and the interview constants. The User model, `checkAIQuota`, interview access and campus entitlements all import it. `FREE_ATS_SCANS_PER_MONTH` (currently 1) is one constant there. Keep the client pricing table in step when changing a value.

@@ -3,8 +3,9 @@ import User from "../models/User.model.js";
 import { isStateConflict, STATES, transitionTo } from "./interview-state.service.js";
 import { campusPlanOf } from "./campusEntitlement.service.js";
 
-export const FREE_INTERVIEW_MINUTES = 30;
-export const PRO_INTERVIEWS_PER_MONTH = 10;
+import { FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH } from "../config/plans.js";
+
+export { FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH };
 
 const hasUnlimitedInterviewAccess = (user) =>
   user.role === "admin" || user.role === "tpo" || user.isTpo;

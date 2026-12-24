@@ -1,43 +1,9 @@
 import logger from "../utils/logger.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import { campusAccess } from "../utils/campusSubscription.js";
+import { CAMPUS_STUDENT_FEATURES, CAMPUS_STUDENT_LIMITS } from "../config/plans.js";
 
-/**
- * Student limits granted by an institution while its campus plan is active.
- * A student always gets the more generous of their own plan and their campus plan.
- */
-export const CAMPUS_STUDENT_LIMITS = {
-  trial: {
-    resumesPerMonth: Infinity,
-    resumeDownloadsPerMonth: Infinity,
-    atsScansPerMonth: 20,
-    jobMatchesPerDay: 0,
-    coverLettersPerMonth: 10,
-    aiGenerationsPerMonth: 100,
-    aiResumeExtractionsPerDay: 2,
-    interviewsPerMonth: 3,
-  },
-  paid: {
-    resumesPerMonth: Infinity,
-    resumeDownloadsPerMonth: Infinity,
-    atsScansPerMonth: Infinity,
-    jobMatchesPerDay: 0,
-    coverLettersPerMonth: Infinity,
-    aiGenerationsPerMonth: Infinity,
-    aiResumeExtractionsPerDay: 2,
-    interviewsPerMonth: 10,
-  },
-};
-
-export const CAMPUS_STUDENT_FEATURES = [
-  "unlimited-resumes",
-  "all-templates",
-  "ats-score",
-  "cover-letter",
-  "portfolio",
-  "analytics",
-  "ai-resume-extraction",
-];
+export { CAMPUS_STUDENT_FEATURES, CAMPUS_STUDENT_LIMITS };
 
 /**
  * The campus plan a student gets today, or null. A failed lookup also returns

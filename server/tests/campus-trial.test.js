@@ -225,4 +225,30 @@ test("each trial reminder is claimed once, then emailed and logged for admins", 
   // Another server (or a second run) loses the claim and sends nothing.
   assert.deepEqual(await runTrialReminders(at("2027-01-13")), { checked: 1, sent: 0 });
   assert.equal(mails.length, 1);
+
+  // A failed send releases the claim, so a later run retries it.
+  claimed = false;
+  nodemailer.createTransport.mock.mockImplementation(() => ({ sendMail: async () => { throw new Error("smtp down"); } }));
+  assert.deepEqual(await runTrialReminders(at("2027-01-15")), { checked: 1, sent: 0 });
+  const release = claims.mock.calls.at(-1).arguments[1];
+  assert.deepEqual(release, { $pull: { trialRemindersSent: "2027-01-15:1d" } });
+  assert.equal(notes.mock.callCount(), 1);
+});
+
+test("every access check reads its limits from the single plans table", async () => {
+  const plans = await import("../config/plans.js");
+  const { config } = await import("../middleware/aiUsageTracker.middleware.js");
+  const interviewAccess = await import("../services/interview-access.service.js");
+  for (const tier of ["free", "one-time", "pro"]) {
+    const user = new User({ email: `${tier}@plans.test`, subscription: { tier, status: "active" } });
+    for (const [limit, value] of Object.entries(plans.PLAN_LIMITS[tier])) {
+      assert.equal(user.getUsageLimit(limit), value, `${tier} ${limit}`);
+    }
+    for (const feature of plans.PLAN_FEATURES[tier]) assert.equal(user.canAccessFeature(feature), true);
+  }
+  assert.equal(config.QUOTA_LIMITS.free.monthly, plans.PLAN_LIMITS.free.aiGenerationsPerMonth);
+  assert.equal(config.QUOTA_LIMITS["one-time"].periodLimit, plans.PLAN_LIMITS["one-time"].aiGenerationsPerMonth);
+  assert.equal(interviewAccess.PRO_INTERVIEWS_PER_MONTH, plans.PRO_INTERVIEWS_PER_MONTH);
+  assert.equal(CAMPUS_STUDENT_LIMITS, plans.CAMPUS_STUDENT_LIMITS);
+  assert.equal(plans.PLAN_LIMITS.free.atsScansPerMonth, 1);
 });
