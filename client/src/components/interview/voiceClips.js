@@ -31,7 +31,8 @@ export const VOICE_CLIPS = {
 
 export const CLIP_GROUPS = {
   greeting: ["greeting_1", "greeting_2", "greeting_3"],
-  ack: ["ack_1", "ack_2", "ack_3", "ack_4", "ack_5", "ack_6"],
+  // Only "still thinking" lines: the real reaction to the answer follows right after.
+  ack: ["ack_3", "ack_5", "ack_6"],
 };
 
 export const clipUrl = (clipId, voice = CLIP_VOICE) => `${CLIP_BASE_URL}/${voice}/${clipId}.mp3`;

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  adaptLevel,
   countTrailingFollowUps,
   getNextTopic,
   planNextTurn,
@@ -134,4 +135,76 @@ test("opening question reacts to the introduction", async () => {
   });
   assert.equal(opening.questionText, "In your food delivery app, how did you design the order API?");
   assert.match(opening.acknowledgmentBridge, /food delivery/);
+});
+
+test("practice interviews say honestly how the answer went, proctored ones don't", async () => {
+  const reaction = "Not quite, that's wrong. The token should not live in local storage.";
+  const run = async (proctoringLevel) => {
+    let system = "";
+    const turn = await planNextTurn({
+      session: { ...makeSession([apiQuestion]), proctoringLevel },
+      question: apiQuestion,
+      answer,
+      request: async (prompt) => {
+        system = prompt;
+        return { verdict: "wrong", decision: "FOLLOW_UP", kind: "STEP_DOWN", reaction, question: "What can read data in local storage?", cognitiveLevel: 1 };
+      },
+    });
+    return { system, reaction: turn.nextQuestion.acknowledgmentBridge };
+  };
+  const practice = await run("practice");
+  assert.equal(practice.reaction, reaction);
+  assert.match(practice.system, /be honest about how the answer went/);
+  const proctored = await run("proctored");
+  assert.equal(proctored.reaction, "");
+  assert.match(proctored.system, /Never grade or praise/);
+});
+
+test("the last answer moves the next topic's difficulty by one level", async () => {
+  const nextLevel = async (verdict) => (await planNextTurn({
+    session: makeSession([apiQuestion]), question: apiQuestion, answer,
+    request: planWith({ verdict, decision: "ADVANCE", question: "How would you index a users table?" }),
+  })).nextQuestion.cognitiveLevel;
+  assert.equal(await nextLevel("wrong"), 2);
+  assert.equal(await nextLevel("solid"), 3);
+  assert.equal(await nextLevel("strong"), 3, "a junior interview stays within level 3");
+  assert.equal(adaptLevel({ questionType: "technical", cognitiveLevel: 3 }, "strong", "mid"), 4);
+  assert.equal(adaptLevel({ questionType: "technical", cognitiveLevel: 1 }, "wrong", "fresher"), 1);
+  assert.equal(adaptLevel({ questionType: "behavioral", cognitiveLevel: 2 }, "strong", "mid"), 2);
+});
+
+test("a rejected plan is retried once with the reason", async () => {
+  const prompts = [];
+  const turn = await planNextTurn({
+    session: makeSession([apiQuestion]),
+    question: apiQuestion,
+    answer: "I don't know",
+    request: async (_system, user) => {
+      prompts.push(user);
+      return prompts.length === 1
+        ? { decision: "FOLLOW_UP", question: "Yet another drill-down question here?" }
+        : { decision: "ADVANCE", question: "How would you choose a primary key?" };
+    },
+  });
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1], /rejected: follow-ups are not allowed/);
+  assert.equal(turn.nextQuestion.questionText, "How would you choose a primary key?");
+});
+
+test("a skip gets a planned question on the next topic, not a follow-up", async () => {
+  let prompts;
+  const turn = await planNextTurn({
+    session: makeSession([apiQuestion]),
+    question: apiQuestion,
+    skipped: true,
+    request: async (...args) => {
+      prompts = args;
+      return { verdict: "no_answer", decision: "ADVANCE", reaction: "No problem.", question: "What does a primary key do?" };
+    },
+  });
+  assert.match(prompts[0], /Follow-ups are NOT allowed/);
+  assert.match(prompts[1], /SKIPPED this question/);
+  assert.equal(turn.nextQuestion.category, "Databases");
+  assert.equal(turn.nextQuestion.cognitiveLevel, 2);
+  assert.equal(turn.nextQuestion.acknowledgmentBridge, "");
 });

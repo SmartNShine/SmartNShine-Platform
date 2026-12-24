@@ -147,7 +147,10 @@ const interviewQuestionSchema = new mongoose.Schema({
     },
     depthAndTradeoffs: Number,
     evidenceAndGrounding: Number,
-    // Strict scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
+    // What a good answer needed and how this one did: covered | partial | missed | wrong.
+    keyPoints: [{ _id: false, point: String, status: String }],
+    factualErrors: [{ _id: false, claim: String, correction: String, core: Boolean }],
+    // Scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
     scoringMethod: String,
     scoreCaps: [String],
     communicationSignal: Number,

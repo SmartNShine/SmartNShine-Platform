@@ -21,7 +21,7 @@ import {
   summarizeSessionPerformanceNotes,
   buildEvaluatorPrompt,
 } from "./interview-evaluator.service.js";
-import { processInterviewTurn } from "./interview-turn.service.js";
+import { evaluateInterviewAnswer } from "./interview-turn.service.js";
 import { generateExecutiveReport } from "./interview-report.service.js";
 import { SCORE_CALIBRATION, finalizeAnswerEvaluation } from "./interview-scoring.service.js";
 
@@ -861,7 +861,7 @@ export function getExperienceLevels() {
 }
 
 export {
-  processInterviewTurn,
+  evaluateInterviewAnswer,
   generateInterviewSyllabus,
   calculateCompetencyCoverage,
   evaluateTurnProgression,
@@ -880,7 +880,7 @@ export default {
   generateFollowUp,
   generateReport,
   generateExecutiveReport,
-  processInterviewTurn,
+  evaluateInterviewAnswer,
   generateInterviewSyllabus,
   calculateCompetencyCoverage,
   evaluateTurnProgression,

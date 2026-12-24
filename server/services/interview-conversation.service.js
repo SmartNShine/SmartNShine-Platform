@@ -19,12 +19,13 @@ import {
 
 import AIUsage from "../models/AIUsage.model.js";
 import { getOpenAIClient } from "./openai.service.js";
-import { COGNITIVE_LEVELS, TURN_DECISIONS } from "./interview-difficulty.service.js";
+import { COGNITIVE_LEVELS, SENIORITY_BASELINES, TURN_DECISIONS } from "./interview-difficulty.service.js";
 import { analyzeAnswerSignals } from "./interview-evaluator.service.js";
 
 export const MAX_CONSECUTIVE_FOLLOW_UPS = 2;
 const PEOPLE_TYPES = new Set(["behavioral", "situational"]);
 const TURN_TIMEOUT_MS = Number(process.env.INTERVIEW_TURN_TIMEOUT_MS) || 8000;
+const RETRY_TIMEOUT_MS = Math.min(TURN_TIMEOUT_MS, 5000);
 const QUESTION_TYPES = new Set(["technical", "behavioral", "situational", "resume-based"]);
 const FOLLOW_UP_KINDS = {
   PROBE_DEEP: TURN_DECISIONS.PROBE_DEEP,
@@ -32,7 +33,7 @@ const FOLLOW_UP_KINDS = {
   CHALLENGE: TURN_DECISIONS.CHALLENGE_CONSTRAINT,
   STEP_DOWN: TURN_DECISIONS.STEP_DOWN_FOUNDATION,
 };
-// Reactions must stay neutral: the candidate should not hear a grade mid-interview.
+// Assessment (proctored) reactions stay neutral: the candidate must not hear a grade mid-interview.
 const GRADING_PHRASES = /\b(great|excellent|perfect|awesome|fantastic|correct|incorrect|wrong|good job|well done|nice answer|good answer)\b/i;
 
 export function isAdaptiveTurnsEnabled() {
@@ -43,6 +44,22 @@ const clampLevel = (level, fallback = 2) => {
   const value = Math.round(Number(level));
   return Number.isFinite(value) ? Math.min(5, Math.max(1, value)) : fallback;
 };
+
+// How the answer just heard moves the next topic's difficulty.
+const LEVEL_STEP = { strong: 1, wrong: -1, no_answer: -1 };
+
+/** Planned level of the next topic, moved one step by the last answer and kept in the seniority range. */
+export function adaptLevel(topic, verdict, experienceLevel) {
+  const step = LEVEL_STEP[verdict] || 0;
+  if (!step || PEOPLE_TYPES.has(topic.questionType)) return topic.cognitiveLevel;
+  const { minLevel, maxLevel } = SENIORITY_BASELINES[experienceLevel] || SENIORITY_BASELINES.mid;
+  const next = Math.min(maxLevel, Math.max(minLevel, topic.cognitiveLevel + step));
+  // The range never pushes against the step (e.g. a plan already below the minimum).
+  return step > 0 ? Math.max(topic.cognitiveLevel, next) : Math.min(topic.cognitiveLevel, next);
+}
+
+/** Practice interviews coach as they go; proctored ones never reveal how an answer went. */
+const isCoaching = (session) => session.proctoringLevel === "practice";
 
 const difficultyForLevel = (level) => (level >= 4 ? "hard" : level <= 2 ? "easy" : "medium");
 
@@ -132,6 +149,21 @@ const FOLLOW_UP_GUIDE = {
 Follow-ups here must stay about people, decisions and outcomes — never technical details.`,
 };
 
+const NEUTRAL_REACTION = `- 4 to 18 words of natural spoken English, neutral and professional.
+- It may reference a specific detail they said, e.g. "You mentioned caching the session in Redis."
+- Never grade or praise ("great answer", "correct", "wrong", "good job") and never reveal the right answer.
+- When advancing, a short transition is enough, e.g. "Okay, let's switch gears a little."`;
+
+const COACHING_REACTION = `- 6 to 28 words of natural spoken English. This is a practice interview, so be honest about how the answer went and always name the specific point.
+- strong / solid: confirm what was right, e.g. "Yes, that's right, short token expiry limits the damage if one leaks."
+- partial: say what holds up and what is missing, e.g. "Partly there. You covered schemas, but not transactions."
+- wrong: say so kindly and clearly, e.g. "Not quite. A heavy loop does block other requests in Node."
+- no_answer: normalise it, e.g. "That's okay, let's try something else."
+- Never call a wrong or partial answer right. If you are not sure something is wrong, don't say it is.
+- If your question asks about the thing they got wrong, say it isn't right but don't give away the answer.
+- For behavioral and situational answers nothing is right or wrong: say what was clear and what was missing from the story.
+- No empty praise like "Great answer!", never sarcastic.`;
+
 function buildSystemPrompt(session, { allowFollowUp, opening, questionType }) {
   const role = session.role || "Software Engineer";
   const level = (session.experienceLevel || "mid").toUpperCase();
@@ -148,14 +180,16 @@ ${allowFollowUp ? "Prefer a follow-up when the answer gives you something concre
 ${FORMAT_RULES[session.interviewType] || ""}
 ${task}
 
+Spoken answers are auto-transcribed: if a wrong-looking word sounds like the right technical term, read it as the right term.
+
 Return ONLY a JSON object:
-{"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
+{"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer","decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
+
+"verdict" is your private judgement of the answer for a ${level} candidate; decide it first:
+- strong: correct and goes beyond the basics. solid: correct. partial: some of it is right, a main point is missing or vague. wrong: the main claim is incorrect. no_answer: they don't know, skipped or went off-topic.${opening ? " Use \"solid\" for an introduction." : ""}
 
 "reaction" is spoken right before the question:
-- 4 to 18 words of natural spoken English, neutral and professional.
-- It may reference a specific detail they said, e.g. "You mentioned caching the session in Redis."
-- Never grade or praise ("great answer", "correct", "wrong", "good job") and never reveal the right answer.
-- When advancing, a short transition is enough, e.g. "Okay, let's switch gears a little."
+${!opening && isCoaching(session) ? COACHING_REACTION : NEUTRAL_REACTION}
 
 "question":
 - Exactly one question, at most 45 words, natural when spoken aloud.
@@ -164,7 +198,7 @@ Return ONLY a JSON object:
 - Always in English.`;
 }
 
-function buildUserPrompt(session, { question, answer, topic, opening }) {
+function buildUserPrompt(session, { question, answer, topic, opening, skipped }) {
   const history = (session.questions || [])
     .filter((item) => item.userAnswer || item.skipped)
     .slice(-4)
@@ -184,6 +218,13 @@ function buildUserPrompt(session, { question, answer, topic, opening }) {
 
   if (opening) {
     parts.push("", `CANDIDATE'S INTRODUCTION:\n${truncate(answer, 2000)}`);
+  } else if (skipped) {
+    parts.push(
+      "",
+      history ? `CONVERSATION SO FAR (most recent last):\n${history}` : null,
+      "",
+      `The candidate SKIPPED this question (#${question.questionNumber}, topic "${question.category}"): ${question.questionText}\nMove on to the NEXT TOPIC. "verdict" is "no_answer".`
+    );
   } else {
     const signals = analyzeAnswerSignals(answer, question.questionType);
     parts.push(
@@ -196,9 +237,13 @@ function buildUserPrompt(session, { question, answer, topic, opening }) {
     );
   }
 
+  const levels = ["strong", "wrong"].map((verdict) => adaptLevel(topic, verdict, session.experienceLevel));
+  const levelNote = !opening && (levels[0] !== topic.cognitiveLevel || levels[1] !== topic.cognitiveLevel)
+    ? `. Match the difficulty to the answer: level ${levels[0]} (${COGNITIVE_LEVELS[levels[0]].name}) if the verdict is strong, level ${levels[1]} (${COGNITIVE_LEVELS[levels[1]].name}) if it is wrong or no_answer`
+    : "";
   parts.push(
     "",
-    `NEXT TOPIC (if advancing): "${topic.category}" — ${topic.questionType}, level ${topic.cognitiveLevel} (${COGNITIVE_LEVELS[topic.cognitiveLevel]?.name || ""})${topic.objective ? `. Objective: ${topic.objective}` : ""}`,
+    `NEXT TOPIC (if advancing): "${topic.category}" — ${topic.questionType}, level ${topic.cognitiveLevel} (${COGNITIVE_LEVELS[topic.cognitiveLevel]?.name || ""})${topic.objective ? `. Objective: ${topic.objective}` : ""}${levelNote}`,
     asked ? `PREVIOUSLY ASKED (do not repeat):\n${asked}` : null
   );
   return parts.filter((part) => part !== null).join("\n");
@@ -226,7 +271,7 @@ async function logUsage(userId, model, usage, responseTime, error) {
   }
 }
 
-async function requestPlan(systemPrompt, userPrompt, userId) {
+async function requestPlan(systemPrompt, userPrompt, userId, { timeoutMs = TURN_TIMEOUT_MS } = {}) {
   const client = getOpenAIClient();
   if (!client) return null;
   const startedAt = Date.now();
@@ -240,20 +285,37 @@ async function requestPlan(systemPrompt, userPrompt, userId) {
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
       ],
-    }, { timeout: TURN_TIMEOUT_MS, maxRetries: 0 });
+    }, { timeout: timeoutMs, maxRetries: 0 });
     void logUsage(userId, model, completion.usage, Date.now() - startedAt);
     return JSON.parse(completion.choices[0]?.message?.content || "null");
   } catch (error) {
     void logUsage(userId, model, null, Date.now() - startedAt, error);
-    console.warn("⚠️ Interview turn planning failed, using syllabus fallback:", error.message);
+    console.warn("⚠️ Interview turn planning attempt failed:", error.message);
     return null;
   }
 }
 
-function cleanReaction(reaction) {
-  const text = truncate(reaction, 200);
-  if (!text || GRADING_PHRASES.test(text)) return "";
+function cleanReaction(reaction, { coaching = false } = {}) {
+  const text = truncate(reaction, 260);
+  if (!text || (!coaching && GRADING_PHRASES.test(text))) return "";
   return text;
+}
+
+/**
+ * Ask for a plan and check it; one more try, told what was wrong, before the
+ * caller falls back to a template question.
+ * @param {(plan: Object) => string|null} findProblem
+ */
+async function requestValidPlan({ request, systemPrompt, userPrompt, userId, findProblem }) {
+  let problem = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const prompt = problem ? `${userPrompt}\n\nYour previous reply was rejected: ${problem}` : userPrompt;
+    const plan = await request(systemPrompt, prompt, userId, attempt ? { timeoutMs: RETRY_TIMEOUT_MS } : undefined);
+    problem = plan ? findProblem(plan) : null;
+    if (plan && !problem) return plan;
+  }
+  console.warn("⚠️ Interview turn planning gave no usable question:", problem || "no reply");
+  return null;
 }
 
 function validateQuestion(text, session) {
@@ -264,27 +326,34 @@ function validateQuestion(text, session) {
   return isRepeat ? null : question;
 }
 
+const REPEATED_QUESTION = "the question was empty, too short or already asked. Ask a different one.";
+
 /**
- * Decide the next question after an answer.
+ * Decide the next question after an answer or a skip.
  * @returns {Promise<null | { turnDecision: string, nextQuestion: Object }>} null → caller falls back.
  */
-export async function planNextTurn({ session, question, answer, userId, request = requestPlan }) {
-  const allowFollowUp = canFollowUp(session, answer);
+export async function planNextTurn({ session, question, answer = "", skipped = false, userId, request = requestPlan }) {
+  const allowFollowUp = !skipped && canFollowUp(session, answer);
   const topic = getNextTopic(session);
 
-  const plan = await request(
-    buildSystemPrompt(session, { allowFollowUp, opening: false, questionType: question.questionType }),
-    buildUserPrompt(session, { question, answer, topic, opening: false }),
-    userId
-  );
+  const plan = await requestValidPlan({
+    request,
+    userId,
+    systemPrompt: buildSystemPrompt(session, { allowFollowUp, opening: false, questionType: question.questionType }),
+    userPrompt: buildUserPrompt(session, { question, answer, topic, opening: false, skipped }),
+    findProblem: (candidate) => {
+      if (candidate.decision === "FOLLOW_UP" && !allowFollowUp) {
+        return "follow-ups are not allowed this turn. Use \"ADVANCE\" and ask about the NEXT TOPIC.";
+      }
+      return validateQuestion(candidate.question, session) ? null : REPEATED_QUESTION;
+    },
+  });
   if (!plan) return null;
 
   const questionText = validateQuestion(plan.question, session);
-  if (!questionText) return null;
-  const isFollowUp = plan.decision === "FOLLOW_UP" && allowFollowUp;
-  if (plan.decision === "FOLLOW_UP" && !allowFollowUp) return null; // ignored the guard
-
-  const reaction = cleanReaction(plan.reaction);
+  const isFollowUp = plan.decision === "FOLLOW_UP";
+  // A skip already gets its own short spoken line.
+  const reaction = skipped ? "" : cleanReaction(plan.reaction, { coaching: isCoaching(session) });
   if (isFollowUp) {
     const cognitiveLevel = clampLevel(plan.cognitiveLevel, question.cognitiveLevel || 2);
     return {
@@ -305,15 +374,16 @@ export async function planNextTurn({ session, question, answer, userId, request 
     };
   }
 
+  const cognitiveLevel = adaptLevel(topic, skipped ? "no_answer" : plan.verdict, session.experienceLevel);
   return {
     turnDecision: TURN_DECISIONS.ADVANCE_SYLLABUS,
     nextQuestion: {
       questionText,
       questionType: topic.questionType,
       category: topic.category,
-      cognitiveLevel: topic.cognitiveLevel,
-      cognitiveMeta: COGNITIVE_LEVELS[topic.cognitiveLevel],
-      difficulty: difficultyForLevel(topic.cognitiveLevel),
+      cognitiveLevel,
+      cognitiveMeta: COGNITIVE_LEVELS[cognitiveLevel],
+      difficulty: difficultyForLevel(cognitiveLevel),
       syllabusPhase: topic.phase,
       isFollowUp: false,
       acknowledgmentBridge: reaction,
@@ -333,14 +403,15 @@ export async function planOpeningQuestion({ session, introduction, userId, reque
     cognitiveLevel: clampLevel(first?.cognitiveLevel, 2),
     objective: session.syllabus?.[0]?.objective,
   };
-  const plan = await request(
-    buildSystemPrompt(session, { allowFollowUp: false, opening: true, questionType: topic.questionType }),
-    buildUserPrompt({ ...session.toObject?.() ?? session, questions: [] }, { answer: introduction, topic, opening: true }),
-    userId
-  );
-  const questionText = plan && validateQuestion(plan.question, { questions: [] });
-  if (!questionText) return null;
-  return { questionText, acknowledgmentBridge: cleanReaction(plan.reaction) };
+  const plan = await requestValidPlan({
+    request,
+    userId,
+    systemPrompt: buildSystemPrompt(session, { allowFollowUp: false, opening: true, questionType: topic.questionType }),
+    userPrompt: buildUserPrompt({ ...session.toObject?.() ?? session, questions: [] }, { answer: introduction, topic, opening: true }),
+    findProblem: (candidate) => (validateQuestion(candidate.question, { questions: [] }) ? null : REPEATED_QUESTION),
+  });
+  if (!plan) return null;
+  return { questionText: validateQuestion(plan.question, { questions: [] }), acknowledgmentBridge: cleanReaction(plan.reaction) };
 }
 
 export default {
@@ -348,6 +419,7 @@ export default {
   getFollowUpBudget,
   canFollowUp,
   isAdaptiveTurnsEnabled,
+  adaptLevel,
   planNextTurn,
   planOpeningQuestion,
   getNextTopic,

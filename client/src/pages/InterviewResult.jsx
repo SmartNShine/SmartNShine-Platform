@@ -64,6 +64,22 @@ const typeIcons = {
   mixed: Sparkles,
 };
 
+// The measured dimensions of one answer. A dimension an older session never scored is left out.
+const ANSWER_DIMENSIONS = [
+  {label: "Relevance", bar: "bg-emerald-500", read: (e) => e.relevance},
+  {label: "Accuracy", bar: "bg-blue-500", read: (e) => e.technicalAccuracy},
+  {label: "Depth", bar: "bg-violet-500", read: (e) => e.depthAndTradeoffs},
+  {label: "Evidence", bar: "bg-amber-500", read: (e) => e.evidenceAndGrounding},
+  {label: "Clarity", bar: "bg-cyan-500", read: (e) => e.clarity},
+];
+
+const KEY_POINT_STATUS = {
+  covered: {label: "covered", tone: "text-emerald-500 dark:text-emerald-400", Icon: Check},
+  partial: {label: "partly", tone: "text-amber-600 dark:text-amber-400", Icon: Minus},
+  missed: {label: "missed", tone: "text-gray-500 dark:text-gray-400", Icon: Minus},
+  wrong: {label: "incorrect", tone: "text-rose-600 dark:text-rose-400", Icon: XCircle},
+};
+
 const InterviewResult = () => {
   const {sessionId} = useParams();
   const navigate = useNavigate();
@@ -215,36 +231,23 @@ ${result.overallFeedback}
     });
   }, [session]);
 
-  // Prepare radar chart for core dimensions
+  // Scored by the strict-v2 or evidence-v3 rules, where monitoring never changes the score.
+  const isAnswerScored = Boolean(result?.scoring?.version) && result.scoring.version !== "strict-v1";
+
+  // Averages of the measured dimensions. Skipped questions count 0, like the overall score.
   const competencyRadarData = useMemo(() => {
-    if (!session?.questions) return [];
-    const evals = session.questions
-      .map((q) => q.evaluation)
-      .filter((ev) => ev && typeof ev.score === "number");
-
-    if (evals.length === 0) {
-      return [
-        {subject: "Relevance", score: result?.overallScore || 70, fullMark: 100},
-        {subject: "Technical", score: result?.overallScore || 65, fullMark: 100},
-        {subject: "Clarity", score: result?.overallScore || 75, fullMark: 100},
-        {subject: "Confidence", score: result?.overallScore || 70, fullMark: 100},
-        {subject: "Role Fit", score: result?.overallScore || 80, fullMark: 100},
-      ];
-    }
-
-    const calcAvg = (key, fallbackKey) => {
-      const vals = evals.map((ev) => ev[key] || ev[fallbackKey] || ev.score || 70);
-      return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-    };
-
-    return [
-      {subject: "Relevance", score: calcAvg("relevance", "score"), fullMark: 100},
-      {subject: "Technical", score: calcAvg("technicalAccuracy", "score"), fullMark: 100},
-      {subject: "Clarity", score: calcAvg("clarity", "score"), fullMark: 100},
-      {subject: "Confidence", score: calcAvg("confidence", "score"), fullMark: 100},
-      {subject: "Role Fit", score: calcAvg("roleFit", "score"), fullMark: 100},
-    ];
-  }, [session, result]);
+    const counted = (session?.questions || []).filter(
+      (q) => q.skipped || (q.evaluation && (q.userAnswer || q.transcribedText))
+    );
+    return ANSWER_DIMENSIONS.map(({label, read}) => {
+      const values = counted
+        .map((q) => (q.skipped ? 0 : read(q.evaluation)))
+        .filter((value) => typeof value === "number");
+      return values.length
+        ? {subject: label, score: Math.round(values.reduce((a, b) => a + b, 0) / values.length), fullMark: 100}
+        : null;
+    }).filter(Boolean);
+  }, [session]);
 
   // Calculate highest scoring question
   const bestQuestion = useMemo(() => {
@@ -425,7 +428,7 @@ ${result.overallFeedback}
                     Performance
                   </p>
                   <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                    {result.scoring?.version === "strict-v2" ? "Answer score" : "Interview score"}
+                    {isAnswerScored ? "Answer score" : "Interview score"}
                   </p>
                   {result.scoring?.integrityReviewRequired && (
                     <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">Integrity review required</p>
@@ -698,7 +701,7 @@ ${result.overallFeedback}
               <div>
                 <h2 className="text-base font-semibold text-gray-900 dark:text-white">Integrity notes</h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {result.scoring?.version === "strict-v2"
+                  {isAnswerScored
                     ? "Review the monitoring signals alongside your answer score."
                     : "Monitoring signals recorded during the interview."}
                 </p>
@@ -737,22 +740,20 @@ ${result.overallFeedback}
                     : null;
               const feedback = q.evaluation?.feedback || q.feedback;
               const strengths = q.evaluation?.strengths || q.strengths || [];
-              const improvements =
-                q.evaluation?.improvementTips ||
-                q.evaluation?.weaknesses ||
-                q.improvements ||
-                [];
+              const improvements = q.evaluation
+                ? [...(q.evaluation.weaknesses || []), ...(q.evaluation.improvementTips || [])]
+                : q.improvements || [];
               const suggestedAnswer = q.evaluation?.suggestedAnswer || q.suggestedAnswer;
               const missingKeywords = q.evaluation?.missingKeywords || [];
               const expectedKeywords = q.expectedKeywords || [];
 
               const isExpanded = expandedQuestion === i;
 
-              // Dimension sub-metrics
-              const relevance = q.evaluation?.relevance ?? score ?? 70;
-              const technicalAccuracy = q.evaluation?.technicalAccuracy ?? score ?? 70;
-              const clarity = q.evaluation?.clarity ?? score ?? 70;
-              const confidence = q.evaluation?.confidence ?? score ?? 70;
+              const dimensions = ANSWER_DIMENSIONS
+                .map((dimension) => ({...dimension, value: q.evaluation ? dimension.read(q.evaluation) : null}))
+                .filter(({value}) => typeof value === "number");
+              const keyPoints = q.evaluation?.keyPoints || [];
+              const factualErrors = q.evaluation?.factualErrors || [];
 
               return (
                 <div
@@ -844,44 +845,54 @@ ${result.overallFeedback}
                             <Activity className="w-3.5 h-3.5 text-blue-400" />
                             Question Scoring Breakdown
                           </h4>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <div>
-                              <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-400">Relevance</span>
-                                <span className="font-semibold text-gray-200">{relevance}%</span>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                            {dimensions.map(({label, value, bar}) => (
+                              <div key={label}>
+                                <div className="flex justify-between text-xs mb-1">
+                                  <span className="text-gray-500 dark:text-gray-400">{label}</span>
+                                  <span className="font-semibold text-gray-800 dark:text-gray-200">{value}%</span>
+                                </div>
+                                <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
+                                  <div className={`h-full rounded-full ${bar}`} style={{width: `${value}%`}} />
+                                </div>
                               </div>
-                              <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                                <div className="h-full bg-emerald-500 rounded-full" style={{width: `${relevance}%`}} />
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-400">Tech Depth</span>
-                                <span className="font-semibold text-gray-200">{technicalAccuracy}%</span>
-                              </div>
-                              <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                                <div className="h-full bg-blue-500 rounded-full" style={{width: `${technicalAccuracy}%`}} />
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-400">Clarity</span>
-                                <span className="font-semibold text-gray-200">{clarity}%</span>
-                              </div>
-                              <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                                <div className="h-full bg-cyan-500 rounded-full" style={{width: `${clarity}%`}} />
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-400">Confidence</span>
-                                <span className="font-semibold text-gray-200">{confidence}%</span>
-                              </div>
-                              <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                                <div className="h-full bg-amber-500 rounded-full" style={{width: `${confidence}%`}} />
-                              </div>
-                            </div>
+                            ))}
                           </div>
+                        </div>
+                      )}
+
+                      {/* What a good answer needed */}
+                      {hasAnswered && keyPoints.length > 0 && (
+                        <div>
+                          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                            What a good answer covers
+                          </h4>
+                          <ul className="space-y-1.5 text-sm">
+                            {keyPoints.map(({point, status}, kIdx) => {
+                              const {label, tone, Icon} = KEY_POINT_STATUS[status] || KEY_POINT_STATUS.missed;
+                              return (
+                                <li key={kIdx} className="flex items-start gap-2 text-gray-700 dark:text-gray-300">
+                                  <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
+                                  <span>{point} <span className={`text-xs font-medium ${tone}`}>({label})</span></span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Incorrect statements */}
+                      {factualErrors.length > 0 && (
+                        <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20">
+                          <h4 className="text-xs font-bold text-rose-500 dark:text-rose-400 mb-2">Corrections</h4>
+                          <ul className="space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                            {factualErrors.map(({claim, correction}, eIdx) => (
+                              <li key={eIdx}>
+                                <span className="text-gray-500 dark:text-gray-400">You said: {claim}</span>
+                                {correction && <span className="block mt-0.5">Actually: {correction}</span>}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
 

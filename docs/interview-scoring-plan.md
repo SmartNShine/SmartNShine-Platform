@@ -32,3 +32,22 @@ Heuristics live in `analyzeAnswerSignals` (`delivery` + `abuse`).
 ## Out of scope (later)
 
 Lip-sync, reading-pattern gaze, typing sounds, essay-classifier LLM (security S3/S4) — those feed **integrity only** when built.
+
+## Update 2026-12-24 — `evidence-v3`
+
+Replaces the `strict-v2` answer rules. Correct short answers were capped by length, English
+answers tagged as Hindi by speech-to-text were capped at 40, and long reports were cut off.
+
+- The model lists the key points a good answer needs, marks each one, and lists factual errors
+  before giving dimension scores. `finalizeAnswerEvaluation` turns that into the score; the
+  model's own headline number is not used.
+- Weights depend on the question: basic, advanced (level 3+) or story (behavioral / resume).
+- Caps: core factual error 55 (two or more: 35), no key point covered 35, vague 50, STAR gaps
+  50 / 65, not in English 40, fewer than 8 words 30, refusal 10. There are no other length caps.
+- Language is judged from the words; the speech-to-text tag is only a hint.
+- Competency, skill and topic scores are averages of the stored answers. The report model only
+  writes the explanations (JSON mode, one retry when a reply is cut off or invalid).
+
+Live turns: practice interviews react honestly to each answer, proctored ones stay neutral. The
+next topic moves up or down one level with the last answer, skips are planned by the model too,
+and a rejected or failed plan is retried once before a template question is used.

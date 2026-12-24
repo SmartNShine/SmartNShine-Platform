@@ -32,6 +32,11 @@ export const ResultStep = ({
 }) => {
   if (!result) return null;
 
+  // Skills this interview did not measure have no score; leave them out instead of showing 0.
+  const scored = (group) => Object.entries(group || {}).filter(([, item]) => typeof item?.score === "number");
+  const competencies = scored(result.radarCompetencies);
+  const skills = scored(result.skillBreakdown);
+
   const safeFormatTime = typeof formatTime === "function" ? formatTime : defaultFormatTime;
 
   const scoreColor =
@@ -135,7 +140,7 @@ export const ResultStep = ({
       </div>
 
       {/* 5D Executive Radar Competencies */}
-      {result.radarCompetencies && Object.keys(result.radarCompetencies).length > 0 && (
+      {competencies.length > 0 && (
         <div className="bg-white dark:bg-zinc-950 rounded-xl border border-indigo-200 dark:border-indigo-500/20 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -148,7 +153,7 @@ export const ResultStep = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Object.entries(result.radarCompetencies).map(([key, item]) => {
+            {competencies.map(([key, item]) => {
               const labelMap = {
                 technicalDepth: "Technical Depth & Correctness",
                 architecturalTradeoffs: "Architectural Trade-offs & Scale",
@@ -205,14 +210,14 @@ export const ResultStep = ({
       )}
 
       {/* Skill Breakdown */}
-      {result.skillBreakdown && Object.keys(result.skillBreakdown).length > 0 && (
+      {skills.length > 0 && (
         <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-5 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             Skill Breakdown
           </h3>
           <div className="space-y-5">
-            {Object.entries(result.skillBreakdown).map(([skill, data]) => (
+            {skills.map(([skill, data]) => (
               <div key={skill}>
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-gray-700 dark:text-gray-300 capitalize font-medium">

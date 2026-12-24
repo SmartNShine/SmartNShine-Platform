@@ -3,7 +3,7 @@ import InterviewSession from "../models/InterviewSession.model.js";
 import { generateQuestion } from "./interview.service.js";
 import { COGNITIVE_LEVELS, TURN_DECISIONS, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
 import { generateInterviewSyllabus } from "./interview-syllabus.service.js";
-import { processInterviewTurn } from "./interview-turn.service.js";
+import { evaluateInterviewAnswer } from "./interview-turn.service.js";
 import { checkAutoComplete, STATES } from "./interview-state.service.js";
 import { getNextTopic, isAdaptiveTurnsEnabled, planNextTurn } from "./interview-conversation.service.js";
 import { createTurnToken } from "./interview-integrity.service.js";
@@ -171,15 +171,15 @@ export function validateInterviewTurn(session, questionNumber) {
 }
 
 export async function saveInterviewTurn(session, questionNumber, { answer, answerMode, skipped, transcription }) {
-  // Plan the next question from this answer before taking the write lock: the
+  // Plan the next question from this answer (or skip) before taking the write lock: the
   // LLM call is the slow part and must not sit inside the optimistic-retry loop.
   let adaptive = null;
-  if (!skipped && isAdaptiveTurnsEnabled()) {
+  if (isAdaptiveTurnsEnabled()) {
     const replay = validateInterviewTurn(session, questionNumber);
     if (replay) return { session, data: replay, accepted: false };
     const current = session.questions.at(-1);
     if (current?.questionNumber === questionNumber && session.questions.length < session.totalQuestions) {
-      adaptive = await planNextTurn({ session, question: current, answer, userId: session.userId });
+      adaptive = await planNextTurn({ session, question: current, answer, skipped, userId: session.userId });
     }
   }
 
@@ -243,12 +243,11 @@ export function evaluatePendingAnswer(session, question) {
   if (evaluations.has(key)) return evaluations.get(key);
 
   const task = (async () => {
-    const result = await processInterviewTurn({
+    const result = await evaluateInterviewAnswer({
       session,
       currentQuestion: question,
       answerText: question.userAnswer,
       userId: session.userId,
-      isComplete: true,
       detectedLanguage: question.transcriptionLanguage || "unknown",
     });
     await InterviewSession.updateOne({

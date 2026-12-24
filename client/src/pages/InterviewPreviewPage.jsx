@@ -17,6 +17,8 @@ const SAMPLE_QUESTIONS = [
   {
     number: 2,
     type: "Concurrency & Real-time Sync",
+    isFollowUp: true,
+    leadIn: "Partly there. You covered database scaling, but not what happens when the cache and the database disagree.",
     text: "How would you design a real-time collaborative document editor supporting thousands of concurrent users with WebSocket synchronization?",
   },
   {
