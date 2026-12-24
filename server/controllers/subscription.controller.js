@@ -444,6 +444,8 @@ export async function getUsageStats(req, res) {
     // Get basic usage stats
     const basicStats = {
       campus: campusPlanSummary(user),
+      // Matches checkTemplateAccess: premium templates download only with "all-templates".
+      canUseAllTemplates: isAdmin || Boolean(user.canAccessFeature?.("all-templates")),
       tier,
       isAdmin,
       usage: {

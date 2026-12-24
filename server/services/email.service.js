@@ -891,3 +891,41 @@ export const sendCustomAdminTemplateEmail = async ({
 };
 
 
+
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[char]);
+
+// Remind campus officers before (and when) a free trial ends.
+export const sendCampusTrialReminderEmail = async ({ to, institutionName, endDate, daysLeft }) => {
+  const name = escapeHtml(institutionName);
+  const ended = daysLeft <= 0;
+  const subject = ended
+    ? `Your SmartNShine campus trial has ended - ${institutionName}`
+    : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left in your SmartNShine campus trial`;
+  const lead = ended
+    ? `The free trial for <strong>${name}</strong> ended on ${escapeHtml(endDate)} (IST). Your students' resumes and reports are kept, but campus access is paused.`
+    : `The free trial for <strong>${name}</strong> ends on ${escapeHtml(endDate)} (IST). After that, the placement dashboard and your students' campus access will pause.`;
+  try {
+    await createTransporter().sendMail({
+      from: `"SmartNShine Campus" <${process.env.EMAIL_USER}>`,
+      replyTo: "contact@smartnshine.in",
+      to,
+      subject,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="margin: 0 0 16px;">${ended ? "Your campus trial has ended" : "Your campus trial is ending soon"}</h2>
+          <p>${lead}</p>
+          <p>To ${ended ? "restore access" : "keep access without a break"}, reply to this email or write to
+            <a href="mailto:contact@smartnshine.in">contact@smartnshine.in</a>. We can extend the trial by 15 days or move your campus to a paid plan.</p>
+          <p>Best regards,<br><strong>SmartNShine Team</strong></p>
+          <p style="color: #666; font-size: 12px;">&copy; ${new Date().getFullYear()} SmartNShine</p>
+        </div>
+      `,
+    });
+    return true;
+  } catch (error) {
+    logger.error("Error sending campus trial reminder", error, { institutionName }, "EMAIL");
+    return false;
+  }
+};

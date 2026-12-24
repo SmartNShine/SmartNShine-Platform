@@ -175,3 +175,54 @@ test("admins start and extend a campus trial through the API handler", async (t)
   assert.equal((await call("extend")).status, 409);
   assert.equal((await call("bogus")).status, 400);
 });
+
+test("trial reminders go out 3 days and 1 day before the end, and once on ending", async () => {
+  const { dueTrialReminder } = await import("../services/campusTrialReminder.service.js");
+  const plan = trialPlan("2027-01-01"); // ends 2027-01-15
+  assert.equal(dueTrialReminder(plan, at("2027-01-12")), null);
+  assert.deepEqual(dueTrialReminder(plan, at("2027-01-13")), { key: "2027-01-15:3d", daysLeft: 3 });
+  assert.equal(dueTrialReminder(plan, at("2027-01-14")), null);
+  assert.deepEqual(dueTrialReminder(plan, at("2027-01-15")), { key: "2027-01-15:1d", daysLeft: 1 });
+  assert.deepEqual(dueTrialReminder(plan, at("2027-01-16")), { key: "2027-01-15:ended", daysLeft: 0 });
+  assert.equal(dueTrialReminder(plan, at("2027-02-01")), null);
+  assert.equal(dueTrialReminder({ ...plan, paymentStatus: "paid" }, at("2027-01-13")), null);
+  // Extending the trial changes the end date, so the next reminders are new keys.
+  assert.equal(dueTrialReminder(extendTrialPlan(plan, "2027-01-10"), at("2027-01-28")).key, "2027-01-30:3d");
+});
+
+test("each trial reminder is claimed once, then emailed and logged for admins", async (t) => {
+  const { runTrialReminders } = await import("../services/campusTrialReminder.service.js");
+  const Institution = (await import("../models/Institution.model.js")).default;
+  const TPO = (await import("../models/TPO.model.js")).default;
+  const AdminNotification = (await import("../models/AdminNotification.model.js")).default;
+  const nodemailer = (await import("nodemailer")).default;
+
+  const institution = {
+    _id: new Types.ObjectId(), name: "Trial College", contactEmail: "office@college.test",
+    campusSubscription: trialPlan("2027-01-01"), trialRemindersSent: [],
+  };
+  const lean = (value) => ({ select() { return this; }, lean: async () => value });
+  t.mock.method(Institution, "find", () => lean([institution]));
+  let claimed = false;
+  const claims = t.mock.method(Institution, "updateOne", async () => {
+    const modifiedCount = claimed ? 0 : 1;
+    claimed = true;
+    return { modifiedCount };
+  });
+  t.mock.method(TPO, "find", () => lean([{ email: "Officer@College.test" }, { email: "office@college.test" }]));
+  t.mock.method(User, "find", () => lean([]));
+  const mails = [];
+  t.mock.method(nodemailer, "createTransport", () => ({ sendMail: async (mail) => { mails.push(mail); } }));
+  const notes = t.mock.method(AdminNotification, "create", async (doc) => doc);
+
+  assert.deepEqual(await runTrialReminders(at("2027-01-13")), { checked: 1, sent: 1 });
+  assert.deepEqual(claims.mock.calls[0].arguments[1], { $addToSet: { trialRemindersSent: "2027-01-15:3d" } });
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].to, "office@college.test, officer@college.test");
+  assert.match(mails[0].subject, /3 days left/);
+  assert.match(notes.mock.calls[0].arguments[0].title, /ends in 3 days: Trial College/);
+
+  // Another server (or a second run) loses the claim and sends nothing.
+  assert.deepEqual(await runTrialReminders(at("2027-01-13")), { checked: 1, sent: 0 });
+  assert.equal(mails.length, 1);
+});

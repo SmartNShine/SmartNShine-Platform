@@ -56,7 +56,9 @@ const TemplateSelectorModal = ({
   resumeData,
   selectedTemplate,
   onApplyTemplate,
+  lockedTemplateIds = [],
 }) => {
+  const isLocked = (id) => lockedTemplateIds.includes(id);
   useBodyScrollLock(isOpen);
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [templateCategoryFilter, setTemplateCategoryFilter] = useState("All");
@@ -229,6 +231,11 @@ const TemplateSelectorModal = ({
                   }`}
                 >
                   <div className="absolute top-2 left-2 z-10 flex items-center gap-2">
+                    {isLocked(template.id) && (
+                      <span className="bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-amber-300 dark:border-amber-700">
+                        Premium
+                      </span>
+                    )}
                     {isCurrent && (
                       <span className="bg-white/95 dark:bg-zinc-900/95 text-gray-800 dark:text-gray-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-700">
                         Current
@@ -285,7 +292,9 @@ const TemplateSelectorModal = ({
 
         <div className="hidden sm:flex p-3 sm:p-4 bg-gray-50 dark:bg-zinc-900 border-t border-gray-200 dark:border-zinc-800 flex-col sm:flex-row justify-between items-center gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
           <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
-            Your content stays unchanged. Only the visual design is applied.
+            {isLocked(templateDraftSelection)
+              ? "Premium template: you can preview and edit with it, but downloading needs a paid plan."
+              : "Your content stays unchanged. Only the visual design is applied."}
           </div>
           <div className="w-full sm:w-auto flex items-center gap-2">
             <button

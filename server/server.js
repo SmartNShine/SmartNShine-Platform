@@ -61,6 +61,7 @@ import {
 } from "./middleware/security.middleware.js";
 import {notifySystemError} from "./services/adminNotification.service.js";
 import {startCleanupJob} from "./services/interview-cleanup.service.js";
+import {startTrialReminderJob} from "./services/campusTrialReminder.service.js";
 import {startProctoringWatchdog} from "./services/proctoring.service.js";
 import {assertRequiredSecrets, getSessionSecret} from "./utils/requiredSecrets.js";
 import logger from "./utils/logger.js";
@@ -234,6 +235,7 @@ mongoConnectPromise
       console.log(`🚀 Server running on http://localhost:${PORT}`);
       console.log(`📝 Environment: ${process.env.NODE_ENV || "development"}`);
       startCleanupJob();
+      startTrialReminderJob();
       startProctoringWatchdog();
       checkVoiceServices();
     });

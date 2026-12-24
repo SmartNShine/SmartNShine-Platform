@@ -87,9 +87,16 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 - Officer settings: "Free trial" instead of a payment status.
 - Students: a "Campus trial · Provided by <college>" badge, and the campus interview allowance on the AI Interview page.
 
-### Not built yet
-- Reminder emails at 7, 3 and 1 days before the end.
-- A limit on the number of extensions (currently unlimited, per product decision).
+### Trial reminders
+- `services/campusTrialReminder.service.js` runs every 6 hours.
+- It emails the campus contact and all active officers 3 days before the end, 1 day before, and once when the trial ends (within 3 days of the end). It also creates an admin notification.
+- Sent reminders are recorded in `Institution.trialRemindersSent` (key `endDate:3d` / `:1d` / `:ended`) and claimed atomically, so several servers never send the same email twice.
+- An extension moves the end date, so its reminders are new.
+
+### Premium templates in the editor
+- The template picker marks templates with `Template.isPremium` as "Premium" for users without "all-templates", and explains that downloading needs a paid plan.
+- It reads `/resume/templates/public` and `canUseAllTemplates` from `/subscription/usage`, so it matches the download check.
+- No template is premium until an admin marks one in Template Management.
 
 ## 4. Delivery order (fastest path)
 
