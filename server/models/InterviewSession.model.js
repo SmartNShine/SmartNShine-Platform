@@ -304,6 +304,8 @@ const interviewSessionSchema = new mongoose.Schema(
       type: String,
       maxlength: 4000,
     },
+    // Questions from this candidate's earlier interviews, so this one doesn't repeat them.
+    recentQuestions: [String],
     syllabus: [
       {
         phase: String,

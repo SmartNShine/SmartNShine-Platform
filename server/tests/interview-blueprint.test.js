@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractJobRequirements, generateInterviewSyllabus } from "../services/interview-syllabus.service.js";
+import { ROLE_ONTOLOGIES, extractJobRequirements, generateInterviewSyllabus, getOntologyForRole } from "../services/interview-syllabus.service.js";
 import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
 import { canFollowUp, getFollowUpBudget, planNextTurn } from "../services/interview-conversation.service.js";
 import { getFallbackQuestion, getQuestionPlan } from "../services/interview-progression.service.js";
@@ -42,8 +42,11 @@ test("behavioral interviews contain no technical questions at any length or leve
     }
   }
   assert.ok(plan("behavioral", 5, "fresher").some((item) => item.questionType === "situational"), "freshers get scenarios");
-  assert.equal(plan("behavioral", 3, "senior")[0].category, "Leadership & Influence");
-  assert.equal(plan("behavioral", 3, "fresher")[0].category, "Teamwork & Collaboration");
+  // Short interviews stay on the competencies that matter most at that level.
+  for (let run = 0; run < 20; run++) {
+    assert.ok(plan("behavioral", 5, "fresher").every((item) => item.category !== "Conflict Resolution" && item.category !== "Integrity & Judgment"));
+    assert.ok(plan("behavioral", 5, "senior").some((item) => item.category === "Leadership & Influence"));
+  }
 });
 
 test("technical interviews contain no behavioral questions and ramp in depth", () => {
@@ -60,7 +63,9 @@ test("technical interviews contain no behavioral questions and ramp in depth", (
 test("resume-based interviews anchor every question to the resume", () => {
   const syllabus = plan("resume-based", 11);
   assert.ok(syllabus.every((item) => item.category.startsWith("Resume:")));
-  assert.equal(syllabus[0].category, "Resume: Flagship Project");
+  for (let run = 0; run < 30; run++) {
+    assert.ok(!/Second Project|Rebuild|Collaboration|Skill Depth/.test(plan("resume-based", 3)[0].category), "opens on a topic that stands alone");
+  }
 });
 
 test("job-description interviews are built from the JD's requirements", () => {
@@ -79,6 +84,58 @@ test("job-description interviews are built from the JD's requirements", () => {
   const five = plan("job-description", 5);
   assert.equal(five.filter((item) => item.questionType === "behavioral").length, 1, "one culture-fit question");
   assert.match(five.find((item) => item.questionType === "behavioral").category, /communication/);
+});
+
+test("job facts and markdown are not treated as skills", () => {
+  const { technical, soft } = extractJobRequirements(`**Role:** Full Stack Developer
+**Experience:** Fresher / 0–1 Year
+**Location:** Pune, India
+**Education:** B.Tech in Computer Science or related degree
+**Requirements:**
+- **Knowledge of React** and Node.js
+- Experience: 2+ years of experience with PostgreSQL and Redis
+- Good communication skills with the team`);
+  assert.deepEqual(technical, ["Knowledge of React and Node.js", "PostgreSQL and Redis"]);
+  assert.deepEqual(soft, ["Good communication skills with the team"]);
+});
+
+test("every offered role has its own question bank, by id and by title", () => {
+  for (const [id, ontology] of Object.entries(ROLE_ONTOLOGIES)) {
+    assert.equal(getOntologyForRole(id), ontology, id);
+    assert.equal(getOntologyForRole(ontology.title), ontology, ontology.title);
+  }
+  assert.equal(getOntologyForRole("Data Engineer"), ROLE_ONTOLOGIES["data-engineer"]);
+  assert.equal(getOntologyForRole("AI/ML Engineer"), ROLE_ONTOLOGIES["ai-ml"]);
+  assert.equal(getOntologyForRole("React Native Developer"), ROLE_ONTOLOGIES.mobile);
+  assert.equal(getOntologyForRole("").title, "Software Engineer");
+});
+
+test("topics vary between interviews and recently asked ones come last", () => {
+  for (const interviewType of ["technical", "behavioral", "resume-based", "job-description", "mixed"]) {
+    const openers = new Set(Array.from({ length: 60 }, () => plan(interviewType, 3)[0].category));
+    assert.ok(openers.size >= 3, `${interviewType} opened on ${[...openers].join(", ")}`);
+  }
+  const first = plan("technical", 4).map((item) => item.category);
+  for (let run = 0; run < 20; run++) {
+    const next = generateInterviewSyllabus({ role: "backend", interviewType: "technical", totalQuestions: 4, recentCategories: first });
+    assert.ok(next.every((item) => !first.includes(item.category)), "8 topics cover two interviews without a repeat");
+  }
+});
+
+test("questions from earlier interviews are sent to the planner and rejected when repeated", async () => {
+  const question = { questionNumber: 1, questionText: "What is an index?", questionType: "technical", category: "Databases", cognitiveLevel: 2 };
+  const prompts = [];
+  const turn = await planNextTurn({
+    session: { interviewType: "technical", role: "backend", totalQuestions: 5, syllabus: plan("technical", 5), questions: [question], recentQuestions: ["How would you version a public API?"] },
+    question,
+    answer: "An index keeps a sorted copy of a column so lookups avoid a full scan.",
+    request: async (_system, user) => {
+      prompts.push(user);
+      return { decision: "ADVANCE", question: prompts.length === 1 ? "How would you version a public API?" : "How would you paginate a large list?" };
+    },
+  });
+  assert.match(prompts[0], /EARLIER INTERVIEWS[\s\S]*version a public API/);
+  assert.equal(turn.nextQuestion.questionText, "How would you paginate a large list?");
 });
 
 test("mixed interviews interleave technical and behavioral, behavioral by question 3", () => {

@@ -156,14 +156,23 @@ export const ROLE_ONTOLOGIES = {
   },
 };
 
+// Role ids and free-text titles → question bank. Checked in order: specific before broad.
+const ROLE_MATCHERS = [
+  ["data-engineer", /\bdata\W*engineer|\betl\b|\bbig data\b/],
+  ["ai-ml", /\b(?:ai|ml)\b|machine learning|deep learning|\bdata scien/],
+  ["system-architect", /\barchitect/],
+  ["mobile", /\bmobile\b|\bandroid\b|\bios\b|\breact\W*native\b|\bflutter\b/],
+  ["devops", /\bdev\W*ops\b|\bsre\b|site reliability|\bcloud engineer/],
+  ["fullstack", /\bfull\W*stack\b|\bmern\b/],
+  ["frontend", /\bfront\W*end\b|\breact\b|\bangular\b|\bvue\b/],
+  ["backend", /\bback\W*end\b|\bnode(?:\.?js)?\b/],
+];
+
 // Fallback ontology for custom / unlisted roles
 export const getOntologyForRole = (roleName = "") => {
-  const normalized = roleName.toLowerCase().replace(/[\s-_]+/g, "");
-  for (const [key, ontology] of Object.entries(ROLE_ONTOLOGIES)) {
-    if (normalized.includes(key) || key.includes(normalized)) {
-      return ontology;
-    }
-  }
+  const normalized = String(roleName || "").toLowerCase().trim();
+  const match = ROLE_ONTOLOGIES[normalized] ? normalized : ROLE_MATCHERS.find(([, pattern]) => pattern.test(normalized))?.[0];
+  if (match) return ROLE_ONTOLOGIES[match];
   // Generic Software Engineering fallback
   return {
     title: roleName || "Software Engineer",
@@ -233,10 +242,37 @@ const RESUME_TOPICS = [
   { category: "Resume: Rebuild & Scale", questionType: "resume-based", level: 4, objective: "What they would change if they rebuilt a listed project today or it had to handle 100x the users." },
 ];
 
+// The opening resume question needs a topic that can stand on its own.
+const RESUME_OPENERS = new Set(["Resume: Flagship Project", "Resume: Technical Decisions", "Resume: Hardest Problem", "Resume: Measurable Impact"]);
+
+function shuffle(items, random) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Vary topics between interviews: random order, but topics the candidate was
+ * already asked about recently go last (least used first).
+ */
+function varyTopics(items, { recentCategories = [], random = Math.random }, labelOf = (item) => item) {
+  const uses = (item) => recentCategories.filter((category) => category === labelOf(item)).length;
+  return shuffle(items, random).sort((a, b) => uses(a) - uses(b));
+}
+
 // Leading \b only: these are word stems ("familiar" → "familiarity").
 const REQUIREMENT_HINT = /\b(experience|proficien|knowledge|familiar|understanding|ability to|expertise|hands-on|skilled|build(?!er)|design(?!er)|develop(?!er)|implement|maintain|optimi[sz]|work with|using|deploy)/i;
 const SOFT_SKILL_HINT = /\b(communicat|collaborat|teamwork|team player|stakeholder|ownership|fast-paced|leadership|mentor|cross-functional|problem[- ]solving|self-starter)/i;
 const YEARS_PREFIX = /^\d+\s*\+?\s*(?:-\s*\d+\s*)?years?\s+(?:of\s+)?(?:professional\s+|hands-on\s+)?(?:experience|exp)\s*(?:with|in|of|building)?\s*/i;
+// "Experience: Fresher / 0-1 year", "Location: Pune": facts about the job, not skills to ask about.
+const JD_METADATA = /^(?:role|job title|title|position|designation|department|company|location|job type|type|employment(?: type)?|duration|stipend|education|eligibility|notice period|openings|vacancies|shift|work mode|joining)\s*:/i;
+const EXPERIENCE_LABEL = /^(?:work |required |minimum |total )?experience(?: level| required)?\s*:\s*/i;
+const SENIORITY_WORDS = /\b(?:freshers?|entry|junior|mid|senior|level|\d+|years?|yrs?|months?|minimum|min|at least|up to|or|and|to|of|with|in|a|relevant|work|professional|experience|exp)\b/gi;
+const EDUCATION = /\b(?:bachelor|master'?s? degree|b\.?\s?tech|m\.?\s?tech|bca|mca|degree|graduates?|cgpa)\b/i;
+const hasSkillContent = (line) => /[a-z]{2,}/i.test(line.replace(SENIORITY_WORDS, " "));
 const JD_NOISE = /\b(salary|benefit|equal opportunity|apply|location|remote|hybrid|ctc|lpa|perks|insurance|about us|we are|our company)\b/i;
 
 /**
@@ -247,11 +283,14 @@ export function extractJobRequirements(jobDescription = "") {
   const lines = String(jobDescription)
     .split(/\r?\n|•|·|\u2022|\u25AA|;|(?<=[.!?])\s+(?=[A-Z])/)
     .map((line) => line
-      .replace(/^[\s\-*–—•]+/, "")
+      .replace(/[*_`#]{2,}|[`#]/g, "") // markdown
+      .replace(/[–—]/g, "-")
+      .replace(/^[\s\-*•]+/, "")
       .replace(/^\d+[.)]\s+/, "")
       .replace(/^(responsibilities|requirements|qualifications|skills|must[- ]haves?|nice[- ]to[- ]haves?|what you.ll do)\s*:\s*/i, "")
       .replace(/\s+/g, " ")
       .trim())
+    .filter((line) => !JD_METADATA.test(line) && !EDUCATION.test(line) && hasSkillContent(line.replace(EXPERIENCE_LABEL, "")))
     // Requirements are phrases, not titles: at least 3 words.
     .filter((line) => line.length >= 12 && line.length <= 220 && line.split(" ").length >= 3 && !JD_NOISE.test(line));
   const seen = new Set();
@@ -262,7 +301,7 @@ export function extractJobRequirements(jobDescription = "") {
     return true;
   });
   const clip = (line) => {
-    const text = line.replace(YEARS_PREFIX, "").replace(/^./, (first) => first.toUpperCase());
+    const text = line.replace(EXPERIENCE_LABEL, "").replace(YEARS_PREFIX, "").replace(/^./, (first) => first.toUpperCase());
     return text.length > 90 ? `${text.slice(0, 87).replace(/\s+\S*$/, "")}…` : text;
   };
   const soft = unique.filter((line) => SOFT_SKILL_HINT.test(line) && !REQUIREMENT_HINT.test(line.replace(SOFT_SKILL_HINT, "")));
@@ -287,8 +326,13 @@ function technicalItems(count, { categories, experienceLevel }) {
   }));
 }
 
-function behavioralItems(count, { experienceLevel }) {
-  const order = BEHAVIORAL_ORDER[experienceLevel] || BEHAVIORAL_ORDER.mid;
+function behavioralItems(count, { experienceLevel, ...variety }) {
+  const priority = BEHAVIORAL_ORDER[experienceLevel] || BEHAVIORAL_ORDER.mid;
+  // Mix within the competencies that matter most at this level before the others.
+  const byRecency = varyTopics(priority, variety, (key) => BEHAVIORAL_COMPETENCIES[key].category);
+  const isCore = (key) => priority.indexOf(key) < 5;
+  const wasAsked = (key) => (variety.recentCategories || []).includes(BEHAVIORAL_COMPETENCIES[key].category);
+  const order = byRecency.sort((a, b) => wasAsked(a) - wasAsked(b) || isCore(b) - isCore(a));
   const level = BEHAVIORAL_LEVEL[experienceLevel] || 3;
   // Freshers have fewer past stories: alternate with hypothetical scenarios.
   const situationalEvery = experienceLevel === "fresher" ? 2 : 3;
@@ -308,30 +352,34 @@ function behavioralItems(count, { experienceLevel }) {
   });
 }
 
-function resumeItems(count, { experienceLevel }) {
+function resumeItems(count, { experienceLevel, ...variety }) {
   const [, max] = LEVEL_RANGE[experienceLevel] || LEVEL_RANGE.mid;
+  const varied = varyTopics(RESUME_TOPICS, variety, (topic) => topic.category);
+  const opener = varied.find((topic) => RESUME_OPENERS.has(topic.category));
+  const topics = [opener, ...varied.filter((topic) => topic !== opener)];
   return Array.from({ length: count }, (_, index) => {
-    const topic = RESUME_TOPICS[index % RESUME_TOPICS.length];
+    const topic = topics[index % topics.length];
     const round = Math.floor(index / RESUME_TOPICS.length);
     return {
       phase: "Resume Deep Dive",
       phaseIndex: 1,
       category: round ? `${topic.category} (${round + 1})` : topic.category,
       questionType: topic.questionType,
-      cognitiveLevel: Math.min(max, topic.level),
+      // Ease in: the opening question never starts above level 2.
+      cognitiveLevel: Math.min(max, topic.level, index === 0 ? 2 : 5),
       objective: topic.objective,
     };
   });
 }
 
-function jobDescriptionItems(count, { jobDescription, categories, experienceLevel }) {
+function jobDescriptionItems(count, { jobDescription, categories, experienceLevel, ...variety }) {
   const { technical, soft } = extractJobRequirements(jobDescription);
   const items = [];
   const behavioralSlots = count >= 4 ? 1 : 0;
   const technicalCount = count - behavioralSlots;
   // JD requirements first; role topics only fill slots the JD can't cover.
   const pool = [
-    ...technical.map((requirement) => ({ label: `JD: ${requirement}`, requirement })),
+    ...varyTopics(technical.map((requirement) => ({ label: `JD: ${requirement}`, requirement })), variety, (item) => item.label),
     ...categories.map((category) => ({ label: category, requirement: category })),
   ];
   const levels = rampLevels(technicalCount, LEVEL_RANGE[experienceLevel] || LEVEL_RANGE.mid);
@@ -388,7 +436,8 @@ function mixedItems(count, options) {
 
 /**
  * Build the interview agenda for the selected format. Exactly `totalQuestions`
- * items, so the plan always fits the duration the candidate picked.
+ * items, so the plan always fits the duration the candidate picked. Topics vary
+ * between interviews; pass `recentCategories` to put already-asked ones last.
  * @returns {Array} planned topics in order
  */
 export function generateInterviewSyllabus(options = {}) {
@@ -400,17 +449,19 @@ export function generateInterviewSyllabus(options = {}) {
     jobDescription = "",
     totalQuestions = 10,
     targetSkills = [],
+    recentCategories = [],
+    random = Math.random,
   } = options;
 
   const count = Math.max(1, Math.round(Number(totalQuestions) || 10));
-  const categories = [...getOntologyForRole(role).coreCategories];
-  targetSkills?.forEach((skill) => {
-    if (!categories.some((category) => category.toLowerCase().includes(skill.toLowerCase()))) {
-      categories.unshift(`Target Skill: ${skill}`);
-    }
-  });
+  const variety = { recentCategories, random };
+  const roleCategories = getOntologyForRole(role).coreCategories;
+  const extraSkills = (targetSkills || [])
+    .filter((skill) => !roleCategories.some((category) => category.toLowerCase().includes(skill.toLowerCase())))
+    .map((skill) => `Target Skill: ${skill}`);
+  const categories = [...varyTopics(extraSkills, variety), ...varyTopics(roleCategories, variety)];
 
-  const context = { categories, experienceLevel, resumeText, jobDescription };
+  const context = { categories, experienceLevel, resumeText, jobDescription, ...variety };
   const builders = {
     technical: technicalItems,
     behavioral: behavioralItems,

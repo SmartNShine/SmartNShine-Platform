@@ -164,12 +164,21 @@ const COACHING_REACTION = `- 6 to 28 words of natural spoken English. This is a 
 - For behavioral and situational answers nothing is right or wrong: say what was clear and what was missing from the story.
 - No empty praise like "Great answer!", never sarcastic.`;
 
+// Picked in code: asked to "vary", the model settles on one phrasing.
+const OPENING_STYLES = [
+  "say what makes that detail interesting or tricky to build.",
+  "say why that detail is a good place to start.",
+  "pick a less obvious detail than their main project and show you noticed it.",
+  "ask yourself what you'd want to know about it, and lead into that.",
+];
+const pickOpeningStyle = () => OPENING_STYLES[Math.floor(Math.random() * OPENING_STYLES.length)];
+
 function buildSystemPrompt(session, { allowFollowUp, opening, questionType }) {
   const role = session.role || "Software Engineer";
   const level = (session.experienceLevel || "mid").toUpperCase();
   const guide = PEOPLE_TYPES.has(questionType) ? FOLLOW_UP_GUIDE.people : FOLLOW_UP_GUIDE.technical;
   const task = opening
-    ? `The candidate just introduced themselves. Thank them briefly and react to ONE concrete detail from their introduction, then ask the first question on the NEXT TOPIC. Connect it to their background when it fits naturally. "decision" must be "ADVANCE".`
+    ? `The candidate just introduced themselves. React to ONE concrete detail from their introduction the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. Connect it to their background when it fits naturally. "decision" must be "ADVANCE".`
     : `You just heard the candidate's answer. Decide the next turn like a real interviewer would.
 
 ${guide}
@@ -244,7 +253,10 @@ function buildUserPrompt(session, { question, answer, topic, opening, skipped })
   parts.push(
     "",
     `NEXT TOPIC (if advancing): "${topic.category}" — ${topic.questionType}, level ${topic.cognitiveLevel} (${COGNITIVE_LEVELS[topic.cognitiveLevel]?.name || ""})${topic.objective ? `. Objective: ${topic.objective}` : ""}${levelNote}`,
-    asked ? `PREVIOUSLY ASKED (do not repeat):\n${asked}` : null
+    asked ? `PREVIOUSLY ASKED (do not repeat):\n${asked}` : null,
+    session.recentQuestions?.length
+      ? `ASKED IN THEIR EARLIER INTERVIEWS (the candidate practises often: don't repeat or closely rephrase these; pick a different angle, project or example):\n${session.recentQuestions.map((text) => `- ${truncate(text, 160)}`).join("\n")}`
+      : null
   );
   return parts.filter((part) => part !== null).join("\n");
 }
@@ -322,7 +334,8 @@ function validateQuestion(text, session) {
   const question = truncate(text, 400);
   if (question.length < 12) return null;
   const normalized = question.toLowerCase();
-  const isRepeat = (session.questions || []).some((item) => item.questionText?.trim().toLowerCase() === normalized);
+  const isRepeat = (session.questions || []).some((item) => item.questionText?.trim().toLowerCase() === normalized) ||
+    (session.recentQuestions || []).some((text) => text.trim().toLowerCase() === normalized.slice(0, 200).trim());
   return isRepeat ? null : question;
 }
 
@@ -397,6 +410,7 @@ export async function planNextTurn({ session, question, answer = "", skipped = f
  */
 export async function planOpeningQuestion({ session, introduction, userId, request = requestPlan }) {
   const first = session.questions?.[0];
+  const asked = { questions: [], recentQuestions: session.recentQuestions };
   const topic = {
     category: first?.category || "Core Technical Fundamentals",
     questionType: QUESTION_TYPES.has(first?.questionType) ? first.questionType : "technical",
@@ -408,10 +422,10 @@ export async function planOpeningQuestion({ session, introduction, userId, reque
     userId,
     systemPrompt: buildSystemPrompt(session, { allowFollowUp: false, opening: true, questionType: topic.questionType }),
     userPrompt: buildUserPrompt({ ...session.toObject?.() ?? session, questions: [] }, { answer: introduction, topic, opening: true }),
-    findProblem: (candidate) => (validateQuestion(candidate.question, { questions: [] }) ? null : REPEATED_QUESTION),
+    findProblem: (candidate) => (validateQuestion(candidate.question, asked) ? null : REPEATED_QUESTION),
   });
   if (!plan) return null;
-  return { questionText: validateQuestion(plan.question, { questions: [] }), acknowledgmentBridge: cleanReaction(plan.reaction) };
+  return { questionText: validateQuestion(plan.question, asked), acknowledgmentBridge: cleanReaction(plan.reaction) };
 }
 
 export default {

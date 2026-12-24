@@ -51,3 +51,7 @@ answers tagged as Hindi by speech-to-text were capped at 40, and long reports we
 Live turns: practice interviews react honestly to each answer, proctored ones stay neutral. The
 next topic moves up or down one level with the last answer, skips are planned by the model too,
 and a rejected or failed plan is retried once before a template question is used.
+
+Topic variety: syllabus topics are shuffled per interview and topics from the candidate's last five
+interviews go last (`getRecentInterviewHistory`). Their earlier questions are stored on the session
+as `recentQuestions` and sent to the question prompts so they are not repeated.

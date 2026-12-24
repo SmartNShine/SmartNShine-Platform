@@ -11,6 +11,25 @@ import { createTurnToken } from "./interview-integrity.service.js";
 const activeStates = [STATES.IN_PROGRESS, STATES.PAUSED];
 const evaluations = new Map();
 
+/**
+ * What this candidate was asked in their last interviews, so a new one differs.
+ * Never blocks an interview: returns empty lists when the lookup fails.
+ */
+export async function getRecentInterviewHistory(userId) {
+  try {
+    const sessions = await InterviewSession.find({ userId, "questions.0": { $exists: true } })
+      .sort({ createdAt: -1 }).limit(5).select("questions.category questions.questionText questions.isFollowUp").lean();
+    const main = sessions.flatMap((item) => item.questions || []).filter((question) => !question.isFollowUp);
+    return {
+      recentCategories: main.map((question) => question.category).filter(Boolean),
+      recentQuestions: main.map((question) => String(question.questionText || "").slice(0, 200)).filter(Boolean).slice(0, 15),
+    };
+  } catch (error) {
+    console.warn("Could not load recent interview questions:", error.message);
+    return { recentCategories: [], recentQuestions: [] };
+  }
+}
+
 export function getQuestionPlan(session) {
   const syllabus = session.syllabus?.length ? session.syllabus : generateInterviewSyllabus(session);
   // Topics are tracked by category so follow-ups (which use up question numbers)
@@ -45,6 +64,7 @@ export function buildGenerationConfig(session, plan, questionNumber) {
     targetSkills: session.targetSkills,
     previousQuestions: (session.questions || []).map((question) => question.questionText),
     previousAnswers: (session.questions || []).map((question) => question.userAnswer || ""),
+    recentQuestions: session.recentQuestions || [],
     currentDifficulty: plan.difficulty,
     questionNumber,
     targetCategory: plan.category,
@@ -79,7 +99,7 @@ export function getFallbackQuestion(session, plan) {
     ],
   };
   const prompts = byType[plan.questionType] || byType.technical;
-  const used = new Set(session.questions.map((question) => question.questionText));
+  const used = new Set([...session.questions.map((question) => question.questionText), ...(session.recentQuestions || [])]);
   return {
     ...plan,
     questionText: prompts.find((prompt) => !used.has(prompt)) ||

@@ -18,7 +18,7 @@ import { EVENT_WEIGHTS, normalizeProctoringEvent } from "../services/proctoring-
 import { appendProctoringEvent, checkOfflineProctoring } from "../services/proctoring.service.js";
 
 import {
-  buildGenerationConfig, finishPendingEvaluations, getQuestionPlan, prepareNextInterviewQuestion, saveInterviewTurn,
+  buildGenerationConfig, finishPendingEvaluations, getQuestionPlan, getRecentInterviewHistory, prepareNextInterviewQuestion, saveInterviewTurn,
   scheduleInterviewWork, validateInterviewTurn,
 } from "../services/interview-progression.service.js";
 import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
@@ -247,6 +247,7 @@ export const createSession = async (req, res) => {
     const durationBasedCount = estimateQuestionCount(interviewDuration, mode);
     const clampedTotalQuestions = durationBasedCount ??
       Math.min(Math.max(Number(totalQuestions) || 10, 2), 15);
+    const { recentCategories, recentQuestions } = await getRecentInterviewHistory(userId);
     const syllabus = interviewService.generateInterviewSyllabus({
       role,
       experienceLevel,
@@ -255,6 +256,7 @@ export const createSession = async (req, res) => {
       jobDescription,
       totalQuestions: clampedTotalQuestions,
       targetSkills,
+      recentCategories,
     });
 
     // Create session
@@ -270,6 +272,7 @@ export const createSession = async (req, res) => {
       targetSkills,
       totalQuestions: clampedTotalQuestions,
       syllabus,
+      recentQuestions,
       currentCognitiveLevel: 2,
       status: "created",
       voiceEngineUsed: mode === "text" ? "none" : voiceEngineUsed,
@@ -678,7 +681,7 @@ export const getSession = async (req, res) => {
     const session = await InterviewSession.findOne({
       _id: sessionId,
       userId,
-    }).select("-preparedQuestion").populate("resumeId", "resumeTitle name");
+    }).select("-preparedQuestion -recentQuestions").populate("resumeId", "resumeTitle name");
 
     if (!session) {
       return res.status(404).json({success: false, error: "Session not found"});
