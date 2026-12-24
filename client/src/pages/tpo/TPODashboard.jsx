@@ -27,7 +27,7 @@ import {
   Users,
 } from "lucide-react";
 import { tpoReportsAPI } from "@/api/tpo.api";
-import { canUseCampusFeature, canOpenCampusPage } from "@/utils/campusSubscription";
+import { canUseCampusFeature, canOpenCampusPage, campusTrialDaysLeft, campusDateLabel } from "@/utils/campusSubscription";
 import { useTPO } from "@/context/TPOContext";
 import { useDarkMode } from "@/context/DarkModeContext";
 import ReadinessGauge from "@/components/tpo/ReadinessGauge";
@@ -223,8 +223,19 @@ export default function TPODashboard() {
     );
   }
 
+  const trialDaysLeft = campusTrialDaysLeft(institution);
+
   return (
     <div className="space-y-6">
+      {trialDaysLeft !== null && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+          <p>
+            <span className="font-semibold">Free trial · {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} left.</span>{" "}
+            Your campus and linked students have access through {campusDateLabel(institution.campusSubscription.endDate)} (IST).
+          </p>
+          <a href="/contact" className="font-semibold underline underline-offset-2">Talk to us about upgrading</a>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200/80 dark:border-zinc-800">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">

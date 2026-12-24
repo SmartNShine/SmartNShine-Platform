@@ -261,10 +261,12 @@ import {
   createInstitution,
   listInstitutions,
   patchInstitution,
+  updateCampusTrial,
 } from "../controllers/adminInstitution.controller.js";
 // Institutional TPO Oversight
 router.post("/institutions", createInstitution);
 router.patch("/institutions/:id", patchInstitution);
+router.post("/institutions/:id/trial", updateCampusTrial);
 router.get("/institutions", listInstitutions);
 
 // Delete / Purge Institution (Admin cleanup)

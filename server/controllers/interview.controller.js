@@ -614,7 +614,7 @@ export const completeSession = async (req, res) => {
       experienceLevel: session.experienceLevel,
       aiModel: session.aiModel || "gpt-4",
       hiringRecommendation: reportData.hiringRecommendation || "Consider",
-      isPremiumAnalysis: session.accessTier === "pro" || (!session.accessTier && isPremiumUser(req.user)),
+      isPremiumAnalysis: ["pro", "campus"].includes(session.accessTier) || (!session.accessTier && isPremiumUser(req.user)),
       videoRecordingUrl: session.videoRecordingUrl || null,
       proctoringAudit: {
         integrityScore: auditSession.proctoringSummary?.integrityScore ?? 100,

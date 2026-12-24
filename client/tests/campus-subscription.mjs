@@ -97,6 +97,18 @@ try {
   assert.equal(saved[1].studentLimit, 750);
   assert.ok(saved[1].campusSubscription.endDate > saved[0].campusSubscription.endDate);
   assert.deepEqual(saved[1].campusSubscription.features, saved[0].campusSubscription.features);
+  // Free trial: one 15-day slot at ₹0, then extend by another slot.
+  await click("Manage subscription");
+  await click("Start 15-day free trial");
+  assert.equal(await field("amount").inputValue(), "0");
+  assert.equal(await field("plan").inputValue(), "Free trial");
+  await click("Extend trial by 15 days");
+  await click("Save subscription");
+  await page.getByText("Free trial", {exact: true}).waitFor();
+  const trial = saved[2].campusSubscription;
+  assert.equal(trial.paymentStatus, "trial");
+  assert.equal(trial.amount, 0);
+  assert.equal((Date.parse(trial.endDate) - Date.parse(trial.startDate)) / 86400000 + 1, 30);
   await click("Register campus");
   await page.getByLabel("Name *", {exact: true}).fill("Second Campus");
   await page.getByLabel("Contact email *").fill("admin@second.test");
@@ -118,7 +130,7 @@ try {
   await page.locator('input[type="password"]').fill("local-test");
   await click("Sign In as Placement Officer");
   await page.getByText("Campus overview").waitFor();
-  console.log("PASS assignment, permissions, upgrade, renewal, registration and sign-in after expiry");
+  console.log("PASS assignment, permissions, upgrade, renewal, free trial, registration and sign-in after expiry");
 } finally {
   await browser.close();
 }

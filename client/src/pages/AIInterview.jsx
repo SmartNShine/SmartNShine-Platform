@@ -85,7 +85,7 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   if (!access || access.tier === "unlimited") return null;
 
   const freeExhausted = access.code === "FREE_INTERVIEW_ACCESS_EXHAUSTED";
-  const proExhausted = access.code === "PRO_INTERVIEW_LIMIT_REACHED";
+  const proExhausted = access.code === "PRO_INTERVIEW_LIMIT_REACHED" || access.code === "CAMPUS_INTERVIEW_LIMIT_REACHED";
   const hasUnfinished = access.code === "INTERVIEW_ALREADY_ACTIVE";
   const resetDate = proExhausted && new Date(access.resetsAt).toLocaleDateString(undefined, {
     month: "long",
@@ -98,6 +98,9 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   }
   if (access.canStart && access.tier === "pro") {
     title = `${access.remainingInterviews} of ${access.monthlyLimit} AI interviews remaining this subscription month`;
+  }
+  if (access.canStart && access.tier === "campus") {
+    title = `${access.remainingInterviews} of ${access.monthlyLimit} AI interviews remaining this month, provided by ${access.institutionName}`;
   }
 
   return (

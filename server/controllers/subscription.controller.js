@@ -1,5 +1,6 @@
 import logger from "../utils/logger.js";
 import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
+import { campusPlanSummary } from "../services/campusEntitlement.service.js";
 import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
@@ -236,6 +237,7 @@ export async function getSubscriptionStatus(req, res) {
           amount: plan?.amount,
           currency: "INR",
           paymentStatus: plan?.paymentStatus,
+          isTrial: plan?.paymentStatus === "trial",
           startDate: plan?.startDate ?? campus.createdAt,
           endDate: plan?.endDate ?? null,
           daysRemaining: plan ? Math.max(0, Math.ceil((Date.parse(plan.endDate + "T23:59:59.999+05:30") - Date.now()) / 86400000)) : null,
@@ -292,6 +294,8 @@ export async function getSubscriptionStatus(req, res) {
         autoRenew: subscriptionData?.autoRenew || false,
         features:
           paymentService.PRICING[tier]?.features || [],
+        // Access provided by the student's college (trial or paid), if any.
+        campus: campusPlanSummary(req.user),
       },
     });
   } catch (error) {
@@ -439,6 +443,7 @@ export async function getUsageStats(req, res) {
 
     // Get basic usage stats
     const basicStats = {
+      campus: campusPlanSummary(user),
       tier,
       isAdmin,
       usage: {

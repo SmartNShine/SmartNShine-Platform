@@ -7,6 +7,8 @@ import {generateToken} from "../middleware/auth.middleware.js";
 import {checkAIQuota} from "../middleware/aiUsageTracker.middleware.js";
 import {resetMonthlyUsageIfDue} from "../middleware/subscription.middleware.js";
 import AIUsage from "../models/AIUsage.model.js";
+import StudentInstitution from "../models/StudentInstitution.model.js";
+import {trialPlan} from "../utils/campusSubscription.js";
 import CareerApplication from "../models/CareerApplication.model.js";
 import User from "../models/User.model.js";
 import careerApplicationRoutes from "../routes/careerApplication.routes.js";
@@ -63,6 +65,9 @@ test("AI quota rates a JWT-only request by the stored plan, not as free", async 
   const free = {_id: new Types.ObjectId(), role: "user", subscription: {tier: "free", status: "active"}};
   t.mock.method(User, "findById", (id) => query([pro, free].find((u) => u._id.equals(id))));
   t.mock.method(AIUsage, "countDocuments", async () => 50);
+  const campusLinks = t.mock.method(StudentInstitution, "find", () => ({
+    select() { return this; }, populate() { return this; }, lean: async () => [],
+  }));
 
   const run = async (user) => {
     let status = 200;
@@ -74,6 +79,14 @@ test("AI quota rates a JWT-only request by the stored plan, not as free", async 
 
   assert.deepEqual(await run(pro), {status: 200, passed: true});
   assert.deepEqual(await run(free), {status: 429, passed: false});
+
+  // The same free student is within the 100/month quota while their campus trial runs.
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Kolkata"}).format(new Date());
+  const campus = {_id: new Types.ObjectId(), name: "Trial College", status: "active", campusSubscription: trialPlan(today)};
+  campusLinks.mock.mockImplementation(() => ({
+    select() { return this; }, populate() { return this; }, lean: async () => [{institutionId: campus}],
+  }));
+  assert.deepEqual(await run(free), {status: 200, passed: true});
 });
 
 test("monthly usage counters reset once a new calendar month starts", async (t) => {

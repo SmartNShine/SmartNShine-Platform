@@ -4,6 +4,7 @@ import Subscription from "../models/Subscription.model.js";
 import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
 import { campusAccessError } from "../utils/campusSubscription.js";
+import { attachCampusPlan, campusPlanOf, campusPlanSummary } from "../services/campusEntitlement.service.js";
 
 const ACTIVE_TIERS = ["free", "one-time", "pro"];
 const ACTION_FIELD_MAP = {
@@ -109,6 +110,8 @@ export async function checkSubscription(req, res, next) {
     }
 
     await resetMonthlyUsageIfDue(user, now);
+    // Students linked to a campus on an active plan or trial get campus limits.
+    await attachCampusPlan(user, now);
 
     // Attach updated user to request
     req.user = user;
@@ -613,6 +616,7 @@ export async function getUserUsageStats(req, res) {
 
     const stats = {
       tier: user.subscription?.tier || "free",
+      campus: campusPlanSummary(user),
       status: user.subscription?.status || "active",
       usage: {
         resumes: {
@@ -678,6 +682,16 @@ export async function getResumeAccess(user, resume) {
       canDownload: true,
       canUseAI: true,
       accessTier: user.role === "tpo" ? "campus" : "admin",
+    };
+  }
+
+  if (campusPlanOf(user)) {
+    return {
+      ...baseAccess,
+      canEdit: true,
+      canDownload: true,
+      canUseAI: true,
+      accessTier: "campus",
     };
   }
 

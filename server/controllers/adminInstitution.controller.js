@@ -1,6 +1,6 @@
 import logger from "../utils/logger.js";
 import mongoose from "mongoose";
-import { campusAccess, campusPlanError } from "../utils/campusSubscription.js";
+import { campusAccess, campusPlanError, extendTrialPlan, trialPlan } from "../utils/campusSubscription.js";
 import AdminLog from "../models/AdminLog.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
@@ -9,6 +9,8 @@ import TPO from "../models/TPO.model.js";
 import User from "../models/User.model.js";
 import TPOAuditLog from "../models/TPOAuditLog.model.js";
 import { parseStudentLimit, SeatError, SEAT_STATUSES, withStudentSeatTransaction } from "../utils/institutionStudentLimit.js";
+
+const indiaToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
 
 const DEFAULT_DEPARTMENTS = [
   { name: "Computer Science & Engineering", code: "CSE", type: "Engineering" },
@@ -102,8 +104,9 @@ export const createInstitution = async (req, res) => {
       });
     }
 
-    const campusSubscription = req.body.campusSubscription === undefined
-      ? undefined : readCampusPlan(req.body.campusSubscription);
+    const campusSubscription = req.body.startTrial === true
+      ? trialPlan(indiaToday())
+      : req.body.campusSubscription === undefined ? undefined : readCampusPlan(req.body.campusSubscription);
     const normalizedTpoEmail = tpoEmail.toLowerCase().trim();
     const normalizedInstEmail = institutionEmail.toLowerCase().trim();
 
@@ -302,5 +305,63 @@ export const patchInstitution = async (req, res) => {
       success: false,
       message: "Failed to update institution.",
     });
+  }
+};
+
+/**
+ * Start or extend a campus free trial in 15-day slots.
+ * POST /api/admin/institutions/:id/trial  { action: "start" | "extend" }
+ */
+export const updateCampusTrial = async (req, res) => {
+  try {
+    const { action } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid institution ID." });
+    }
+    if (!["start", "extend"].includes(action)) {
+      return res.status(400).json({ success: false, message: 'Action must be "start" or "extend".' });
+    }
+    const institution = await Institution.findById(req.params.id);
+    if (!institution) return res.status(404).json({ success: false, message: "Institution not found." });
+
+    const current = institution.campusSubscription?.toObject?.() ?? institution.campusSubscription;
+    const today = indiaToday();
+    let next;
+    if (action === "start") {
+      if (current && campusAccess(institution).status === "active") {
+        return res.status(409).json({
+          success: false,
+          message: current.paymentStatus === "trial"
+            ? "This campus is already on a free trial. Extend it instead."
+            : "This campus already has an active subscription.",
+        });
+      }
+      next = trialPlan(today, current?.features);
+    } else {
+      if (current?.paymentStatus !== "trial") {
+        return res.status(409).json({ success: false, message: "Only a campus on a free trial can be extended." });
+      }
+      next = extendTrialPlan({ ...current, status: "active" }, today);
+    }
+
+    institution.campusSubscription = next;
+    await institution.save();
+    await AdminLog.create({
+      adminId: req.user.userId,
+      action: "settings_updated",
+      targetType: "system",
+      targetId: institution._id,
+      description: `${action === "start" ? "Started" : "Extended"} free trial for ${institution.name} until ${next.endDate}`,
+      metadata: { previousPlan: current, plan: next },
+    });
+
+    return res.json({
+      success: true,
+      message: `Free trial ${action === "start" ? "started" : "extended"} until ${next.endDate} (IST).`,
+      institution,
+    });
+  } catch (error) {
+    logger.error("updateCampusTrial error", error, {}, "ADMIN_INSTITUTION");
+    return res.status(500).json({ success: false, message: "Failed to update the free trial." });
   }
 };

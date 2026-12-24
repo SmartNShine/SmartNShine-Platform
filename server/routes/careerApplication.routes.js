@@ -2,7 +2,6 @@ import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { contactLimiter } from "../middleware/rateLimiter.middleware.js";
 import { isAdmin } from "../middleware/admin.middleware.js";
-import { isAdmin } from "../middleware/admin.middleware.js";
 import {
   submitApplication,
   getAllApplications,

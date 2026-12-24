@@ -255,6 +255,7 @@ userSchema.methods.hasActiveSubscription = function () {
 userSchema.methods.isPremiumUser = function () {
   return (
     this.role === "admin" ||
+    Boolean(this.$locals?.campusPlan) ||
     (this.hasActiveSubscription() &&
       ["one-time", "pro"].includes(this.subscription.tier))
   );
@@ -284,7 +285,11 @@ userSchema.methods.canAccessFeature = function (feature) {
     ],
   };
 
-  return featureAccess[tier]?.includes(feature) || false;
+  return (
+    featureAccess[tier]?.includes(feature) ||
+    this.$locals?.campusPlan?.features?.includes(feature) ||
+    false
+  );
 };
 
 userSchema.methods.getUsageLimit = function (limitType) {
@@ -325,7 +330,10 @@ userSchema.methods.getUsageLimit = function (limitType) {
     },
   };
 
-  return limits[tier]?.[limitType] || 0;
+  // A student linked to an active campus gets the more generous of the two plans.
+  const personal = limits[tier]?.[limitType] ?? 0;
+  const campus = this.$locals?.campusPlan?.limits?.[limitType] ?? 0;
+  return Math.max(personal, campus);
 };
 
 userSchema.methods.hasReachedLimit = function (limitType) {

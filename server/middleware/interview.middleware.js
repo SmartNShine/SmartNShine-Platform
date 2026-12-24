@@ -5,6 +5,7 @@ import TPO from "../models/TPO.model.js";
 import User from "../models/User.model.js";
 import Institution from "../models/Institution.model.js";
 import { campusAccessError } from "../utils/campusSubscription.js";
+import { attachCampusPlan } from "../services/campusEntitlement.service.js";
 
 /**
  * Interview Middleware
@@ -68,6 +69,8 @@ export async function loadInterviewAccount(req, res, next) {
       const denied = campusAccessError(campus);
       if (denied) return res.status(403).json(denied);
       if (user.status === "disabled") return res.status(403).json({ message: "TPO account disabled." });
+    } else {
+      await attachCampusPlan(user);
     }
     req.user = user;
     next();
