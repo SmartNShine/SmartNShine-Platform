@@ -115,6 +115,28 @@ test("report generation joins pending evaluation and waits for the grade to be s
   assert.equal(typeof reportSession.questions[0].evaluation.score, "number");
 });
 
+test("an answer finished over two turns is graded once, as a whole", async (t) => {
+  const configuredKey = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  t.after(() => { if (configuredKey !== undefined) process.env.OPENAI_API_KEY = configuredKey; });
+
+  const session = sessionFixture();
+  const first = session.submitAnswer(1, "So an index is something that databases have and");
+  first.turnDecision = "CONTINUE_ANSWER";
+  session.addQuestion({ questionText: "Go on, what are the trade-offs?", isFollowUp: true });
+  const second = session.submitAnswer(2, "it speeds up reads but every write must update it too.");
+  second.evaluationPending = true;
+  const writes = [];
+  t.mock.method(InterviewSession, "updateOne", async (filter, update) => { writes.push({ filter, set: update.$set }); });
+
+  await evaluatePendingAnswer(session, second);
+  assert.equal(writes.length, 2);
+  assert.equal(String(writes[0].filter["questions._id"]), String(first._id));
+  assert.equal(writes[0].set["questions.$.evaluationPending"], false);
+  assert.deepEqual(writes[0].set["questions.$.evaluation"], writes[1].set["questions.$.evaluation"]);
+  assert.equal(writes[1].set["questions.$.signals"].wordCount, 20, "both halves are graded together");
+});
+
 test("camera traffic and another user cannot exhaust a candidate's question budget", async (t) => {
   const app = express();
   const authenticate = (req, _res, next) => {

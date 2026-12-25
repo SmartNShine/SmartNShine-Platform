@@ -56,6 +56,13 @@ Follow-ups: every interview allows two in a row and at least two in total (longe
 the questions). A 10-minute interview (3 questions) can therefore stay on one topic when the answers call
 for it; a mixed one always keeps a slot for both technical and behavioral.
 
+Cut-off answers: when the candidate stops before answering anything, the interviewer lets them finish
+(`CONTINUE_ANSWER`, once per question). Both halves are graded together as one answer and both turns get
+that grade.
+
+Tab switches: a window blur just before the tab is hidden is part of the same departure, so it is
+logged once (`useEnvironmentGuard.js`).
+
 Topic variety: syllabus topics are shuffled per interview and topics from the candidate's last five
 interviews go last (`getRecentInterviewHistory`). Their earlier questions are stored on the session
 as `recentQuestions` and sent to the question prompts so they are not repeated.

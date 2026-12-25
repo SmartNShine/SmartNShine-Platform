@@ -32,6 +32,7 @@ const FOLLOW_UP_KINDS = {
   CLARIFY: TURN_DECISIONS.PROBE_DEEP,
   CHALLENGE: TURN_DECISIONS.CHALLENGE_CONSTRAINT,
   STEP_DOWN: TURN_DECISIONS.STEP_DOWN_FOUNDATION,
+  CONTINUE: TURN_DECISIONS.CONTINUE_ANSWER,
 };
 // Assessment (proctored) reactions stay neutral: the candidate must not hear a grade mid-interview.
 const GRADING_PHRASES = /\b(great|excellent|perfect|awesome|fantastic|correct|incorrect|wrong|good job|well done|nice answer|good answer)\b/i;
@@ -99,6 +100,12 @@ export function canFollowUp(session, answer) {
     String(answer || "").trim().split(/\s+/).length >= 6;
 }
 
+/** They may finish a cut-off answer once; after that the interview moves on. */
+function canContinue(session, question, answer) {
+  const previous = (session.questions || []).find((item) => item.questionNumber === question.questionNumber - 1);
+  return previous?.turnDecision !== TURN_DECISIONS.CONTINUE_ANSWER && canFollowUp(session, answer);
+}
+
 export function countTrailingFollowUps(questions = []) {
   let count = 0;
   for (let index = questions.length - 1; index >= 0 && questions[index].isFollowUp; index--) count++;
@@ -154,11 +161,15 @@ const NEUTRAL_REACTION = `- 4 to 18 words of natural spoken English, neutral and
 - Never grade or praise ("great answer", "correct", "wrong", "good job") and never reveal the right answer.
 - When advancing, a short transition is enough, e.g. "Okay, let's switch gears a little."`;
 
+const OPENING_REACTION = `- 6 to 20 words of natural spoken English, about the focus. Never grade or praise.
+- This is the start of the interview, so never "let's switch gears" or any other change of subject.`;
+
 const COACHING_REACTION = `- 6 to 28 words of natural spoken English. This is a practice interview, so be honest about how the answer went and always name the specific point.
 - strong / solid: confirm what was right, e.g. "Yes, that's right, short token expiry limits the damage if one leaks."
 - partial: say what holds up and what is missing, e.g. "Partly there. You covered schemas, but not transactions."
 - wrong: say so kindly and clearly, e.g. "Not quite. A heavy loop does block other requests in Node."
 - no_answer: normalise it, e.g. "That's okay, let's try something else."
+- unfinished: don't judge it. Pick up the last thing they said, e.g. "Okay, so users book home services there."
 - Never call a wrong or partial answer right. If you are not sure something is wrong, don't say it is.
 - If your question asks about the thing they got wrong, say it isn't right but don't give away the answer.
 - For behavioral and situational answers nothing is right or wrong: say what was clear and what was missing from the story.
@@ -168,20 +179,21 @@ const COACHING_REACTION = `- 6 to 28 words of natural spoken English. This is a 
 const OPENING_STYLES = [
   "say what makes that detail interesting or tricky to build.",
   "say why that detail is a good place to start.",
-  "pick a less obvious detail than their main project and show you noticed it.",
+  "show you noticed a specific, less obvious part of it.",
   "ask yourself what you'd want to know about it, and lead into that.",
 ];
 const pickOpeningStyle = () => OPENING_STYLES[Math.floor(Math.random() * OPENING_STYLES.length)];
 
-function buildSystemPrompt(session, { allowFollowUp, opening, questionType, isFollowUp = false }) {
+function buildSystemPrompt(session, { allowFollowUp, allowContinue = false, opening, questionType, isFollowUp = false }) {
   const role = session.role || "Software Engineer";
   const level = (session.experienceLevel || "mid").toUpperCase();
   const guide = PEOPLE_TYPES.has(questionType) ? FOLLOW_UP_GUIDE.people : FOLLOW_UP_GUIDE.technical;
   const task = opening
-    ? `The candidate just introduced themselves. React to ONE concrete detail from their introduction the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. Connect it to their background when it fits naturally. "decision" must be "ADVANCE".`
+    ? `The candidate just introduced themselves. First choose "focus": ONE project, technology or experience that suits the NEXT TOPIC, from their introduction if possible, otherwise from their resume. If their earlier interviews already covered a project, choose a different one. The reaction and the question must BOTH be about that focus, so the reaction leads straight into the question; never react to one thing and then ask about another. React the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. "decision" must be "ADVANCE".`
     : `You just heard the candidate's answer. Decide the next turn like a real interviewer would.
 
-${guide}
+${guide}${allowContinue ? `
+- FOLLOW_UP + CONTINUE: the verdict is "unfinished". Always do this then; never move on. The question invites them to carry on from where they stopped and names the part of the CURRENT QUESTION they hadn't reached, e.g. "Go on, what made the search hard to build?" Here you may restate the current question in a few words.` : ""}
 - ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling), or follow-ups are not allowed. Ask an opening question on the NEXT TOPIC.
 ${allowFollowUp && isFollowUp ? "You already followed up once on this topic. Follow up again only if this answer opened something important or left a real gap; otherwise ADVANCE." : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
 
@@ -192,13 +204,13 @@ ${task}
 Spoken answers are auto-transcribed: if a wrong-looking word sounds like the right technical term, read it as the right term.
 
 Return ONLY a JSON object:
-{"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer","decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
+{${opening ? '"focus":string,' : ""}"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer"${allowContinue ? '|"unfinished"' : ""},"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"${allowContinue ? '|"CONTINUE"' : ""}|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
 
 "verdict" is your private judgement of the answer for a ${level} candidate; decide it first:
-- strong: correct and goes beyond the basics. solid: correct. partial: some of it is right, a main point is missing or vague. wrong: the main claim is incorrect. no_answer: they don't know, skipped or went off-topic.${opening ? " Use \"solid\" for an introduction." : ""}
+- strong: correct and goes beyond the basics. solid: correct. partial: some of it is right, a main point is missing or vague. wrong: the main claim is incorrect. no_answer: they don't know, skipped or went off-topic.${allowContinue ? " unfinished: they were still giving background and stopped before saying ANYTHING that answers the question. Judge this by what they said, not by how the transcript ends: speech-to-text often puts three dots after a finished answer. If any part of the question is answered, however thin, or they say they don't know, it is not unfinished." : ""}${opening ? " Use \"solid\" for an introduction." : ""}
 
 "reaction" is spoken right before the question:
-${!opening && isCoaching(session) ? COACHING_REACTION : NEUTRAL_REACTION}
+${opening ? OPENING_REACTION : isCoaching(session) ? COACHING_REACTION : NEUTRAL_REACTION}
 
 "question":
 - Exactly one question, at most 45 words, natural when spoken aloud.
@@ -347,17 +359,19 @@ const REPEATED_QUESTION = "the question was empty, too short or already asked. A
  */
 export async function planNextTurn({ session, question, answer = "", skipped = false, userId, request = requestPlan }) {
   const allowFollowUp = !skipped && canFollowUp(session, answer);
+  const allowContinue = !skipped && canContinue(session, question, answer);
   const topic = getNextTopic(session);
 
   const plan = await requestValidPlan({
     request,
     userId,
-    systemPrompt: buildSystemPrompt(session, { allowFollowUp, opening: false, questionType: question.questionType, isFollowUp: Boolean(question.isFollowUp) }),
+    systemPrompt: buildSystemPrompt(session, { allowFollowUp, allowContinue, opening: false, questionType: question.questionType, isFollowUp: Boolean(question.isFollowUp) }),
     userPrompt: buildUserPrompt(session, { question, answer, topic, opening: false, skipped }),
     findProblem: (candidate) => {
       if (candidate.decision === "FOLLOW_UP" && !allowFollowUp) {
         return "follow-ups are not allowed this turn. Use \"ADVANCE\" and ask about the NEXT TOPIC.";
       }
+      if (candidate.kind === "CONTINUE" && !allowContinue) return "they already had a chance to finish. Use another kind or \"ADVANCE\".";
       return validateQuestion(candidate.question, session) ? null : REPEATED_QUESTION;
     },
   });
@@ -368,7 +382,8 @@ export async function planNextTurn({ session, question, answer = "", skipped = f
   // A skip already gets its own short spoken line.
   const reaction = skipped ? "" : cleanReaction(plan.reaction, { coaching: isCoaching(session) });
   if (isFollowUp) {
-    const cognitiveLevel = clampLevel(plan.cognitiveLevel, question.cognitiveLevel || 2);
+    // Finishing an answer is still the same question, so it keeps its level.
+    const cognitiveLevel = clampLevel(plan.kind === "CONTINUE" ? question.cognitiveLevel : plan.cognitiveLevel, question.cognitiveLevel || 2);
     return {
       turnDecision: FOLLOW_UP_KINDS[plan.kind] || TURN_DECISIONS.PROBE_DEEP,
       nextQuestion: {

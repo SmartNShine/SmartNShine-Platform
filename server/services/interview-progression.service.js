@@ -262,14 +262,25 @@ export function evaluatePendingAnswer(session, question) {
   const key = `${session._id}:${question.questionNumber}`;
   if (evaluations.has(key)) return evaluations.get(key);
 
+  // An answer finished over two turns is one answer: grade it whole and give both turns that grade.
+  const started = session.questions.find((item) => item.questionNumber === question.questionNumber - 1);
+  const cutOff = started?.turnDecision === TURN_DECISIONS.CONTINUE_ANSWER && started.userAnswer ? started : null;
+
   const task = (async () => {
     const result = await evaluateInterviewAnswer({
       session,
-      currentQuestion: question,
-      answerText: question.userAnswer,
+      currentQuestion: cutOff || question,
+      answerText: cutOff ? `${cutOff.userAnswer} ${question.userAnswer}` : question.userAnswer,
       userId: session.userId,
       detectedLanguage: question.transcriptionLanguage || "unknown",
     });
+    if (cutOff) {
+      // Clearing "pending" also stops a slower grade of the first half from overwriting this one.
+      await InterviewSession.updateOne({ _id: session._id, "questions._id": cutOff._id }, {
+        $set: { "questions.$.evaluation": result.evaluation, "questions.$.evaluationPending": false },
+        $inc: { __v: 1 },
+      }, { runValidators: true });
+    }
     await InterviewSession.updateOne({
       _id: session._id,
       questions: { $elemMatch: { _id: question._id, userAnswer: question.userAnswer, evaluationPending: true } },

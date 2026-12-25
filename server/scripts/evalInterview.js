@@ -9,9 +9,9 @@
  * Exits with 1 when a check fails.
  */
 
-import { ANSWERS, MUST_BEAT, SCORE_RANGES } from "../tests/fixtures/interview-answers.js";
+import { ANSWERS, MUST_BEAT, OPENING_CASE, SCORE_RANGES, TURN_CASES } from "../tests/fixtures/interview-answers.js";
 import { evaluateInterviewAnswer } from "../services/interview-turn.service.js";
-import { planNextTurn } from "../services/interview-conversation.service.js";
+import { planNextTurn, planOpeningQuestion } from "../services/interview-conversation.service.js";
 import { generateExecutiveReport } from "../services/interview-report.service.js";
 import { applyStrictReportScoring } from "../services/interview-scoring.service.js";
 import { generateInterviewSyllabus } from "../services/interview-syllabus.service.js";
@@ -121,6 +121,38 @@ async function checkReactions() {
   report(skipped.every((turn) => turn && !turn.nextQuestion.isFollowUp), "a skip moves on to a new topic");
 }
 
+async function checkTurnTaking() {
+  const base = { type: "resume-based", role: "frontend", level: "mid", depth: 2, question: TURN_CASES.question };
+  const resume = { interviewType: "resume-based", resumeText: OPENING_CASE.resumeText };
+  const plan = (answer) => repeat(() => {
+    const session = sessionFor({ ...base, answer }, resume);
+    return planNextTurn({ session, question: session.questions[0], answer });
+  });
+  const [cutOff, dots, unknown, openings] = await Promise.all([
+    plan(TURN_CASES.cutOff),
+    plan(TURN_CASES.finishedWithDots),
+    plan(TURN_CASES.dontKnow),
+    repeat(() => {
+      const session = sessionFor(base, resume);
+      return planOpeningQuestion({ session, introduction: OPENING_CASE.introduction });
+    }),
+  ]);
+
+  print("\nTURN TAKING");
+  const decisions = (turns) => turns.map((turn) => turn?.turnDecision ?? "(no plan)").join(" / ");
+  report(cutOff.every((turn) => turn?.turnDecision === "CONTINUE_ANSWER"), "a cut-off answer is given a chance to finish", decisions(cutOff));
+  report(dots.every((turn) => turn && turn.turnDecision !== "CONTINUE_ANSWER"), "a finished answer ending in dots is not called unfinished", decisions(dots));
+  report(unknown.every((turn) => turn?.turnDecision === "ADVANCE_SYLLABUS"), "\"I don't know\" moves on", decisions(unknown));
+  const named = (text) => OPENING_CASE.subjects.filter((subject) => text.includes(subject));
+  const jumped = openings.find((opening) => {
+    if (!opening) return true;
+    const reacted = named(opening.acknowledgmentBridge);
+    const asked = named(opening.questionText);
+    return reacted.length && asked.length && !asked.some((subject) => reacted.includes(subject));
+  });
+  report(jumped === undefined, "the opening reacts to the thing it then asks about", jumped ? `${jumped.acknowledgmentBridge} ${jumped.questionText}` : "no plan");
+}
+
 async function checkReport() {
   const items = ANSWERS.filter((item) => item.role === "backend" || item.role === "devops").slice(0, 5);
   const graded = await Promise.all(items.map(async (item, index) => {
@@ -148,6 +180,7 @@ const startedAt = Date.now();
 await checkScores();
 if (!ONLY) {
   await checkReactions();
+  await checkTurnTaking();
   await checkReport();
 }
 print(`\n${failures.length ? `${failures.length} check(s) failed` : "All checks passed"} in ${Math.round((Date.now() - startedAt) / 1000)}s`);

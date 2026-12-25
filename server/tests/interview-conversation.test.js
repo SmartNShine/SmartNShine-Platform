@@ -208,3 +208,38 @@ test("a skip gets a planned question on the next topic, not a follow-up", async 
   assert.equal(turn.nextQuestion.cognitiveLevel, 2);
   assert.equal(turn.nextQuestion.acknowledgmentBridge, "");
 });
+
+const cutOffAnswer = "So in this project I was the developer. It is a platform where users can easily...";
+const continuePlan = {
+  verdict: "unfinished", decision: "FOLLOW_UP", kind: "CONTINUE", cognitiveLevel: 5,
+  reaction: "Okay, so users book services there.", question: "Go on, how did you use an API in it?",
+};
+
+test("a cut-off answer can be finished, at the same level", async () => {
+  let prompt = "";
+  const turn = await planNextTurn({
+    session: makeSession([apiQuestion]), question: apiQuestion, answer: cutOffAnswer,
+    request: async (system) => { prompt = system; return continuePlan; },
+  });
+  assert.match(prompt, /unfinished/);
+  assert.equal(turn.turnDecision, "CONTINUE_ANSWER");
+  assert.equal(turn.nextQuestion.isFollowUp, true);
+  assert.equal(turn.nextQuestion.cognitiveLevel, apiQuestion.cognitiveLevel);
+});
+
+test("a cut-off answer gets only one chance to be finished", async () => {
+  const first = { ...apiQuestion, userAnswer: cutOffAnswer, turnDecision: "CONTINUE_ANSWER" };
+  const second = { ...apiQuestion, questionNumber: 2, questionText: "Go on, how did you use an API?", isFollowUp: true };
+  const prompts = [];
+  const turn = await planNextTurn({
+    session: makeSession([first, second]), question: second, answer: cutOffAnswer,
+    request: async (system, user) => {
+      prompts.push(`${system}\n${user}`);
+      return prompts.length === 1 ? continuePlan
+        : { verdict: "no_answer", decision: "ADVANCE", reaction: "Okay, let's move on.", question: "When would you add a database index?" };
+    },
+  });
+  assert.doesNotMatch(prompts[0], /unfinished/);
+  assert.match(prompts[1], /already had a chance to finish/);
+  assert.equal(turn.turnDecision, "ADVANCE_SYLLABUS");
+});

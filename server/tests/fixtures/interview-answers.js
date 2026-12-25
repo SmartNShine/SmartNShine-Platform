@@ -88,3 +88,20 @@ export const MUST_BEAT = [
   ["overfitting: right", "overfitting: wrong"],
   ["conflict: full story", "conflict: no story"],
 ];
+
+const LOCATION = "In QuickServe, what was the hardest obstacle in filtering providers by location, and how did you solve it?";
+/** Answers to the same question that tell the interviewer to wait, dig in, or move on. */
+export const TURN_CASES = {
+  question: LOCATION,
+  cutOff: "So in QuickServe I was the developer and everything you can say. QuickServe is the platform where users can easily...",
+  // Speech-to-text often ends a finished answer with dots.
+  finishedWithDots: "The hardest part was that every search scanned all the providers, so I added a 2dsphere index and used geoNear, and it went from two seconds to fifty milliseconds...",
+  dontKnow: "Honestly I don't remember any big obstacle there, I am not sure what to say.",
+};
+
+/** The introduction and the resume name different things: the opening must stay on one of them. */
+export const OPENING_CASE = {
+  introduction: "Hello, I am a DevOps engineer also interested in frontend. I build websites and host them on AWS, Azure and DigitalOcean.",
+  resumeText: "PROJECTS: QuickServe, a home services marketplace (React, Node, MongoDB) with provider location filtering and payments. ScrapCycle, a recycling platform with request status tracking.",
+  subjects: ["AWS", "Azure", "DigitalOcean", "QuickServe", "ScrapCycle"],
+};

@@ -60,6 +60,7 @@ export const TURN_DECISIONS = {
   PROBE_DEEP: "PROBE_DEEP", // Candidate made a vague claim or skipped critical architectural trade-off
   CHALLENGE_CONSTRAINT: "CHALLENGE_CONSTRAINT", // Candidate gave a strong answer; test edge-case / scale constraint
   STEP_DOWN_FOUNDATION: "STEP_DOWN_FOUNDATION", // Candidate struggled significantly; verify prerequisite concepts
+  CONTINUE_ANSWER: "CONTINUE_ANSWER", // Candidate was cut off before answering; let them finish (graded as one answer)
   ADVANCE_SYLLABUS: "ADVANCE_SYLLABUS", // Candidate answered satisfactorily; advance to next syllabus topic
 };
 
