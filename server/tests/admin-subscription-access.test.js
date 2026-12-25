@@ -16,6 +16,7 @@ import resumeRoutes from "../routes/resume.routes.js";
 import subscriptionRoutes from "../routes/subscription.routes.js";
 
 test("the stored admin role grants interview and plan access without billing records", async (t) => {
+  t.mock.method(console, "log", () => {}); // heavy output can corrupt the test runner's own messages
   const originalSecret = process.env.JWT_SECRET;
   process.env.JWT_SECRET = "local-admin-subscription-test";
   t.after(() => {
@@ -101,6 +102,7 @@ test("the stored admin role grants interview and plan access without billing rec
 });
 
 test("admins can upload, save, edit and export without a paid resume entitlement", async (t) => {
+  t.mock.method(console, "log", () => {}); // heavy output can corrupt the test runner's own messages
   const previousSecret = process.env.JWT_SECRET;
   const previousApiKey = process.env.OPENAI_API_KEY;
   const previousApiBase = process.env.OPENAI_BASE_URL;
