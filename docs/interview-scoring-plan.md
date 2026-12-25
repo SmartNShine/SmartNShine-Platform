@@ -52,6 +52,14 @@ Live turns: practice interviews react honestly to each answer, proctored ones st
 next topic moves up or down one level with the last answer, skips are planned by the model too,
 and a rejected or failed plan is retried once before a template question is used.
 
+Follow-ups: every interview allows two in a row and at least two in total (longer ones about a third of
+the questions). A 10-minute interview (3 questions) can therefore stay on one topic when the answers call
+for it; a mixed one always keeps a slot for both technical and behavioral.
+
 Topic variety: syllabus topics are shuffled per interview and topics from the candidate's last five
 interviews go last (`getRecentInterviewHistory`). Their earlier questions are stored on the session
 as `recentQuestions` and sent to the question prompts so they are not repeated.
+
+Checking changes: `cd server && npm run eval:interview` grades answers of known quality
+(`tests/fixtures/interview-answers.js`), then checks live reactions and the report. Run it after
+changing an interview prompt, a scoring rule or the AI model. It calls OpenAI and takes about a minute.

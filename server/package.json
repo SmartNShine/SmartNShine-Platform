@@ -19,6 +19,7 @@
         "purge:screen-frames": "node scripts/purgeScreenFrames.js",
         "test:access": "node --test tests/access-control.test.js tests/admin-subscription-access.test.js tests/campus-trial.test.js tests/feature-gates.test.js",
         "test:models": "node --env-file=.env scripts/testModels.js",
+        "eval:interview": "node --env-file=.env scripts/evalInterview.js",
         "test:interview": "node --test tests/proctoring.test.js tests/interview-algorithm.test.js tests/interview-progression.test.js tests/interview-conversation.test.js tests/interview-blueprint.test.js tests/interview-security.test.js tests/interview-access.test.js tests/sarvam-stt-chunked.test.js tests/interview-scoring.test.js tests/screen-analysis.test.js",
         "cleanup:plans:dry": "node scripts/cleanup-production-plans.js --dry-run",
         "cleanup:plans:backup": "node scripts/cleanup-production-plans.js --backup --force",
