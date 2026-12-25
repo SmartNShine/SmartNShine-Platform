@@ -43,6 +43,10 @@ test("the stored admin role grants interview and plan access without billing rec
   const billingLookup = t.mock.method(Subscription, "getActiveSubscription", async () => null);
   const activeInterview = t.mock.method(InterviewSession, "exists", () => ({session: async () => null}));
   t.mock.method(InterviewSession, "aggregate", () => ({session: async () => [{seconds: 1800}]}));
+  // No database here: an unfaked lookup waits 10 s before it gives up.
+  const none = {sort: () => none, limit: () => none, select: () => none, populate: () => none, lean: async () => []};
+  t.mock.method(InterviewSession, "find", () => none);
+  t.mock.method(StudentInstitution, "find", () => none);
   const saveInterview = t.mock.method(InterviewSession.prototype, "save", async function () {
     assert.ok(this.userId.equals(admin._id));
   });
