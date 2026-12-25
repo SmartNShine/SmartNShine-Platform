@@ -188,8 +188,8 @@ export const ExecutiveStudioStage = ({
   const showTimer = !isTextMode && (stage === "thinking" || stage === "answering");
   const showMicPicker = !isTextMode && audioDevices.length > 0 &&
     (stage === "thinking" || stage === "retry" || stage === "mic-error");
-  // Follow-ups use a planned slot without starting a new step.
-  const stepTotal = Math.max(1, (progress?.total || 0) - (questionSteps?.followUps || 0));
+  // Main questions only. The total grows when time is left for another topic.
+  const stepTotal = Math.max(1, progress?.total || 0);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#08090D] font-sans text-neutral-100 lg:h-dvh lg:overflow-hidden">

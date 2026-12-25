@@ -1,3 +1,4 @@
+import {questionProgress} from "../services/interview-pacing.service.js";
 import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
@@ -441,8 +442,8 @@ export const getAllInterviewSessions = async (req, res) => {
         personaUsed:
           session.personaUsed ||
           (session.mode === "text" ? "standard" : "shubh"),
-        questionsTotal: session.totalQuestions || session.questions?.length || 0,
-        questionsAnswered: answeredCount,
+        questionsTotal: questionProgress(session).total,
+        questionsAnswered: questionProgress(session).answered,
         averageScore,
         durationSeconds,
         totalDurationSeconds: durationSeconds,
@@ -542,9 +543,7 @@ export const getInterviewSessionDetail = async (req, res) => {
         summary:
           session.status === "completed"
             ? `Interview completed with an overall score of ${averageScore}%.`
-            : `Session is currently "${session.status}". ${answeredQuestions.length} of ${
-                session.totalQuestions || session.questions?.length || 0
-              } questions answered so far.`,
+            : `Session is currently "${session.status}". ${questionProgress(session).answered} of ${questionProgress(session).total} questions answered so far.`,
         strengths: evaluatedQuestions.flatMap((q) => q.evaluation?.strengths || []).filter(Boolean).slice(0, 5),
         weaknesses: evaluatedQuestions.flatMap((q) => q.evaluation?.weaknesses || []).filter(Boolean).slice(0, 5),
         hiringRecommendation: {

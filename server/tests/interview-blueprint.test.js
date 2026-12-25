@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ROLE_ONTOLOGIES, extractJobRequirements, generateInterviewSyllabus, getOntologyForRole } from "../services/interview-syllabus.service.js";
 import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
-import { canFollowUp, getFollowUpBudget, planNextTurn } from "../services/interview-conversation.service.js";
+import { planNextTurn } from "../services/interview-conversation.service.js";
 import { getFallbackQuestion, getQuestionPlan } from "../services/interview-progression.service.js";
 
 const JD = `We are hiring a Backend Developer.
@@ -158,27 +158,21 @@ test("answer time follows question type", () => {
   assert.equal(getAnswerTimeLimitSec({ questionType: "behavioral", isFollowUp: true, cognitiveLevel: 2 }), 120);
 });
 
-test("short interviews allow two follow-ups, longer ones a third of the questions", () => {
-  assert.deepEqual(getFollowUpBudget(3), { maxConsecutive: 2, maxTotal: 2 });
-  assert.deepEqual(getFollowUpBudget(11), { maxConsecutive: 2, maxTotal: 4 });
-  const answer = "I led the migration and personally wrote the rollback plan for the team.";
-  const base = { interviewType: "behavioral", totalQuestions: 3 };
-  assert.equal(canFollowUp({ ...base, questions: [{ questionNumber: 1 }] }, answer), true);
-  assert.equal(canFollowUp({ ...base, questions: [{ questionNumber: 1 }, { questionNumber: 2, isFollowUp: true }] }, answer), true);
-  const twoUsed = [{ questionNumber: 1 }, { questionNumber: 2, isFollowUp: true }, { questionNumber: 3, isFollowUp: true }];
-  assert.equal(canFollowUp({ ...base, totalQuestions: 5, questions: twoUsed }, answer), false);
-  // Mixed: the last slot is reserved for the still-missing behavioral question.
-  const mixed = { interviewType: "mixed", totalQuestions: 3, questions: [
-    { questionNumber: 1, questionType: "technical" }, { questionNumber: 2, questionType: "technical" },
-  ] };
-  assert.equal(canFollowUp(mixed, answer), false);
+test("spare topics are new ones, after the planned topics", () => {
+  for (const interviewType of ["technical", "behavioral", "resume-based", "job-description", "mixed"]) {
+    const syllabus = generateInterviewSyllabus({
+      role: "Backend Developer", interviewType, totalQuestions: 3, spareTopics: 5, jobDescription: JD, resumeText: RESUME,
+    });
+    assert.ok(syllabus.length >= 6, `${interviewType}: ${syllabus.length} topics`);
+    assert.equal(new Set(syllabus.map((item) => item.category)).size, syllabus.length, interviewType);
+  }
 });
 
 test("behavioral planner prompt forbids technical questions and probes STAR", async () => {
   const question = { questionNumber: 1, questionText: "Tell me about a time you resolved a conflict.", questionType: "behavioral", category: "Conflict Resolution", cognitiveLevel: 3 };
   let systemPrompt = "";
   const turn = await planNextTurn({
-    session: { ...plan, interviewType: "behavioral", role: "Backend Developer", totalQuestions: 5, syllabus: plan("behavioral", 5), questions: [question] },
+    session: { ...plan, durationMinutes: 15, interviewType: "behavioral", role: "Backend Developer", totalQuestions: 5, syllabus: plan("behavioral", 5), questions: [question] },
     question,
     answer: "We had a disagreement about the release date and we talked about it as a team and it worked out.",
     request: async (system) => {

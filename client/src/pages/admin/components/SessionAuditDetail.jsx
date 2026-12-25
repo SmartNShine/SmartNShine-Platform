@@ -519,7 +519,7 @@ const SessionAuditDetail = ({
                       {sessionResult?.metrics?.answeredQuestions ||
                         sessionDetail.questions?.filter((q) => q.userAnswer || q.evaluation?.score > 0)?.length ||
                         0}{" "}
-                      of {sessionDetail.questions?.length || 0} questions evaluated
+                      of {sessionResult?.metrics?.totalQuestions || sessionDetail.questions?.length || 0} questions evaluated
                     </span>
                   </div>
                 </div>

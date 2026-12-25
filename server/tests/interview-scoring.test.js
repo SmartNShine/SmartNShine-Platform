@@ -153,6 +153,16 @@ test("overall: skipped questions count as 0, unreached ones are left out", () =>
   assert.equal(computeOverallScore([]).overallScore, 0);
 });
 
+test("follow-ups share their main question's weight", () => {
+  const followUp = { isFollowUp: true };
+  const totals = computeOverallScore([q(20), q(40, followUp), q(30, followUp), q(30, followUp), q(90)]);
+  assert.equal(totals.overallScore, 60, "one weak topic with three follow-ups counts once");
+  assert.equal(totals.counted, 2);
+  // The second half of a cut-off answer carries the same grade and is not a separate answer.
+  const continued = computeOverallScore([q(30), q(80, { ...followUp, turnDecision: "CONTINUE_ANSWER" }), q(80, followUp)]);
+  assert.equal(continued.overallScore, 55);
+});
+
 test("overall ignores the model's own number", () => {
   const report = applyStrictReportScoring({ overallScore: 95, hiringRecommendation: { recommendation: "strong-hire" } }, {
     questions: [q(62), q(58), q(65)],
@@ -198,9 +208,9 @@ test("competencies and topics are measured from the answers", () => {
       { category: "Caching", skipped: true, cognitiveLevel: 2, evaluation: { score: 0 } },
     ],
   });
-  assert.deepEqual(report.radarCompetencies.technicalDepth, { score: 53, summary: "x" });
-  assert.equal(report.radarCompetencies.architecturalTradeoffs.score, 20);
-  assert.equal(report.skillBreakdown.technicalKnowledge.score, 53);
+  assert.deepEqual(report.radarCompetencies.technicalDepth, { score: 40, summary: "x" }, "SQL averages 80 over its two turns, Caching 0");
+  assert.equal(report.radarCompetencies.architecturalTradeoffs.score, 15);
+  assert.equal(report.skillBreakdown.technicalKnowledge.score, 40);
   assert.deepEqual(report.topicBreakdown, [
     { skillName: "SQL", score: 70, questionsAsked: 2, feedback: "Clear on joins" },
     { skillName: "Caching", score: 0, questionsAsked: 1 },

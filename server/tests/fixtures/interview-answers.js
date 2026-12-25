@@ -96,6 +96,11 @@ export const TURN_CASES = {
   cutOff: "So in QuickServe I was the developer and everything you can say. QuickServe is the platform where users can easily...",
   // Speech-to-text often ends a finished answer with dots.
   finishedWithDots: "The hardest part was that every search scanned all the providers, so I added a 2dsphere index and used geoNear, and it went from two seconds to fifty milliseconds...",
+  // Real case: the question was answered, then the speaker trailed off.
+  trailedOff: {
+    question: "Which project were you referring to when you mentioned using an S3 bucket, and what was stored there?",
+    answer: "So it's my company project which is ReviewBot, an AI code quality platform, where the S3 bucket is used for the storage of images, videos and all. And the...",
+  },
   dontKnow: "Honestly I don't remember any big obstacle there, I am not sure what to say.",
 };
 
@@ -103,5 +108,6 @@ export const TURN_CASES = {
 export const OPENING_CASE = {
   introduction: "Hello, I am a DevOps engineer also interested in frontend. I build websites and host them on AWS, Azure and DigitalOcean.",
   resumeText: "PROJECTS: QuickServe, a home services marketplace (React, Node, MongoDB) with provider location filtering and payments. ScrapCycle, a recycling platform with request status tracking.",
-  subjects: ["AWS", "Azure", "DigitalOcean", "QuickServe", "ScrapCycle"],
+  clouds: ["AWS", "Azure", "DigitalOcean"],
+  projects: ["QuickServe", "ScrapCycle"],
 };

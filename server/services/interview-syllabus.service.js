@@ -436,7 +436,8 @@ function mixedItems(count, options) {
 
 /**
  * Build the interview agenda for the selected format. Exactly `totalQuestions`
- * items, so the plan always fits the duration the candidate picked. Topics vary
+ * items, so the plan always fits the duration the candidate picked, plus up to
+ * `spareTopics` more to use when time is left. Topics vary
  * between interviews; pass `recentCategories` to put already-asked ones last.
  * @returns {Array} planned topics in order
  */
@@ -448,6 +449,7 @@ export function generateInterviewSyllabus(options = {}) {
     resumeText = "",
     jobDescription = "",
     totalQuestions = 10,
+    spareTopics = 0,
     targetSkills = [],
     recentCategories = [],
     random = Math.random,
@@ -469,7 +471,17 @@ export function generateInterviewSyllabus(options = {}) {
     "job-description": jobDescriptionItems,
     mixed: mixedItems,
   };
-  const items = (builders[interviewType] || mixedItems)(count, context).slice(0, count);
+  const build = builders[interviewType] || mixedItems;
+  const items = build(count, context).slice(0, count);
+  if (spareTopics > 0) {
+    const planned = new Set(items.map((item) => item.category));
+    const spares = build(count + spareTopics * 2, context).filter((item) => {
+      const isNew = !planned.has(item.category);
+      planned.add(item.category);
+      return isNew;
+    });
+    items.push(...spares.slice(0, spareTopics));
+  }
 
   return items.map((item, index) => ({ ...item, targetQuestionNumber: index + 1 }));
 }

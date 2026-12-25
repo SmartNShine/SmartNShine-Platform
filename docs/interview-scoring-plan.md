@@ -52,9 +52,11 @@ Live turns: practice interviews react honestly to each answer, proctored ones st
 next topic moves up or down one level with the last answer, skips are planned by the model too,
 and a rejected or failed plan is retried once before a template question is used.
 
-Follow-ups: every interview allows two in a row and at least two in total (longer ones about a third of
-the questions). A 10-minute interview (3 questions) can therefore stay on one topic when the answers call
-for it; a mixed one always keeps a slot for both technical and behavioral.
+Follow-ups and time (`interview-pacing.service.js`): `totalQuestions` counts main questions only. Each may
+get up to three follow-ups, asked only while the main questions still to come keep enough time, measured
+at this candidate's own pace. When the plan is finished early, spare topics are opened until the chosen
+duration is used, which raises the total. Sessions without `durationMinutes` predate this and finish by count.
+In the overall score each main question counts once: its score is the mean of its answer and its follow-ups.
 
 Cut-off answers: when the candidate stops before answering anything, the interviewer lets them finish
 (`CONTINUE_ANSWER`, once per question). Both halves are graded together as one answer and both turns get

@@ -54,6 +54,7 @@ export async function generateExecutiveReport(session, user) {
 
   const qaSummary = session.questions.map((q) => ({
     number: q.questionNumber,
+    followUp: Boolean(q.isFollowUp),
     question: q.questionText,
     type: q.questionType,
     category: q.category,
@@ -99,7 +100,7 @@ YOUR JOB: write the report that explains scores the system has already measured.
 7. If policyFlags include "non_english", say that English is required. If they show abuse or gaming, add one neutral conduct note to weaknesses. Never mention cameras or cheating; integrity is reported separately.
 
 MEASURED SCORES (explain these, do not change them):
-- Overall: ${totals.overallScore}/100 (${totals.answered} answered, ${totals.skipped} skipped)
+- Overall: ${totals.overallScore}/100 (${totals.answered} main questions answered, ${totals.skipped} skipped; follow-ups count inside their main question)
 - Competencies: ${JSON.stringify(measured.radarCompetencies)}
 - Topics: ${JSON.stringify(topics)}
 - Session notes: ${JSON.stringify(performanceNotes)}

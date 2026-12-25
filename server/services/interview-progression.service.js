@@ -1,6 +1,7 @@
 import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { generateQuestion } from "./interview.service.js";
+import { isInterviewFinished, nextTurnOptions, questionProgress } from "./interview-pacing.service.js";
 import { COGNITIVE_LEVELS, TURN_DECISIONS, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
 import { generateInterviewSyllabus } from "./interview-syllabus.service.js";
 import { evaluateInterviewAnswer } from "./interview-turn.service.js";
@@ -134,16 +135,15 @@ export function getInterviewTurnResponse(session, questionNumber) {
   const question = session.questions.find((item) => item.questionNumber === questionNumber);
   if (!question || (!question.userAnswer && !question.skipped)) return null;
   const next = session.questions.find((item) => item.questionNumber === questionNumber + 1);
-  const current = session.questions.filter((item) => item.userAnswer || item.skipped).length;
-  const isComplete = current >= session.totalQuestions;
+  const { done, total } = questionProgress(session);
   const data = {
     evaluation: question.evaluationPending ? null : question.evaluation,
     evaluationPending: question.evaluationPending,
-    progress: { current, total: session.totalQuestions, percentage: Math.round(current / session.totalQuestions * 100) },
+    progress: { current: done, total, percentage: Math.min(100, Math.round(done / total * 100)) },
     mode: session.mode,
     skipped: question.skipped,
     turnDecision: question.turnDecision,
-    isComplete,
+    isComplete: isInterviewFinished(session),
     nextQuestion: next ? {
       number: next.questionNumber,
       text: next.questionText,
@@ -194,11 +194,12 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
   // Plan the next question from this answer (or skip) before taking the write lock: the
   // LLM call is the slow part and must not sit inside the optimistic-retry loop.
   let adaptive = null;
+  const { next: askMore } = nextTurnOptions(session, { skipped });
   if (isAdaptiveTurnsEnabled()) {
     const replay = validateInterviewTurn(session, questionNumber);
     if (replay) return { session, data: replay, accepted: false };
     const current = session.questions.at(-1);
-    if (current?.questionNumber === questionNumber && session.questions.length < session.totalQuestions) {
+    if (current?.questionNumber === questionNumber && askMore) {
       adaptive = await planNextTurn({ session, question: current, answer, skipped, userId: session.userId });
     }
   }
@@ -224,10 +225,10 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
       }
     }
 
-    if (session.questions.length < session.totalQuestions && adaptive && question.questionNumber === questionNumber) {
+    if (askMore && adaptive && question.questionNumber === questionNumber) {
       question.turnDecision = adaptive.turnDecision;
       session.addQuestion(adaptive.nextQuestion);
-    } else if (session.questions.length < session.totalQuestions) {
+    } else if (askMore) {
       question.turnDecision = TURN_DECISIONS.ADVANCE_SYLLABUS;
       const prepared = session.preparedQuestion;
       const next = prepared?.questionNumber === questionNumber + 1
@@ -243,7 +244,11 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
       status: { $in: activeStates },
       __v: session.__v === undefined ? { $exists: false } : session.__v,
     }, {
-      $set: { questions: session.questions.map((item) => item.toObject()) },
+      $set: {
+        questions: session.questions.map((item) => item.toObject()),
+        // An extra topic, opened because there was time left, raises the total.
+        totalQuestions: Math.max(session.totalQuestions, session.questions.filter((item) => !item.isFollowUp).length),
+      },
       $unset: { preparedQuestion: 1 },
       $inc: { __v: 1 },
     }, { new: true, runValidators: true });

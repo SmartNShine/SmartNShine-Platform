@@ -305,7 +305,7 @@ export const SetupStep = ({
             options={DURATION_PRESETS.map((preset) => ({
               value: preset.mins,
               label: `${preset.mins} minutes${preset.recommended ? " · Recommended" : ""}`,
-              meta: `about ${estimateQuestionCount(preset.mins, selectedMode)} questions`,
+              meta: `${estimateQuestionCount(preset.mins, selectedMode)} questions + follow-ups`,
             }))}
           />
 

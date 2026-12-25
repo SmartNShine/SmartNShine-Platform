@@ -6,12 +6,15 @@
  *   - per answer: weighted dimensions for that kind of question. Correctness and
  *     coverage of the key points count most; length is never scored.
  *   - caps: core factual errors, nothing relevant said, missing STAR parts, not in English
- *   - overall: weighted mean of every answered AND skipped question (skips count 0),
+ *   - overall: weighted mean of every answered AND skipped main question (skips count 0);
+ *     a question's score is the mean of its answer and its follow-ups,
  *     never the model's own overall number
  *   - competencies: averages of the per-question dimensions, not a separate guess
  *   - integrity: the session verdict is independent of answer scores
  *   - recommendation: fixed thresholds; the model can only make it stricter
  */
+
+import { TURN_DECISIONS } from "./interview-difficulty.service.js";
 
 export const SCORING_VERSION = "evidence-v3";
 
@@ -202,10 +205,29 @@ export function finalizeAnswerEvaluation(raw, { signals = {}, questionType = "te
 /** Harder questions weigh a little more (cognitive level 1–5 → 0.9–1.3). */
 const questionWeight = (q) => Math.max(0.9, Math.min(1.3, 1 + 0.1 * ((q.cognitiveLevel || 2) - 2)));
 
+const wasCounted = (q) => q.skipped || Boolean(q.userAnswer || q.transcribedText);
+
+/**
+ * Turns grouped by main question, so a question with three follow-ups weighs the same
+ * as one with none. Left out: questions never reached, and the second half of an answer
+ * finished over two turns (both halves carry the same grade).
+ */
+function questionThreads(questions) {
+  const threads = [];
+  let previous = null;
+  for (const q of questions) {
+    const finishesPrevious = q.isFollowUp && previous?.turnDecision === TURN_DECISIONS.CONTINUE_ANSWER;
+    previous = q;
+    if (!wasCounted(q) || finishesPrevious) continue;
+    if (q.isFollowUp && threads.length) threads.at(-1).push(q);
+    else threads.push([q]);
+  }
+  return threads;
+}
+
 /**
  * Overall score from the stored per-question evaluations.
- * Counts every answered or skipped question; skipped and unscored answers are 0.
- * A question that was shown but never reached (the interview ended on it) is left out.
+ * Counts every answered or skipped main question; skipped and unscored answers are 0.
  */
 export function computeOverallScore(questions = []) {
   let total = 0;
@@ -213,13 +235,12 @@ export function computeOverallScore(questions = []) {
   let answered = 0;
   let skipped = 0;
   let lowest = null;
-  for (const q of questions) {
-    const hasAnswer = Boolean(q.userAnswer || q.transcribedText);
-    if (!hasAnswer && !q.skipped) continue;
-    const score = q.skipped ? 0 : toScore(q.evaluation?.score) ?? 0;
-    if (q.skipped) skipped++;
+  for (const thread of questionThreads(questions)) {
+    const [main] = thread;
+    const score = thread.reduce((sum, q) => sum + (q.skipped ? 0 : toScore(q.evaluation?.score) ?? 0), 0) / thread.length;
+    if (main.skipped) skipped++;
     else answered++;
-    const w = questionWeight(q);
+    const w = questionWeight(main);
     total += score * w;
     weight += w;
     lowest = lowest === null ? score : Math.min(lowest, score);
@@ -229,7 +250,7 @@ export function computeOverallScore(questions = []) {
     answered,
     skipped,
     counted: answered + skipped,
-    lowest: lowest ?? 0,
+    lowest: Math.round(lowest ?? 0),
   };
 }
 
@@ -259,18 +280,15 @@ export function performanceLevelFor(score) {
   return "Needs Improvement";
 }
 
-const wasCounted = (q) => q.skipped || Boolean(q.userAnswer || q.transcribedText);
-
 /** Weighted average of one evaluation field; skipped questions count 0, like the overall score. */
 function averageDimension(questions, read) {
   let total = 0;
   let weight = 0;
-  for (const q of questions) {
-    if (!wasCounted(q)) continue;
-    const value = q.skipped ? 0 : toScore(read(q.evaluation || {}));
-    if (value === null) continue;
-    const w = questionWeight(q);
-    total += value * w;
+  for (const thread of questionThreads(questions)) {
+    const values = thread.map((q) => (q.skipped ? 0 : toScore(read(q.evaluation || {})))).filter((value) => value !== null);
+    if (!values.length) continue;
+    const w = questionWeight(thread[0]);
+    total += (values.reduce((sum, value) => sum + value, 0) / values.length) * w;
     weight += w;
   }
   return weight ? Math.round(total / weight) : null;

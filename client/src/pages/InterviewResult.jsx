@@ -1,3 +1,4 @@
+import {averageByMainQuestion, questionLabels, questionProgress} from "../utils/interviewQuestions";
 import {useState, useEffect, useMemo} from "react";
 import {useParams, useNavigate, Link} from "react-router-dom";
 import toast from "react-hot-toast";
@@ -176,6 +177,7 @@ OVERALL SCORE: ${result?.overallScore || 0}% (${result?.grade || "N/A"})
 QUESTIONS & CANDIDATE ANSWERS
 ========================================
 `;
+    const labels = questionLabels(session?.questions);
     session?.questions?.forEach((q, i) => {
       const qText = q.questionText || q.question || `Question ${i + 1}`;
       const ansText = q.userAnswer || q.transcribedText || q.answer || "Not answered";
@@ -183,7 +185,7 @@ QUESTIONS & CANDIDATE ANSWERS
       const feedback = q.evaluation?.feedback || q.feedback || "No feedback recorded";
 
       report += `
-[Q${i + 1}] ${qText}
+[${labels[i].full}] ${qText}
 Category: ${q.category || "General"} | Difficulty: ${q.difficulty || "Medium"}
 Score: ${score}%
 Candidate Answer:
@@ -210,6 +212,7 @@ ${result.overallFeedback}
   // Prepare chart dataset per question
   const perQuestionChartData = useMemo(() => {
     if (!session?.questions) return [];
+    const labels = questionLabels(session.questions);
     return session.questions.map((q, idx) => {
       const score =
         typeof q.evaluation?.score === "number"
@@ -221,8 +224,8 @@ ${result.overallFeedback}
         q.userAnswer || q.transcribedText || q.answer
       );
       return {
-        name: `Q${idx + 1}`,
-        fullName: `Question ${idx + 1}`,
+        name: labels[idx].short,
+        fullName: labels[idx].full,
         score: hasAnswered ? score : 0,
         category: q.category || "General",
         difficulty: q.difficulty || "Medium",
@@ -236,16 +239,9 @@ ${result.overallFeedback}
 
   // Averages of the measured dimensions. Skipped questions count 0, like the overall score.
   const competencyRadarData = useMemo(() => {
-    const counted = (session?.questions || []).filter(
-      (q) => q.skipped || (q.evaluation && (q.userAnswer || q.transcribedText))
-    );
     return ANSWER_DIMENSIONS.map(({label, read}) => {
-      const values = counted
-        .map((q) => (q.skipped ? 0 : read(q.evaluation)))
-        .filter((value) => typeof value === "number");
-      return values.length
-        ? {subject: label, score: Math.round(values.reduce((a, b) => a + b, 0) / values.length), fullMark: 100}
-        : null;
+      const score = averageByMainQuestion(session?.questions, (q) => (q.evaluation ? read(q.evaluation) : null));
+      return score === null ? null : {subject: label, score, fullMark: 100};
     }).filter(Boolean);
   }, [session]);
 
@@ -254,11 +250,12 @@ ${result.overallFeedback}
     if (!session?.questions?.length) return null;
     let best = null;
     let maxScore = -1;
+    const labels = questionLabels(session.questions);
     session.questions.forEach((q, i) => {
       const s = q.evaluation?.score ?? q.score ?? 0;
       if (s > maxScore && (q.userAnswer || q.transcribedText)) {
         maxScore = s;
-        best = {index: i + 1, score: s, category: q.category};
+        best = {label: labels[i].short, score: s, category: q.category};
       }
     });
     return best;
@@ -306,11 +303,8 @@ ${result.overallFeedback}
         ? TrendingDown
         : Minus;
 
-  const answeredCount =
-    session.questions?.filter(
-      (q) => q.userAnswer || q.transcribedText || q.evaluation?.score
-    )?.length || 0;
-  const totalCount = session.totalQuestions || session.questions?.length || 10;
+  const {answered: answeredCount, total: totalCount} = questionProgress(session);
+  const labels = questionLabels(session.questions);
   const isPartialSession = session.status !== "completed";
   const reportAudit = getReportAudit(result, session);
 
@@ -477,7 +471,7 @@ ${result.overallFeedback}
               <span className="text-xs text-gray-400 block mb-1">Best Question</span>
               <div className="flex items-baseline gap-1">
                 <span className="text-base font-semibold text-emerald-400">
-                  {bestQuestion ? `Q${bestQuestion.index}` : "—"}
+                  {bestQuestion ? bestQuestion.label : "—"}
                 </span>
                 {bestQuestion && (
                   <span className="text-xs text-emerald-500 font-medium">
@@ -782,7 +776,7 @@ ${result.overallFeedback}
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 dark:text-white text-sm truncate">
-                          Q{i + 1}: {qText}
+                          {labels[i].full}: {qText}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-gray-500 dark:text-gray-400 capitalize">
                           <span>{q.category || "General"}</span>

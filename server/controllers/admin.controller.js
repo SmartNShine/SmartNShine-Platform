@@ -1,3 +1,4 @@
+import {questionProgress} from "../services/interview-pacing.service.js";
 import logger from "../utils/logger.js";
 import User from "../models/User.model.js";
 import Resume from "../models/Resume.model.js";
@@ -586,7 +587,7 @@ export const getUserDetails = async (req, res) => {
       Subscription.getUserSubscriptionHistory(userId),
       InterviewSession.find({ userId })
         .select(
-          "interviewType role experienceLevel mode status currentQuestionIndex totalQuestions questions.evaluation.score questions.userAnswer questions.skipped startedAt completedAt totalDurationSeconds createdAt updatedAt"
+          "interviewType role experienceLevel mode status currentQuestionIndex totalQuestions durationMinutes questions.isFollowUp questions.evaluation.score questions.userAnswer questions.skipped startedAt completedAt totalDurationSeconds createdAt updatedAt"
         )
         .sort({ createdAt: -1 })
         .limit(10),
@@ -609,9 +610,7 @@ export const getUserDetails = async (req, res) => {
     ]);
 
     const interviewSessionSummaries = interviewSessions.map((session) => {
-      const answeredQuestions = session.questions.filter(
-        (question) => question.userAnswer || question.skipped
-      ).length;
+      const {done: answeredQuestions, total: totalQuestions} = questionProgress(session);
       const scoredQuestions = session.questions.filter(
         (question) => question.evaluation?.score > 0
       );
@@ -633,11 +632,11 @@ export const getUserDetails = async (req, res) => {
         mode: session.mode,
         status: session.status,
         currentQuestionIndex: session.currentQuestionIndex,
-        totalQuestions: session.totalQuestions,
+        totalQuestions,
         answeredQuestions,
         progress:
-          session.totalQuestions > 0
-            ? Math.round((answeredQuestions / session.totalQuestions) * 100)
+          totalQuestions > 0
+            ? Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100))
             : 0,
         averageScore,
         startedAt: session.startedAt,

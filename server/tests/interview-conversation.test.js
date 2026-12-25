@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   adaptLevel,
-  countTrailingFollowUps,
   getNextTopic,
   planNextTurn,
   planOpeningQuestion,
@@ -19,6 +18,7 @@ const makeSession = (questions) => ({
   experienceLevel: "junior",
   interviewType: "technical",
   totalQuestions: 5,
+  durationMinutes: 15,
   syllabus,
   questions,
 });
@@ -67,17 +67,17 @@ test("advance moves to the next unopened syllabus topic", async () => {
   assert.equal(turn.turnDecision, "ADVANCE_SYLLABUS");
 });
 
-test("follow-ups are capped after two in a row", async () => {
+test("follow-ups are capped after three in a row", async () => {
   const questions = [
     apiQuestion,
     { ...apiQuestion, questionNumber: 2, questionText: "Follow-up one?", isFollowUp: true, userAnswer: "x" },
-    { ...apiQuestion, questionNumber: 3, questionText: "Follow-up two?", isFollowUp: true },
+    { ...apiQuestion, questionNumber: 3, questionText: "Follow-up two?", isFollowUp: true, userAnswer: "x" },
+    { ...apiQuestion, questionNumber: 4, questionText: "Follow-up three?", isFollowUp: true },
   ];
-  assert.equal(countTrailingFollowUps(questions), 2);
   let systemPrompt = "";
   const turn = await planNextTurn({
     session: makeSession(questions),
-    question: questions[2],
+    question: questions[3],
     answer,
     request: async (system) => {
       systemPrompt = system;

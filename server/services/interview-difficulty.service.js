@@ -197,16 +197,16 @@ export function getAnswerTimeLimitSec({ questionType, cognitiveLevel, difficulty
 }
 
 /**
- * How many questions fit into an interview of `minutes` length.
+ * How many main questions fit into an interview of `minutes` length, with room for follow-ups.
  * Spoken turns budget think time + an average answer + TTS/evaluation overhead,
  * after the greeting and self-introduction.
  */
 export function estimateQuestionCount(minutes, mode = "live") {
   const duration = Number(minutes);
   if (!Number.isFinite(duration) || duration <= 0) return null;
-  if (mode === "text") return Math.max(3, Math.min(15, Math.floor(duration * 0.8)));
+  if (mode === "text") return Math.max(3, Math.min(15, Math.floor(duration * 0.5)));
   const introSec = 30 + THINK_TIME_SEC + INTRO_ANSWER_TIME_SEC;
-  const perQuestionSec = THINK_TIME_SEC + 120 + 20; // most answers end before the limit
+  const perQuestionSec = THINK_TIME_SEC + 120 + 20; // most answers end before the limit; the rest goes to follow-ups
   const count = Math.floor((duration * 60 - introSec) / perQuestionSec);
   return Math.max(2, Math.min(15, count));
 }

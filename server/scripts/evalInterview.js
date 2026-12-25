@@ -58,7 +58,7 @@ const toQuestion = (item, extra = {}) => ({
 
 function sessionFor(item, extra = {}) {
   const interviewType = item.type === "behavioral" || item.type === "situational" ? "behavioral" : "technical";
-  const base = { interviewType, role: item.role, experienceLevel: item.level, totalQuestions: 5, proctoringLevel: "practice" };
+  const base = { interviewType, role: item.role, experienceLevel: item.level, totalQuestions: 5, durationMinutes: 15, proctoringLevel: "practice" };
   return { ...base, syllabus: generateInterviewSyllabus(base), questions: [toQuestion(item)], ...extra };
 }
 
@@ -124,13 +124,14 @@ async function checkReactions() {
 async function checkTurnTaking() {
   const base = { type: "resume-based", role: "frontend", level: "mid", depth: 2, question: TURN_CASES.question };
   const resume = { interviewType: "resume-based", resumeText: OPENING_CASE.resumeText };
-  const plan = (answer) => repeat(() => {
-    const session = sessionFor({ ...base, answer }, resume);
+  const plan = (answer, question = base.question) => repeat(() => {
+    const session = sessionFor({ ...base, question, answer }, resume);
     return planNextTurn({ session, question: session.questions[0], answer });
   });
-  const [cutOff, dots, unknown, openings] = await Promise.all([
+  const [cutOff, dots, trailed, unknown, openings] = await Promise.all([
     plan(TURN_CASES.cutOff),
     plan(TURN_CASES.finishedWithDots),
+    plan(TURN_CASES.trailedOff.answer, TURN_CASES.trailedOff.question),
     plan(TURN_CASES.dontKnow),
     repeat(() => {
       const session = sessionFor(base, resume);
@@ -142,8 +143,9 @@ async function checkTurnTaking() {
   const decisions = (turns) => turns.map((turn) => turn?.turnDecision ?? "(no plan)").join(" / ");
   report(cutOff.every((turn) => turn?.turnDecision === "CONTINUE_ANSWER"), "a cut-off answer is given a chance to finish", decisions(cutOff));
   report(dots.every((turn) => turn && turn.turnDecision !== "CONTINUE_ANSWER"), "a finished answer ending in dots is not called unfinished", decisions(dots));
+  report(trailed.every((turn) => turn && turn.turnDecision !== "CONTINUE_ANSWER"), "someone who answered and then trailed off is not asked to go on", decisions(trailed));
   report(unknown.every((turn) => turn?.turnDecision === "ADVANCE_SYLLABUS"), "\"I don't know\" moves on", decisions(unknown));
-  const named = (text) => OPENING_CASE.subjects.filter((subject) => text.includes(subject));
+  const named = (text) => [...OPENING_CASE.clouds, ...OPENING_CASE.projects].filter((subject) => text.includes(subject));
   const jumped = openings.find((opening) => {
     if (!opening) return true;
     const reacted = named(opening.acknowledgmentBridge);
@@ -151,6 +153,10 @@ async function checkTurnTaking() {
     return reacted.length && asked.length && !asked.some((subject) => reacted.includes(subject));
   });
   report(jumped === undefined, "the opening reacts to the thing it then asks about", jumped ? `${jumped.acknowledgmentBridge} ${jumped.questionText}` : "no plan");
+  // Neither the introduction nor the resume says where the projects were hosted.
+  const joined = openings.map((opening) => `${opening?.acknowledgmentBridge} ${opening?.questionText}`)
+    .find((text) => OPENING_CASE.clouds.some((name) => text.includes(name)) && OPENING_CASE.projects.some((name) => text.includes(name)));
+  report(!joined, "the opening does not join facts the candidate never linked", joined);
 }
 
 async function checkReport() {

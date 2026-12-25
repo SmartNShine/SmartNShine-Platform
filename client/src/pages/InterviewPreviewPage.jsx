@@ -336,7 +336,7 @@ export default function InterviewPreviewPage() {
         onAbandon={() => alert("End interview — same control as the live session")}
         userName="You"
         interviewer={INTERVIEWER_VOICES.shubh}
-        questionSteps={{ current: currentQ.number, followUps: 0 }}
+        questionSteps={{ current: currentQ.number }}
         progress={{ current: currentQ.number, total: SAMPLE_QUESTIONS.length }}
         turn={turn}
         isCameraActive={false}

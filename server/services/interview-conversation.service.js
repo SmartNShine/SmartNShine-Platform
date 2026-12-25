@@ -21,8 +21,8 @@ import AIUsage from "../models/AIUsage.model.js";
 import { getOpenAIClient } from "./openai.service.js";
 import { COGNITIVE_LEVELS, SENIORITY_BASELINES, TURN_DECISIONS } from "./interview-difficulty.service.js";
 import { analyzeAnswerSignals } from "./interview-evaluator.service.js";
+import { MAX_FOLLOW_UPS_PER_QUESTION, countTrailingFollowUps, nextTurnOptions } from "./interview-pacing.service.js";
 
-export const MAX_CONSECUTIVE_FOLLOW_UPS = 2;
 const PEOPLE_TYPES = new Set(["behavioral", "situational"]);
 const TURN_TIMEOUT_MS = Number(process.env.INTERVIEW_TURN_TIMEOUT_MS) || 8000;
 const RETRY_TIMEOUT_MS = Math.min(TURN_TIMEOUT_MS, 5000);
@@ -69,47 +69,15 @@ const truncate = (text = "", max) => {
   return clean.length > max ? `${clean.slice(0, max)}…` : clean;
 };
 
-/**
- * Follow-ups use question slots. Short interviews may go deep on one topic: two
- * follow-ups feel like a conversation, where three unrelated questions feel like a list.
- */
-export function getFollowUpBudget(totalQuestions = 5) {
-  const total = Math.max(1, Number(totalQuestions) || 5);
-  return {
-    maxConsecutive: MAX_CONSECUTIVE_FOLLOW_UPS,
-    maxTotal: Math.max(MAX_CONSECUTIVE_FOLLOW_UPS, Math.round(total * 0.35)),
-  };
-}
-
-// In a mixed interview, keep at least one slot each for technical and people questions.
-function missingMixedKinds(session) {
-  if (session.interviewType !== "mixed") return 0;
-  const main = (session.questions || []).filter((question) => !question.isFollowUp);
-  const hasPeople = main.some((question) => PEOPLE_TYPES.has(question.questionType));
-  const hasTechnical = main.some((question) => question.questionType === "technical");
-  return (hasPeople ? 0 : 1) + (hasTechnical ? 0 : 1);
-}
-
-export function canFollowUp(session, answer) {
-  const questions = session.questions || [];
-  const { maxConsecutive, maxTotal } = getFollowUpBudget(session.totalQuestions);
-  const slotsAfterThis = (session.totalQuestions || 0) - questions.length;
-  return countTrailingFollowUps(questions) < maxConsecutive &&
-    questions.filter((question) => question.isFollowUp).length < maxTotal &&
-    slotsAfterThis > missingMixedKinds(session) &&
-    String(answer || "").trim().split(/\s+/).length >= 6;
+/** Follow up only when pacing allows it and there is something to follow up on. */
+function canFollowUp(session, answer) {
+  return nextTurnOptions(session).followUp && String(answer || "").trim().split(/\s+/).length >= 6;
 }
 
 /** They may finish a cut-off answer once; after that the interview moves on. */
 function canContinue(session, question, answer) {
   const previous = (session.questions || []).find((item) => item.questionNumber === question.questionNumber - 1);
   return previous?.turnDecision !== TURN_DECISIONS.CONTINUE_ANSWER && canFollowUp(session, answer);
-}
-
-export function countTrailingFollowUps(questions = []) {
-  let count = 0;
-  for (let index = questions.length - 1; index >= 0 && questions[index].isFollowUp; index--) count++;
-  return count;
 }
 
 /**
@@ -184,18 +152,18 @@ const OPENING_STYLES = [
 ];
 const pickOpeningStyle = () => OPENING_STYLES[Math.floor(Math.random() * OPENING_STYLES.length)];
 
-function buildSystemPrompt(session, { allowFollowUp, allowContinue = false, opening, questionType, isFollowUp = false }) {
+function buildSystemPrompt(session, { allowFollowUp, allowContinue = false, opening, questionType, followUpsAsked = 0, followUpsToAim = 0 }) {
   const role = session.role || "Software Engineer";
   const level = (session.experienceLevel || "mid").toUpperCase();
   const guide = PEOPLE_TYPES.has(questionType) ? FOLLOW_UP_GUIDE.people : FOLLOW_UP_GUIDE.technical;
   const task = opening
-    ? `The candidate just introduced themselves. First choose "focus": ONE project, technology or experience that suits the NEXT TOPIC, from their introduction if possible, otherwise from their resume. If their earlier interviews already covered a project, choose a different one. The reaction and the question must BOTH be about that focus, so the reaction leads straight into the question; never react to one thing and then ask about another. React the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. "decision" must be "ADVANCE".`
+    ? `The candidate just introduced themselves. First choose "focus": ONE project, technology or experience that suits the NEXT TOPIC, from their introduction if possible, otherwise from their resume. Describe it exactly as they did: never join separate facts, such as a technology from one sentence with a project from another. If their earlier interviews already covered a project, choose a different one. The reaction and the question must BOTH be about that focus, so the reaction leads straight into the question; never react to one thing and then ask about another. React the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. "decision" must be "ADVANCE".`
     : `You just heard the candidate's answer. Decide the next turn like a real interviewer would.
 
 ${guide}${allowContinue ? `
 - FOLLOW_UP + CONTINUE: the verdict is "unfinished". Always do this then; never move on. The question invites them to carry on from where they stopped and names the part of the CURRENT QUESTION they hadn't reached, e.g. "Go on, what made the search hard to build?" Here you may restate the current question in a few words.` : ""}
 - ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling), or follow-ups are not allowed. Ask an opening question on the NEXT TOPIC.
-${allowFollowUp && isFollowUp ? "You already followed up once on this topic. Follow up again only if this answer opened something important or left a real gap; otherwise ADVANCE." : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
+${allowFollowUp && followUpsAsked < followUpsToAim ? `There is time to go deeper: aim for ${followUpsToAim} follow-up${followUpsToAim > 1 ? "s" : ""} on this topic (${followUpsAsked} asked so far). FOLLOW_UP from a different angle each time: the how, the why, a failure or edge case, the result, what they'd change. ADVANCE only when they clearly don't know it or nothing useful is left to ask.` : allowFollowUp && followUpsAsked ? `You already asked ${followUpsAsked} of at most ${MAX_FOLLOW_UPS_PER_QUESTION} follow-ups on this topic. Ask another only if this answer opened something new and important or left a real gap; otherwise ADVANCE.` : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
 
   return `You are Shubh, a senior interviewer running a live, spoken mock interview for a ${level} ${role} (${session.interviewType} interview).
 ${FORMAT_RULES[session.interviewType] || ""}
@@ -204,10 +172,11 @@ ${task}
 Spoken answers are auto-transcribed: if a wrong-looking word sounds like the right technical term, read it as the right term.
 
 Return ONLY a JSON object:
-{${opening ? '"focus":string,' : ""}"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer"${allowContinue ? '|"unfinished"' : ""},"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"${allowContinue ? '|"CONTINUE"' : ""}|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
+{${opening ? '"focus":string,' : ""}${allowContinue ? '"answered":string,' : ""}"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer"${allowContinue ? '|"unfinished"' : ""},"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"${allowContinue ? '|"CONTINUE"' : ""}|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
 
-"verdict" is your private judgement of the answer for a ${level} candidate; decide it first:
-- strong: correct and goes beyond the basics. solid: correct. partial: some of it is right, a main point is missing or vague. wrong: the main claim is incorrect. no_answer: they don't know, skipped or went off-topic.${allowContinue ? " unfinished: they were still giving background and stopped before saying ANYTHING that answers the question. Judge this by what they said, not by how the transcript ends: speech-to-text often puts three dots after a finished answer. If any part of the question is answered, however thin, or they say they don't know, it is not unfinished." : ""}${opening ? " Use \"solid\" for an introduction." : ""}
+${allowContinue ? `"answered": what they said that answers the CURRENT QUESTION, even briefly, in a few words; otherwise "nothing".
+` : ""}"verdict" is your private judgement of the answer for a ${level} candidate; decide it first:
+- strong: correct and goes beyond the basics. solid: correct. partial: some of it is right, a main point is missing or vague. wrong: the main claim is incorrect. no_answer: they don't know, skipped or went off-topic.${allowContinue ? " unfinished: ONLY when 'answered' is 'nothing' because they were still giving background when they stopped. Judge this by what they said, not by how the transcript ends: speech-to-text often puts three dots after a finished answer. If any part of the question is answered, however thin, or they say they don't know, it is not unfinished." : ""}${opening ? " Use \"solid\" for an introduction." : ""}
 
 "reaction" is spoken right before the question:
 ${opening ? OPENING_REACTION : isCoaching(session) ? COACHING_REACTION : NEUTRAL_REACTION}
@@ -216,6 +185,7 @@ ${opening ? OPENING_REACTION : isCoaching(session) ? COACHING_REACTION : NEUTRAL
 - Exactly one question, at most 45 words, natural when spoken aloud.
 - No lists, markdown, code or multi-part questions.
 - Never repeat or rephrase a previously asked question.
+- Never assume something about their work that neither they nor the resume said, such as which tools a project used. If you don't know, ask.
 - Always in English.`;
 }
 
@@ -365,13 +335,16 @@ export async function planNextTurn({ session, question, answer = "", skipped = f
   const plan = await requestValidPlan({
     request,
     userId,
-    systemPrompt: buildSystemPrompt(session, { allowFollowUp, allowContinue, opening: false, questionType: question.questionType, isFollowUp: Boolean(question.isFollowUp) }),
+    systemPrompt: buildSystemPrompt(session, { allowFollowUp, allowContinue, opening: false, questionType: question.questionType, followUpsAsked: countTrailingFollowUps(session.questions), followUpsToAim: nextTurnOptions(session).followUpsToAim }),
     userPrompt: buildUserPrompt(session, { question, answer, topic, opening: false, skipped }),
     findProblem: (candidate) => {
       if (candidate.decision === "FOLLOW_UP" && !allowFollowUp) {
         return "follow-ups are not allowed this turn. Use \"ADVANCE\" and ask about the NEXT TOPIC.";
       }
       if (candidate.kind === "CONTINUE" && !allowContinue) return "they already had a chance to finish. Use another kind or \"ADVANCE\".";
+      if (candidate.kind === "CONTINUE" && !/^\W*(?:nothing|none|no\b|$)/i.test(candidate.answered || "")) {
+        return "they did answer, so the answer is not unfinished. Judge what they said and choose another kind or \"ADVANCE\".";
+      }
       return validateQuestion(candidate.question, session) ? null : REPEATED_QUESTION;
     },
   });
@@ -444,13 +417,9 @@ export async function planOpeningQuestion({ session, introduction, userId, reque
 }
 
 export default {
-  MAX_CONSECUTIVE_FOLLOW_UPS,
-  getFollowUpBudget,
-  canFollowUp,
   isAdaptiveTurnsEnabled,
   adaptLevel,
   planNextTurn,
   planOpeningQuestion,
   getNextTopic,
-  countTrailingFollowUps,
 };

@@ -34,7 +34,8 @@ const RUBRICS = {
   resume: () => `This is a RESUME question about their own work.
 - technicalAccuracy: are the technical claims about their work correct and plausible?
 - depthAndTradeoffs: do they explain why they made those decisions?
-- evidenceAndGrounding: is their personal contribution and its result clear?`,
+- evidenceAndGrounding: is their personal contribution and its result clear?
+- If the question assumed something untrue about their work and they corrected it, the correction is right: base the keyPoints on the real work they described instead, and never mark them down for the wrong assumption.`,
   technical: () => `This is a TECHNICAL question.
 - technicalAccuracy: is what they said correct?
 - depthAndTradeoffs: do they explain why and when, as far as THIS question asks for it?
