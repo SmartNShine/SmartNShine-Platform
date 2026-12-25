@@ -1,5 +1,6 @@
 import {OPENAI_MODEL_IDS} from "../config/openaiModels.js";
 import mongoose from "mongoose";
+import {questionProgress} from "../services/interview-pacing.service.js";
 import {
   PROCTORING_EVENT_TYPES,
   PROCTORING_LEVELS,
@@ -147,7 +148,10 @@ const interviewQuestionSchema = new mongoose.Schema({
     },
     depthAndTradeoffs: Number,
     evidenceAndGrounding: Number,
-    // Strict scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
+    // What a good answer needed and how this one did: covered | partial | missed | wrong.
+    keyPoints: [{ _id: false, point: String, status: String }],
+    factualErrors: [{ _id: false, claim: String, correction: String, core: Boolean }],
+    // Scoring (interview-scoring.service.js): "ai" or "estimate" when the AI call failed.
     scoringMethod: String,
     scoreCaps: [String],
     communicationSignal: Number,
@@ -294,6 +298,11 @@ const interviewSessionSchema = new mongoose.Schema(
       min: 2,
       max: 20,
     },
+    // Planned length. Set on every session whose follow-ups are extra to totalQuestions.
+    durationMinutes: {
+      type: Number,
+      min: 1,
+    },
     questions: [interviewQuestionSchema],
     preparedQuestion: interviewQuestionSchema,
     // Transcribed self-introduction; context for adaptive follow-up questions.
@@ -301,6 +310,8 @@ const interviewSessionSchema = new mongoose.Schema(
       type: String,
       maxlength: 4000,
     },
+    // Questions from this candidate's earlier interviews, so this one doesn't repeat them.
+    recentQuestions: [String],
     syllabus: [
       {
         phase: String,
@@ -499,11 +510,8 @@ interviewSessionSchema.index({status: 1, "proctoringHeartbeat.enabled": 1, "proc
 
 // Virtual for calculating overall progress
 interviewSessionSchema.virtual("progress").get(function () {
-  if (this.totalQuestions === 0) return 0;
-  const answeredQuestions = this.questions.filter(
-    (q) => q.userAnswer || q.skipped
-  ).length;
-  return Math.round((answeredQuestions / this.totalQuestions) * 100);
+  const {done, total} = questionProgress(this);
+  return total ? Math.min(100, Math.round((done / total) * 100)) : 0;
 });
 
 // Virtual for calculating average score

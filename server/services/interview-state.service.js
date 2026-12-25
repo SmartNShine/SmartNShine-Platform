@@ -4,6 +4,7 @@
  * race conditions and ensuring valid state lifecycles.
  */
 
+import { isInterviewFinished } from "./interview-pacing.service.js";
 import { checkOfflineProctoring } from "./proctoring.service.js";
 
 // Valid states
@@ -105,11 +106,7 @@ export const transitionTo = async (session, nextState, reason = "", { now = new 
 export const checkAutoComplete = async (session, reason = "Auto-completed by answering all questions") => {
   if (session.status !== STATES.IN_PROGRESS && session.status !== STATES.PAUSED) return session;
 
-  const answeredCount = session.questions.filter(
-    (q) => q.userAnswer || q.skipped
-  ).length;
-
-  if (answeredCount >= session.totalQuestions) {
+  if (isInterviewFinished(session)) {
     try {
       return await transitionTo(session, STATES.COMPLETED, reason);
     } catch (error) {

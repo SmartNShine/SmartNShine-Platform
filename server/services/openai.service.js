@@ -941,7 +941,7 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
       throw new Error("OpenAI API key not configured");
     }
 
-    const {temperature = 0.7, maxTokens = 1000, model = MODEL} = options;
+    const {temperature = 0.7, maxTokens = 1000, model = MODEL, json = false} = options;
 
     console.log("🤖 Calling OpenAI for chat completion...");
     const completion = await openai.chat.completions.create({
@@ -951,6 +951,7 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
         {role: "user", content: userPrompt},
       ],
       temperature,
+      ...(json && {response_format: {type: "json_object"}}),
     });
 
     const response = completion.choices[0];
@@ -968,8 +969,23 @@ export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
       text,
       tokenUsage,
       cost,
+      finishReason: response.finish_reason,
     };
   }, "OpenAI chat completion");
+}
+
+/**
+ * Parse a `json: true` chatCompletion result.
+ * @returns {Object|null} null when the reply was cut off or is not a JSON object
+ */
+export function parseJsonObject({text, finishReason} = {}) {
+  if (finishReason === "length") return null;
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

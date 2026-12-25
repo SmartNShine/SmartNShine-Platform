@@ -18,9 +18,10 @@ import { EVENT_WEIGHTS, normalizeProctoringEvent } from "../services/proctoring-
 import { appendProctoringEvent, checkOfflineProctoring } from "../services/proctoring.service.js";
 
 import {
-  buildGenerationConfig, finishPendingEvaluations, getQuestionPlan, prepareNextInterviewQuestion, saveInterviewTurn,
+  buildGenerationConfig, finishPendingEvaluations, getQuestionPlan, getRecentInterviewHistory, prepareNextInterviewQuestion, saveInterviewTurn,
   scheduleInterviewWork, validateInterviewTurn,
 } from "../services/interview-progression.service.js";
+import { SPARE_TOPICS, questionProgress } from "../services/interview-pacing.service.js";
 import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
 import { isAdaptiveTurnsEnabled, planOpeningQuestion } from "../services/interview-conversation.service.js";
 import { createTurnToken, timingAnomalyFor, verifyTurnToken } from "../services/interview-integrity.service.js";
@@ -247,6 +248,8 @@ export const createSession = async (req, res) => {
     const durationBasedCount = estimateQuestionCount(interviewDuration, mode);
     const clampedTotalQuestions = durationBasedCount ??
       Math.min(Math.max(Number(totalQuestions) || 10, 2), 15);
+    const durationMinutes = durationBasedCount ? Math.min(Number(interviewDuration), 60) : clampedTotalQuestions * 2.5 + 2;
+    const { recentCategories, recentQuestions } = await getRecentInterviewHistory(userId);
     const syllabus = interviewService.generateInterviewSyllabus({
       role,
       experienceLevel,
@@ -254,7 +257,9 @@ export const createSession = async (req, res) => {
       resumeText,
       jobDescription,
       totalQuestions: clampedTotalQuestions,
+      spareTopics: SPARE_TOPICS,
       targetSkills,
+      recentCategories,
     });
 
     // Create session
@@ -269,7 +274,9 @@ export const createSession = async (req, res) => {
       jobDescription,
       targetSkills,
       totalQuestions: clampedTotalQuestions,
+      durationMinutes,
       syllabus,
+      recentQuestions,
       currentCognitiveLevel: 2,
       status: "created",
       voiceEngineUsed: mode === "text" ? "none" : voiceEngineUsed,
@@ -535,6 +542,7 @@ export const completeSession = async (req, res) => {
     const answeredQuestions = session.questions.filter(
       (q) => q.userAnswer || q.transcribedText
     ).length;
+    const mainProgress = questionProgress(session);
     const skippedQuestions = session.questions.filter((q) => q.skipped).length;
     const questionsAboveThreshold = session.questions.filter(
       (q) => (q.evaluation?.score || 0) >= 70
@@ -588,8 +596,9 @@ export const completeSession = async (req, res) => {
         hasConductIssue: false,
       },
       metrics: {
-        totalQuestions: session.totalQuestions || 10,
-        answeredQuestions,
+        // Main questions; follow-ups belong to the question they follow.
+        totalQuestions: mainProgress.total,
+        answeredQuestions: mainProgress.answered,
         skippedQuestions,
         averageTimePerQuestion: avgTimePerQuestion,
         totalDuration: session.totalDurationSeconds || 0,
@@ -678,7 +687,7 @@ export const getSession = async (req, res) => {
     const session = await InterviewSession.findOne({
       _id: sessionId,
       userId,
-    }).select("-preparedQuestion").populate("resumeId", "resumeTitle name");
+    }).select("-preparedQuestion -recentQuestions").populate("resumeId", "resumeTitle name");
 
     if (!session) {
       return res.status(404).json({success: false, error: "Session not found"});

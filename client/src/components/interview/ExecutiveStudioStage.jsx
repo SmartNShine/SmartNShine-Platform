@@ -148,6 +148,8 @@ export const ExecutiveStudioStage = ({
   const prompt = isWarmUp
     ? "Please introduce yourself and tell me a little about your background."
     : currentQuestion?.text;
+  // What the interviewer said about the previous answer.
+  const reaction = isWarmUp ? "" : currentQuestion?.leadIn;
 
   const interviewerName = interviewer?.name || "The interviewer";
   const status = isCompleting ? { text: "Wrapping up and preparing your report", dots: true } :
@@ -186,8 +188,8 @@ export const ExecutiveStudioStage = ({
   const showTimer = !isTextMode && (stage === "thinking" || stage === "answering");
   const showMicPicker = !isTextMode && audioDevices.length > 0 &&
     (stage === "thinking" || stage === "retry" || stage === "mic-error");
-  // Follow-ups use a planned slot without starting a new step.
-  const stepTotal = Math.max(1, (progress?.total || 0) - (questionSteps?.followUps || 0));
+  // Main questions only. The total grows when time is left for another topic.
+  const stepTotal = Math.max(1, progress?.total || 0);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#08090D] font-sans text-neutral-100 lg:h-dvh lg:overflow-hidden">
@@ -268,18 +270,20 @@ export const ExecutiveStudioStage = ({
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
               {isWarmUp ? "Introduction" : currentQuestion?.number ? `Question ${questionSteps?.current || currentQuestion.number}` : "Question"}
+              {!isWarmUp && currentQuestion?.isFollowUp && <span className="text-sky-300"> · Follow-up</span>}
             </p>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.p
+              <motion.div
                 key={isWarmUp ? "intro" : currentQuestion?.number ?? "none"}
                 initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="break-words text-lg font-medium leading-relaxed tracking-[-0.01em] text-neutral-50 sm:text-xl"
+                className="space-y-3 break-words"
               >
-                {prompt}
-              </motion.p>
+                {reaction && <p className="text-[15px] leading-relaxed text-sky-100/80">{reaction}</p>}
+                <p className="text-lg font-medium leading-relaxed tracking-[-0.01em] text-neutral-50 sm:text-xl">{prompt}</p>
+              </motion.div>
             </AnimatePresence>
           </div>
 

@@ -54,36 +54,36 @@ const interviewResultSchema = new mongoose.Schema(
       max: 100,
       required: true,
     },
-    // Skill-wise Breakdown
+    // Skill-wise Breakdown (no default: an unmeasured skill must not read as 0)
     skillBreakdown: {
       communication: {
-        score: {type: Number, min: 0, max: 100, default: 0},
+        score: {type: Number, min: 0, max: 100},
         feedback: String,
       },
       technicalKnowledge: {
-        score: {type: Number, min: 0, max: 100, default: 0},
+        score: {type: Number, min: 0, max: 100},
         feedback: String,
       },
       problemSolving: {
-        score: {type: Number, min: 0, max: 100, default: 0},
+        score: {type: Number, min: 0, max: 100},
         feedback: String,
       },
       situationalAwareness: {
-        score: {type: Number, min: 0, max: 100, default: 0},
+        score: {type: Number, min: 0, max: 100},
         feedback: String,
       },
       culturalFit: {
-        score: {type: Number, min: 0, max: 100, default: 0},
+        score: {type: Number, min: 0, max: 100},
         feedback: String,
       },
     },
     // 5D Executive Radar Competencies
     radarCompetencies: {
-      technicalDepth: { score: { type: Number, default: 0 }, summary: String },
-      architecturalTradeoffs: { score: { type: Number, default: 0 }, summary: String },
-      evidenceAndGrounding: { score: { type: Number, default: 0 }, summary: String },
-      starProblemSolving: { score: { type: Number, default: 0 }, summary: String },
-      communicationSignal: { score: { type: Number, default: 0 }, summary: String },
+      technicalDepth: { score: { type: Number, min: 0, max: 100 }, summary: String },
+      architecturalTradeoffs: { score: { type: Number, min: 0, max: 100 }, summary: String },
+      evidenceAndGrounding: { score: { type: Number, min: 0, max: 100 }, summary: String },
+      starProblemSolving: { score: { type: Number, min: 0, max: 100 }, summary: String },
+      communicationSignal: { score: { type: Number, min: 0, max: 100 }, summary: String },
     },
     // Topic-wise Breakdown (e.g., JavaScript, React, System Design)
     topicBreakdown: [skillBreakdownSchema],

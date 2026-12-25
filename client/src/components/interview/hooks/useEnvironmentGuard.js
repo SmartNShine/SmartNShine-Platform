@@ -88,7 +88,9 @@ export function useEnvironmentGuard({ active, level, cameraStream, getMicStream,
     let blurredAt = null;
     const onVisibility = () => {
       if (document.hidden) {
-        hiddenAt = Date.now();
+        // Browsers may blur the window just before hiding the tab: that is one departure, not two.
+        hiddenAt = blurredAt ?? Date.now();
+        blurredAt = null;
         awayRef.current.onAwayStart?.("tab");
         return;
       }

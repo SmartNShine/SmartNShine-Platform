@@ -328,12 +328,11 @@ const AIInterview = () => {
     submitRecording: recording.submitRecording,
     cancelRecording: recording.cancelRecording,
     prepareMic: recording.startMicPreview,
-    // Fill the processing gap like a real interviewer: a natural beat before
-    // the acknowledgment (never an instant reply, and the closing mic can't
-    // pick it up). Cancelled automatically if the next question is already ready.
+    // A stock line only when the reply is slow: normally the first thing heard is
+    // the reaction to this answer. Cancelled automatically once that is ready.
     onAnswerEnd: (reason) => {
       speech.playFiller(reason === "timeout" ? "times_up" : "ack", {
-        delayMs: reason === "timeout" ? 450 : 700 + Math.round(Math.random() * 400),
+        delayMs: reason === "timeout" ? 450 : 2500,
       });
     },
     answerWindowOpenRef,

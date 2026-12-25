@@ -1,15 +1,35 @@
 import logger from "../utils/logger.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import { generateQuestion } from "./interview.service.js";
+import { isInterviewFinished, nextTurnOptions, questionProgress } from "./interview-pacing.service.js";
 import { COGNITIVE_LEVELS, TURN_DECISIONS, getAnswerTimeLimitSec } from "./interview-difficulty.service.js";
 import { generateInterviewSyllabus } from "./interview-syllabus.service.js";
-import { processInterviewTurn } from "./interview-turn.service.js";
+import { evaluateInterviewAnswer } from "./interview-turn.service.js";
 import { checkAutoComplete, STATES } from "./interview-state.service.js";
 import { getNextTopic, isAdaptiveTurnsEnabled, planNextTurn } from "./interview-conversation.service.js";
 import { createTurnToken } from "./interview-integrity.service.js";
 
 const activeStates = [STATES.IN_PROGRESS, STATES.PAUSED];
 const evaluations = new Map();
+
+/**
+ * What this candidate was asked in their last interviews, so a new one differs.
+ * Never blocks an interview: returns empty lists when the lookup fails.
+ */
+export async function getRecentInterviewHistory(userId) {
+  try {
+    const sessions = await InterviewSession.find({ userId, "questions.0": { $exists: true } })
+      .sort({ createdAt: -1 }).limit(5).select("questions.category questions.questionText questions.isFollowUp").lean();
+    const main = sessions.flatMap((item) => item.questions || []).filter((question) => !question.isFollowUp);
+    return {
+      recentCategories: main.map((question) => question.category).filter(Boolean),
+      recentQuestions: main.map((question) => String(question.questionText || "").slice(0, 200)).filter(Boolean).slice(0, 15),
+    };
+  } catch (error) {
+    console.warn("Could not load recent interview questions:", error.message);
+    return { recentCategories: [], recentQuestions: [] };
+  }
+}
 
 export function getQuestionPlan(session) {
   const syllabus = session.syllabus?.length ? session.syllabus : generateInterviewSyllabus(session);
@@ -45,6 +65,7 @@ export function buildGenerationConfig(session, plan, questionNumber) {
     targetSkills: session.targetSkills,
     previousQuestions: (session.questions || []).map((question) => question.questionText),
     previousAnswers: (session.questions || []).map((question) => question.userAnswer || ""),
+    recentQuestions: session.recentQuestions || [],
     currentDifficulty: plan.difficulty,
     questionNumber,
     targetCategory: plan.category,
@@ -79,7 +100,7 @@ export function getFallbackQuestion(session, plan) {
     ],
   };
   const prompts = byType[plan.questionType] || byType.technical;
-  const used = new Set(session.questions.map((question) => question.questionText));
+  const used = new Set([...session.questions.map((question) => question.questionText), ...(session.recentQuestions || [])]);
   return {
     ...plan,
     questionText: prompts.find((prompt) => !used.has(prompt)) ||
@@ -114,16 +135,15 @@ export function getInterviewTurnResponse(session, questionNumber) {
   const question = session.questions.find((item) => item.questionNumber === questionNumber);
   if (!question || (!question.userAnswer && !question.skipped)) return null;
   const next = session.questions.find((item) => item.questionNumber === questionNumber + 1);
-  const current = session.questions.filter((item) => item.userAnswer || item.skipped).length;
-  const isComplete = current >= session.totalQuestions;
+  const { done, total } = questionProgress(session);
   const data = {
     evaluation: question.evaluationPending ? null : question.evaluation,
     evaluationPending: question.evaluationPending,
-    progress: { current, total: session.totalQuestions, percentage: Math.round(current / session.totalQuestions * 100) },
+    progress: { current: done, total, percentage: Math.min(100, Math.round(done / total * 100)) },
     mode: session.mode,
     skipped: question.skipped,
     turnDecision: question.turnDecision,
-    isComplete,
+    isComplete: isInterviewFinished(session),
     nextQuestion: next ? {
       number: next.questionNumber,
       text: next.questionText,
@@ -171,15 +191,16 @@ export function validateInterviewTurn(session, questionNumber) {
 }
 
 export async function saveInterviewTurn(session, questionNumber, { answer, answerMode, skipped, transcription }) {
-  // Plan the next question from this answer before taking the write lock: the
+  // Plan the next question from this answer (or skip) before taking the write lock: the
   // LLM call is the slow part and must not sit inside the optimistic-retry loop.
   let adaptive = null;
-  if (!skipped && isAdaptiveTurnsEnabled()) {
+  const { next: askMore } = nextTurnOptions(session, { skipped });
+  if (isAdaptiveTurnsEnabled()) {
     const replay = validateInterviewTurn(session, questionNumber);
     if (replay) return { session, data: replay, accepted: false };
     const current = session.questions.at(-1);
-    if (current?.questionNumber === questionNumber && session.questions.length < session.totalQuestions) {
-      adaptive = await planNextTurn({ session, question: current, answer, userId: session.userId });
+    if (current?.questionNumber === questionNumber && askMore) {
+      adaptive = await planNextTurn({ session, question: current, answer, skipped, userId: session.userId });
     }
   }
 
@@ -204,10 +225,10 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
       }
     }
 
-    if (session.questions.length < session.totalQuestions && adaptive && question.questionNumber === questionNumber) {
+    if (askMore && adaptive && question.questionNumber === questionNumber) {
       question.turnDecision = adaptive.turnDecision;
       session.addQuestion(adaptive.nextQuestion);
-    } else if (session.questions.length < session.totalQuestions) {
+    } else if (askMore) {
       question.turnDecision = TURN_DECISIONS.ADVANCE_SYLLABUS;
       const prepared = session.preparedQuestion;
       const next = prepared?.questionNumber === questionNumber + 1
@@ -223,7 +244,11 @@ export async function saveInterviewTurn(session, questionNumber, { answer, answe
       status: { $in: activeStates },
       __v: session.__v === undefined ? { $exists: false } : session.__v,
     }, {
-      $set: { questions: session.questions.map((item) => item.toObject()) },
+      $set: {
+        questions: session.questions.map((item) => item.toObject()),
+        // An extra topic, opened because there was time left, raises the total.
+        totalQuestions: Math.max(session.totalQuestions, session.questions.filter((item) => !item.isFollowUp).length),
+      },
       $unset: { preparedQuestion: 1 },
       $inc: { __v: 1 },
     }, { new: true, runValidators: true });
@@ -242,15 +267,25 @@ export function evaluatePendingAnswer(session, question) {
   const key = `${session._id}:${question.questionNumber}`;
   if (evaluations.has(key)) return evaluations.get(key);
 
+  // An answer finished over two turns is one answer: grade it whole and give both turns that grade.
+  const started = session.questions.find((item) => item.questionNumber === question.questionNumber - 1);
+  const cutOff = started?.turnDecision === TURN_DECISIONS.CONTINUE_ANSWER && started.userAnswer ? started : null;
+
   const task = (async () => {
-    const result = await processInterviewTurn({
+    const result = await evaluateInterviewAnswer({
       session,
-      currentQuestion: question,
-      answerText: question.userAnswer,
+      currentQuestion: cutOff || question,
+      answerText: cutOff ? `${cutOff.userAnswer} ${question.userAnswer}` : question.userAnswer,
       userId: session.userId,
-      isComplete: true,
       detectedLanguage: question.transcriptionLanguage || "unknown",
     });
+    if (cutOff) {
+      // Clearing "pending" also stops a slower grade of the first half from overwriting this one.
+      await InterviewSession.updateOne({ _id: session._id, "questions._id": cutOff._id }, {
+        $set: { "questions.$.evaluation": result.evaluation, "questions.$.evaluationPending": false },
+        $inc: { __v: 1 },
+      }, { runValidators: true });
+    }
     await InterviewSession.updateOne({
       _id: session._id,
       questions: { $elemMatch: { _id: question._id, userAnswer: question.userAnswer, evaluationPending: true } },

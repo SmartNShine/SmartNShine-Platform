@@ -21,7 +21,7 @@ import {
   summarizeSessionPerformanceNotes,
   buildEvaluatorPrompt,
 } from "./interview-evaluator.service.js";
-import { processInterviewTurn } from "./interview-turn.service.js";
+import { evaluateInterviewAnswer } from "./interview-turn.service.js";
 import { generateExecutiveReport } from "./interview-report.service.js";
 import { SCORE_CALIBRATION, finalizeAnswerEvaluation } from "./interview-scoring.service.js";
 
@@ -44,81 +44,6 @@ const INTERVIEW_CONFIG = {
 };
 
 // Role-specific technical topics
-const ROLE_TOPICS = {
-  frontend: [
-    "JavaScript",
-    "React",
-    "Vue",
-    "Angular",
-    "CSS",
-    "HTML5",
-    "TypeScript",
-    "Web Performance",
-    "Accessibility",
-    "Testing",
-  ],
-  backend: [
-    "Node.js",
-    "Python",
-    "Java",
-    "Database Design",
-    "REST APIs",
-    "GraphQL",
-    "Microservices",
-    "Security",
-    "Caching",
-    "Message Queues",
-  ],
-  fullstack: [
-    "JavaScript",
-    "Node.js",
-    "React",
-    "Database",
-    "API Design",
-    "DevOps",
-    "System Design",
-    "Security",
-    "Testing",
-    "Performance",
-  ],
-  devops: [
-    "CI/CD",
-    "Docker",
-    "Kubernetes",
-    "Cloud Services",
-    "Infrastructure as Code",
-    "Monitoring",
-    "Security",
-    "Networking",
-    "Linux",
-    "Automation",
-  ],
-  "data-engineer": [
-    "SQL",
-    "ETL",
-    "Data Warehousing",
-    "Python",
-    "Spark",
-    "Airflow",
-    "Data Modeling",
-    "Big Data",
-    "Cloud Data Services",
-    "Data Quality",
-  ],
-  mobile: [
-    "React Native",
-    "Flutter",
-    "iOS",
-    "Android",
-    "Mobile UI/UX",
-    "App Performance",
-    "Push Notifications",
-    "Mobile Security",
-    "Offline Storage",
-    "Testing",
-  ],
-};
-
 // Experience level question complexity
 const EXPERIENCE_COMPLEXITY = {
   fresher: {
@@ -319,6 +244,7 @@ function buildQuestionPrompt(config) {
     questionNumber,
     targetSkills,
     targetCategory,
+    recentQuestions,
   } = config;
 
   // Context the candidate brought (always useful), then instructions for this
@@ -335,7 +261,7 @@ function buildQuestionPrompt(config) {
   const isEarlyCareer = experienceLevel === "fresher" || experienceLevel === "junior";
   const typeInstructions = {
     technical: (() => {
-      const topics = ROLE_TOPICS[role?.toLowerCase().replace(/\s+/g, "")] || ROLE_TOPICS.fullstack;
+      const topics = getOntologyForRole(role).technicalKeywords;
       return `Ask ONE practical technical question that tests real-world problem-solving.
 Relevant topics for this role: ${topics.join(", ")}
 ${targetSkills?.length ? `Priority skills: ${targetSkills.join(", ")}` : ""}
@@ -401,7 +327,9 @@ CURRENT STATUS:
 - Current Difficulty: ${currentDifficulty}
 ${targetCategory ? `- Target Topic: ${targetCategory}` : ""}
 ${previousContext}
-
+${recentQuestions?.length ? `ASKED IN THIS CANDIDATE'S EARLIER INTERVIEWS (don't repeat or closely rephrase; pick a different angle, project or example):
+${recentQuestions.map((text) => `- ${text}`).join("\n")}
+` : ""}
 Generate the next interview question. Make it specific and practical.`;
 }
 
@@ -861,7 +789,7 @@ export function getExperienceLevels() {
 }
 
 export {
-  processInterviewTurn,
+  evaluateInterviewAnswer,
   generateInterviewSyllabus,
   calculateCompetencyCoverage,
   evaluateTurnProgression,
@@ -880,7 +808,7 @@ export default {
   generateFollowUp,
   generateReport,
   generateExecutiveReport,
-  processInterviewTurn,
+  evaluateInterviewAnswer,
   generateInterviewSyllabus,
   calculateCompetencyCoverage,
   evaluateTurnProgression,

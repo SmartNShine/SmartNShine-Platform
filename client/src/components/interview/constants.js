@@ -92,7 +92,7 @@ export function getAnswerTimeLimitSec(question) {
 }
 
 export function estimateQuestionCount(minutes, mode = "live") {
-  if (mode === "text") return Math.max(3, Math.min(15, Math.floor(minutes * 0.8)));
+  if (mode === "text") return Math.max(3, Math.min(15, Math.floor(minutes * 0.5)));
   const introSec = 30 + THINK_TIME_SEC + INTRO_ANSWER_TIME_SEC;
   const perQuestionSec = THINK_TIME_SEC + 120 + 20;
   return Math.max(2, Math.min(15, Math.floor((minutes * 60 - introSec) / perQuestionSec)));

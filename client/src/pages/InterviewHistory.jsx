@@ -1,3 +1,4 @@
+import {questionProgress} from "../utils/interviewQuestions";
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -671,9 +672,7 @@ const InterviewHistory = () => {
               const TypeIcon = typeCfg.icon;
               const statusCfg = STATUS_CONFIG[interview.status] || STATUS_CONFIG.created;
 
-              const answeredQuestions =
-                interview.questions?.filter((q) => q.userAnswer || q.evaluation?.score)?.length || 0;
-              const totalQuestions = interview.totalQuestions || interview.questions?.length || 10;
+              const {answered: answeredQuestions, total: totalQuestions} = questionProgress(interview);
               const progressPercent = Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100));
 
               const hasResult = Boolean(interview.result && interview.result.overallScore > 0);

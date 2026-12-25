@@ -9,6 +9,8 @@ import { scoreProctoringEvents } from "../services/proctoring-scoring.js";
 import {
   applyStrictReportScoring, computeOverallScore, estimateAnswerScore, finalizeAnswerEvaluation, recommendationFor,
 } from "../services/interview-scoring.service.js";
+import { evaluateInterviewAnswer } from "../services/interview-turn.service.js";
+import { parseJsonObject } from "../services/openai.service.js";
 
 const words = (n, extra = "") => `${Array.from({ length: n }, (_, i) => `word${i}`).join(" ")} ${extra}`.trim();
 const strongRaw = {
@@ -25,34 +27,102 @@ test("a score of 0 stays 0 (no || fallback inflation)", () => {
   assert.equal(evaluation.scoringMethod, "ai");
 });
 
-test("headline can't exceed the weighted dimensions", () => {
-  const evaluation = finalizeAnswerEvaluation(
-    { score: 85, technicalAccuracy: 60, depthAndTradeoffs: 55, evidenceAndGrounding: 50, communicationSignal: 70 },
-    { signals: analyzeAnswerSignals(words(120)) },
+const points = (...statuses) => statuses.map((status, i) => ({ point: `point ${i}`, status }));
+
+test("the score comes from the dimensions, not the model's own headline", () => {
+  const signals = analyzeAnswerSignals(words(120));
+  const dims = { technicalAccuracy: 60, depthAndTradeoffs: 55, evidenceAndGrounding: 50, communicationSignal: 70 };
+  assert.equal(
+    finalizeAnswerEvaluation({ ...dims, score: 95 }, { signals }).score,
+    finalizeAnswerEvaluation({ ...dims, score: 10 }, { signals }).score,
   );
-  assert.ok(evaluation.score <= 59, `got ${evaluation.score}`);
 });
 
-test("short answers are capped however the model scored them", () => {
-  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals("I don't know") }).score, 10);
-  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(20)) }).score, 35);
-  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(40)) }).score, 60);
-  const capped = finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(20)) });
-  assert.ok(capped.weaknesses.some((w) => /too short/i.test(w)));
-  assert.ok(capped.technicalAccuracy <= capped.score + 15, "dimensions follow the cap");
+test("a short correct answer is not capped for its length", () => {
+  const raw = { ...strongRaw, keyPoints: points("covered", "covered", "covered") };
+  for (const count of [12, 20, 40, 200]) {
+    assert.ok(finalizeAnswerEvaluation(raw, { signals: analyzeAnswerSignals(words(count)) }).score > 85, `${count} words`);
+  }
 });
 
-test("non-English and buzzword answers are capped", () => {
-  const hinglish = analyzeAnswerSignals(`${words(80)} maine kuch nahi kiya lekin accha tha`);
+test("refusals and a few words stay low", () => {
+  const refusal = finalizeAnswerEvaluation({ ...strongRaw, keyPoints: points("missed", "missed") }, { signals: analyzeAnswerSignals("I don't know") });
+  assert.equal(refusal.score, 10);
+  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals("Use an index maybe") }).score, 30);
+  // "pass" and "skip" are ordinary technical verbs.
+  assert.equal(analyzeAnswerSignals("I pass a memoized callback to skip re-renders").abuse.refuseToAnswer, false);
+  assert.equal(analyzeAnswerSignals("Skip.").abuse.refuseToAnswer, true);
+});
+
+test("core factual errors cap a confident, detailed answer", () => {
+  const signals = analyzeAnswerSignals(words(150));
+  const error = (core) => ({ claim: "SQL has no transactions", correction: "It does", core });
+  const scoreWith = (factualErrors) => finalizeAnswerEvaluation({ ...strongRaw, factualErrors }, { signals }).score;
+  assert.equal(scoreWith([error(true)]), 55);
+  assert.equal(scoreWith([error(true), error(true)]), 35);
+  assert.ok(scoreWith([error(false)]) > 85, "a side slip does not cap the answer");
+});
+
+test("missing key points lower the score", () => {
+  const signals = analyzeAnswerSignals(words(80));
+  const scoreWith = (...statuses) => finalizeAnswerEvaluation({ ...strongRaw, keyPoints: points(...statuses) }, { signals }).score;
+  assert.ok(scoreWith("covered", "covered") > scoreWith("covered", "partial"));
+  assert.ok(scoreWith("covered", "partial") > scoreWith("covered", "missed"));
+  assert.equal(scoreWith("missed", "wrong"), 35);
+});
+
+test("a basic question does not need trade-offs, an advanced one does", () => {
+  const raw = { technicalAccuracy: 90, depthAndTradeoffs: 40, evidenceAndGrounding: 40, communicationSignal: 85, keyPoints: points("covered", "covered") };
+  const signals = analyzeAnswerSignals(words(50));
+  const basic = finalizeAnswerEvaluation(raw, { signals, cognitiveLevel: 1 }).score;
+  const advanced = finalizeAnswerEvaluation(raw, { signals, cognitiveLevel: 4 }).score;
+  assert.ok(basic >= 80, `got ${basic}`);
+  assert.ok(advanced <= basic - 8, `got ${advanced}`);
+});
+
+test("language is judged from the words, not the speech-to-text tag", () => {
+  const english = "SQL databases have a fixed schema and support joins, and I would use them for payments because it is safer.";
+  assert.equal(analyzeAnswerSignals(english, "technical", "hi-IN").isNonEnglishAnswer, false);
+  assert.equal(analyzeAnswerSignals(`${english} मतलब`, "technical", "hi-IN").isNonEnglishAnswer, false, "one Hindi word is fine");
+  assert.equal(analyzeAnswerSignals("I plotted the signal in Matlab when I worked in Maine").isNonEnglishAnswer, false);
+  assert.equal(analyzeAnswerSignals("मैंने यह सिस्टम बनाया और बहुत अच्छा काम किया").isNonEnglishAnswer, true);
+  const hinglish = analyzeAnswerSignals("maine React use kiya tha aur usme state management nahi samajh aaya");
+  assert.equal(hinglish.isNonEnglishAnswer, true);
   assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: hinglish }).score, 40);
-  const vague = { ...analyzeAnswerSignals(words(60)), isVagueOrFluffy: true };
-  assert.equal(finalizeAnswerEvaluation(strongRaw, { signals: vague }).score, 50);
 });
 
-test("81+ requires evidence and depth", () => {
-  const raw = { ...strongRaw, evidenceAndGrounding: 60 };
-  assert.equal(finalizeAnswerEvaluation(raw, { signals: analyzeAnswerSignals(words(150)) }).score, 80);
-  assert.ok(finalizeAnswerEvaluation(strongRaw, { signals: analyzeAnswerSignals(words(150)) }).score > 85);
+test("ordinary technical phrases are not treated as rude", () => {
+  assert.equal(analyzeAnswerSignals("I split it into smart and dumb components after a stupid mistake of mine").abuse.level, "none");
+  assert.equal(analyzeAnswerSignals("Polling every second is a waste of time so I used webhooks").abuse.level, "none");
+});
+
+test("evaluation retries a broken reply once, then falls back to an estimate", async () => {
+  const question = { questionNumber: 1, questionText: "What is an index?", questionType: "technical", cognitiveLevel: 1 };
+  const base = { session: { questions: [question] }, currentQuestion: question, answerText: words(60) };
+  let calls = 0;
+  const recovered = await evaluateInterviewAnswer({ ...base, request: async () => ({ parsed: ++calls === 1 ? null : strongRaw }) });
+  assert.equal(calls, 2);
+  assert.equal(recovered.evaluation.scoringMethod, "ai");
+  const failed = await evaluateInterviewAnswer({ ...base, request: async () => { throw new Error("down"); } });
+  assert.equal(failed.evaluation.scoringMethod, "estimate");
+});
+
+test("a follow-up is graded with the turn it follows", async () => {
+  const parent = { questionNumber: 1, questionText: "How did you store the catalog?", userAnswer: "In MongoDB with duplicated seller names." };
+  const followUp = { questionNumber: 2, questionText: "What if one update fails?", questionType: "technical", isFollowUp: true, answerMode: "voice" };
+  let prompts;
+  await evaluateInterviewAnswer({
+    session: { questions: [parent, followUp] }, currentQuestion: followUp, answerText: "I would retry from an outbox table.",
+    request: async (...args) => { prompts = args; return { parsed: strongRaw }; },
+  });
+  assert.match(prompts[1], /duplicated seller names/);
+  assert.match(prompts[0], /auto-transcribed/);
+});
+
+test("cut-off or malformed model replies are rejected", () => {
+  assert.equal(parseJsonObject({ text: '{"a":1}', finishReason: "length" }), null);
+  assert.equal(parseJsonObject({ text: '{"a":[1,', finishReason: "stop" }), null);
+  assert.deepEqual(parseJsonObject({ text: '{"a":1}', finishReason: "stop" }), { a: 1 });
 });
 
 test("behavioral answers without action or result are capped", () => {
@@ -61,6 +131,8 @@ test("behavioral answers without action or result are capped", () => {
   assert.equal(finalizeAnswerEvaluation(noResult, { signals, questionType: "behavioral" }).score, 65);
   const noAction = { ...strongRaw, starBreakdown: { situation: "x", task: "y", action: "(Missing)", result: "z" } };
   assert.equal(finalizeAnswerEvaluation(noAction, { signals, questionType: "behavioral" }).score, 50);
+  // A hypothetical scenario has no outcome to report.
+  assert.ok(finalizeAnswerEvaluation(noResult, { signals, questionType: "situational" }).score > 85);
   // Technical questions ignore STAR.
   assert.ok(finalizeAnswerEvaluation(noAction, { signals, questionType: "technical" }).score > 85);
 });
@@ -79,6 +151,16 @@ test("overall: skipped questions count as 0, unreached ones are left out", () =>
   assert.equal(totals.overallScore, 53);
   assert.equal(totals.counted, 3);
   assert.equal(computeOverallScore([]).overallScore, 0);
+});
+
+test("follow-ups share their main question's weight", () => {
+  const followUp = { isFollowUp: true };
+  const totals = computeOverallScore([q(20), q(40, followUp), q(30, followUp), q(30, followUp), q(90)]);
+  assert.equal(totals.overallScore, 60, "one weak topic with three follow-ups counts once");
+  assert.equal(totals.counted, 2);
+  // The second half of a cut-off answer carries the same grade and is not a separate answer.
+  const continued = computeOverallScore([q(30), q(80, { ...followUp, turnDecision: "CONTINUE_ANSWER" }), q(80, followUp)]);
+  assert.equal(continued.overallScore, 55);
 });
 
 test("overall ignores the model's own number", () => {
@@ -114,16 +196,32 @@ test("integrity verdict requests review alongside the answer score", () => {
   }
 });
 
-test("competency scores stay within 15 of the overall score", () => {
+test("competencies and topics are measured from the answers", () => {
+  const answered = (category, dims, extra) => ({ userAnswer: "a", category, questionType: "technical", cognitiveLevel: 2, evaluation: dims, ...extra });
   const report = applyStrictReportScoring({
-    radarCompetencies: { technicalDepth: { score: 95, summary: "x" } },
-    skillBreakdown: { communication: { score: 99, feedback: "x" } },
-    topicBreakdown: [{ skillName: "SQL", score: 100 }],
-  }, { questions: [q(50), q(50)] });
+    radarCompetencies: { technicalDepth: { score: 5, summary: "x" } },
+    topicBreakdown: [{ skillName: "sql", score: 100, feedback: "Clear on joins" }, { skillName: "Invented", score: 99 }],
+  }, {
+    questions: [
+      answered("JD: SQL", { score: 80, technicalAccuracy: 90, depthAndTradeoffs: 40, evidenceAndGrounding: 50, clarity: 70 }),
+      answered("JD: SQL", { score: 60, technicalAccuracy: 70, depthAndTradeoffs: 20, evidenceAndGrounding: 30, clarity: 90 }, { isFollowUp: true }),
+      { category: "Caching", skipped: true, cognitiveLevel: 2, evaluation: { score: 0 } },
+    ],
+  });
+  assert.deepEqual(report.radarCompetencies.technicalDepth, { score: 40, summary: "x" }, "SQL averages 80 over its two turns, Caching 0");
+  assert.equal(report.radarCompetencies.architecturalTradeoffs.score, 15);
+  assert.equal(report.skillBreakdown.technicalKnowledge.score, 40);
+  assert.deepEqual(report.topicBreakdown, [
+    { skillName: "SQL", score: 70, questionsAsked: 2, feedback: "Clear on joins" },
+    { skillName: "Caching", score: 0, questionsAsked: 1 },
+  ]);
+});
+
+test("without measured dimensions, written scores stay near the overall score and nothing is invented", () => {
+  const report = applyStrictReportScoring({ radarCompetencies: { technicalDepth: { score: 95 }, communicationSignal: { summary: "no score" } } }, { questions: [q(50), q(50)] });
   assert.equal(report.radarCompetencies.technicalDepth.score, 65);
-  assert.equal(report.skillBreakdown.communication.score, 65);
-  assert.equal(report.topicBreakdown[0].score, 65);
-  assert.equal(report.radarCompetencies.technicalDepth.summary, "x");
+  assert.equal(report.radarCompetencies.communicationSignal, undefined);
+  assert.deepEqual(report.skillBreakdown, {});
 });
 
 test("legacy string recommendations are normalised to the schema object", () => {

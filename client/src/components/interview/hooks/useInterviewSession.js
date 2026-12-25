@@ -68,8 +68,8 @@ export function useInterviewSession({
   const [conversationHistory, setConversationHistory] = useState([]);
   const [questionCount, setQuestionCount] = useState(0);
   // Progress the candidate sees: main questions only. Follow-ups continue the
-  // same step (and use up one planned slot, so the step total shrinks by one).
-  const [questionSteps, setQuestionSteps] = useState({ current: 0, followUps: 0 });
+  // same step and don't change the total.
+  const [questionSteps, setQuestionSteps] = useState({ current: 0 });
   const lastShownNumberRef = useRef(null);
 
   // Mute state
@@ -363,9 +363,7 @@ export function useInterviewSession({
   const showQuestion = (question, { leadClip } = {}) => {
     if (question.number !== lastShownNumberRef.current) {
       lastShownNumberRef.current = question.number;
-      setQuestionSteps((previous) => question.isFollowUp
-        ? { ...previous, followUps: previous.followUps + 1 }
-        : { ...previous, current: previous.current + 1 });
+      if (!question.isFollowUp) setQuestionSteps(({ current }) => ({ current: current + 1 }));
     }
     updateCurrentQuestion(question);
     setAnswer("");

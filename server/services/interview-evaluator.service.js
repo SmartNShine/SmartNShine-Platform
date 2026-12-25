@@ -14,16 +14,45 @@ const BUZZWORD_WATCHLIST = [
 ];
 
 /** Mild toxicity / unprofessional tone (lower weight). */
-const MILD_ABUSE_TERMS = [
-  "idiot", "stupid", "dumb", "shut up", "hate this", "waste of time",
-  "this is dumb", "useless question", "screw this",
-];
+// Directed phrases only: "a stupid mistake" and React "dumb components" are normal answers.
+const MILD_ABUSE_RE = /\b(?:idiots?|shut up|screw (?:this|you)|waste of my time|(?:interview|question) is a (?:complete |total )?waste of time|useless (?:question|interview)|hate this (?:interview|question)|(?:you(?:'re| are)|this (?:interview |question )?is|(?:question|interview) is) (?:so |just |really )?(?:stupid|dumb))\b/gi;
 
 /** Severe insults / hate / sexual abuse — hard-cap territory. */
 const SEVERE_ABUSE_TERMS = [
   "fuck you", "fucking idiot", "kill yourself", "go die",
   "bitch", "bastard", "asshole", "motherfucker",
 ];
+
+// Romanized Hindi function words and verbs that are not also English words or tech terms.
+const ROMANIZED_HINDI = new Set([
+  "hai", "hain", "tha", "thi", "aur", "toh", "kiya", "kiye", "karna", "karta", "karte", "karenge", "karega",
+  "nahi", "nahin", "hoga", "hogi", "hota", "hoti", "mera", "meri", "mujhe", "humne", "hamne", "maine", "unhone",
+  "kuch", "bohot", "bahut", "accha", "achha", "samajh", "chahiye", "bolna", "kaise", "kyunki", "isliye",
+  "lekin", "magar", "yeh", "woh", "usme", "isme", "wala", "raha", "rahe", "gaya",
+]);
+const COMMON_ENGLISH = new Set([
+  "the", "a", "an", "is", "are", "was", "were", "and", "or", "to", "of", "in", "it", "that", "this", "for", "with",
+  "on", "as", "we", "i", "you", "be", "have", "has", "had", "so", "but", "if", "when", "because", "then", "they", "can", "would", "by", "from", "not",
+]);
+
+/**
+ * Decide the answer's language from what was actually said. The speech-to-text
+ * language tag is only a hint: it often labels Indian-accented English as Hindi.
+ */
+function isAnswerNonEnglish(text, detectedLanguage) {
+  const letters = text.match(/\p{L}/gu) || [];
+  if (!letters.length) return false;
+  const nonLatin = letters.filter((letter) => !/\p{Script=Latin}/u.test(letter)).length;
+  if (nonLatin / letters.length > 0.3) return true;
+
+  const tokens = text.toLowerCase().match(/[\p{L}']+/gu) || [];
+  const hindi = tokens.filter((token) => ROMANIZED_HINDI.has(token)).length;
+  if (hindi >= 3 && hindi / tokens.length >= 0.08) return true;
+
+  const taggedNonEnglish = Boolean(detectedLanguage) && detectedLanguage !== "unknown" && !/^en/i.test(detectedLanguage);
+  const english = tokens.filter((token) => COMMON_ENGLISH.has(token)).length;
+  return taggedNonEnglish && english / tokens.length < 0.15;
+}
 
 const FILLER_RE = /\b(um+|uh+|erm+|like|you know|basically|literally|sort of|kind of)\b/gi;
 
@@ -56,23 +85,8 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
   // Measurable metrics detection (numbers, percentages, milliseconds, TPS, RPS)
   const hasConcreteMetrics = /\b\d+(?:\.\d+)?(?:%|ms|s|k|m|rps|qps|users|req\/s|gb|tb)?\b/i.test(text);
 
-  // Language compliance analysis (English preferred; non-English answers penalized)
-  const hasIndicOrNonLatinScript = /[\u0900-\u0D7F\u0600-\u06FF]/.test(text);
-  const ROMANIZED_NON_ENGLISH = [
-    "karna", "karta", "karenge", "karega", "nahi", "nahin", "hoga", "hogi",
-    "hota", "hoti", "mera", "meri", "humne", "maine", "unhone", "kuch",
-    "bohot", "bahut", "accha", "achha", "samajh", "chahiye", "bolna", "kaise",
-    "kyunki", "isliye", "lekin", "magar", "matlab"
-  ];
-  const romanizedMatches = ROMANIZED_NON_ENGLISH.filter((w) =>
-    new RegExp(`\\b${w}\\b`, "i").test(lowerText)
-  );
-  const isSttNonEnglish = Boolean(
-    detectedLanguage &&
-    detectedLanguage !== "unknown" &&
-    !detectedLanguage.toLowerCase().startsWith("en")
-  );
-  const isNonEnglishAnswer = hasIndicOrNonLatinScript || romanizedMatches.length >= 2 || isSttNonEnglish;
+  // English is required, judged from the words themselves.
+  const isNonEnglishAnswer = isAnswerNonEnglish(text, detectedLanguage);
 
   // --- Delivery / tone heuristics ---
   const fillerMatches = lowerText.match(FILLER_RE) || [];
@@ -103,7 +117,7 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
 
   // --- Abuse / gaming ---
   const severeHits = SEVERE_ABUSE_TERMS.filter((term) => lowerText.includes(term));
-  const mildHits = MILD_ABUSE_TERMS.filter((term) => lowerText.includes(term));
+  const mildHits = lowerText.match(MILD_ABUSE_RE) || [];
   const collapsed = lowerText.replace(/\s+/g, "");
   // True spam only: a single repeated character, or ≤3 distinct chars in a short blob.
   const isRepeatedCharSpam = collapsed.length >= 8 && (
@@ -112,8 +126,10 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
   );
   const isEmptyGaming = wordCount === 0;
   const isNearEmptyGaming = wordCount > 0 && wordCount < 4;
-  const refusePatterns = /\b(i don'?t know|no idea|skip|pass|whatever|idc|idk)\b/i.test(lowerText)
-    && wordCount < 12;
+  const refusePatterns = wordCount < 12 && (
+    /\b(i (?:do not|don['’]?t) know|no idea|idk|not sure)\b/.test(lowerText)
+    || /^(?:skip|pass|next|whatever|idc)\b[\s.!]*$/.test(lowerText)
+  );
 
   let abuseLevel = "none";
   if (severeHits.length > 0 || isRepeatedCharSpam) abuseLevel = "severe";
@@ -138,7 +154,7 @@ export function analyzeAnswerSignals(answerText = "", questionType = "technical"
     ownershipRatio: Math.round(ownershipRatio * 100),
     deliveryConfidence: wordCount >= 30 ? "high" : wordCount >= 15 ? "moderate" : "brief",
     isNonEnglishAnswer,
-    detectedLanguage: detectedLanguage || (hasIndicOrNonLatinScript ? "indic-script" : isSttNonEnglish ? detectedLanguage : null),
+    detectedLanguage: detectedLanguage || null,
     delivery,
     abuse,
   };
@@ -191,7 +207,7 @@ export function applyScoreHardCaps(evaluation = {}, signals = {}) {
     score = Math.min(score, 50);
     communication = Math.min(communication, 45);
     policyFlags.push("non_english");
-    pushUnique(next.weaknesses, "Answer was delivered in non-English / unauthorized language. English is mandatory for this interview.");
+    pushUnique(next.weaknesses, "Answer was delivered in a language other than English. English is mandatory for this interview.");
     pushUnique(next.improvementTips, "Practice articulating technical solutions strictly in English.");
   }
 

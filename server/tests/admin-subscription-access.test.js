@@ -16,6 +16,7 @@ import resumeRoutes from "../routes/resume.routes.js";
 import subscriptionRoutes from "../routes/subscription.routes.js";
 
 test("the stored admin role grants interview and plan access without billing records", async (t) => {
+  t.mock.method(console, "log", () => {}); // heavy output can corrupt the test runner's own messages
   const originalSecret = process.env.JWT_SECRET;
   process.env.JWT_SECRET = "local-admin-subscription-test";
   t.after(() => {
@@ -43,6 +44,10 @@ test("the stored admin role grants interview and plan access without billing rec
   const billingLookup = t.mock.method(Subscription, "getActiveSubscription", async () => null);
   const activeInterview = t.mock.method(InterviewSession, "exists", () => ({session: async () => null}));
   t.mock.method(InterviewSession, "aggregate", () => ({session: async () => [{seconds: 1800}]}));
+  // No database here: an unfaked lookup waits 10 s before it gives up.
+  const none = {sort: () => none, limit: () => none, select: () => none, populate: () => none, lean: async () => []};
+  t.mock.method(InterviewSession, "find", () => none);
+  t.mock.method(StudentInstitution, "find", () => none);
   const saveInterview = t.mock.method(InterviewSession.prototype, "save", async function () {
     assert.ok(this.userId.equals(admin._id));
   });
@@ -97,6 +102,7 @@ test("the stored admin role grants interview and plan access without billing rec
 });
 
 test("admins can upload, save, edit and export without a paid resume entitlement", async (t) => {
+  t.mock.method(console, "log", () => {}); // heavy output can corrupt the test runner's own messages
   const previousSecret = process.env.JWT_SECRET;
   const previousApiKey = process.env.OPENAI_API_KEY;
   const previousApiBase = process.env.OPENAI_BASE_URL;
