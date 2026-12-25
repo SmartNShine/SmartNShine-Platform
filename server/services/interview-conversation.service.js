@@ -69,14 +69,14 @@ const truncate = (text = "", max) => {
 };
 
 /**
- * Follow-ups use question slots, so short interviews get fewer of them and the
- * planned topics still get covered.
+ * Follow-ups use question slots. Short interviews may go deep on one topic: two
+ * follow-ups feel like a conversation, where three unrelated questions feel like a list.
  */
 export function getFollowUpBudget(totalQuestions = 5) {
   const total = Math.max(1, Number(totalQuestions) || 5);
   return {
-    maxConsecutive: total >= 7 ? MAX_CONSECUTIVE_FOLLOW_UPS : 1,
-    maxTotal: Math.max(1, Math.round(total * 0.35)),
+    maxConsecutive: MAX_CONSECUTIVE_FOLLOW_UPS,
+    maxTotal: Math.max(MAX_CONSECUTIVE_FOLLOW_UPS, Math.round(total * 0.35)),
   };
 }
 
@@ -173,7 +173,7 @@ const OPENING_STYLES = [
 ];
 const pickOpeningStyle = () => OPENING_STYLES[Math.floor(Math.random() * OPENING_STYLES.length)];
 
-function buildSystemPrompt(session, { allowFollowUp, opening, questionType }) {
+function buildSystemPrompt(session, { allowFollowUp, opening, questionType, isFollowUp = false }) {
   const role = session.role || "Software Engineer";
   const level = (session.experienceLevel || "mid").toUpperCase();
   const guide = PEOPLE_TYPES.has(questionType) ? FOLLOW_UP_GUIDE.people : FOLLOW_UP_GUIDE.technical;
@@ -183,7 +183,7 @@ function buildSystemPrompt(session, { allowFollowUp, opening, questionType }) {
 
 ${guide}
 - ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling), or follow-ups are not allowed. Ask an opening question on the NEXT TOPIC.
-${allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
+${allowFollowUp && isFollowUp ? "You already followed up once on this topic. Follow up again only if this answer opened something important or left a real gap; otherwise ADVANCE." : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
 
   return `You are Shubh, a senior interviewer running a live, spoken mock interview for a ${level} ${role} (${session.interviewType} interview).
 ${FORMAT_RULES[session.interviewType] || ""}
@@ -352,7 +352,7 @@ export async function planNextTurn({ session, question, answer = "", skipped = f
   const plan = await requestValidPlan({
     request,
     userId,
-    systemPrompt: buildSystemPrompt(session, { allowFollowUp, opening: false, questionType: question.questionType }),
+    systemPrompt: buildSystemPrompt(session, { allowFollowUp, opening: false, questionType: question.questionType, isFollowUp: Boolean(question.isFollowUp) }),
     userPrompt: buildUserPrompt(session, { question, answer, topic, opening: false, skipped }),
     findProblem: (candidate) => {
       if (candidate.decision === "FOLLOW_UP" && !allowFollowUp) {

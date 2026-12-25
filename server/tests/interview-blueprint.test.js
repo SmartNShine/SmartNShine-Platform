@@ -158,13 +158,15 @@ test("answer time follows question type", () => {
   assert.equal(getAnswerTimeLimitSec({ questionType: "behavioral", isFollowUp: true, cognitiveLevel: 2 }), 120);
 });
 
-test("follow-up budget shrinks for short interviews", () => {
-  assert.deepEqual(getFollowUpBudget(3), { maxConsecutive: 1, maxTotal: 1 });
+test("short interviews allow two follow-ups, longer ones a third of the questions", () => {
+  assert.deepEqual(getFollowUpBudget(3), { maxConsecutive: 2, maxTotal: 2 });
   assert.deepEqual(getFollowUpBudget(11), { maxConsecutive: 2, maxTotal: 4 });
   const answer = "I led the migration and personally wrote the rollback plan for the team.";
   const base = { interviewType: "behavioral", totalQuestions: 3 };
   assert.equal(canFollowUp({ ...base, questions: [{ questionNumber: 1 }] }, answer), true);
-  assert.equal(canFollowUp({ ...base, questions: [{ questionNumber: 1 }, { questionNumber: 2, isFollowUp: true }] }, answer), false);
+  assert.equal(canFollowUp({ ...base, questions: [{ questionNumber: 1 }, { questionNumber: 2, isFollowUp: true }] }, answer), true);
+  const twoUsed = [{ questionNumber: 1 }, { questionNumber: 2, isFollowUp: true }, { questionNumber: 3, isFollowUp: true }];
+  assert.equal(canFollowUp({ ...base, totalQuestions: 5, questions: twoUsed }, answer), false);
   // Mixed: the last slot is reserved for the still-missing behavioral question.
   const mixed = { interviewType: "mixed", totalQuestions: 3, questions: [
     { questionNumber: 1, questionType: "technical" }, { questionNumber: 2, questionType: "technical" },
