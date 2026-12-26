@@ -13,19 +13,19 @@ import {
   Building2,
   CheckCircle2,
   XCircle,
-  ShieldCheck,
   Search,
   Filter,
   ExternalLink,
   RefreshCw,
   Trash2,
   Plus,
-  X,
   Users,
   Pencil,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import AdminDialog from "./components/AdminDialog";
 import CampusSubscriptionFields from "./components/CampusSubscriptionFields";
+import {headingClass, hintClass, inputClass, labelClass} from "./components/adminFormStyles";
 import {campusDateLabel} from "@/utils/campusSubscription";
 
 function readSubscriptionForm(form) {
@@ -524,36 +524,22 @@ export default function InstitutionManagement() {
         </div>
       </div>
 
-      {showCreate ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl shadow-xl">
-            <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-zinc-800">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-indigo-600" />
-                Register campus & primary TPO
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreate(false);
-                  resetCreateForm();
-                }}
-                className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCampus} className="p-4 sm:p-6 space-y-6">
+      {showCreate && (
+        <AdminDialog title="Register campus" subtitle="Adds the college and its primary placement officer account."
+          submitLabel="Create campus & TPO" busyLabel="Creating…" busy={creating}
+          onClose={() => {
+            setShowCreate(false);
+            resetCreateForm();
+          }}
+          onSubmit={handleCreateCampus}>
+          <div className="space-y-6">
               <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+                <h3 className={headingClass}>
                   Institution
                 </h3>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <label className="sm:col-span-2 block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Name *
-                    </span>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Name *
                     <input
                       required
                       value={createForm.institutionName}
@@ -563,25 +549,21 @@ export default function InstitutionManagement() {
                           institutionName: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Short name
-                    </span>
+                  <label className={labelClass}>
+                    Short name
                     <input
                       value={createForm.shortName}
                       onChange={(e) =>
                         setCreateForm({...createForm, shortName: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Contact email *
-                    </span>
+                  <label className={labelClass}>
+                    Contact email *
                     <input
                       required
                       type="email"
@@ -592,13 +574,11 @@ export default function InstitutionManagement() {
                           institutionEmail: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Phone
-                    </span>
+                  <label className={labelClass}>
+                    Phone
                     <input
                       value={createForm.contactPhone}
                       onChange={(e) =>
@@ -607,25 +587,21 @@ export default function InstitutionManagement() {
                           contactPhone: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Website
-                    </span>
+                  <label className={labelClass}>
+                    Website
                     <input
                       value={createForm.website}
                       onChange={(e) =>
                         setCreateForm({...createForm, website: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Student email domain
-                    </span>
+                  <label className={labelClass}>
+                    Student email domain
                     <input
                       placeholder="college.edu"
                       value={createForm.emailDomain}
@@ -635,58 +611,50 @@ export default function InstitutionManagement() {
                           emailDomain: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      City
-                    </span>
+                  <label className={labelClass}>
+                    City
                     <input
                       value={createForm.city}
                       onChange={(e) =>
                         setCreateForm({...createForm, city: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      State
-                    </span>
+                  <label className={labelClass}>
+                    State
                     <input
                       value={createForm.state}
                       onChange={(e) =>
                         setCreateForm({...createForm, state: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
                 </div>
               </div>
 
-              <div className="space-y-3 border-t border-gray-100 dark:border-zinc-800 pt-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+              <div className="space-y-3 border-t border-gray-200 dark:border-zinc-800 pt-5">
+                <h3 className={headingClass}>
                   Primary TPO account
                 </h3>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Full name *
-                    </span>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <label className={labelClass}>
+                    Full name *
                     <input
                       required
                       value={createForm.tpoName}
                       onChange={(e) =>
                         setCreateForm({...createForm, tpoName: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Designation
-                    </span>
+                  <label className={labelClass}>
+                    Designation
                     <input
                       value={createForm.tpoDesignation}
                       onChange={(e) =>
@@ -695,13 +663,11 @@ export default function InstitutionManagement() {
                           tpoDesignation: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Login email *
-                    </span>
+                  <label className={labelClass}>
+                    Login email *
                     <input
                       required
                       type="email"
@@ -709,13 +675,11 @@ export default function InstitutionManagement() {
                       onChange={(e) =>
                         setCreateForm({...createForm, tpoEmail: e.target.value})
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
-                  <label className="block text-xs">
-                    <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                      Temporary password *
-                    </span>
+                  <label className={labelClass}>
+                    Temporary password *
                     <input
                       required
                       type="password"
@@ -727,117 +691,44 @@ export default function InstitutionManagement() {
                           tpoPassword: e.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </label>
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-zinc-500">
+                <p className={hintClass}>
                   Share the credentials with the primary TPO. Access follows the campus subscription.
                 </p>
               </div>
 
-              <CampusSubscriptionFields />
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCreate(false);
-                    resetCreateForm();
-                  }}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50"
-                >
-                  {creating ? "Creating…" : "Create campus & TPO"}
-                </button>
+              <div className="border-t border-gray-200 pt-5 dark:border-zinc-800">
+                <CampusSubscriptionFields />
               </div>
-            </form>
           </div>
-        </div>
-      ) : null}
-
-      {subscriptionEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <form role="dialog" aria-modal="true" aria-label="Manage subscription" onSubmit={saveSubscription}
-            className="max-h-[90vh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-950">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">{subscriptionEdit.name}</h2>
-              <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
-                {subscriptionEdit.primaryTpo?.email || subscriptionEdit.contactEmail} · All officers share these terms.
-              </p>
-            </div>
-            <CampusSubscriptionFields institution={subscriptionEdit} />
-            <div className="flex justify-end gap-2 text-xs font-semibold">
-              <button type="button" disabled={savingSubscription} onClick={() => setSubscriptionEdit(null)}
-                className="rounded-xl border border-gray-200 px-4 py-2 text-gray-700 dark:border-zinc-700 dark:text-zinc-300">
-                Cancel
-              </button>
-              <button type="submit" disabled={savingSubscription}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500 disabled:opacity-50">
-                {savingSubscription ? "Saving…" : "Save subscription"}
-              </button>
-            </div>
-          </form>
-        </div>
+        </AdminDialog>
       )}
 
-      {limitEdit ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <form
-            onSubmit={handleSaveSeatLimit}
-            className="w-full max-w-md bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl shadow-xl p-5 space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-gray-900 dark:text-white">
-                  Student seat limit
-                </h2>
-                <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-                  {limitEdit.name} — currently {limitEdit.studentSeatsUsed ?? 0}{" "}
-                  in use
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLimitEdit(null)}
-                className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <input
-              type="number"
-              min={Math.max(1, limitEdit.studentSeatsUsed ?? 1)}
-              max={500000}
-              value={limitDraft}
-              onChange={(e) => setLimitDraft(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setLimitEdit(null)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl border border-gray-200 dark:border-zinc-700"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingLimit}
-                className="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white disabled:opacity-50"
-              >
-                {savingLimit ? "Saving…" : "Save"}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
+      {subscriptionEdit && (
+        <AdminDialog title={subscriptionEdit.name}
+          subtitle={subscriptionEdit.primaryTpo?.email || subscriptionEdit.contactEmail}
+          submitLabel="Save subscription" busy={savingSubscription}
+          onClose={() => setSubscriptionEdit(null)} onSubmit={saveSubscription}>
+          <CampusSubscriptionFields institution={subscriptionEdit} />
+        </AdminDialog>
+      )}
+
+      {limitEdit && (
+        <AdminDialog size="sm" title="Student seats" subtitle={limitEdit.name} submitLabel="Save seats"
+          busy={savingLimit} onClose={() => setLimitEdit(null)} onSubmit={handleSaveSeatLimit}>
+          <label className={labelClass}>Seat limit
+            <input type="number" required min={Math.max(1, limitEdit.studentSeatsUsed ?? 1)} max={500000}
+              value={limitDraft} onChange={(e) => setLimitDraft(e.target.value)}
+              className={`${inputClass} tabular-nums`} />
+          </label>
+          <p className={`mt-1.5 ${hintClass}`}>
+            {limitEdit.studentSeatsUsed ?? 0} in use, including pending invites
+          </p>
+        </AdminDialog>
+      )}
     </div>
   );
 }

@@ -59,10 +59,9 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
   - "extend" works only on a trial.
 - `POST /api/admin/institutions` with `startTrial: true` creates the campus on a trial.
 - Admin UI → Institutions → Manage subscription:
-  - "Start 15-day free trial" button.
-  - "Free trial" payment option (amount locked at ₹0, expiry date locked).
-  - "Extend trial by 15 days" button.
-  - To convert, switch the payment status to Paid, then set the amount and dates.
+  - Choose the "Free trial" plan (₹0). Pick a start date; the end date is worked out from it.
+  - "Extend by 15 days" button.
+  - To convert, choose "Paid" and enter the amount. The dates default to one year from today.
   - A paid or waived plan that has not expired cannot be switched to a trial, in the form or through `PATCH /api/admin/institutions/:id`. Cancel the plan and save first.
 
 ### Students

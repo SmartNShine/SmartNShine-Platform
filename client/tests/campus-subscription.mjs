@@ -76,11 +76,17 @@ try {
   await page.addScriptTag({content: bundle.outputFiles[0].text});
   const click = (name) => page.getByRole("button", {name, exact: true}).click();
   const field = (name) => page.locator(`[name="${name}"]`);
+  const planType = (value) => page.locator(`input[name="paymentStatus"][value="${value}"]`);
+  // Escape closes the dialog without saving.
+  await click("Assign subscription");
+  await page.keyboard.press("Escape");
+  await page.locator("form").waitFor({state: "hidden"});
+  assert.equal(saved.length, 0);
   await click("Assign subscription");
   assert.equal(await field("studentLimit").getAttribute("min"), "123");
   await field("plan").fill("Campus Pro");
   await field("amount").fill("49999.99");
-  await field("paymentStatus").selectOption("paid");
+  await planType("paid").check();
   await page.getByLabel("Detailed reports and exports").uncheck();
   await click("Save subscription");
   await page.getByText("Campus Pro", {exact: true}).waitFor();
@@ -99,24 +105,39 @@ try {
   assert.deepEqual(saved[1].campusSubscription.features, saved[0].campusSubscription.features);
   // A paid plan with time left cannot become a trial until it is cancelled and saved.
   await click("Manage subscription");
-  await page.getByText("This campus has a paid plan through").waitFor();
-  assert.equal(await page.getByRole("button", {name: "Start 15-day free trial"}).count(), 0);
-  assert.equal(await page.locator('option[value="trial"]').evaluate((option) => option.disabled), true);
+  await page.getByText("this campus has a paid plan until").waitFor();
+  assert.equal(await planType("trial").isDisabled(), true);
   await field("planStatus").selectOption("cancelled");
   await click("Save subscription");
   await page.locator("form").waitFor({state: "hidden"});
   // Free trial: one 15-day slot at ₹0, then extend by another slot.
   await click("Manage subscription");
-  await click("Start 15-day free trial");
+  await planType("trial").check();
   assert.equal(await field("amount").inputValue(), "0");
   assert.equal(await field("plan").inputValue(), "Free trial");
-  await click("Extend trial by 15 days");
+  // Moving the start date moves the end date with it.
+  const slotDays = async () => (Date.parse(await field("endDate").inputValue()) - Date.parse(await field("startDate").inputValue())) / 86400000 + 1;
+  const today = await field("startDate").inputValue();
+  await field("startDate").fill("2099-01-01");
+  assert.equal(await slotDays(), 15);
+  await field("startDate").fill("");
+  assert.equal(await field("endDate").inputValue(), "");
+  await field("startDate").fill(today);
+  await click("Extend by 15 days");
   await click("Save subscription");
   await page.getByText("Free trial", {exact: true}).waitFor();
   const trial = saved[3].campusSubscription;
   assert.equal(trial.paymentStatus, "trial");
   assert.equal(trial.amount, 0);
   assert.equal((Date.parse(trial.endDate) - Date.parse(trial.startDate)) / 86400000 + 1, 30);
+  assert.equal(trial.status, "active");
+  // Converting a trial asks for an amount and starts a full year today.
+  await click("Manage subscription");
+  await planType("paid").check();
+  assert.equal(await field("amount").inputValue(), "");
+  assert.equal(await field("startDate").inputValue(), today);
+  assert.ok(await slotDays() >= 365);
+  await click("Cancel");
   await click("Register campus");
   await page.getByLabel("Name *", {exact: true}).fill("Second Campus");
   await page.getByLabel("Contact email *").fill("admin@second.test");
