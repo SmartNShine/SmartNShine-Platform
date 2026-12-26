@@ -173,6 +173,9 @@ test("admins start and extend a campus trial through the API handler", async (t)
 
   record.campusSubscription = { ...record.campusSubscription, paymentStatus: "paid", amount: 100 };
   assert.equal((await call("extend")).status, 409);
+  record.campusSubscription.status = "paused";
+  assert.equal((await call("start")).status, 409);
+  assert.equal(record.campusSubscription.paymentStatus, "paid");
   assert.equal((await call("bogus")).status, 400);
 });
 

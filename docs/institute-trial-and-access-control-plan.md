@@ -55,14 +55,14 @@ Built on the existing `Institution.campusSubscription` (added in PR #143), not a
 
 ### Admin
 - `POST /api/admin/institutions/:id/trial` with `{action: "start" | "extend"}`. Each call is recorded in `AdminLog`.
-  - "start" is refused if the campus already has an active plan.
+  - "start" is refused if the campus already has an active plan, or a paid or waived plan that has not expired.
   - "extend" works only on a trial.
 - `POST /api/admin/institutions` with `startTrial: true` creates the campus on a trial.
 - Admin UI → Institutions → Manage subscription:
-  - "Start 15-day free trial" button.
-  - "Free trial" payment option (amount locked at ₹0, expiry date locked).
-  - "Extend trial by 15 days" button.
-  - To convert, switch the payment status to Paid, then set the amount and dates.
+  - Choose the "Free trial" plan (₹0). Pick a start date; the end date is worked out from it.
+  - "Extend by 15 days" button.
+  - To convert, choose "Paid" and enter the amount. The dates default to one year from today.
+  - A paid or waived plan that has not expired cannot be switched to a trial, in the form or through `PATCH /api/admin/institutions/:id`. Cancel the plan and save first.
 
 ### Students
 - `services/campusEntitlement.service.js` resolves the student's campus plan on every request, from an active `StudentInstitution` link to a campus whose `campusAccess` is active. Legacy campuses with no `campusSubscription` count as paid.
