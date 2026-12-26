@@ -11,7 +11,7 @@ import mongoose from "mongoose";
 import { authenticateToken, generateToken } from "../middleware/auth.middleware.js";
 import { isAdmin } from "../middleware/admin.middleware.js";
 import { createInstitution, listInstitutions, patchInstitution } from "../controllers/adminInstitution.controller.js";
-import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
+import { campusAccess, CAMPUS_FEATURES, trialPlan } from "../utils/campusSubscription.js";
 import subscriptionRoutes from "../routes/subscription.routes.js";
 import { loadInterviewAccount } from "../middleware/interview.middleware.js";
 import AdminLog from "../models/AdminLog.model.js";
@@ -209,6 +209,29 @@ test("TPO seat enforcement through the HTTP API", {
     await request(a.officer, "/tpo/settings", { campusSubscription: { ...paidPlan, amount: 0 } }, "PUT");
     assert.equal((await Institution.findById(a.id)).campusSubscription.amount, paidPlan.amount);
     assert.equal((await a.update(3)).institution.campusSubscription.amount, paidPlan.amount);
+  });
+
+  await t.test("a free trial cannot replace an unexpired paid plan until it is cancelled", async () => {
+    const a = await campus(5);
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const trial = { campusSubscription: trialPlan(today) };
+    const saved = async () => (await Institution.findById(a.id)).campusSubscription;
+    for (const change of [{}, { paymentStatus: "waived", amount: 0 }, { status: "paused" }, { startDate: "2099-01-01" }]) {
+      assert.equal((await a.update(5, { campusSubscription: { ...paidPlan, ...change } })).status, 200);
+      const refused = await a.update(7, trial);
+      assert.equal(refused.status, 409);
+      assert.match(refused.message, /Cancel that plan/);
+      assert.equal((await saved()).plan, paidPlan.plan);
+      assert.equal((await Institution.findById(a.id)).studentLimit, 5);
+    }
+    for (const change of [{ status: "cancelled" }, { endDate: "2020-12-31" }, { paymentStatus: "pending" }]) {
+      assert.equal((await a.update(5, { campusSubscription: { ...paidPlan, ...change } })).status, 200);
+      assert.equal((await a.update(5, trial)).status, 200);
+      assert.equal((await saved()).paymentStatus, "trial");
+    }
+    // Trials can still be extended and converted to paid.
+    assert.equal((await a.update(5, trial)).status, 200);
+    assert.equal((await a.update(5, { campusSubscription: paidPlan })).status, 200);
   });
 
   await t.test("feature settings block direct API paths and student announcements while keeping core features", async () => {

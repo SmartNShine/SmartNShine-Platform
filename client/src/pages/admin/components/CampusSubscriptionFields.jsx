@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {campusFeatures, campusToday, addCampusDays, TRIAL_SLOT_DAYS} from "@/utils/campusSubscription";
+import {campusDateLabel, campusFeatures, campusToday, addCampusDays, hasUnexpiredPaidPlan, TRIAL_SLOT_DAYS} from "@/utils/campusSubscription";
 
 const inputClass = "mt-1 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-gray-900 dark:text-white";
 
@@ -21,6 +21,8 @@ export default function CampusSubscriptionFields({institution}) {
   const [amount, setAmount] = useState(plan?.amount ?? "");
   const used = institution?.studentSeatsUsed || 0;
   const isTrial = payment === "trial";
+  // Based on the saved plan, so an active paid plan must be cancelled and saved first.
+  const trialBlocked = hasUnexpiredPaidPlan(institution);
 
   // A free trial is ₹0 and runs in whole 15-day slots.
   const startTrial = () => {
@@ -68,7 +70,7 @@ export default function CampusSubscriptionFields({institution}) {
               className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Extend trial by {TRIAL_SLOT_DAYS} days
             </button>
-          ) : (
+          ) : !trialBlocked && (
             <button type="button" onClick={startTrial}
               className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Start {TRIAL_SLOT_DAYS}-day free trial
@@ -82,6 +84,12 @@ export default function CampusSubscriptionFields({institution}) {
           )}
         </div>
       </div>
+      {trialBlocked && (
+        <p className="leading-relaxed text-gray-500 dark:text-zinc-400">
+          This campus has a paid plan through {campusDateLabel(plan.endDate)}. To start a free trial, set the
+          subscription status to Cancelled and save first.
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Plan name *
           <input className={inputClass} required maxLength={80} name="plan" pattern=".*\S.*"
@@ -103,7 +111,7 @@ export default function CampusSubscriptionFields({institution}) {
             <option value="pending">Pending</option>
             <option value="paid">Paid</option>
             <option value="waived">Waived</option>
-            <option value="trial">Free trial</option>
+            <option value="trial" disabled={trialBlocked}>Free trial</option>
           </select>
         </label>
         <label>Start date *

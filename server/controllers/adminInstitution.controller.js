@@ -1,6 +1,6 @@
 import logger from "../utils/logger.js";
 import mongoose from "mongoose";
-import { campusAccess, campusPlanError, extendTrialPlan, trialPlan } from "../utils/campusSubscription.js";
+import { campusAccess, campusPlanError, extendTrialPlan, hasUnexpiredPaidPlan, trialPlan } from "../utils/campusSubscription.js";
 import AdminLog from "../models/AdminLog.model.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import { normalizeInstitutionStatus } from "../utils/institutionStatus.js";
@@ -17,6 +17,8 @@ const DEFAULT_DEPARTMENTS = [
   { name: "Information Technology", code: "IT", type: "Engineering" },
   { name: "Electronics & Communication", code: "ECE", type: "Engineering" },
 ];
+
+const PAID_PLAN_MESSAGE = "This campus has a paid plan that has not expired. Cancel that plan and save before starting a free trial.";
 
 function readCampusPlan(value) {
   const error = campusPlanError(value);
@@ -261,6 +263,9 @@ export const patchInstitution = async (req, res) => {
     }
 
     const institution = await withStudentSeatTransaction(instId, async ({ institution: previous, used, session }) => {
+      if (changes.campusSubscription?.paymentStatus === "trial" && hasUnexpiredPaidPlan(previous)) {
+        throw new SeatError(409, PAID_PLAN_MESSAGE);
+      }
       if (changes.campusSubscription && !parseStudentLimit(changes.studentLimit ?? previous.studentLimit)) {
         throw new SeatError(400, "Set a valid student limit with the subscription.");
       }
@@ -328,6 +333,9 @@ export const updateCampusTrial = async (req, res) => {
     const today = indiaToday();
     let next;
     if (action === "start") {
+      if (hasUnexpiredPaidPlan(institution)) {
+        return res.status(409).json({ success: false, message: PAID_PLAN_MESSAGE });
+      }
       if (current && campusAccess(institution).status === "active") {
         return res.status(409).json({
           success: false,

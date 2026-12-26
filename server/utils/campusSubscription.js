@@ -50,6 +50,16 @@ export function extendTrialPlan(plan, today) {
   return { ...trialPlan(today, plan.features), plan: plan.plan };
 }
 
+/**
+ * A paid or waived plan with time left, which a free trial must not replace.
+ * Paused, scheduled and suspended campuses count too: cancel the plan first.
+ */
+export function hasUnexpiredPaidPlan(institution, now = new Date()) {
+  const plan = institution?.campusSubscription;
+  return ["paid", "waived"].includes(plan?.paymentStatus) && plan.status !== "cancelled"
+    && plan.endDate >= indiaDate.format(now);
+}
+
 // Only the admin API supplies these fields. Never accept a computed access state.
 export function campusPlanError(plan) {
   if (!plan || typeof plan.plan !== "string" || !plan.plan.trim() || plan.plan.length > 80) {

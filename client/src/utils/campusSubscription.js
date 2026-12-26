@@ -42,6 +42,13 @@ export function campusDateLabel(date) {
   }) : "No expiry";
 }
 
+/** A paid or waived plan with time left. The server refuses to replace it with a trial. */
+export function hasUnexpiredPaidPlan(institution) {
+  const plan = institution?.campusSubscription;
+  return ["paid", "waived"].includes(plan?.paymentStatus) && plan.status !== "cancelled"
+    && plan.endDate >= campusToday();
+}
+
 /** Days of trial access left, counting today (IST). Null when the campus is not on a trial. */
 export function campusTrialDaysLeft(institution) {
   const plan = institution?.campusSubscription;

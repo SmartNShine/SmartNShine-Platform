@@ -97,6 +97,14 @@ try {
   assert.equal(saved[1].studentLimit, 750);
   assert.ok(saved[1].campusSubscription.endDate > saved[0].campusSubscription.endDate);
   assert.deepEqual(saved[1].campusSubscription.features, saved[0].campusSubscription.features);
+  // A paid plan with time left cannot become a trial until it is cancelled and saved.
+  await click("Manage subscription");
+  await page.getByText("This campus has a paid plan through").waitFor();
+  assert.equal(await page.getByRole("button", {name: "Start 15-day free trial"}).count(), 0);
+  assert.equal(await page.locator('option[value="trial"]').evaluate((option) => option.disabled), true);
+  await field("planStatus").selectOption("cancelled");
+  await click("Save subscription");
+  await page.locator("form").waitFor({state: "hidden"});
   // Free trial: one 15-day slot at ₹0, then extend by another slot.
   await click("Manage subscription");
   await click("Start 15-day free trial");
@@ -105,7 +113,7 @@ try {
   await click("Extend trial by 15 days");
   await click("Save subscription");
   await page.getByText("Free trial", {exact: true}).waitFor();
-  const trial = saved[2].campusSubscription;
+  const trial = saved[3].campusSubscription;
   assert.equal(trial.paymentStatus, "trial");
   assert.equal(trial.amount, 0);
   assert.equal((Date.parse(trial.endDate) - Date.parse(trial.startDate)) / 86400000 + 1, 30);
