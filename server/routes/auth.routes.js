@@ -11,7 +11,7 @@ import {
   resetPassword,
 } from "../controllers/auth.controller.js";
 import {authenticateToken} from "../middleware/auth.middleware.js";
-import {authLimiter} from "../middleware/rateLimiter.middleware.js";
+import {loginLimiter, passwordResetLimiter, registerLimiter} from "../middleware/rateLimiter.middleware.js";
 import {
   validateRegister,
   validateLogin,
@@ -38,12 +38,12 @@ router.get("/oauth-status", (req, res) => {
 });
 
 // Public routes with rate limiting and validation for security
-router.post("/register", authLimiter, validateRegister, register);
-router.post("/login", authLimiter, validateLogin, login);
+router.post("/register", registerLimiter, validateRegister, register);
+router.post("/login", loginLimiter, validateLogin, login);
 
 // Password reset routes (public with rate limiting)
-router.post("/forgot-password", authLimiter, forgotPassword);
-router.post("/reset-password", authLimiter, resetPassword);
+router.post("/forgot-password", passwordResetLimiter, forgotPassword);
+router.post("/reset-password", passwordResetLimiter, resetPassword);
 
 // ==========================================
 // GOOGLE OAUTH ROUTES
