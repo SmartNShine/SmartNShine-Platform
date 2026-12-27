@@ -53,6 +53,7 @@ import logRoutes from "./routes/log.routes.js";
 import Portfolio from "./models/Portfolio.model.js";
 import Settings from "./models/Settings.model.js";
 import {apiLimiter} from "./middleware/rateLimiter.middleware.js";
+import {normalizeClientIp} from "./utils/clientIp.js";
 import {
   securityHeaders,
   additionalSecurityHeaders,
@@ -127,6 +128,7 @@ const PORT = process.env.PORT || 5000;
 // Enable trust proxy for apps behind reverse proxies (Nginx, Vercel, Cloudflare, etc.)
 // This allows Express to correctly read X-Forwarded-* headers
 app.set("trust proxy", 1); // Trust first proxy
+app.use(normalizeClientIp); // Azure appends the port to the address
 
 // ==========================================
 // SECURITY MIDDLEWARE (Applied First)

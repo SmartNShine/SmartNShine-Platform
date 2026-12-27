@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { isTpo, requireCampusFeature, validateStudentAccess, auditLog } from "../middleware/tpo.middleware.js";
-import { authLimiter } from "../middleware/rateLimiter.middleware.js";
+import { loginLimiter } from "../middleware/rateLimiter.middleware.js";
 
 // Controllers
 import {
@@ -88,7 +88,7 @@ const router = express.Router();
 // ==========================================
 
 // TPO login
-router.post("/auth/login", authLimiter, loginTpo);
+router.post("/auth/login", loginLimiter, loginTpo);
 
 // Accept invite (student accepting TPO invite)
 router.post("/students/accept-invite", acceptInvite);

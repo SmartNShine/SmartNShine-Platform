@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import jwt from "jsonwebtoken";
 import {hasInterviewTrafficLimiter} from "./interview.middleware.js";
 
 /**
@@ -6,31 +8,71 @@ import {hasInterviewTrafficLimiter} from "./interview.middleware.js";
  * Protects API endpoints from abuse, brute force attacks, and excessive usage
  */
 
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+
+function createAuthLimiter(options, error) {
+  return rateLimit({
+    windowMs: AUTH_WINDOW_MS,
+    standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+    legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+    handler: (req, res) => {
+      console.warn(`⚠️  Auth rate limit exceeded for IP: ${req.ip} on ${req.path}`);
+      res.status(429).json({
+        error,
+        message: error, // The college portal reads `message`
+        retryAfter: "15 minutes",
+        type: "AUTH_RATE_LIMIT_EXCEEDED",
+      });
+    },
+    ...options,
+  });
+}
+
+const SIGN_IN_ERROR = "Too many failed sign-in attempts. Please try again after 15 minutes.";
+// Only wrong credentials count, so a full computer lab can sign in from one address.
+const countOnlyWrongCredentials = {
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (_req, res) => res.statusCode !== 401,
+};
+
 /**
- * Authentication Rate Limiter
- * Applied to: /api/auth/login, /api/auth/register, /api/auth/forgot-password, /api/auth/reset-password
- * Purpose: Prevent brute force attacks and spam registrations while allowing reasonable user errors
+ * Sign-in Rate Limiters
+ * Applied to: /api/auth/login, /api/tpo/auth/login
+ * Purpose: Stop password guessing against one account (10) and across many accounts (50)
+ * from one IP. A whole college can share an IP, so the wider limit is looser.
  */
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // Limit each IP to 20 requests per 15 minutes (allows for typos and multiple attempts)
-  message: {
-    error:
-      "Too many authentication attempts. Please try again after 15 minutes.",
-    retryAfter: "15 minutes",
-  },
-  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  handler: (req, res) => {
-    console.warn(`⚠️  Rate limit exceeded for IP: ${req.ip} on ${req.path}`);
-    res.status(429).json({
-      error:
-        "Too many authentication attempts from this IP. Please try again after 15 minutes.",
-      retryAfter: "15 minutes",
-      type: "AUTH_RATE_LIMIT_EXCEEDED",
-    });
-  },
-});
+export const loginLimiter = [
+  createAuthLimiter({limit: 50, ...countOnlyWrongCredentials}, SIGN_IN_ERROR),
+  createAuthLimiter({
+    limit: 10,
+    ...countOnlyWrongCredentials,
+    keyGenerator: (req) => {
+      const email = String(req.body?.email ?? "").trim().toLowerCase();
+      const emailHash = crypto.createHash("sha256").update(email).digest("hex");
+      return `${ipKeyGenerator(req.ip)}|${emailHash}`;
+    },
+  }, SIGN_IN_ERROR),
+];
+
+/**
+ * Registration Rate Limiter
+ * Applied to: /api/auth/register
+ * Purpose: Prevent bulk fake accounts while letting a class sign up together
+ */
+export const registerLimiter = createAuthLimiter(
+  {limit: 100},
+  "Too many sign-ups from this network. Please try again after 15 minutes."
+);
+
+/**
+ * Password Reset Rate Limiter
+ * Applied to: /api/auth/forgot-password, /api/auth/reset-password
+ * Purpose: Prevent reset-email spam and reset-token guessing
+ */
+export const passwordResetLimiter = createAuthLimiter(
+  {limit: 20},
+  "Too many password reset attempts. Please try again after 15 minutes."
+);
 
 /**
  * AI Operations Rate Limiter (Per User)
@@ -109,26 +151,41 @@ export const uploadLimiter = rateLimit({
  * General API Rate Limiter
  * Applied to: All /api/* routes (global protection)
  * Purpose: Protect against DoS attacks and general API abuse
+ *
+ * Signed-in people are counted by account. Only visitors without a valid token are
+ * counted by IP, because a college or mobile network puts many people behind one.
  */
+const SIGNED_IN_API_LIMIT = 600;
+const ANONYMOUS_API_LIMIT = 1000;
+
+function verifiedUserId(req) {
+  const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+  if (!token) return null;
+  try {
+    // Verified, not just decoded: otherwise made-up IDs would each get a fresh budget.
+    return jwt.verify(token, process.env.JWT_SECRET).userId || null;
+  } catch {
+    return null;
+  }
+}
+
 const generalApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === "development" ? 1000 : 100, // Higher limit in dev mode
-  message: {
-    error: "Too many requests. Please try again after 15 minutes.",
-    retryAfter: "15 minutes",
+  limit: (req) => (req.rateLimitUserId ? SIGNED_IN_API_LIMIT : ANONYMOUS_API_LIMIT),
+  keyGenerator: (req) => {
+    req.rateLimitUserId = verifiedUserId(req);
+    return req.rateLimitUserId ? `user_${req.rateLimitUserId}` : ipKeyGenerator(req.ip);
   },
   standardHeaders: true,
   legacyHeaders: false,
-  handler: (req, res) => {
-    console.warn(
-      `⚠️  General API rate limit exceeded for IP: ${req.ip} on ${req.path}`
-    );
+  handler: (req, res, _next, options) => {
+    const identifier = req.rateLimitUserId ? `user ${req.rateLimitUserId}` : `IP ${req.ip}`;
+    console.warn(`⚠️  General API rate limit exceeded for ${identifier} on ${req.path}`);
     res.status(429).json({
-      error:
-        "Too many requests from this IP. Please try again after 15 minutes.",
+      error: "Too many requests. Please try again after 15 minutes.",
       retryAfter: "15 minutes",
       type: "API_RATE_LIMIT_EXCEEDED",
-      limit: process.env.NODE_ENV === "development" ? 1000 : 100,
+      limit: req.rateLimit?.limit ?? options.limit,
       window: "15 minutes",
     });
   },
@@ -160,7 +217,9 @@ export function apiLimiter(req, res, next) {
  */
 export const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 3, // Limit each IP to 3 contact submissions per hour
+  max: 3, // 3 per hour for each signed-in user, or each IP when signed out
+  keyGenerator: (req) =>
+    req.user?.userId ? `user_${req.user.userId}_contact` : ipKeyGenerator(req.ip),
   message: {
     error: "Too many contact form submissions. Please try again after 1 hour.",
     retryAfter: "1 hour",
@@ -200,7 +259,7 @@ export const feedbackLimiter = rateLimit({
     if (req.user && req.user.userId) {
       return `user_${req.user.userId}_feedback`;
     }
-    return undefined;
+    return ipKeyGenerator(req.ip);
   },
   handler: (req, res) => {
     const identifier = req.user?.userId || req.ip;
@@ -233,11 +292,11 @@ export const adminLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    // Use user ID if available, otherwise let library handle IP
+    // Use user ID if available, otherwise the IP
     if (req.user?.userId) {
       return `user_${req.user.userId}_admin`;
     }
-    return undefined;
+    return ipKeyGenerator(req.ip);
   },
   handler: (req, res) => {
     const userId = req.user?.userId || "unknown";
@@ -278,7 +337,9 @@ export const portfolioAnalyticsLimiter = rateLimit({
 
 // Export all rate limiters
 export default {
-  authLimiter,
+  loginLimiter,
+  registerLimiter,
+  passwordResetLimiter,
   aiLimiter,
   uploadLimiter,
   apiLimiter,

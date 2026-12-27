@@ -17,6 +17,7 @@
         "interview:clips": "node --env-file=.env scripts/generateInterviewClips.js",
         "interview:studio-cues": "node --env-file=.env scripts/generateStudioCues.js",
         "purge:screen-frames": "node scripts/purgeScreenFrames.js",
+        "test:rate-limit": "node --test tests/rate-limit.test.js",
         "test:access": "node --test tests/access-control.test.js tests/admin-subscription-access.test.js tests/campus-trial.test.js tests/feature-gates.test.js",
         "test:models": "node --env-file=.env scripts/testModels.js",
         "eval:interview": "node --env-file=.env scripts/evalInterview.js",
