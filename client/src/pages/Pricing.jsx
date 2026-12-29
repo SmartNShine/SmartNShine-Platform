@@ -218,7 +218,9 @@ export default function Pricing() {
     const isCurrentActivePlan =
       currentSubscription?.tier === tier &&
       tier === "pro" &&
-      currentSubscription?.status === "active";
+      currentSubscription?.status === "active" &&
+      // A college offer is capped Pro, so the student may still buy full Pro.
+      !currentSubscription?.promotion?.inUse;
 
     if (isCurrentActivePlan) {
       toast.error(
@@ -322,7 +324,8 @@ export default function Pricing() {
             <div className="grid grid-cols-1 md:grid-cols-3 md:items-end divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-[#1F1F1F]">
               {threePlanEntries.map(([tierKey, tierData]) => {
                 const isPopular = tierKey === "pro";
-                const isCurrentPlan = currentSubscription?.tier === tierKey;
+                const isCurrentPlan = currentSubscription?.tier === tierKey &&
+                  !(tierKey === "pro" && currentSubscription?.promotion?.inUse);
                 const isActivePlan =
                   isCurrentPlan &&
                   (tierKey === "free" ||

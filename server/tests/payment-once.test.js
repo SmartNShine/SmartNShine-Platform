@@ -1,0 +1,289 @@
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import { once } from "node:events";
+import test from "node:test";
+import express from "express";
+import mongoose from "mongoose";
+import nodemailer from "nodemailer";
+import RazorpayApi from "razorpay/dist/api.js";
+
+Object.assign(process.env, {
+  JWT_SECRET: "payment-once-integration-test-jwt-secret-00001",
+  SESSION_SECRET: "payment-once-integration-test-session-secret-01",
+  RAZORPAY_KEY_ID: "rzp_test_fake",
+  RAZORPAY_KEY_SECRET: "fake-key-secret",
+  RAZORPAY_WEBHOOK_SECRET: "fake-webhook-secret",
+  EMAIL_USER: "",
+  EMAIL_PASSWORD: "",
+});
+
+const { connectTestDatabase, mongoUnavailable } = await import("./helpers/mongo.js");
+const { generateToken } = await import("../middleware/auth.middleware.js");
+const { default: Resume } = await import("../models/Resume.model.js");
+const { default: Subscription } = await import("../models/Subscription.model.js");
+const { default: User } = await import("../models/User.model.js");
+const { default: adminRoutes } = await import("../routes/admin.routes.js");
+const { default: subscriptionRoutes } = await import("../routes/subscription.routes.js");
+const { handleWebhook } = await import("../controllers/subscription.controller.js");
+const { migrate } = await import("../scripts/migratePaymentIndex.js");
+
+const hmac = (secret, text) => crypto.createHmac("sha256", secret).update(text).digest("hex");
+
+/** Stands in for Razorpay's servers. Like the real ones, it ignores anything after `?` or `#` in an id. */
+function installFakeRazorpay(t) {
+  const orders = new Map();
+  const payments = new Map();
+  t.mock.method(RazorpayApi.prototype, "post", async ({ url, data }) => {
+    assert.equal(url, "/orders");
+    const order = { id: `order_${orders.size + 1}`, ...data };
+    orders.set(order.id, order);
+    return order;
+  });
+  t.mock.method(RazorpayApi.prototype, "get", async ({ url }) => {
+    const [, kind, id] = new URL(url, "https://razorpay.test").pathname.split("/");
+    const found = (kind === "orders" ? orders : payments).get(id);
+    if (!found) throw { statusCode: 400, error: { description: "The id provided does not exist" } };
+    return found;
+  });
+  return {
+    pay(orderId, status = "captured") {
+      const payment = { id: `pay_${payments.size + 1}`, order_id: orderId, status, amount: orders.get(orderId).amount, method: "card" };
+      payments.set(payment.id, payment);
+      return payment;
+    },
+  };
+}
+
+test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) => {
+  await connectTestDatabase(t);
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+  const razorpay = installFakeRazorpay(t);
+  const receipts = [];
+  t.mock.method(nodemailer, "createTransport", () => ({ sendMail: async ({ to }) => { receipts.push(to); return {}; } }));
+
+  const app = express();
+  app.set("trust proxy", 1);
+  app.post("/api/subscription/webhook", express.raw({ type: "application/json" }), handleWebhook);
+  app.use(express.json());
+  app.use("/api/admin", adminRoutes);
+  app.use("/api/subscription", subscriptionRoutes);
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const post = async (path, body, { auth, headers = {} } = {}) => {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+    const text = await response.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch { /* Express's own 404 page */ }
+    return { status: response.status, data };
+  };
+
+  let number = 0;
+  const newUser = async (fields = {}) => {
+    number += 1;
+    const user = await User.create({ email: `user${number}@smartnshine.test`, name: "User", password: "password-1", ...fields });
+    return { id: user._id, auth: generateToken(user._id, user.email) };
+  };
+  const order = async ({ auth }, plan = "monthly") => {
+    const { status, data } = await post("/subscription/create-order", { tier: "pro", plan }, { auth });
+    assert.equal(status, 200);
+    return data.order.orderId;
+  };
+  const signed = (payment, plan = "monthly") => ({
+    orderId: payment.order_id, paymentId: payment.id, tier: "pro", plan,
+    signature: hmac("fake-key-secret", `${payment.order_id}|${payment.id}`),
+  });
+  const verify = ({ auth }, body) => post("/subscription/verify-payment", body, { auth });
+  /** A user who bought Pro through the normal flow and has used some of it. */
+  const buyer = async () => {
+    const user = await newUser();
+    const payment = razorpay.pay(await order(user));
+    const bought = await verify(user, signed(payment));
+    assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    await User.updateOne({ _id: user.id }, { "usage.atsScansThisMonth": 7 });
+    return { ...user, payment };
+  };
+  /** Everything a replay or a fake renewal could change. */
+  const access = async ({ id }) => {
+    const user = await User.findById(id).lean();
+    return {
+      plan: user.subscription,
+      scans: user.usage.atsScansThisMonth,
+      rows: await Subscription.find({ userId: id }).select("status endDate paymentId orderId").sort({ _id: 1 }).lean(),
+    };
+  };
+
+  await t.test("a normal purchase works, and so does buying again with a new payment", async () => {
+    const user = await buyer();
+    const first = await access(user);
+    assert.equal(first.plan.tier, "pro");
+    assert.equal(first.plan.status, "active");
+    assert.equal(first.plan.paymentId, user.payment.id);
+    assert.ok(first.plan.endDate > new Date(Date.now() + 27 * 24 * 60 * 60 * 1000));
+    assert.equal(first.rows.length, 1);
+
+    const second = razorpay.pay(await order(user, "yearly"));
+    assert.equal((await verify(user, signed(second, "yearly"))).status, 200);
+    const after = await access(user);
+    assert.equal(after.plan.plan, "yearly");
+    assert.equal(after.scans, 0, "a new purchase resets usage");
+    assert.equal(after.rows.length, 2);
+  });
+
+  await t.test("a one-time purchase unlocks its resume, once", async () => {
+    const user = await newUser();
+    const resumeId = new mongoose.Types.ObjectId();
+    await Resume.collection.insertOne({ _id: resumeId, userId: user.id, resumeTitle: "Mine" });
+    const choice = { tier: "one-time", plan: "one-time", resumeId: String(resumeId) };
+    const created = await post("/subscription/create-order", choice, { auth: user.auth });
+    const body = { ...signed(razorpay.pay(created.data.order.orderId)), ...choice };
+    const bought = await verify(user, body);
+    assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    const [subscription] = await Subscription.find({ userId: user.id });
+    assert.equal(String(subscription.unlockedResumeId), String(resumeId));
+    const resume = await Resume.findById(resumeId).lean();
+    assert.equal(String(resume.subscriptionInfo.subscriptionId), String(subscription._id));
+    const before = await access(user);
+    assert.equal((await verify(user, body)).status, 409);
+    assert.deepEqual(await access(user), before);
+  });
+
+  await t.test("a fake renewal is refused", async () => {
+    const user = await buyer();
+    const before = await access(user);
+    const renewal = await post("/subscription/renew", { paymentId: "pay_made_up", orderId: "order_made_up" }, { auth: user.auth });
+    assert.equal(renewal.status, 404);
+    assert.equal((await verify(user, { ...signed(user.payment), paymentId: "pay_made_up", signature: undefined })).status, 400);
+    assert.deepEqual(await access(user), before);
+  });
+
+  await t.test("an uncaptured payment, another plan's payment and another user's payment are refused", async () => {
+    const user = await newUser();
+    assert.equal((await verify(user, signed(razorpay.pay(await order(user), "authorized")))).status, 400);
+    assert.equal((await verify(user, signed(razorpay.pay(await order(user)), "yearly"))).status, 400);
+    const { payment } = await buyer();
+    assert.equal((await verify(user, signed(payment))).status, 400);
+    assert.equal((await access(user)).rows.length, 0);
+  });
+
+  await t.test("a replayed payment changes nothing", async () => {
+    const user = await buyer();
+    const before = await access(user);
+    const replay = await verify(user, signed(user.payment));
+    assert.equal(replay.status, 409);
+    assert.equal(replay.data.code, "PAYMENT_ALREADY_USED");
+    assert.deepEqual(await access(user), before);
+
+    // Razorpay finds the same payment under these ids; the database would see new ones.
+    for (const suffix of ["?again=1", "#again", "/"]) {
+      const disguised = await verify(user, { ...signed(user.payment), paymentId: user.payment.id + suffix, signature: "UPI_PAYMENT" });
+      assert.equal(disguised.status, 400, suffix);
+    }
+    assert.deepEqual(await access(user), before);
+  });
+
+  await t.test("a payment stays used after its plan ended", async () => {
+    const user = await buyer();
+    const past = new Date(Date.now() - 1000);
+    await Subscription.updateOne({ userId: user.id }, { endDate: past });
+    await User.updateOne({ _id: user.id }, { "subscription.endDate": past });
+    assert.equal((await verify(user, signed(user.payment))).status, 409);
+    assert.equal((await access(user)).plan.tier, "free");
+  });
+
+  await t.test("the same payment sent many times at once activates one plan", async () => {
+    const user = await newUser();
+    const body = signed(razorpay.pay(await order(user)));
+    const statuses = (await Promise.all(Array.from({ length: 6 }, () => verify(user, body)))).map(({ status }) => status);
+    assert.deepEqual(statuses.sort(), [200, 409, 409, 409, 409, 409]);
+    assert.equal((await access(user)).rows.length, 1);
+    const { email } = await User.findById(user.id);
+    assert.equal(receipts.filter((to) => to === email).length, 1, "one receipt is sent");
+  });
+
+  await t.test("a payment isn't used up when the plan can't be saved", async () => {
+    const user = await newUser();
+    const body = signed(razorpay.pay(await order(user)));
+    const save = t.mock.method(User.prototype, "save", async () => { throw new Error("database went away"); });
+    const failed = await verify(user, body);
+    save.mock.restore();
+    assert.equal(failed.status, 500);
+    assert.equal((await access(user)).rows.length, 0);
+    assert.equal((await verify(user, body)).status, 200, "trying again works");
+  });
+
+  await t.test("webhooks never grant or extend a plan, and only touch the plan their own payment bought", async () => {
+    const send = (event, payment, secret = "fake-webhook-secret") => {
+      const body = JSON.stringify({ event, payload: { payment: { entity: payment } } });
+      return post("/subscription/webhook", body, { headers: { "x-razorpay-signature": hmac(secret, body) } });
+    };
+    const user = await buyer();
+    const before = await access(user);
+    assert.equal((await send("payment.captured", user.payment, "wrong")).status, 400);
+    for (let i = 0; i < 2; i += 1) assert.equal((await send("payment.captured", user.payment)).status, 200);
+    // The first try on an order failed, the second paid, and Razorpay reports the failure late.
+    assert.equal((await send("payment.failed", { ...user.payment, id: "pay_first_try", status: "failed" })).status, 200);
+    assert.deepEqual(await access(user), before);
+  });
+
+  await t.test("admin grants keep working", async () => {
+    const admin = await newUser({ role: "admin" });
+    const user = await newUser();
+    for (let i = 0; i < 2; i += 1) {
+      const grant = await post(`/admin/users/${user.id}/subscription/activate`, { tier: "pro", plan: "monthly" }, { auth: admin.auth });
+      assert.equal(grant.status, 200, JSON.stringify(grant.data));
+    }
+    const { plan, rows } = await access(user);
+    assert.equal(plan.tier, "pro");
+    assert.equal(rows.length, 2);
+    assert.ok(rows.every(({ paymentId, orderId }) => paymentId && paymentId === orderId));
+  });
+
+  const row = (paymentId, fields = {}) => ({
+    userId: new mongoose.Types.ObjectId(), tier: "pro", plan: "monthly", status: "active", amount: 199,
+    paymentMethod: "razorpay", receiptId: crypto.randomUUID(), createdAt: new Date(), ...(paymentId ? { paymentId } : {}), ...fields,
+  });
+
+  await t.test("the database itself refuses a second plan for one payment", async () => {
+    await Subscription.create(row("pay_unique"));
+    await assert.rejects(Subscription.create(row("pay_unique")), { code: 11000 });
+    await Subscription.create([row("pay_unique", { paymentMethod: "manual" }), row("RCP-1", { paymentMethod: "manual" })]);
+    await Subscription.create([row(), row()]); // Rows without a payment id are not compared.
+  });
+
+  await t.test("the index migration reports duplicates, refuses to run over them, then adds the index", async () => {
+    const lines = [];
+    const run = (apply = false) => { lines.length = 0; return migrate({ apply, log: (line) => lines.push(line) }); };
+    const unique = async () => (await Subscription.collection.indexes()).filter(({ key, unique: only }) => key.paymentId && only);
+
+    // A database from before this change: the old plain index and a replayed payment.
+    await Subscription.collection.dropIndex((await unique())[0].name);
+    await Subscription.collection.createIndex({ paymentId: 1 });
+    const user = await buyer();
+    assert.equal((await verify(user, signed(user.payment))).status, 409, "replays are refused even without the index");
+    const { insertedIds } = await Subscription.collection.insertMany([
+      row("pay_twice"), row("pay_twice"), row("pay_renewed", { lastBillingDate: new Date() }),
+    ]);
+
+    await run();
+    assert.match(lines.join("\n"), /pay_twice/);
+    assert.match(lines.join("\n"), new RegExp(insertedIds[1]));
+    assert.match(lines.join("\n"), /pay_renewed/);
+    await assert.rejects(run(true), /1 payment/);
+    assert.equal((await unique()).length, 0);
+    assert.equal(await Subscription.countDocuments({ paymentId: "pay_twice" }), 2, "nothing is deleted");
+
+    await Subscription.collection.updateOne({ _id: insertedIds[1] }, { $unset: { paymentId: "" } });
+    await run();
+    assert.equal((await unique()).length, 0, "a preview changes nothing");
+    await run(true);
+    await run(true);
+    assert.equal((await unique()).length, 1);
+    await assert.rejects(Subscription.create(row("pay_twice")), { code: 11000 });
+  });
+});

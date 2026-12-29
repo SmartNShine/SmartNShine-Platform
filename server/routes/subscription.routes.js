@@ -21,7 +21,6 @@ router.use(checkSubscription); // Check and update subscription status
 router.post("/create-order", subscriptionController.createPaymentOrder);
 router.post("/verify-payment", subscriptionController.verifyPayment);
 router.post("/cancel", subscriptionController.cancelSubscription);
-router.post("/renew", subscriptionController.renewSubscription);
 
 // Subscription Information
 router.get("/status", subscriptionController.getSubscriptionStatus);

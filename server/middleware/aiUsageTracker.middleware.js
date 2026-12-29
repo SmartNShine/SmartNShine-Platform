@@ -2,8 +2,9 @@ import logger from "../utils/logger.js";
 import {OPENAI_STANDARD_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import AIUsage from "../models/AIUsage.model.js";
 import User from "../models/User.model.js";
-import {AI_QUOTA_LIMITS} from "../config/plans.js";
+import {AI_QUOTA_LIMITS, promoCap} from "../config/plans.js";
 import {resolveCampusPlan} from "../services/campusEntitlement.service.js";
+import {getPromoPeriod} from "../utils/planPeriod.js";
 
 // ============================================
 // AI USAGE TRACKING & QUOTA MIDDLEWARE
@@ -25,11 +26,13 @@ const QUOTA_LIMITS = AI_QUOTA_LIMITS;
  * Get user's AI usage for a specific time period
  * @param {string} userId - User ID
  * @param {Date} startDate - Start date for the period
+ * @param {Object} filter - Extra conditions, such as which features count
  * @returns {Promise<number>} Number of AI requests in the period
  */
-const getUsageCount = async (userId, startDate) => {
+const getUsageCount = async (userId, startDate, filter = {}) => {
   try {
     const count = await AIUsage.countDocuments({
+      ...filter,
       userId,
       createdAt: {$gte: startDate},
       status: "success", // Only count successful requests
@@ -50,7 +53,9 @@ const getUsageCount = async (userId, startDate) => {
 const getUserTier = (user) => {
   if (user.role === "admin") return "admin";
   // Get tier from user's subscription
-  const tier = user.subscription?.tier || "free";
+  const {tier = "free", endDate} = user.subscription || {};
+  // These routes can run before checkSubscription has moved an ended plan back to free.
+  if (tier === "pro" && endDate && new Date(endDate) <= new Date()) return "free";
   return QUOTA_LIMITS[tier] ? tier : "free";
 };
 
@@ -104,13 +109,19 @@ export const checkAIQuota = async (req, res, next) => {
     // Get quota limits for user's tier
     let limits = QUOTA_LIMITS[userTier] || QUOTA_LIMITS.free;
 
+    // A college promotion caps AI requests. Interviews have their own cap, so their
+    // AI calls are not counted a second time here.
+    const promoLimit = userTier === "pro" ? promoCap(account.subscription, "aiGenerationsPerMonth") : null;
+    if (promoLimit !== null) limits = {daily: Infinity, monthly: promoLimit};
+    const countedUsage = promoLimit !== null ? {feature: {$ne: "ai_interview"}} : {};
+
     // A student on an active campus plan or trial uses the campus monthly quota,
-    // unless their own Pro plan is already unlimited.
-    if (userTier !== "pro") {
+    // unless their own plan already gives more.
+    if (userTier !== "pro" || promoLimit !== null) {
       const campusPlan = account.$locals && "campusPlan" in account.$locals
         ? account.$locals.campusPlan
         : await resolveCampusPlan(userId);
-      if (campusPlan) {
+      if (campusPlan && (promoLimit === null || campusPlan.limits.aiGenerationsPerMonth > promoLimit)) {
         userTier = "campus";
         limits = {daily: Infinity, monthly: campusPlan.limits.aiGenerationsPerMonth};
       }
@@ -217,12 +228,13 @@ export const checkAIQuota = async (req, res, next) => {
       now.getMonth(),
       now.getDate()
     );
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const promoPeriod = userTier === "pro" ? getPromoPeriod(account, now) : null;
+    const startOfMonth = promoPeriod?.startsAt ?? new Date(now.getFullYear(), now.getMonth(), 1);
 
     // Get usage counts
     const [dailyUsage, monthlyUsage] = await Promise.all([
-      getUsageCount(userId, startOfDay),
-      getUsageCount(userId, startOfMonth),
+      getUsageCount(userId, startOfDay, countedUsage),
+      getUsageCount(userId, startOfMonth, countedUsage),
     ]);
 
     // Check daily quota (only if not Infinity)
@@ -261,7 +273,9 @@ export const checkAIQuota = async (req, res, next) => {
       return res.status(429).json({
         success: false,
         error: "Monthly AI quota exceeded",
-        message: `You have reached your monthly limit of ${limits.monthly} AI requests. Upgrade to Pro for unlimited AI requests.`,
+        message: promoLimit !== null
+          ? `You've used all ${limits.monthly} AI requests your college offer includes. Buy Pro for unlimited AI requests.`
+          : `You have reached your monthly limit of ${limits.monthly} AI requests. Upgrade to Pro for unlimited AI requests.`,
         quota: {
           tier: userTier,
           daily: {
@@ -274,11 +288,11 @@ export const checkAIQuota = async (req, res, next) => {
             limit: limits.monthly,
             remaining: 0,
           },
-          resetsAt: new Date(
+          resetsAt: (promoPeriod?.resetsAt ?? new Date(
             now.getFullYear(),
             now.getMonth() + 1,
             1
-          ).toISOString(),
+          )).toISOString(),
         },
       });
     }

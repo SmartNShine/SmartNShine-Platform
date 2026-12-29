@@ -22,6 +22,7 @@ const Editor = lazy(() => import("./pages/Editor"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const RateLimitExceeded = lazy(() => import("./pages/RateLimitExceeded"));
+const PromoOffer = lazy(() => import("./pages/PromoOffer"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Templates = lazy(() => import("./pages/Templates"));
 const GitHubImport = lazy(() => import("./pages/GitHubImport"));
@@ -52,6 +53,7 @@ const PublicPortfolio = lazy(() => import("./pages/PublicPortfolio"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
 const InstitutionManagement = lazy(() => import("./pages/admin/InstitutionManagement"));
+const PromoCampaigns = lazy(() => import("./pages/admin/PromoCampaigns"));
 const UserDetails = lazy(() => import("./pages/admin/UserDetails"));
 const AIAnalytics = lazy(() => import("./pages/admin/AIAnalytics"));
 const AIQuotaManagement = lazy(() => import("./pages/admin/AIQuotaManagement"));
@@ -192,6 +194,8 @@ function App() {
             <Route path="/magazine-portfolio" element={<MagazinePortfolioTemplate />} />
             <Route path="/magazine" element={<MagazinePortfolioTemplate />} />
             <Route path="/u/:slug" element={<PublicPortfolio />} />
+            {/* College offers: reached only from an invitation link, so nothing links here */}
+            <Route path="/offer/:slug?" element={<PromoOffer />} />
             <Route
               path="/portfolio/:id/edit"
               element={
@@ -400,6 +404,7 @@ function App() {
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="institutions" element={<InstitutionManagement />} />
+              <Route path="campaigns" element={<PromoCampaigns />} />
               <Route path="users" element={<UserManagement />} />
               <Route path="users/:userId" element={<UserDetails />} />
               <Route path="careers" element={<CareerApplications />} />

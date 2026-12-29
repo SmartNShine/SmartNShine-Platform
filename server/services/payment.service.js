@@ -8,6 +8,7 @@ import Settings from "../models/Settings.model.js";
 import {sendPaymentConfirmationEmail} from "./email.service.js";
 import {notifyPaymentFailure} from "./adminNotification.service.js";
 import {FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH} from "./interview-access.service.js";
+import {PROMO_SOURCE} from "../config/plans.js";
 
 /**
  * Payment Service (Razorpay Integration)
@@ -415,8 +416,10 @@ export async function verifyPaymentViaAPI(paymentId, orderId, amount) {
       method: payment.method,
     });
 
-    // Verify payment details
+    // Verify payment details. The id must match exactly: "pay_1?x" also fetches pay_1,
+    // but would be stored as if it were another payment.
     const isValid =
+      payment.id === paymentId &&
       payment.status === "captured" &&
       payment.order_id === orderId &&
       payment.amount === amount * 100; // Razorpay amount is in paise
@@ -425,6 +428,7 @@ export async function verifyPaymentViaAPI(paymentId, orderId, amount) {
       console.log("✅ Payment verified via Razorpay API");
     } else {
       logger.error("Payment verification failed", null, {
+        paymentIdMatch: payment.id === paymentId,
         statusMatch: payment.status === "captured",
         orderIdMatch: payment.order_id === orderId,
         amountMatch: payment.amount === amount * 100,
@@ -476,8 +480,17 @@ export async function verifyOrderForPlan(
   }
 }
 
+export const PAYMENT_ALREADY_USED = "PAYMENT_ALREADY_USED";
+
+const paymentAlreadyUsed = () =>
+  Object.assign(
+    new Error("This payment has already been used to activate a plan"),
+    {code: PAYMENT_ALREADY_USED}
+  );
+
 /**
- * Create subscription after successful payment
+ * Create subscription after successful payment. Each payment works once: a second call
+ * with the same paymentId throws PAYMENT_ALREADY_USED and changes nothing.
  * @param {string} userId - User ID
  * @param {string} tier - Subscription tier
  * @param {string} plan - Plan duration
@@ -496,11 +509,6 @@ export async function createSubscription(
   resumeId = null
 ) {
   try {
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("User not found");
-    }
-
     // Generate unique receipt ID
     const receiptId = generateReceiptId();
     console.log(`📧 Generated Receipt ID: ${receiptId}`);
@@ -519,60 +527,82 @@ export async function createSubscription(
       await assertOwnedResume(userId, normalizedResumeId);
     }
 
-    // Create subscription record
-    const subscription = await Subscription.create({
-      userId,
-      tier,
-      plan,
-      status: "active",
-      startDate,
-      endDate,
-      amount,
-      currency: "INR",
-      paymentMethod: "razorpay",
-      paymentId,
-      orderId,
-      receiptId, // Add receipt ID
-      autoRenew: plan === "monthly" || plan === "yearly",
-      unlockedResumeId: tier === "one-time" ? normalizedResumeId : null,
-      assignmentStatus:
-        tier === "one-time" && normalizedResumeId ? "assigned" : "pending",
-      assignedAt: tier === "one-time" && normalizedResumeId ? startDate : null,
-    });
+    // Saved together or not at all, so a failed attempt never uses up the payment.
+    const {user, subscription} = await Subscription.db.transaction(async (db) => {
+      const user = await User.findById(userId).session(db);
+      if (!user) {
+        throw new Error("User not found");
+      }
 
-    if (tier === "one-time" && normalizedResumeId) {
-      await Resume.findOneAndUpdate(
-        {_id: normalizedResumeId, userId},
-        {
-          $set: {
-            "subscriptionInfo.subscriptionId": subscription._id,
-            "subscriptionInfo.createdWithTier": "one-time",
-            "subscriptionInfo.createdWithSubscription": true,
-            "subscriptionInfo.linkedAt": startDate,
+      // The unique index guarantees this. The check also covers a database that doesn't
+      // have the index yet because of old duplicates.
+      if (await Subscription.exists({paymentMethod: "razorpay", paymentId}).session(db)) {
+        throw paymentAlreadyUsed();
+      }
+
+      // Create subscription record
+      const [subscription] = await Subscription.create(
+        [
+          {
+            userId,
+            tier,
+            plan,
+            status: "active",
+            startDate,
+            endDate,
+            amount,
+            currency: "INR",
+            paymentMethod: "razorpay",
+            paymentId,
+            orderId,
+            receiptId, // Add receipt ID
+            autoRenew: plan === "monthly" || plan === "yearly",
+            unlockedResumeId: tier === "one-time" ? normalizedResumeId : null,
+            assignmentStatus:
+              tier === "one-time" && normalizedResumeId ? "assigned" : "pending",
+            assignedAt:
+              tier === "one-time" && normalizedResumeId ? startDate : null,
           },
-        }
+        ],
+        {session: db}
       );
-    }
 
-    // Update user subscription
-    user.subscription = {
-      tier,
-      plan,
-      status: "active",
-      startDate,
-      endDate,
-      paymentId,
-      orderId,
-      receiptId, // Add receipt ID to user model
-      autoRenew: subscription.autoRenew,
-    };
+      if (tier === "one-time" && normalizedResumeId) {
+        await Resume.findOneAndUpdate(
+          {_id: normalizedResumeId, userId},
+          {
+            $set: {
+              "subscriptionInfo.subscriptionId": subscription._id,
+              "subscriptionInfo.createdWithTier": "one-time",
+              "subscriptionInfo.createdWithSubscription": true,
+              "subscriptionInfo.linkedAt": startDate,
+            },
+          },
+          {session: db}
+        );
+      }
 
-    // Reset usage counters when new subscription is purchased
-    // This allows users to buy the same plan again (e.g., one-time plan)
-    // Reset both monthly/daily and total counters
-    user.usage = getResetUsage(user.usage);
+      // Update user subscription
+      user.subscription = {
+        tier,
+        plan,
+        status: "active",
+        startDate,
+        endDate,
+        paymentId,
+        orderId,
+        receiptId, // Add receipt ID to user model
+        autoRenew: subscription.autoRenew,
+      };
 
-    await user.save();
+      // Reset usage counters when new subscription is purchased
+      // This allows users to buy the same plan again (e.g., one-time plan)
+      // Reset both monthly/daily and total counters
+      user.usage = getResetUsage(user.usage);
+
+      await user.save({session: db});
+      return {user, subscription};
+    });
 
     console.log(
       `✅ Subscription created for user ${userId}: ${tier} (${plan})`
@@ -600,6 +630,11 @@ export async function createSubscription(
 
     return subscription;
   } catch (error) {
+    // The index refused a payment that another request used at the same moment.
+    if (error.code === 11000 && error.keyPattern?.paymentId) {
+      throw paymentAlreadyUsed();
+    }
+    if (error.code === PAYMENT_ALREADY_USED) throw error;
     logger.error("Subscription creation error", error, {}, "PAYMENT");
     throw new Error(`Failed to create subscription: ${error.message}`);
   }
@@ -627,6 +662,9 @@ export async function cancelSubscription(userId, reason = "User requested") {
     if (subscription.tier !== "pro") {
       throw new Error("Only active Pro subscriptions can be cancelled");
     }
+    if (subscription.source === PROMO_SOURCE) {
+      throw new Error("a college offer is free and ends by itself, so there is nothing to cancel");
+    }
 
     // Cancel subscription
     await subscription.cancel(reason);
@@ -644,62 +682,6 @@ export async function cancelSubscription(userId, reason = "User requested") {
   } catch (error) {
     logger.error("Subscription cancellation error", error, {}, "PAYMENT");
     throw new Error(`Failed to cancel subscription: ${error.message}`);
-  }
-}
-
-/**
- * Renew subscription
- * @param {string} userId - User ID
- * @param {string} paymentId - New payment ID
- * @param {string} orderId - New order ID
- * @returns {Promise<Object>} - Renewed subscription
- */
-export async function renewSubscription(userId, paymentId, orderId) {
-  try {
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const currentSub = await Subscription.getActiveSubscription(userId);
-    if (!currentSub) {
-      throw new Error("No subscription to renew");
-    }
-
-    const currentEndDate = new Date(currentSub.endDate);
-    const now = new Date();
-    const startDate = currentEndDate > now ? currentEndDate : now;
-
-    if (currentSub.tier !== "pro") {
-      throw new Error(`Cannot renew ${currentSub.tier} plan`);
-    }
-
-    const newEndDate = getEndDateForPlan(currentSub.plan, startDate);
-
-    // Renew subscription
-    await currentSub.renew(newEndDate);
-
-    // Update payment details
-    currentSub.paymentId = paymentId;
-    currentSub.orderId = orderId;
-    await currentSub.save();
-
-    // Update user
-    user.subscription.endDate = newEndDate;
-    user.subscription.status = "active";
-    user.subscription.paymentId = paymentId;
-    user.subscription.orderId = orderId;
-
-    await user.save();
-
-    console.log(
-      `✅ Subscription renewed for user ${userId} until ${newEndDate}`
-    );
-
-    return currentSub;
-  } catch (error) {
-    logger.error("Subscription renewal error", error, {}, "PAYMENT");
-    throw new Error(`Failed to renew subscription: ${error.message}`);
   }
 }
 
@@ -786,9 +768,11 @@ async function handlePaymentCaptured(payment) {
 async function handlePaymentFailed(payment) {
   logger.error("Razorpay reported a failed payment", null, {}, "PAYMENT");
 
-  // Update subscription status if exists
+  // Update subscription status if exists. Matched by payment, not order: a customer can
+  // fail once and then pay the same order, and that paid plan must stay active.
   const subscription = await Subscription.findOne({
-    orderId: payment.order_id,
+    paymentMethod: "razorpay",
+    paymentId: payment.id,
   });
 
   if (subscription) {
@@ -853,7 +837,6 @@ export default {
   verifyOrderForPlan,
   createSubscription,
   cancelSubscription,
-  renewSubscription,
   handleWebhook,
   getPaymentDetails,
   refundPayment,

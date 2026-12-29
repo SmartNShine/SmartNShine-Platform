@@ -17,6 +17,8 @@ import User from "../models/User.model.js";
 import TPO from "../models/TPO.model.js";
 import { parseStudentLimit } from "../utils/institutionStudentLimit.js";
 
+const MIN_PASSWORD_LENGTH = 12;
+
 async function main() {
   const studentLimit = parseStudentLimit(
     process.argv.find((arg) => arg.startsWith("--student-limit="))?.slice("--student-limit=".length),
@@ -36,8 +38,7 @@ async function main() {
     ?.trim();
   const passwordArg = args
     .find((a) => a.startsWith("--password="))
-    ?.split("=")[1]
-    ?.trim();
+    ?.slice("--password=".length);
 
   console.log("==================================================");
   console.log("🏫 SmartNShine - TPO Access & Onboarding Provisioner");
@@ -46,17 +47,26 @@ async function main() {
   if (!emailArg) {
     console.log("\nUsage:");
     console.log(
-      '  node scripts/create-tpo.js --email=tpo@college.edu [--college="College Name"] [--student-limit=500] [--name="TPO Name"] [--password="secret123"]\n',
+      '  node scripts/create-tpo.js --email=tpo@college.edu [--college="College Name"] [--student-limit=500] [--name="TPO Name"] [--password="<at least 12 characters>"]\n',
     );
     console.log("Examples:");
-    console.log("  1. Promote existing user:");
+    console.log("  1. Promote existing user, who keeps their password:");
     console.log(
       "     node scripts/create-tpo.js --email=existing.user@gmail.com\n",
     );
     console.log("  2. Create brand new TPO and verified College:");
     console.log(
-      '     node scripts/create-tpo.js --email=placement@nit.edu --student-limit=500 --college="National Institute of Technology" --name="Dr. Sharma" --password="Pass123!"\n',
+      '     node scripts/create-tpo.js --email=placement@nit.edu --student-limit=500 --college="National Institute of Technology" --name="Dr. Sharma" --password="<at least 12 characters>"\n',
     );
+    console.log("  3. Give a TPO a new password:");
+    console.log(
+      '     node scripts/create-tpo.js --email=placement@nit.edu --password="<at least 12 characters>"\n',
+    );
+    process.exit(1);
+  }
+
+  if (passwordArg !== undefined && passwordArg.length < MIN_PASSWORD_LENGTH) {
+    console.error(`❌ --password must have at least ${MIN_PASSWORD_LENGTH} characters.`);
     process.exit(1);
   }
 
@@ -66,6 +76,12 @@ async function main() {
 
     const email = emailArg.toLowerCase();
     let user = await User.findOne({ email });
+    let tpo = await TPO.findOne({ email });
+
+    // Checked before anything is saved. There is no default: this file is public.
+    if (!tpo && !user?.password && !passwordArg) {
+      throw new Error(`This account has no password yet. Add --password with at least ${MIN_PASSWORD_LENGTH} characters.`);
+    }
 
     // 1. Resolve or Create Institution
     const collegeName =
@@ -73,7 +89,10 @@ async function main() {
       (user
         ? `${user.name}'s Institute of Technology`
         : "Apex Institute of Technology");
-    let institution = await Institution.findOne({ name: collegeName });
+    // Without --college, an existing TPO stays at their own campus.
+    let institution =
+      (!instArg && tpo && (await Institution.findById(tpo.institutionId))) ||
+      (await Institution.findOne({ name: collegeName }));
 
     if (!institution) {
       if (!studentLimit) {
@@ -126,8 +145,6 @@ async function main() {
     }
 
     // 2. Resolve or Create in dedicated TPO collection
-    let tpo = await TPO.findOne({ email });
-
     if (tpo) {
       tpo.institutionId = institution._id;
       tpo.isPrimary = true;
@@ -142,11 +159,10 @@ async function main() {
       );
     } else if (user) {
       // Migrate from legacy User model to TPO model
-      const password = passwordArg || "TpoPass123!";
       tpo = new TPO({
         name: nameArg || user.name,
         email: user.email,
-        password: passwordArg ? passwordArg : "Placeholder123!", // if keeping old password hash
+        password: passwordArg || user.password,
         role: "tpo",
         institutionId: institution._id,
         designation: user.tpoProfile?.designation || "Head of Training & Placement",
@@ -155,12 +171,11 @@ async function main() {
         status: "active",
       });
 
-      if (!passwordArg && user.password) {
-        // Directly set hashed password
-        tpo.password = user.password;
-        await TPO.collection.insertOne(tpo.toObject());
-      } else {
+      if (passwordArg) {
         await tpo.save();
+      } else {
+        // Already a hash, so skip the hook that would hash it again.
+        await TPO.collection.insertOne(tpo.toObject());
       }
 
       // Remove from User collection so User is clean for students
@@ -169,11 +184,10 @@ async function main() {
         `👤 Migrated user "${tpo.name}" (${tpo.email}) from User to dedicated TPO collection!`,
       );
     } else {
-      const password = passwordArg || "TpoPass123!";
       tpo = new TPO({
         name: nameArg || email.split("@")[0],
         email,
-        password,
+        password: passwordArg,
         role: "tpo",
         institutionId: institution._id,
         designation: "Head of Training & Placement",
@@ -184,7 +198,6 @@ async function main() {
       console.log(
         `👤 Created new dedicated TPO account for "${tpo.name}" (${tpo.email})`,
       );
-      console.log(`🔑 Login Password: ${password}`);
     }
 
     console.log("\n==================================================");

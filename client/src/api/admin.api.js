@@ -248,6 +248,24 @@ export default adminAPI;
 
 
 // Institutional TPO Management
+// College promotional campaigns
+export const campaignAPI = {
+  list: () => adminAPI.get("/campaigns"),
+  detail: (id) => adminAPI.get(`/campaigns/${id}`),
+  create: (data) => adminAPI.post("/campaigns", data),
+  update: (id, data) => adminAPI.patch(`/campaigns/${id}`, data),
+  setStatus: (id, status) => adminAPI.post(`/campaigns/${id}/status`, {status}),
+  createSharedLink: (id, data) => adminAPI.post(`/campaigns/${id}/shared-link`, data),
+  invitations: (id, params) => adminAPI.get(`/campaigns/${id}/invitations`, {params}),
+  invite: (id, data) => adminAPI.post(`/campaigns/${id}/invitations`, data),
+  revokeInvitation: (id, invitationId) => adminAPI.delete(`/campaigns/${id}/invitations/${invitationId}`),
+  redemptions: (id, params) => adminAPI.get(`/campaigns/${id}/redemptions`, {params}),
+  exportRedemptions: (id) => adminAPI.get(`/campaigns/${id}/redemptions/export`, {responseType: "blob"}),
+  extendAccess: (id, redemptionId, days) => adminAPI.post(`/campaigns/${id}/redemptions/${redemptionId}/extend`, {days}),
+  revokeAccess: (id, redemptionId) => adminAPI.post(`/campaigns/${id}/redemptions/${redemptionId}/revoke`),
+  revokeAllAccess: (id, confirm) => adminAPI.post(`/campaigns/${id}/revoke-access`, {confirm}),
+};
+
 export const getInstitutions = (params) => adminAPI.get("/institutions", { params });
 export const createInstitution = (data) => adminAPI.post("/institutions", data);
 export const updateInstitution = (id, data) =>
