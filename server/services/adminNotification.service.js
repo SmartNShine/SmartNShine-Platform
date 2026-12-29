@@ -84,6 +84,19 @@ export const notifyPaymentFailure = ({user, payment, subscription}) =>
     },
   });
 
+export const notifyPaymentWithoutPlan = ({userId, paymentId, orderId, tier, plan, amount, reason}) =>
+  createAdminNotification({
+    type: "payment",
+    severity: "critical",
+    title: "Customer paid but got no plan",
+    message: `Payment ${paymentId} (₹${amount}, ${tier}/${plan}): ${reason}. Refund it or activate the plan by hand.`,
+    targetType: "user",
+    targetId: userId,
+    userId,
+    actionUrl: `/admin/users/${userId}`,
+    metadata: {paymentId, orderId, tier, plan, amount},
+  });
+
 export const notifyContactSubmitted = (contact) =>
   createAdminNotification({
     type: "contact",

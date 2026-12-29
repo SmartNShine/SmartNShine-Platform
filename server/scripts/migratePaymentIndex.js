@@ -25,7 +25,8 @@ export async function migrate({ apply = false, log = console.log } = {}) {
   log(`Payments used more than once: ${duplicates.length}`);
   for (const { _id, rows } of duplicates) log([`  ${_id}`, ...rows.map(describe)].join("\n"));
 
-  // Only the removed /renew endpoint ever set lastBillingDate. It did not check payments.
+  // Only the removed /renew endpoint ever set lastBillingDate. It did not check payments, and
+  // it overwrote the original payment id. createSubscription refuses those older payments.
   const renewed = await Subscription.find({ lastBillingDate: { $exists: true } }).lean();
   log(`Plans extended through the old /renew endpoint: ${renewed.length}`);
   for (const row of renewed) log(`  ${row.paymentId}: check this payment in Razorpay\n${describe(row)}`);
