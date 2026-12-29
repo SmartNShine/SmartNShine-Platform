@@ -1,4 +1,19 @@
 import mongoose from "mongoose";
+import logger from "../utils/logger.js";
+
+// A Razorpay payment pays for one plan only. Admin grants ("manual") keep a receipt id in
+// paymentId, so they are left out. See scripts/migratePaymentIndex.js for existing data.
+export const RAZORPAY_PAYMENT_INDEX = [
+  {paymentId: 1},
+  {
+    name: "razorpay_payment_used_once",
+    unique: true,
+    partialFilterExpression: {
+      paymentMethod: "razorpay",
+      paymentId: {$type: "string"},
+    },
+  },
+];
 
 const subscriptionSchema = new mongoose.Schema(
   {
@@ -59,7 +74,6 @@ const subscriptionSchema = new mongoose.Schema(
     },
     paymentId: {
       type: String,
-      index: true,
     },
     orderId: {
       type: String,
@@ -135,6 +149,7 @@ subscriptionSchema.index({userId: 1, status: 1});
 subscriptionSchema.index({userId: 1, unlockedResumeId: 1, status: 1});
 subscriptionSchema.index({endDate: 1, status: 1});
 subscriptionSchema.index({createdAt: -1});
+subscriptionSchema.index(...RAZORPAY_PAYMENT_INDEX);
 
 // Helper methods
 subscriptionSchema.methods.isActive = function () {
@@ -163,13 +178,6 @@ subscriptionSchema.methods.cancel = async function (
   this.cancelReason = reason;
   this.cancelledBy = cancelledBy;
   this.autoRenew = false;
-  await this.save();
-};
-
-subscriptionSchema.methods.renew = async function (endDate) {
-  this.status = "active";
-  this.lastBillingDate = new Date();
-  this.endDate = endDate;
   await this.save();
 };
 
@@ -243,5 +251,12 @@ subscriptionSchema.statics.getRevenueSummary = async function (
 };
 
 const Subscription = mongoose.model("Subscription", subscriptionSchema);
+
+// Mongoose builds the indexes at startup and says nothing when old data prevents it.
+Subscription.on("index", (error) => {
+  if (error) {
+    logger.error("Subscription indexes are incomplete. Run npm run migrate:payments", error, {}, "PAYMENT");
+  }
+});
 
 export default Subscription;

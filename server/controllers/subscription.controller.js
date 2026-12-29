@@ -199,6 +199,13 @@ export async function verifyPayment(req, res) {
     });
   } catch (error) {
     logger.error("Verify payment error", error, {}, "SUBSCRIPTION");
+    if (error.code === paymentService.PAYMENT_ALREADY_USED) {
+      return res.status(409).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+    }
     const statusCode =
       error.message?.includes("Invalid subscription") ||
       error.message?.includes("amount does not match") ||
@@ -377,46 +384,6 @@ export async function cancelSubscription(req, res) {
     res.status(500).json({
       success: false,
       message: error.message || "Failed to cancel subscription",
-    });
-  }
-}
-
-/**
- * Renew subscription
- */
-export async function renewSubscription(req, res) {
-  try {
-    const {paymentId, orderId} = req.body;
-    const userId = req.user._id;
-
-    if (!paymentId || !orderId) {
-      return res.status(400).json({
-        success: false,
-        message: "Payment ID and Order ID are required",
-      });
-    }
-
-    const subscription = await paymentService.renewSubscription(
-      userId,
-      paymentId,
-      orderId
-    );
-
-    res.json({
-      success: true,
-      message: "Subscription renewed successfully",
-      subscription: {
-        tier: subscription.tier,
-        plan: subscription.plan,
-        status: subscription.status,
-        endDate: subscription.endDate,
-      },
-    });
-  } catch (error) {
-    logger.error("Renew subscription error", error, {}, "SUBSCRIPTION");
-    res.status(500).json({
-      success: false,
-      message: error.message || "Failed to renew subscription",
     });
   }
 }
@@ -827,7 +794,6 @@ export default {
   getSubscriptionStatus,
   getSubscriptionHistory,
   cancelSubscription,
-  renewSubscription,
   getUsageStats,
   getAdvancedAnalytics,
   handleWebhook,
