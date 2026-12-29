@@ -1,5 +1,6 @@
 import logger from "../utils/logger.js";
 import express from "express";
+import adminPromoRoutes from "./adminPromo.routes.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { isAdmin, logAdminAction } from "../middleware/admin.middleware.js";
 import { adminLimiter } from "../middleware/rateLimiter.middleware.js";
@@ -263,6 +264,9 @@ import {
   patchInstitution,
   updateCampusTrial,
 } from "../controllers/adminInstitution.controller.js";
+// College promotional campaigns
+router.use("/campaigns", adminPromoRoutes);
+
 // Institutional TPO Oversight
 router.post("/institutions", createInstitution);
 router.patch("/institutions/:id", patchInstitution);

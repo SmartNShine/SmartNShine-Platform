@@ -5,6 +5,9 @@ import TPO from "../models/TPO.model.js";
 import Institution from "../models/Institution.model.js";
 import { campusAccessError } from "../utils/campusSubscription.js";
 import { attachCampusPlan, campusPlanOf, campusPlanSummary } from "../services/campusEntitlement.service.js";
+import { resumePromoPlan } from "../services/promoCampaign.service.js";
+import { describePromoLimits, planLengthInDays, promoCap } from "../config/plans.js";
+import { getPromoPeriod } from "../utils/planPeriod.js";
 
 const ACTIVE_TIERS = ["free", "one-time", "pro"];
 const ACTION_FIELD_MAP = {
@@ -91,6 +94,8 @@ export async function checkSubscription(req, res, next) {
 
     // Check subscription status and expiry
     await user.checkSubscriptionExpiry();
+    // A college offer that is still running takes over again once a paid plan ends.
+    await resumePromoPlan(user);
 
     // Check if daily usage needs to be reset (for job matches and AI extractions)
     const now = new Date();
@@ -133,6 +138,7 @@ export async function checkSubscription(req, res, next) {
 /**
  * Monthly counters reset at the start of each calendar month (UTC).
  * One-time purchases are scoped to their 21-day window instead; payment resets them.
+ * College offers count from the day the plan started.
  */
 export async function resetMonthlyUsageIfDue(user, now = new Date()) {
   if (user.subscription?.tier === "one-time") return false;
@@ -143,9 +149,11 @@ export async function resetMonthlyUsageIfDue(user, now = new Date()) {
     return false;
   }
   const lastReset = new Date(last);
-  const newMonth =
-    now.getUTCFullYear() * 12 + now.getUTCMonth() >
-    lastReset.getUTCFullYear() * 12 + lastReset.getUTCMonth();
+  const promoPeriod = getPromoPeriod(user, now);
+  const newMonth = promoPeriod
+    ? lastReset < promoPeriod.startsAt
+    : now.getUTCFullYear() * 12 + now.getUTCMonth() >
+      lastReset.getUTCFullYear() * 12 + lastReset.getUTCMonth();
   if (!newMonth) return false;
   await user.resetMonthlyUsage();
   return true;
@@ -324,8 +332,17 @@ export function checkUsageLimit(limitType) {
           action: "Upgrade Now",
         };
 
+        const promoLimit = promoCap(user.subscription, limitType);
+        const {label, per} = promoLimit === null ? {}
+          : describePromoLimits(user.subscription.limits, planLengthInDays(user.subscription)).find(({key}) => key === limitType);
+        const promoMessage = promoLimit !== null && promoLimit === limit && {
+          title: `${label}: limit reached`,
+          message: `Your college offer includes ${limit}${per ? ` per ${per}` : ""}, and you've used them all. Buy Pro to keep going without this limit.`,
+          action: "See Pro plan",
+        };
+
         const customMessage =
-          limitMessages[limitType]?.[tier] || defaultMessage;
+          promoMessage || limitMessages[limitType]?.[tier] || defaultMessage;
 
         return res.status(403).json({
           success: false,
@@ -864,13 +881,34 @@ export async function checkTemplateAccess(req, res, next) {
   }
 }
 
-/** Live portfolios: Pro and campus unlimited, one-time 1, free preview only. */
+/** Live portfolios: Pro and campus unlimited, college offers capped, one-time 1, free preview only. */
 export const ONE_TIME_LIVE_PORTFOLIOS = 1;
 
 export async function checkPortfolioPublishAccess(req, res, next) {
   try {
     const user = req.user;
-    if (hasStaffAccess(user) || user.canAccessFeature("portfolio")) return next();
+    if (hasStaffAccess(user)) return next();
+    if (user.canAccessFeature("portfolio")) {
+      const cap = campusPlanOf(user)?.features?.includes("portfolio")
+        ? null
+        : promoCap(user.subscription, "livePortfolios");
+      if (cap === null) return next();
+      const Portfolio = (await import("../models/Portfolio.model.js")).default;
+      const live = await Portfolio.countDocuments({
+        userId: user._id,
+        status: "published",
+        _id: {$ne: req.params.id},
+      });
+      if (live < cap) return next();
+      return res.status(403).json({
+        success: false,
+        code: "PORTFOLIO_LIMIT_REACHED",
+        error: "Live portfolio limit reached",
+        message: `Your college offer includes ${cap} live ${cap === 1 ? "portfolio" : "portfolios"}. Unpublish one, or buy Pro for unlimited portfolios.`,
+        upgradeRequired: true,
+        upgradeUrl: "/pricing",
+      });
+    }
 
     if (user.subscription?.tier === "one-time" && user.hasActiveSubscription()) {
       const Portfolio = (await import("../models/Portfolio.model.js")).default;

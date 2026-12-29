@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import {PLAN_FEATURES, PLAN_LIMITS} from "../config/plans.js";
+import {PLAN_FEATURES, PLAN_LIMITS, PROMO_SOURCE, promoCap} from "../config/plans.js";
+import {promoLimitsSchema} from "./promoLimits.schema.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -122,6 +123,25 @@ const userSchema = new mongoose.Schema(
       cancelReason: {
         type: String,
       },
+      // Set only for college promotions; absent for paid plans and admin grants.
+      source: {
+        type: String,
+        enum: [PROMO_SOURCE],
+      },
+      campaignId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "PromoCampaign",
+      },
+      limits: {
+        type: promoLimitsSchema,
+        default: undefined,
+      },
+    },
+
+    // College promotion plan to return to when no other plan is running.
+    promoSubscriptionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Subscription",
     },
 
     // Usage tracking
@@ -288,7 +308,10 @@ userSchema.methods.getUsageLimit = function (limitType) {
 
 
   // A student linked to an active campus gets the more generous of the two plans.
-  const personal = limits[tier]?.[limitType] ?? 0;
+  const personal = Math.min(
+    limits[tier]?.[limitType] ?? 0,
+    promoCap(this.subscription, limitType) ?? Infinity
+  );
   const campus = this.$locals?.campusPlan?.limits?.[limitType] ?? 0;
   return Math.max(personal, campus);
 };
@@ -368,12 +391,16 @@ userSchema.methods.resetDailyUsage = async function () {
 // Check if subscription has expired
 userSchema.methods.checkSubscriptionExpiry = async function () {
   if (this.subscription.endDate && this.subscription.endDate < new Date()) {
-    if (this.subscription.status === "active") {
+    // A cancelled plan keeps its paid limits until the end date, and not beyond it.
+    if (["active", "cancelled"].includes(this.subscription.status)) {
       this.subscription.tier = "free";
       this.subscription.plan = "free";
       this.subscription.status = "active";
       this.subscription.endDate = undefined;
       this.subscription.autoRenew = false;
+      this.subscription.source = undefined;
+      this.subscription.campaignId = undefined;
+      this.subscription.limits = undefined;
 
       await this.save();
       return true; // Subscription expired

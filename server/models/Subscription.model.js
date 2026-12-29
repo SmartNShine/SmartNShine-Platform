@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import {PROMO_SOURCE} from "../config/plans.js";
+import {promoLimitsSchema} from "./promoLimits.schema.js";
 import logger from "../utils/logger.js";
 
 // A Razorpay payment pays for one plan only. Admin grants ("manual") keep a receipt id in
@@ -134,6 +136,20 @@ const subscriptionSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Set only for college promotions; absent for paid plans and admin grants.
+    source: {
+      type: String,
+      enum: [PROMO_SOURCE],
+    },
+    campaignId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "PromoCampaign",
+    },
+    // The caps promised when the offer was claimed.
+    limits: {
+      type: promoLimitsSchema,
+      default: undefined,
+    },
     // Notes
     notes: {
       type: String,
@@ -149,6 +165,7 @@ subscriptionSchema.index({userId: 1, status: 1});
 subscriptionSchema.index({userId: 1, unlockedResumeId: 1, status: 1});
 subscriptionSchema.index({endDate: 1, status: 1});
 subscriptionSchema.index({createdAt: -1});
+subscriptionSchema.index({campaignId: 1, endDate: 1}, {sparse: true});
 subscriptionSchema.index(...RAZORPAY_PAYMENT_INDEX);
 
 // Helper methods
@@ -195,7 +212,7 @@ subscriptionSchema.statics.getUserSubscriptionHistory = async function (
 ) {
   return this.find({userId})
     .select(
-      "tier plan status amount currency paymentMethod receiptId paymentId orderId invoiceUrl startDate endDate createdAt updatedAt autoRenew cancelledAt cancelReason cancelledBy unlockedResumeId assignmentStatus assignedAt notes"
+      "tier plan status amount currency paymentMethod receiptId paymentId orderId invoiceUrl startDate endDate createdAt updatedAt autoRenew cancelledAt cancelReason cancelledBy unlockedResumeId assignmentStatus assignedAt notes source"
     )
     .sort({createdAt: -1})
     .lean();

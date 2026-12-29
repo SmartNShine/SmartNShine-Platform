@@ -7,11 +7,10 @@ import {authStorage} from "@/utils/storage";
 const normalizeUsageData = (data) => {
   if (!data) return null;
   const statsUsage = data?.stats?.usage;
-  const isProOrAdmin = data?.stats?.tier === "pro" || data?.stats?.isAdmin;
   if (!statsUsage) return data;
 
   const getLimit = (item) => {
-    if (isProOrAdmin || item?.unlimited || item?.limit === null || item?.limit === Infinity) {
+    if (item?.unlimited || item?.limit === null || item?.limit === Infinity) {
       return Infinity;
     }
     return typeof item?.limit === "number" ? item.limit : 0;

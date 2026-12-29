@@ -33,6 +33,7 @@ import {
   ChevronRight,
   ExternalLink,
   Building2,
+  Ticket,
 } from "lucide-react";
 import Logo from "@/components/common/Logo";
 import {useAuth} from "@/context/AuthContext";
@@ -139,6 +140,12 @@ const AdminLayout = () => {
           icon: Building2,
           label: "Campus & TPO Management",
           accentColor: "text-indigo-500",
+        },
+        {
+          path: "/admin/campaigns",
+          icon: Ticket,
+          label: "Promotional Campaigns",
+          accentColor: "text-amber-500",
         },
         {
           path: "/admin/users",

@@ -50,6 +50,7 @@ import careerRoutes from "./routes/career.routes.js";
 import careerApplicationRoutes from "./routes/careerApplication.routes.js";
 import tpoRoutes from "./routes/tpo.routes.js";
 import logRoutes from "./routes/log.routes.js";
+import promoOfferRoutes from "./routes/promoOffer.routes.js";
 import Portfolio from "./models/Portfolio.model.js";
 import Settings from "./models/Settings.model.js";
 import {apiLimiter} from "./middleware/rateLimiter.middleware.js";
@@ -187,6 +188,9 @@ app.use(passport.session());
 // ==========================================
 // *  RATE LIMITING
 // ==========================================
+
+// College offers bring their own rate limits and small body parsers
+app.use("/api/offers", promoOfferRoutes);
 
 // Apply global rate limiter to all API routes
 app.use("/api/", apiLimiter);

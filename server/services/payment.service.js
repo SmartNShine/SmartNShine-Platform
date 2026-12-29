@@ -8,6 +8,7 @@ import Settings from "../models/Settings.model.js";
 import {sendPaymentConfirmationEmail} from "./email.service.js";
 import {notifyPaymentFailure} from "./adminNotification.service.js";
 import {FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH} from "./interview-access.service.js";
+import {PROMO_SOURCE} from "../config/plans.js";
 
 /**
  * Payment Service (Razorpay Integration)
@@ -660,6 +661,9 @@ export async function cancelSubscription(userId, reason = "User requested") {
 
     if (subscription.tier !== "pro") {
       throw new Error("Only active Pro subscriptions can be cancelled");
+    }
+    if (subscription.source === PROMO_SOURCE) {
+      throw new Error("a college offer is free and ends by itself, so there is nothing to cancel");
     }
 
     // Cancel subscription

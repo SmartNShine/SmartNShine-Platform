@@ -1,6 +1,8 @@
 import logger from "../utils/logger.js";
 import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
 import { campusPlanSummary } from "../services/campusEntitlement.service.js";
+import { promoPlanSummary } from "../services/promoCampaign.service.js";
+import { PROMO_SOURCE, promoCap } from "../config/plans.js";
 import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
@@ -303,6 +305,8 @@ export async function getSubscriptionStatus(req, res) {
           paymentService.PRICING[tier]?.features || [],
         // Access provided by the student's college (trial or paid), if any.
         campus: campusPlanSummary(req.user),
+        // The student's college offer: running, waiting for a paid plan to end, or ended.
+        promotion: user ? await promoPlanSummary(user) : null,
       },
     });
   } catch (error) {
@@ -442,6 +446,13 @@ export async function getUsageStats(req, res) {
           ...getFeatureLimit("coverLettersPerMonth"),
         },
       },
+      // Limits of a college offer that have no counter above. `null` means no cap.
+      promotion: user.subscription?.source === PROMO_SOURCE
+        ? {
+          livePortfolios: promoCap(user.subscription, "livePortfolios"),
+          interviewsPerMonth: promoCap(user.subscription, "interviewsPerMonth"),
+        }
+        : null,
     };
 
     // Get detailed usage logs for last 30 days

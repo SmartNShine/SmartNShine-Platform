@@ -23,6 +23,7 @@ import {
 import toast from "react-hot-toast";
 import {useToggle} from "@/hooks";
 import {useAuth} from "@/context/AuthContext";
+import CollegeOfferCard from "@/components/offer/CollegeOfferCard";
 
 /**
  * Subscription Dashboard Component
@@ -86,7 +87,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
       const resolveLimit = (itemKey, fallbackLimit) => {
         const item = usageData?.stats?.usage?.[itemKey];
         if (hasAdminAccess) return Infinity;
-        if (isPro) {
+        // A college offer is Pro with caps, so show the server's numbers.
+        if (isPro && !usageData?.stats?.promotion) {
           if (["resumes", "aiGenerations", "atsScans", "coverLetters"].includes(itemKey)) {
             return Infinity;
           }
@@ -227,13 +229,15 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
   // Calculate purchase statistics
   const getPurchaseStats = () => {
-    if (!history || history.length === 0) return null;
+    // A free college offer isn't a purchase.
+    const purchases = (history || []).filter((h) => h.source !== "college_promotion");
+    if (purchases.length === 0) return null;
 
     const stats = {
-      total: history.length,
-      oneTimePlans: history.filter((h) => h.tier === "one-time").length,
-      proPlans: history.filter((h) => h.tier === "pro").length,
-      totalSpent: history.reduce((sum, h) => sum + (h.amount || 0), 0),
+      total: purchases.length,
+      oneTimePlans: purchases.filter((h) => h.tier === "one-time").length,
+      proPlans: purchases.filter((h) => h.tier === "pro").length,
+      totalSpent: purchases.reduce((sum, h) => sum + (h.amount || 0), 0),
       hasActivePro:
         subscription?.tier === "pro" && subscription?.status === "active",
     };
@@ -263,6 +267,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
       .filter(
         (h) =>
           h.tier === "pro" &&
+          h.source !== "college_promotion" &&
           h.status === "active" &&
           new Date(h.endDate) > new Date()
       )
@@ -307,6 +312,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
         </div>
       )}
 
+      {!isAdmin && subscription?.promotion && (
+        <CollegeOfferCard offer={subscription.promotion} />
+      )}
+
       {/* Current Plan Card - Only show for Free tier */}
       {!isAdmin && subscription?.tier === "free" && (
         <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10 p-6 mb-6">
@@ -339,7 +348,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
       )}
 
       {/* Admin / Direct Pro Plan Card */}
-      {(isAdmin || (subscription?.tier === "pro" && getActiveProPlans().length === 0)) && (
+      {(isAdmin || (subscription?.tier === "pro" && !subscription?.promotion?.inUse && getActiveProPlans().length === 0)) && (
         <div className="bg-gradient-to-br from-amber-500/10 via-white/80 to-blue-500/10 dark:from-amber-500/10 dark:via-zinc-900/90 dark:to-blue-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-amber-500/30 p-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center gap-4">
@@ -832,7 +841,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     AI Requests{" "}
                     {subscription?.tier === "one-time"
                       ? "(21-day period)"
-                      : "(This Month)"}
+                      : subscription?.promotion?.inUse ? "(College Offer)" : "(This Month)"}
                   </span>
                   <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
                     <span className="font-semibold text-gray-900 dark:text-white">
