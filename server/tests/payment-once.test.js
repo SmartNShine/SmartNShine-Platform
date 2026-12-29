@@ -19,7 +19,9 @@ Object.assign(process.env, {
 
 const { connectTestDatabase, mongoUnavailable } = await import("./helpers/mongo.js");
 const { generateToken } = await import("../middleware/auth.middleware.js");
+const { default: AdminNotification } = await import("../models/AdminNotification.model.js");
 const { default: Resume } = await import("../models/Resume.model.js");
+const { default: Settings } = await import("../models/Settings.model.js");
 const { default: Subscription } = await import("../models/Subscription.model.js");
 const { default: User } = await import("../models/User.model.js");
 const { default: adminRoutes } = await import("../routes/admin.routes.js");
@@ -33,6 +35,7 @@ const hmac = (secret, text) => crypto.createHmac("sha256", secret).update(text).
 function installFakeRazorpay(t) {
   const orders = new Map();
   const payments = new Map();
+  const state = { down: false };
   t.mock.method(RazorpayApi.prototype, "post", async ({ url, data }) => {
     assert.equal(url, "/orders");
     const order = { id: `order_${orders.size + 1}`, ...data };
@@ -40,16 +43,27 @@ function installFakeRazorpay(t) {
     return order;
   });
   t.mock.method(RazorpayApi.prototype, "get", async ({ url }) => {
+    if (state.down) throw new TypeError("Cannot read properties of undefined (reading 'status')"); // What the library throws.
     const [, kind, id] = new URL(url, "https://razorpay.test").pathname.split("/");
     const found = (kind === "orders" ? orders : payments).get(id);
     if (!found) throw { statusCode: 400, error: { description: "The id provided does not exist" } };
     return found;
   });
   return {
-    pay(orderId, status = "captured") {
-      const payment = { id: `pay_${payments.size + 1}`, order_id: orderId, status, amount: orders.get(orderId).amount, method: "card" };
+    state,
+    pay(orderId, { status = "captured", secondsAgo = 0 } = {}) {
+      const payment = {
+        id: `pay_${payments.size + 1}`, order_id: orderId, status, amount: orders.get(orderId).amount, method: "card",
+        created_at: Math.floor(Date.now() / 1000) - secondsAgo,
+      };
       payments.set(payment.id, payment);
       return payment;
+    },
+    /** An order made elsewhere on the same Razorpay account, for something that isn't a plan. */
+    otherOrder() {
+      const order = { id: `order_${orders.size + 1}`, amount: 5000, currency: "INR", notes: [] };
+      orders.set(order.id, order);
+      return order.id;
     },
   };
 }
@@ -99,6 +113,15 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     signature: hmac("fake-key-secret", `${payment.order_id}|${payment.id}`),
   });
   const verify = ({ auth }, body) => post("/subscription/verify-payment", body, { auth });
+  /** Razorpay's own message to the server. */
+  const webhook = (event, payment, secret = "fake-webhook-secret") => {
+    const body = JSON.stringify({ event, payload: { payment: { entity: payment } } });
+    return post("/subscription/webhook", body, { headers: { "x-razorpay-signature": hmac(secret, body) } });
+  };
+  const receiptsFor = async ({ id }) => {
+    const { email } = await User.findById(id);
+    return receipts.filter((to) => to === email).length;
+  };
   /** A user who bought Pro through the normal flow and has used some of it. */
   const buyer = async () => {
     const user = await newUser();
@@ -149,7 +172,7 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     const resume = await Resume.findById(resumeId).lean();
     assert.equal(String(resume.subscriptionInfo.subscriptionId), String(subscription._id));
     const before = await access(user);
-    assert.equal((await verify(user, body)).status, 409);
+    assert.equal((await verify(user, body)).status, 200);
     assert.deepEqual(await access(user), before);
   });
 
@@ -164,7 +187,7 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
 
   await t.test("an uncaptured payment, another plan's payment and another user's payment are refused", async () => {
     const user = await newUser();
-    assert.equal((await verify(user, signed(razorpay.pay(await order(user), "authorized")))).status, 400);
+    assert.equal((await verify(user, signed(razorpay.pay(await order(user), { status: "authorized" })))).status, 400);
     assert.equal((await verify(user, signed(razorpay.pay(await order(user)), "yearly"))).status, 400);
     const { payment } = await buyer();
     assert.equal((await verify(user, signed(payment))).status, 400);
@@ -174,9 +197,10 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
   await t.test("a replayed payment changes nothing", async () => {
     const user = await buyer();
     const before = await access(user);
+    // The browser may simply be asking again, so it is told about the plan it already has.
     const replay = await verify(user, signed(user.payment));
-    assert.equal(replay.status, 409);
-    assert.equal(replay.data.code, "PAYMENT_ALREADY_USED");
+    assert.equal(replay.status, 200);
+    assert.equal(+new Date(replay.data.subscription.endDate), +before.plan.endDate);
     assert.deepEqual(await access(user), before);
 
     // Razorpay finds the same payment under these ids; the database would see new ones.
@@ -192,18 +216,21 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     const past = new Date(Date.now() - 1000);
     await Subscription.updateOne({ userId: user.id }, { endDate: past });
     await User.updateOne({ _id: user.id }, { "subscription.endDate": past });
-    assert.equal((await verify(user, signed(user.payment))).status, 409);
+    const replay = await verify(user, signed(user.payment));
+    assert.equal(replay.status, 409);
+    assert.equal(replay.data.code, "PAYMENT_ALREADY_USED");
+    assert.equal((await webhook("payment.captured", user.payment)).status, 200);
     assert.equal((await access(user)).plan.tier, "free");
   });
 
   await t.test("the same payment sent many times at once activates one plan", async () => {
     const user = await newUser();
-    const body = signed(razorpay.pay(await order(user)));
-    const statuses = (await Promise.all(Array.from({ length: 6 }, () => verify(user, body)))).map(({ status }) => status);
-    assert.deepEqual(statuses.sort(), [200, 409, 409, 409, 409, 409]);
+    const payment = razorpay.pay(await order(user));
+    const replies = await Promise.all(Array.from({ length: 8 }, (_, i) =>
+      i % 2 ? webhook("payment.captured", payment) : verify(user, signed(payment))));
+    assert.deepEqual(replies.map(({ status }) => status), Array(8).fill(200));
     assert.equal((await access(user)).rows.length, 1);
-    const { email } = await User.findById(user.id);
-    assert.equal(receipts.filter((to) => to === email).length, 1, "one receipt is sent");
+    assert.equal(await receiptsFor(user), 1, "one receipt is sent");
   });
 
   await t.test("a payment isn't used up when the plan can't be saved", async () => {
@@ -217,18 +244,134 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     assert.equal((await verify(user, body)).status, 200, "trying again works");
   });
 
-  await t.test("webhooks never grant or extend a plan, and only touch the plan their own payment bought", async () => {
-    const send = (event, payment, secret = "fake-webhook-secret") => {
-      const body = JSON.stringify({ event, payload: { payment: { entity: payment } } });
-      return post("/subscription/webhook", body, { headers: { "x-razorpay-signature": hmac(secret, body) } });
-    };
+  await t.test("the browser closed after paying: the webhook starts the plan, once", async () => {
+    const user = await newUser();
+    const payment = razorpay.pay(await order(user, "yearly"));
+    assert.equal((await webhook("payment.captured", payment, "wrong")).status, 400);
+    assert.equal((await access(user)).rows.length, 0);
+
+    assert.equal((await webhook("payment.captured", payment)).status, 200);
+    await User.updateOne({ _id: user.id }, { "usage.atsScansThisMonth": 7 });
+    const started = await access(user);
+    assert.equal(started.plan.tier, "pro");
+    assert.equal(started.plan.plan, "yearly");
+    assert.equal(started.plan.paymentId, payment.id);
+    assert.equal(await receiptsFor(user), 1);
+
+    assert.equal((await webhook("payment.captured", payment)).status, 200);
+    const late = await verify(user, signed(payment, "yearly"));
+    assert.equal(late.status, 200, "a browser that comes second sees the plan, not an error");
+    assert.equal(late.data.user.subscription.paymentId, payment.id);
+    assert.deepEqual(await access(user), started);
+  });
+
+  await t.test("the webhook also unlocks the resume of a one-time purchase", async () => {
+    const user = await newUser();
+    const resumeId = new mongoose.Types.ObjectId();
+    await Resume.collection.insertOne({ _id: resumeId, userId: user.id, resumeTitle: "Mine" });
+    const { data } = await post("/subscription/create-order", { tier: "one-time", plan: "one-time", resumeId: String(resumeId) }, { auth: user.auth });
+    const payment = razorpay.pay(data.order.orderId);
+    assert.equal((await webhook("payment.captured", payment)).status, 200);
+    const [subscription] = await Subscription.find({ userId: user.id });
+    assert.equal(subscription.tier, "one-time");
+    assert.equal(String(subscription.unlockedResumeId), String(resumeId));
+
+    // They used the plan and deleted the resume. A repeated message is no reason for an alert.
+    await Resume.deleteOne({ _id: resumeId });
+    assert.equal((await webhook("payment.captured", payment)).status, 200);
+    assert.equal(await AdminNotification.countDocuments({ "metadata.paymentId": payment.id }), 0);
+  });
+
+  await t.test("a price change between ordering and paying doesn't cost the customer their plan", async () => {
+    const [inBrowser, closed] = [await newUser(), await newUser()];
+    const payments = [razorpay.pay(await order(inBrowser)), razorpay.pay(await order(closed))];
+    const settings = await Settings.getSettings();
+    const { promotion } = settings.toObject();
+    await Settings.updateOne({ _id: settings._id }, { "promotion.enabled": true, "promotion.proMonthlyPrice": 149 });
+    assert.equal((await verify(inBrowser, signed(payments[0]))).status, 200);
+    assert.equal((await webhook("payment.captured", payments[1])).status, 200);
+    await Settings.updateOne({ _id: settings._id }, { promotion });
+    for (const user of [inBrowser, closed]) {
+      const [{ amount }] = await Subscription.find({ userId: user.id });
+      assert.equal(amount, payments[0].amount / 100, "what they really paid is recorded");
+    }
+  });
+
+  await t.test("the webhook starts nothing for payments that aren't a finished plan purchase", async () => {
+    const user = await newUser();
+    const count = await Subscription.countDocuments();
+    const refunded = { ...razorpay.pay(await order(user), { status: "refunded" }), status: "captured" };
+    for (const payment of [refunded, razorpay.pay(razorpay.otherOrder()), { id: "pay_link", status: "captured", amount: 100 }]) {
+      assert.equal((await webhook("payment.captured", payment)).status, 200);
+    }
+    assert.equal(await Subscription.countDocuments(), count);
+  });
+
+  await t.test("when Razorpay or the database is down, the webhook asks to be sent again", async () => {
+    const user = await newUser();
+    const payment = razorpay.pay(await order(user));
+    razorpay.state.down = true;
+    assert.equal((await webhook("payment.captured", payment)).status, 400);
+    const browser = await verify(user, signed(payment));
+    assert.equal(browser.status, 500);
+    assert.doesNotMatch(browser.data.message, /undefined/);
+    razorpay.state.down = false;
+    const save = t.mock.method(User.prototype, "save", async () => { throw new Error("database went away"); });
+    assert.equal((await webhook("payment.captured", payment)).status, 400);
+    save.mock.restore();
+    assert.equal((await access(user)).rows.length, 0);
+    assert.equal((await webhook("payment.captured", payment)).status, 200);
+    assert.equal((await access(user)).plan.paymentId, payment.id);
+  });
+
+  await t.test("a paid order that can't become a plan is reported to the admins instead of retried", async () => {
+    const reported = ({ id }) => AdminNotification.findOne({ "metadata.paymentId": id }).lean();
+    const gone = await newUser();
+    const orphan = razorpay.pay(await order(gone));
+    await User.deleteOne({ _id: gone.id });
+    assert.equal((await webhook("payment.captured", orphan)).status, 200);
+    assert.match((await reported(orphan)).message, /User not found/);
+
+    // Paid twice: the late message about the first payment must not replace the newer plan.
+    const user = await newUser();
+    const first = razorpay.pay(await order(user), { secondsAgo: 600 });
+    assert.equal((await verify(user, signed(razorpay.pay(await order(user, "yearly")), "yearly"))).status, 200);
+    const before = await access(user);
+    assert.equal((await webhook("payment.captured", first)).status, 200);
+    assert.deepEqual(await access(user), before);
+    assert.match((await reported(first)).message, /newer plan/);
+  });
+
+  await t.test("a late failure notice never ends a paid plan", async () => {
     const user = await buyer();
     const before = await access(user);
-    assert.equal((await send("payment.captured", user.payment, "wrong")).status, 400);
-    for (let i = 0; i < 2; i += 1) assert.equal((await send("payment.captured", user.payment)).status, 200);
-    // The first try on an order failed, the second paid, and Razorpay reports the failure late.
-    assert.equal((await send("payment.failed", { ...user.payment, id: "pay_first_try", status: "failed" })).status, 200);
+    // Razorpay sends events out of order, and a payment can fail before it goes through.
+    for (const id of ["pay_first_try", user.payment.id]) {
+      assert.equal((await webhook("payment.failed", { ...user.payment, id, status: "failed" })).status, 200);
+    }
     assert.deepEqual(await access(user), before);
+  });
+
+  await t.test("a payment whose id the old /renew endpoint overwrote can't be used again", async () => {
+    for (const paymentMethod of ["razorpay", "manual"]) {
+      const user = await newUser();
+      const original = razorpay.pay(await order(user), { secondsAgo: 7200 });
+      const renewal = razorpay.pay(await order(user), { secondsAgo: 3700 });
+      const { insertedId } = await Subscription.collection.insertOne({
+        userId: user.id, tier: "pro", plan: "monthly", status: "active", amount: 199, paymentMethod, receiptId: crypto.randomUUID(),
+        paymentId: "pay_made_up", endDate: new Date(Date.now() + 1e9), createdAt: new Date(Date.now() - 7190_000),
+        lastBillingDate: new Date(Date.now() - 3600_000),
+      });
+      const before = await access(user);
+      for (const payment of [original, renewal]) {
+        assert.equal((await verify(user, signed(payment))).status, 409, paymentMethod);
+        assert.equal((await webhook("payment.captured", payment)).status, 200);
+      }
+      assert.deepEqual(await access(user), before);
+
+      assert.equal((await verify(user, signed(razorpay.pay(await order(user))))).status, 200, "a new payment works");
+      await Subscription.collection.deleteOne({ _id: insertedId });
+    }
   });
 
   await t.test("admin grants keep working", async () => {
@@ -265,7 +408,8 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     await Subscription.collection.dropIndex((await unique())[0].name);
     await Subscription.collection.createIndex({ paymentId: 1 });
     const user = await buyer();
-    assert.equal((await verify(user, signed(user.payment))).status, 409, "replays are refused even without the index");
+    await Promise.all(Array.from({ length: 4 }, () => verify(user, signed(user.payment))));
+    assert.equal((await access(user)).rows.length, 1, "replays start nothing even without the index");
     const { insertedIds } = await Subscription.collection.insertMany([
       row("pay_twice"), row("pay_twice"), row("pay_renewed", { lastBillingDate: new Date() }),
     ]);
