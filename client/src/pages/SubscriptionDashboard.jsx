@@ -24,6 +24,7 @@ import toast from "react-hot-toast";
 import {useToggle} from "@/hooks";
 import {useAuth} from "@/context/AuthContext";
 import CollegeOfferCard from "@/components/offer/CollegeOfferCard";
+import SharingCard from "@/components/offer/SharingCard";
 
 /**
  * Subscription Dashboard Component
@@ -313,7 +314,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
       )}
 
       {!isAdmin && subscription?.promotion && (
-        <CollegeOfferCard offer={subscription.promotion} />
+        <>
+          <CollegeOfferCard offer={subscription.promotion} />
+          <SharingCard className="mb-6" />
+        </>
       )}
 
       {/* Current Plan Card - Only show for Free tier */}
@@ -1124,15 +1128,16 @@ const SubscriptionDashboard = ({embedded = false}) => {
     </div>
   );
 
-  // Return with or without container based on embedded prop
+  // Called, not rendered as a component: it is a new function on every render, and React
+  // would throw away what the student typed in the cards inside it.
   if (embedded) {
-    return <DashboardContent />;
+    return DashboardContent();
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 py-8">
       <div className="workspace-container">
-        <DashboardContent />
+        {DashboardContent()}
       </div>
     </div>
   );

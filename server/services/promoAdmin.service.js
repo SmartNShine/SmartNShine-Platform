@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import Institution from "../models/Institution.model.js";
 import PromoAuthTransaction from "../models/PromoAuthTransaction.model.js";
 import PromoCampaign, {
   CAMPAIGN_STATUSES, EXISTING_PLAN_POLICIES, VERIFICATION_METHODS,
@@ -95,6 +96,11 @@ const READERS = {
     if (typeof value !== "boolean") throw invalid("Invited emails only must be on or off.");
     return value;
   },
+  institutionId: (value) => {
+    if (value === null || value === "") return null;
+    if (!mongoose.isObjectIdOrHexString(value)) throw invalid("Choose a college from the list.");
+    return String(value);
+  },
 };
 
 const readFields = (body) => Object.fromEntries(
@@ -104,6 +110,17 @@ const readFields = (body) => Object.fromEntries(
 const checkDates = ({ startsAt, expiresAt }) => {
   if (startsAt && expiresAt && expiresAt <= startsAt) throw invalid("The end date must be after the start date.");
 };
+
+/** Students agreed to share with one named college, so the campaign can't be pointed at another. */
+async function checkCollege(next, campaign, db = null) {
+  if (next === undefined || String(next) === String(campaign?.institutionId ?? null)) return;
+  if (next && !(await Institution.exists({ _id: next }).session(db))) throw invalid("That college doesn't exist any more. Choose another.");
+  // A college that was deleted can be replaced: its links don't carry over, so students are asked again.
+  if (!campaign?.institutionId || !(await Institution.exists({ _id: campaign.institutionId }).session(db))) return;
+  if (await PromoRedemption.exists({ campaignId: campaign._id, sharing: "accepted" }).session(db)) {
+    throw invalid("Students already share their progress with this college, so it can't be changed.");
+  }
+}
 
 export async function getCampaign(id) {
   const campaign = mongoose.isValidObjectId(id) && await PromoCampaign.findById(id);
@@ -119,10 +136,11 @@ export async function createCampaign(body, adminId) {
   if (!SLUG_RE.test(slug) || slug.length > 60) {
     throw invalid("The link name can use small letters, numbers and single dashes, like sggs.");
   }
-  // "auth", "code" and "claim" are fixed API paths under /api/offers.
-  if (["auth", "code", "claim"].includes(slug)) throw invalid("That link name is reserved. Choose another.");
+  // These are fixed API paths under /api/offers.
+  if (["auth", "code", "claim", "sharing"].includes(slug)) throw invalid("That link name is reserved. Choose another.");
   const fields = readFields(body);
   checkDates(fields);
+  await checkCollege(fields.institutionId);
   try {
     return await PromoCampaign.create({
       ...fields, slug, createdBy: adminId, ...(body.limits ? { limits: limits(body.limits) } : {}),
@@ -145,6 +163,7 @@ export async function updateCampaign(id, body) {
     if (fields.maxRedemptions < campaign.redeemedCount) {
       throw invalid(`${campaign.redeemedCount} seats are already claimed, so the total can't go below that.`);
     }
+    await checkCollege(fields.institutionId, campaign, db);
     campaign.set(fields);
     if (newLimits) campaign.limits.set(newLimits);
     checkDates(campaign);
@@ -275,7 +294,7 @@ const redemptionRow = (now) => (row) => {
   const running = plan?.status === "active" && plan.endDate > now;
   return {
     _id: row._id, seatNumber: row.seatNumber, name: row.name, email: row.email, userId: row.userId,
-    redeemedAt: row.redeemedAt, planEndsAt: plan?.endDate ?? null,
+    redeemedAt: row.redeemedAt, planEndsAt: plan?.endDate ?? null, sharing: row.sharing ?? null,
     state: row.status === "revoked" ? "revoked" : plan?.status === "pending" ? "waiting" : running ? "active" : "ended",
   };
 };

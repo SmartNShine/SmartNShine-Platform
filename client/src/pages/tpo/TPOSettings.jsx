@@ -13,12 +13,13 @@ import {
   UserPlus,
   GraduationCap,
   Calendar,
+  KeyRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import TPO3DButton from "@/components/tpo/TPO3DButton";
 
 export default function TPOSettings() {
-  const {institution, refreshProfile} = useTPO();
+  const {institution, refreshProfile, setAuthData} = useTPO();
   const [subscription, setSubscription] = useState(institution?.campusSubscription);
   const [seats, setSeats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -60,6 +61,8 @@ export default function TPOSettings() {
   // Invite secondary TPO form
   const [newTpo, setNewTpo] = useState({name: "", email: "", designation: ""});
   const [invitingTpo, setInvitingTpo] = useState(false);
+  const [newLogin, setNewLogin] = useState(null); // {email, password}, shown once
+  const [changingPassword, setChangingPassword] = useState(false);
   const [addingDept, setAddingDept] = useState(false);
   const [addingBatch, setAddingBatch] = useState(false);
 
@@ -206,12 +209,35 @@ export default function TPOSettings() {
       setInvitingTpo(true);
       const res = await tpoAuthAPI.inviteTpo(newTpo);
       toast.success(res.data.message || "TPO account created!");
+      const {email, tempPassword} = res.data.data.tpo;
+      setNewLogin({email, password: tempPassword});
       setNewTpo({name: "", email: "", designation: ""});
       fetchSettings();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to add TPO.");
     } finally {
       setInvitingTpo(false);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const {currentPassword, newPassword, repeatPassword} = Object.fromEntries(new FormData(form));
+    if (newPassword !== repeatPassword) {
+      toast.error("The two new passwords don't match.");
+      return;
+    }
+    try {
+      setChangingPassword(true);
+      const res = await tpoAuthAPI.changePassword({currentPassword, newPassword});
+      setAuthData(res.data.token);
+      form.reset();
+      toast.success(res.data.message);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Couldn't change the password.");
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -694,8 +720,45 @@ export default function TPOSettings() {
             <UserPlus className="w-3.5 h-3.5" />
             <span>{invitingTpo ? "Creating..." : "Add TPO Officer"}</span>
           </TPO3DButton>
+          {newLogin && (
+            <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+              <p>Send this login to your colleague now. The password isn't shown again, and they can change it here after signing in.</p>
+              <p className="mt-2 font-mono [overflow-wrap:anywhere]">{newLogin.email}<br />{newLogin.password}</p>
+            </div>
+          )}
         </form>
       </div>
+
+      {/* Card 4: The officer's own password */}
+      <form onSubmit={handleChangePassword} className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 space-y-5">
+        <h3 className="text-sm font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-2">
+          <KeyRound className="w-4 h-4" />
+          Your password
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            ["currentPassword", "Current password", "current-password"],
+            ["newPassword", "New password (8 or more)", "new-password"],
+            ["repeatPassword", "New password again", "new-password"],
+          ].map(([name, label, autoComplete]) => (
+            <label key={name} className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+              {label}
+              <input
+                type="password"
+                name={name}
+                required
+                minLength={name === "currentPassword" ? undefined : 8}
+                maxLength={72}
+                autoComplete={autoComplete}
+                className="mt-1.5 w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500"
+              />
+            </label>
+          ))}
+        </div>
+        <TPO3DButton type="submit" variant="surface" size="sm" disabled={changingPassword}>
+          <span>{changingPassword ? "Changing..." : "Change password"}</span>
+        </TPO3DButton>
+      </form>
     </div>
   );
 }

@@ -42,6 +42,14 @@ export const Pill = ({label}) => (
 );
 export const StatusPill = ({campaign}) => <Pill label={campaignState(campaign)} />;
 
+export const Fact = ({label, value, note}) => (
+  <div>
+    <dt className="text-sm text-gray-500 dark:text-zinc-400">{label}</dt>
+    <dd className="mt-1 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{value}</dd>
+    {note && <dd className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">{note}</dd>}
+  </div>
+);
+
 export function SeatBar({claimed, seats, className = ""}) {
   return (
     <span className={`block ${className}`}>

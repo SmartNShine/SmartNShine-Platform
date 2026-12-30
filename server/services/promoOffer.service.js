@@ -249,6 +249,7 @@ const claimResult = ({ campaign, redemption, subscription }) => ({
   seatNumber: redemption.seatNumber,
   seats: campaign.maxRedemptions,
   startsLater: subscription.status === "pending",
+  asksToShare: Boolean(campaign.institutionId),
   startDate: subscription.startDate,
   endDate: subscription.endDate,
 });

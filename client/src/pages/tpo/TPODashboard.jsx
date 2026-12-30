@@ -126,6 +126,38 @@ function StatCard({ label, value, hint, icon: Icon, tint }) {
   );
 }
 
+/** The college's student offer, from claiming to preparing. Only students who agreed to share are counted past the second step. */
+function OfferProgress({ offer }) {
+  const steps = [
+    ["Claimed a seat", offer.claimed, offer.seats, "seats"],
+    ["Share their progress", offer.sharing, offer.claimed, "who claimed"],
+    ["Made a resume", offer.withResume, offer.sharing, "sharing"],
+    ["Finished an interview", offer.withInterview, offer.sharing, "sharing"],
+  ];
+  return (
+    <section aria-labelledby="offer-progress" className="p-5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80">
+      <h2 id="offer-progress" className="text-sm font-semibold text-zinc-900 dark:text-white [overflow-wrap:anywhere]">{offer.name}</h2>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+        Students choose whether you can see their progress.
+        {offer.unanswered > 0 && ` ${offer.unanswered} ${offer.unanswered === 1 ? "hasn't" : "haven't"} answered yet.`}
+        {offer.declined > 0 && ` ${offer.declined} said no.`}
+      </p>
+      <dl className="mt-4 grid grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5">
+        {steps.map(([label, value, total, unit]) => (
+          <div key={label}>
+            <dt className="text-xs text-zinc-500 dark:text-zinc-400">{label}</dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{value}</dd>
+            <dd className="text-xs text-zinc-500 dark:text-zinc-400">of {total} {unit}</dd>
+            <dd aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+              <div className="h-full rounded-full bg-amber-500" style={{ width: `${pct(value, total)}%` }} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function TPODashboard() {
   const { institution } = useTPO();
   const analytics = canUseCampusFeature(institution, "analytics");
@@ -231,7 +263,7 @@ export default function TPODashboard() {
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <p>
             <span className="font-semibold">Free trial · {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} left.</span>{" "}
-            Your campus and linked students have access through {campusDateLabel(institution.campusSubscription.endDate)} (IST).
+            Your team has access through {campusDateLabel(institution.campusSubscription.endDate)} (IST).
           </p>
           <a href="/contact" className="font-semibold underline underline-offset-2">Talk to us about upgrading</a>
         </div>
@@ -264,6 +296,8 @@ export default function TPODashboard() {
           </TPO3DButton>
         </div>
       </div>
+
+      {overview?.offer && <OfferProgress offer={overview.offer} />}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard

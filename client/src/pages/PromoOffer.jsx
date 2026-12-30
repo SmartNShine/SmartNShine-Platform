@@ -9,6 +9,7 @@ import Dashboard3DButton from "@/components/dashboard/Dashboard3DButton";
 import EmailCodeForm from "@/components/offer/EmailCodeForm";
 import OfferBenefits from "@/components/offer/OfferBenefits";
 import OfferDetails from "@/components/offer/OfferDetails";
+import SharingCard from "@/components/offer/SharingCard";
 import StudentPass from "@/components/offer/StudentPass";
 import {domainList, formatDate, isOver, signInProblem} from "@/components/offer/offerText";
 import {claimOffer, viewOffer} from "@/api/offer.api";
@@ -126,7 +127,8 @@ function Claimed({result, waitForClick}) {
           You had a SmartNShine password for this email. It no longer works, so that only you can open the account. Log in with Google, or set a new one with "Forgot password".
         </p>
       )}
-      <Dashboard3DButton to="/dashboard" replace variant="warm" size="lg">Open my dashboard <ArrowRight aria-hidden="true" className="h-4 w-4" /></Dashboard3DButton>
+      {result.asksToShare && <SharingCard onlyWhenAsked />}
+      <Dashboard3DButton to="/dashboard" replace variant={result.asksToShare ? "landing" : "warm"} size="lg">Open my dashboard <ArrowRight aria-hidden="true" className="h-4 w-4" /></Dashboard3DButton>
       {!waitForClick && <p className="text-base text-zinc-600 dark:text-zinc-400">We'll take you there in a few seconds.</p>}
     </div>
   );
@@ -219,7 +221,7 @@ function Offer({slug}) {
     return () => window.removeEventListener("pageshow", restore);
   }, []);
 
-  const waitForClick = Boolean(result?.passwordRemoved);
+  const waitForClick = Boolean(result?.passwordRemoved || result?.asksToShare);
   useEffect(() => {
     if (step !== "claimed" || waitForClick) return undefined;
     const id = setTimeout(() => navigate("/dashboard", {replace: true}), DASHBOARD_DELAY_MS);

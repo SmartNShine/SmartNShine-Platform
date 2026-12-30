@@ -255,6 +255,37 @@ export const inviteTpo = async (req, res) => {
 };
 
 /**
+ * Change the signed-in officer's own password
+ * PUT /api/tpo/auth/password { currentPassword, newPassword }
+ */
+export const changeTpoPassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body ?? {};
+    const refuse = (message) => res.status(400).json({ success: false, message });
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      return refuse("Enter your current password and a new one.");
+    }
+    if (newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
+      return refuse("The new password must have 8 to 72 characters.");
+    }
+    const tpo = await TPO.findById(req.user.userId) ?? await User.findOne({ _id: req.user.userId, role: "tpo" });
+    if (!tpo || !(await tpo.comparePassword(currentPassword))) return refuse("Your current password isn't right.");
+    if (currentPassword === newPassword) return refuse("Choose a password you aren't using now.");
+
+    tpo.password = newPassword;
+    // Login times are stored in whole seconds, so round down or the new login below would be refused too.
+    tpo.passwordChangedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+    await tpo.save();
+    return res.json({
+      success: true, message: "Password changed. Other devices need to sign in again.", token: generateTPOToken(tpo),
+    });
+  } catch (error) {
+    logger.error("changeTpoPassword error", error, {}, "TPO_AUTH");
+    return res.status(500).json({ success: false, message: "Couldn't change the password. Please try again." });
+  }
+};
+
+/**
  * Get current TPO Profile and Institution details
  * GET /api/tpo/auth/profile
  */

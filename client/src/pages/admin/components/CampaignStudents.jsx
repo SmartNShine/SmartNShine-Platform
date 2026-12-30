@@ -9,6 +9,7 @@ import CampaignTable, {usePagedRows} from "./CampaignTable";
 import {buttonClass, dangerClass, errorText, formatDay, Pill} from "./campaignParts";
 
 const STATES = {active: "Running", waiting: "Waiting", ended: "Ended", revoked: "Removed"};
+const SHARING = {accepted: "Shares progress", declined: "Said no to sharing"};
 
 export default function CampaignStudents({campaign, running, onChanged}) {
   const [dialog, setDialog] = useState(null); // {type: "extend" | "remove-all", row}
@@ -60,7 +61,10 @@ export default function CampaignStudents({campaign, running, onChanged}) {
             </td>
             <td className="whitespace-nowrap px-4 py-3">{formatDay(row.redeemedAt)}</td>
             <td className="whitespace-nowrap px-4 py-3">{formatDay(row.planEndsAt)}</td>
-            <td className="px-4 py-3"><Pill label={STATES[row.state]} /></td>
+            <td className="px-4 py-3">
+              <Pill label={STATES[row.state]} />
+              {campaign.institutionId && <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{SHARING[row.sharing] ?? "Hasn't answered"}</span>}
+            </td>
             <td className="whitespace-nowrap px-4 py-3 text-right">
               {row.state !== "revoked" && (
                 <span className="inline-flex gap-4">

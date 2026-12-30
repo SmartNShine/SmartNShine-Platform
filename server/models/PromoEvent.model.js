@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const PROMO_EVENTS = ["auth_started", "auth_failed", "auth_succeeded", "otp_sent", "otp_failed", "claim_refused", "claimed"];
+export const PROMO_EVENTS = ["auth_started", "auth_failed", "auth_succeeded", "otp_sent", "otp_failed", "claim_refused", "claimed", "sharing_started", "sharing_stopped"];
 
 /** Audit trail of a campaign, and the source of its dashboard numbers. Never holds tokens or codes. */
 const promoEventSchema = new mongoose.Schema(

@@ -357,6 +357,58 @@ export const computeStudentReadiness = async (
   return snapshot;
 };
 
+const FRESH_FOR_MS = 15 * 60 * 1000;
+const MAX_PER_REQUEST = 200;
+const AT_ONCE = 10;
+
+/** Each student's newest score. */
+export const latestSnapshots = (institutionId, userIds) =>
+  ReadinessSnapshot.aggregate([
+    { $match: { institutionId, userId: { $in: userIds } } },
+    { $sort: { userId: 1, institutionId: 1, computedAt: -1 } },
+    { $group: { _id: "$userId", snapshot: { $first: "$$ROOT" } } },
+    { $replaceRoot: { newRoot: "$snapshot" } },
+  ]);
+
+/** When each student last did something that changes their score. */
+async function lastWork(userIds) {
+  const latest = (model, field) => model.aggregate([
+    { $match: { userId: { $in: userIds } } }, { $group: { _id: "$userId", at: { $max: field } } },
+  ]);
+  const work = new Map();
+  for (const { _id, at } of (await Promise.all([latest(Resume, "$updatedAt"), latest(InterviewResult, "$createdAt")])).flat()) {
+    if (!(work.get(String(_id)) >= at)) work.set(String(_id), at);
+  }
+  return work;
+}
+
+/**
+ * Bring scores up to date before showing them: students without a score, and students who
+ * changed a resume or finished an interview since their last one. `all` rescores everybody.
+ * Oldest scores go first, so in a very large college repeated calls reach every student.
+ */
+export async function freshenReadiness(institutionId, userIds, { all = false, now = Date.now() } = {}) {
+  const [snapshots, work] = await Promise.all([latestSnapshots(institutionId, userIds), all ? new Map() : lastWork(userIds)]);
+  const scoredAt = new Map(snapshots.map(({ userId, computedAt }) => [String(userId), computedAt.getTime()]));
+  const due = userIds
+    .filter((id) => {
+      const scored = scoredAt.get(String(id));
+      return all || !scored || (now - scored > FRESH_FOR_MS && work.get(String(id)) > scored);
+    })
+    .sort((a, b) => (scoredAt.get(String(a)) ?? 0) - (scoredAt.get(String(b)) ?? 0));
+
+  let updated = 0;
+  const batch = due.slice(0, MAX_PER_REQUEST);
+  for (let i = 0; i < batch.length; i += AT_ONCE) {
+    const results = await Promise.allSettled(batch.slice(i, i + AT_ONCE).map((id) => computeStudentReadiness(id, institutionId)));
+    for (const { status, reason } of results) {
+      if (status === "fulfilled") updated += 1;
+      else logger.error("Readiness update failed", reason, {}, "TPO_READINESS");
+    }
+  }
+  return { updated, remaining: due.length - batch.length };
+}
+
 /**
  * Get aggregated readiness scores across the institution
  * GET /api/tpo/readiness
@@ -401,33 +453,11 @@ export const getInstitutionReadiness = async (req, res) => {
       });
     }
 
-    // If refresh requested, recompute for active students (capped to 50 per batch)
-    if (refresh === "true") {
-      const batchToRefresh = userIds.slice(0, 50);
-      for (const uid of batchToRefresh) {
-        try {
-          await computeStudentReadiness(uid, req.institutionId);
-        } catch (err) {
-          logger.error(`Readiness refresh error for user ${uid}`, err, {}, "TPO_READINESS");
-        }
-      }
-    }
-
-    // Get latest snapshot for each student
-    const snapshots = await ReadinessSnapshot.find({
-      institutionId: req.institutionId,
-      userId: { $in: userIds },
-    })
-      .sort({ computedAt: -1 })
-      .lean();
-
+    const refreshed = await freshenReadiness(req.institutionId, userIds, { all: refresh === "true" });
     const latestSnapshotMap = {};
-    snapshots.forEach((s) => {
-      const uid = s.userId.toString();
-      if (!latestSnapshotMap[uid]) {
-        latestSnapshotMap[uid] = s;
-      }
-    });
+    for (const snapshot of await latestSnapshots(req.institutionId, userIds)) {
+      latestSnapshotMap[snapshot.userId.toString()] = snapshot;
+    }
 
     const students = [];
     let totalScoreSum = 0;
@@ -449,16 +479,7 @@ export const getInstitutionReadiness = async (req, res) => {
     for (const link of activeLinks) {
       const u = link.userId;
       if (!u) continue;
-      let snap = latestSnapshotMap[u._id.toString()];
-
-      // If no snapshot exists yet, compute on demand
-      if (!snap) {
-        try {
-          snap = await computeStudentReadiness(u._id, req.institutionId);
-        } catch {
-          // ignore error
-        }
-      }
+      const snap = latestSnapshotMap[u._id.toString()];
 
       if (snap && snap.overallScore !== null) {
         const score = snap.overallScore;
@@ -541,6 +562,7 @@ export const getInstitutionReadiness = async (req, res) => {
       data: {
         students,
         stats,
+        refreshed,
       },
     });
   } catch (error) {
@@ -617,16 +639,7 @@ export const refreshAllReadiness = async (req, res) => {
 
     const userIds = activeLinks.map((l) => l.userId).filter(Boolean);
 
-    // Process first 30 synchronously
-    let processed = 0;
-    for (const uid of userIds.slice(0, 30)) {
-      try {
-        await computeStudentReadiness(uid, req.institutionId);
-        processed++;
-      } catch (err) {
-        logger.error("Student readiness recompute failed", err, {}, "TPO_READINESS");
-      }
-    }
+    const { updated: processed } = await freshenReadiness(req.institutionId, userIds, { all: true });
 
     return res.json({
       success: true,

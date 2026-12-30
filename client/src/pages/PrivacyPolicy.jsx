@@ -248,6 +248,20 @@ const PrivacyPolicy = () => {
                     respective privacy policies.
                   </p>
                 </div>
+                <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                    Your college's placement cell
+                  </h4>
+                  <p className="text-sm">
+                    Only if you agree. Its officers can then see your name,
+                    photo, email, branch, passing year and roll number, your
+                    resume titles, skills and completed sections, your mock
+                    interview scores and feedback, your readiness score and your
+                    activity. They can't see the text of your resumes or your
+                    interview answers. If you agreed through a college offer,
+                    you can stop sharing at any time on your plan page.
+                  </p>
+                </div>
               </div>
             </div>
           </section>

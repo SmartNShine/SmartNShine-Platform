@@ -270,4 +270,5 @@ export const getInstitutions = (params) => adminAPI.get("/institutions", { param
 export const createInstitution = (data) => adminAPI.post("/institutions", data);
 export const updateInstitution = (id, data) =>
   adminAPI.patch(`/institutions/${id}`, data);
+export const updateCampusTrial = (id, action) => adminAPI.post(`/institutions/${id}/trial`, {action});
 export const deleteInstitution = (id) => adminAPI.delete(`/institutions/${id}`);

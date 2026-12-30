@@ -29,6 +29,14 @@ export const isTpo = async (req, res, next) => {
       });
     }
 
+    if (tpo.passwordChangedAt && req.user.iat * 1000 < tpo.passwordChangedAt.getTime()) {
+      return res.status(401).json({
+        success: false,
+        code: "TPO_SIGN_IN_AGAIN",
+        message: "Your password was changed. Please sign in again.",
+      });
+    }
+
     if (tpo.status === "disabled") {
       return res.status(403).json({
         success: false,

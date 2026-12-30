@@ -19,7 +19,7 @@
         "purge:screen-frames": "node scripts/purgeScreenFrames.js",
         "test:rate-limit": "node --test tests/rate-limit.test.js",
         "test:access": "node --test tests/access-control.test.js tests/admin-subscription-access.test.js tests/campus-trial.test.js tests/feature-gates.test.js",
-        "test:promo": "node --test tests/promo-campaign.test.js tests/promo-migration.test.js",
+        "test:promo": "node --test tests/promo-campaign.test.js tests/promo-migration.test.js tests/promo-sharing.test.js",
         "test:auth": "node --test tests/oauthRedirect.test.js",
         "test:payments": "node --test tests/payment-once.test.js",
         "migrate:payments": "node --env-file=.env scripts/migratePaymentIndex.js",
