@@ -85,6 +85,7 @@ test("follow-ups are capped after three in a row", async () => {
     },
   });
   assert.match(systemPrompt, /Follow-ups are NOT allowed/);
+  assert.doesNotMatch(systemPrompt, /"FOLLOW_UP"|FOLLOW_UP \+/, "a decision that would be rejected is not offered");
   assert.equal(turn, null, "a follow-up that ignores the cap falls back");
 });
 

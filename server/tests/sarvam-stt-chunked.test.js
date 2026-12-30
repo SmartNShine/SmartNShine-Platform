@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {existsSync, readFileSync} from "node:fs";
 import {
   CHUNK_SEC,
   OVERLAP_SEC,
   SARVAM_SYNC_MAX_SEC,
   joinOverlappingTranscripts,
   mergeTwoTranscripts,
+  extractAudioChunk,
   planChunkWindows,
+  resolveFfmpegPath,
   transcribeWithSarvamChunked,
 } from "../services/sarvam-stt-chunked.service.js";
 
@@ -147,4 +150,30 @@ test("failed chunk falls back to Whisper while keeping Sarvam chunks", async () 
   assert.equal(result.provider, "sarvam-chunked+whisper");
   assert.equal(result.text, "alpha beta gamma delta");
   assert.ok(result.chunks.some((c) => c.provider === "openai-whisper"));
+});
+
+test("answers are split with the bundled ffmpeg when the host has none", async (t) => {
+  const ffmpeg = await resolveFfmpegPath();
+  if (!existsSync(ffmpeg)) return t.skip("ffmpeg-static is not installed");
+
+  // 3s of 16 kHz mono silence.
+  const wav = Buffer.alloc(44 + 96000);
+  wav.write("RIFF", 0); wav.writeUInt32LE(36 + 96000, 4); wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16000, 24); wav.writeUInt32LE(32000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write("data", 36); wav.writeUInt32LE(96000, 40);
+
+  const path = process.env.PATH;
+  process.env.PATH = "/nonexistent";
+  try {
+    const chunk = await extractAudioChunk(wav, {startSec: 1, durationSec: 1, inputExt: ".wav"});
+    assert.ok(Math.abs(chunk.length - 32000) < 1000, `one second of audio, got ${chunk.length} bytes`);
+  } finally {
+    process.env.PATH = path;
+  }
+});
+
+test("ffmpeg ships with the server", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(pkg.optionalDependencies["ffmpeg-static"]);
 });

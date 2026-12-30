@@ -10,6 +10,7 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import {spawn} from "child_process";
+import {createRequire} from "module";
 import * as sarvamService from "./sarvam.service.js";
 
 export const SARVAM_SYNC_MAX_SEC = 28;
@@ -131,6 +132,27 @@ export async function probeAudioDurationSec(buffer, extension = ".webm") {
   }
 }
 
+let ffmpegPath = null;
+
+/**
+ * The ffmpeg to run: FFMPEG_PATH, then the copy bundled with the app (Azure has
+ * none installed), then whatever is on PATH.
+ */
+export function resolveFfmpegPath() {
+  ffmpegPath ??= (async () => {
+    if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
+    try {
+      const bundled = createRequire(import.meta.url)("ffmpeg-static");
+      // A zip deploy can drop the executable bit.
+      await fs.access(bundled, fs.constants.X_OK).catch(() => fs.chmod(bundled, 0o755));
+      return bundled;
+    } catch {
+      return "ffmpeg";
+    }
+  })();
+  return ffmpegPath;
+}
+
 /**
  * Extract one time window as a WAV buffer (stable for Sarvam).
  */
@@ -140,7 +162,7 @@ export async function extractAudioChunk(buffer, {startSec, durationSec, inputExt
   const outputPath = path.join(dir, "chunk.wav");
   try {
     await fs.writeFile(inputPath, buffer);
-    await runCommand("ffmpeg", [
+    await runCommand(await resolveFfmpegPath(), [
       "-y",
       "-loglevel", "error",
       "-ss", String(startSec),
@@ -344,6 +366,7 @@ export default {
   joinOverlappingTranscripts,
   mergeTwoTranscripts,
   probeAudioDurationSec,
+  resolveFfmpegPath,
   extractAudioChunk,
   transcribeWithSarvamChunked,
 };
