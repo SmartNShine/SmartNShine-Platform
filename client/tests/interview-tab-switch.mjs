@@ -1,12 +1,13 @@
 // Run with: node client/tests/interview-tab-switch.mjs
 import assert from "node:assert/strict";
+import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 import {chromium} from "playwright";
 import {scoreProctoringEvents} from "../../server/services/proctoring-scoring.js";
 
 const bundle = await build({
   stdin: {
-    resolveDir: new URL("..", import.meta.url).pathname,
+    resolveDir: fileURLToPath(new URL("..", import.meta.url)),
     loader: "jsx",
     contents: `
       import React from "react";
@@ -34,7 +35,9 @@ const bundle = await build({
   bundle: true, write: false, format: "iife", jsx: "automatic", define: {"process.env.NODE_ENV": '"production"'},
 });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: process.env.INTERVIEW_TEST_BROWSER_CHANNEL || undefined,
+});
 try {
   const page = await browser.newPage();
   await page.setContent('<div id="root"></div>');
