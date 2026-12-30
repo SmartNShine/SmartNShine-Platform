@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema(
       },
       minlength: 6,
     },
+    // Set when the password was chosen through a link emailed to `email`, which proves
+    // that the mailbox owner knows it. Sign-up does not prove that.
+    passwordVerifiedAt: {
+      type: Date,
+    },
     name: {
       type: String,
       required: true,

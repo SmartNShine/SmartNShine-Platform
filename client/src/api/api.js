@@ -87,6 +87,7 @@ api.interceptors.response.use(
           "/register",
           "/forgot-password",
           "/reset-password",
+          "/auth/callback",
           "/rate-limit-exceeded",
           "/tech-portfolio",
           "/smartnshine-portfolio",

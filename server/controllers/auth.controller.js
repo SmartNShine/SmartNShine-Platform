@@ -246,6 +246,7 @@ export const resetPassword = async (req, res) => {
 
     // Update password (will be hashed by pre-save hook)
     user.password = newPassword;
+    user.passwordVerifiedAt = new Date();
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();
