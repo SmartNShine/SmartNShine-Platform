@@ -1,14 +1,19 @@
-import logger from "../utils/logger.js";
 import passport from "passport";
 import {Strategy as GoogleStrategy} from "passport-google-oauth20";
 import {Strategy as GitHubStrategy} from "passport-github2";
 import User from "../models/User.model.js";
-import {notifyNewUser} from "../services/adminNotification.service.js";
+import {accountForOAuth} from "../services/oauthAccount.service.js";
 
 /**
  * Passport Configuration for OAuth Authentication
  * Supports Google and GitHub OAuth 2.0
  */
+
+export const isOAuthConfigured = (provider) => {
+  const id = process.env[`${provider.toUpperCase()}_CLIENT_ID`];
+  const secret = process.env[`${provider.toUpperCase()}_CLIENT_SECRET`];
+  return Boolean(id && secret && !id.includes("PLACEHOLDER"));
+};
 
 // ==========================================
 // SERIALIZE/DESERIALIZE USER
@@ -34,11 +39,7 @@ passport.deserializeUser(async (id, done) => {
 // ==========================================
 
 // Only initialize Google strategy if credentials are provided
-if (
-  process.env.GOOGLE_CLIENT_ID &&
-  process.env.GOOGLE_CLIENT_SECRET &&
-  !process.env.GOOGLE_CLIENT_ID.includes("PLACEHOLDER")
-) {
+if (isOAuthConfigured("google")) {
   passport.use(
     new GoogleStrategy(
       {
@@ -48,45 +49,17 @@ if (
       },
       async (accessToken, refreshToken, profile, done) => {
         try {
-          // Check if user already exists with this Google ID
-          let user = await User.findOne({googleId: profile.id});
-
-          if (user) {
-            // Update last login
-            user.lastLogin = new Date();
-            await user.save();
-            return done(null, user);
-          }
-
-          // Check if user exists with same email (link accounts)
-          user = await User.findOne({email: profile.emails[0].value});
-
-          if (user) {
-            // Link Google account to existing user
-            user.googleId = profile.id;
-            user.provider = "google";
-            user.profilePicture =
-              user.profilePicture || profile.photos[0]?.value;
-            user.lastLogin = new Date();
-            await user.save();
-            return done(null, user);
-          }
-
-          // Create new user
-          user = await User.create({
-            googleId: profile.id,
-            email: profile.emails[0].value,
-            name: profile.displayName,
+          const email = profile.emails?.[0];
+          const {user, passwordRemoved} = await accountForOAuth({
             provider: "google",
-            profilePicture: profile.photos[0]?.value,
-            lastLogin: new Date(),
+            id: profile.id,
+            email: email?.verified === true ? email.value : null,
+            name: profile.displayName,
+            picture: profile.photos?.[0]?.value,
           });
-          notifyNewUser(user, "google");
-
-          done(null, user);
+          done(null, user, {passwordRemoved});
         } catch (error) {
-          logger.error("Google OAuth error", error, {}, "PASSPORT");
-          done(error, null);
+          done(error);
         }
       }
     )
@@ -103,11 +76,7 @@ if (
 // ==========================================
 
 // Only initialize GitHub strategy if credentials are provided
-if (
-  process.env.GITHUB_CLIENT_ID &&
-  process.env.GITHUB_CLIENT_SECRET &&
-  !process.env.GITHUB_CLIENT_ID.includes("PLACEHOLDER")
-) {
+if (isOAuthConfigured("github")) {
   passport.use(
     new GitHubStrategy(
       {
@@ -115,52 +84,24 @@ if (
         clientSecret: process.env.GITHUB_CLIENT_SECRET,
         callbackURL: `${process.env.SERVER_URL}/api/auth/github/callback`,
         scope: ["user:email"],
+        // Without this, passport drops GitHub's "verified" flag.
+        allRawEmails: true,
       },
       async (accessToken, refreshToken, profile, done) => {
         try {
-          // Check if user already exists with this GitHub ID
-          let user = await User.findOne({githubId: profile.id});
-
-          if (user) {
-            // Update last login
-            user.lastLogin = new Date();
-            await user.save();
-            return done(null, user);
-          }
-
-          // GitHub may not return email in profile, get primary email
-          const email =
-            profile.emails?.[0]?.value || `${profile.username}@github.local`;
-
-          // Check if user exists with same email (link accounts)
-          user = await User.findOne({email});
-
-          if (user) {
-            // Link GitHub account to existing user
-            user.githubId = profile.id;
-            user.provider = "github";
-            user.profilePicture =
-              user.profilePicture || profile.photos[0]?.value;
-            user.lastLogin = new Date();
-            await user.save();
-            return done(null, user);
-          }
-
-          // Create new user
-          user = await User.create({
-            githubId: profile.id,
-            email,
-            name: profile.displayName || profile.username,
+          const email = profile.emails?.find(
+            ({primary, verified}) => primary && verified
+          );
+          const {user, passwordRemoved} = await accountForOAuth({
             provider: "github",
-            profilePicture: profile.photos[0]?.value,
-            lastLogin: new Date(),
+            id: profile.id,
+            email: email?.value,
+            name: profile.displayName || profile.username,
+            picture: profile.photos?.[0]?.value,
           });
-          notifyNewUser(user, "github");
-
-          done(null, user);
+          done(null, user, {passwordRemoved});
         } catch (error) {
-          logger.error("GitHub OAuth error", error, {}, "PASSPORT");
-          done(error, null);
+          done(error);
         }
       }
     )

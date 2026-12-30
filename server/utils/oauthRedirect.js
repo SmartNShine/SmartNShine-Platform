@@ -1,51 +1,56 @@
 const productionClientUrl = "https://smartnshine.in";
+const productionHosts = [
+  "smartnshine.in",
+  "www.smartnshine.in",
+  "smartnshine.app",
+  "www.smartnshine.app",
+];
+
+const parseWebUrl = (value) => {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url : null;
+  } catch {
+    return null;
+  }
+};
 
 const migrateLegacyOrigin = (url) => {
-  const hostname = url.hostname.toLowerCase();
-  if (["smartnshine.app", "www.smartnshine.app", "smartnshine.in", "www.smartnshine.in"].includes(hostname)) {
-    return productionClientUrl;
-  }
-  if (hostname.endsWith(".smartnshine.app")) {
-    return `https://${hostname.replace(/\.smartnshine\.app$/, ".smartnshine.in")}`;
+  if (productionHosts.includes(url.hostname)) return productionClientUrl;
+  if (url.hostname.endsWith(".smartnshine.app")) {
+    return `https://${url.hostname.replace(/\.smartnshine\.app$/, ".smartnshine.in")}`;
   }
   return url.origin;
 };
 
 /** The configured website origin. Never taken from the request. */
 export const getClientUrl = () => {
-  try {
-    const configured = new URL(process.env.CLIENT_URL || productionClientUrl);
-    if (["http:", "https:"].includes(configured.protocol)) {
-      return migrateLegacyOrigin(configured);
-    }
-  } catch {
-    // A malformed setting must not break OAuth callbacks.
-  }
-  return productionClientUrl;
+  // A malformed setting must not break OAuth callbacks.
+  const configured = parseWebUrl(process.env.CLIENT_URL || productionClientUrl);
+  return configured ? migrateLegacyOrigin(configured) : productionClientUrl;
 };
 
-export const getSafeClientRedirectUrl = (req) => {
-  const defaultClientUrl = getClientUrl();
+/** Preview sites, listed one by one: anyone can own a *.vercel.app address, so no wildcards. */
+const previewOrigins = () =>
+  (process.env.OAUTH_PREVIEW_ORIGINS || "")
+    .split(",")
+    .map((origin) => parseWebUrl(origin.trim())?.origin)
+    .filter(Boolean);
 
-  try {
-    const rawOrigin = req.query.state || req.query.origin;
-    if (typeof rawOrigin !== "string") return defaultClientUrl;
-    const parsed = new URL(decodeURIComponent(rawOrigin));
-    if (!["http:", "https:"].includes(parsed.protocol)) return defaultClientUrl;
-    const hostname = parsed.hostname.toLowerCase();
-    if (
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname === "smartnshine.app" ||
-      hostname.endsWith(".smartnshine.app") ||
-      hostname === "smartnshine.in" ||
-      hostname.endsWith(".smartnshine.in") ||
-      hostname.endsWith(".vercel.app")
-    ) {
-      return migrateLegacyOrigin(parsed);
-    }
-  } catch {
-    // Invalid or untrusted origins use the configured frontend.
-  }
-  return defaultClientUrl;
+/**
+ * The website a sign-in started from, if it may receive the result; otherwise null.
+ * Without an origin the configured website is used.
+ */
+export const resolveClientOrigin = (origin) => {
+  if (origin === undefined || origin === "") return getClientUrl();
+  const url = typeof origin === "string" ? parseWebUrl(origin) : null;
+  if (!url) return null;
+  if (productionHosts.includes(url.hostname)) return productionClientUrl;
+
+  const isLocal = ["localhost", "127.0.0.1"].includes(url.hostname);
+  const allowed =
+    url.origin === getClientUrl() ||
+    previewOrigins().includes(url.origin) ||
+    (isLocal && process.env.NODE_ENV !== "production");
+  return allowed ? url.origin : null;
 };

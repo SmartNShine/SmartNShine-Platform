@@ -92,6 +92,7 @@ cd chatterbox-service && bash start.sh
 - `CLIENT_ORIGIN` - Frontend URL for CORS
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` - Google OAuth
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` - GitHub OAuth
+- `OAUTH_PREVIEW_ORIGINS` - Exact preview site origins allowed to receive Google/GitHub logins (optional)
 - `SESSION_SECRET` - Passport session secret
 - `VOICE_SERVICE_URL` / `ML_SERVICE_URL` - Whisper service URL (default: http://localhost:5001)
 - `CHATTERBOX_SERVICE_URL` - Chatterbox TTS URL (default: http://localhost:5002)
