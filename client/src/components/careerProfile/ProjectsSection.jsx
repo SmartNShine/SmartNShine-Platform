@@ -172,7 +172,7 @@ export default function ProjectsSection({ profile, setProfile, onOpenAIModal }) 
                     type="text"
                     value={proj.role || ""}
                     onChange={(e) => updateProject(idx, "role", e.target.value)}
-                    placeholder="e.g. Lead Full-Stack Architect"
+                    placeholder="e.g. Design Lead, Research Contributor"
                     className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
                 </div>
@@ -255,7 +255,7 @@ export default function ProjectsSection({ profile, setProfile, onOpenAIModal }) 
 
                 <div>
                   <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
-                    GitHub URL
+                    GitHub URL (optional)
                   </label>
                   <input
                     type="url"

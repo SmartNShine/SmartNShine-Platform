@@ -136,6 +136,7 @@ export const ResultStep = ({
         </h3>
         <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
           {result.summary}
+          <span className="mt-2 block text-xs text-gray-500">Practice feedback based on this session, not a hiring decision.</span>
         </p>
       </div>
 
@@ -145,7 +146,7 @@ export const ResultStep = ({
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              Staff-Level Competency Radar
+              Role-Relevant Competency Review
             </h3>
             <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">
               Bloom Cognitive Evaluation
@@ -155,11 +156,11 @@ export const ResultStep = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {competencies.map(([key, item]) => {
               const labelMap = {
-                technicalDepth: "Technical Depth & Correctness",
-                architecturalTradeoffs: "Architectural Trade-offs & Scale",
+                technicalDepth: "Professional Knowledge & Accuracy",
+                architecturalTradeoffs: "Practical Reasoning & Trade-offs",
                 evidenceAndGrounding: "Evidence & Concrete Grounding",
                 starProblemSolving: "STAR & Practical Ownership",
-                communicationSignal: "Communication Signal-to-Noise",
+                communicationSignal: "Communication Clarity",
               };
               const score = item?.score || 0;
               return (

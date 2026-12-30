@@ -1,3 +1,6 @@
+import { getCareerExample, createResumeStarter } from "@/data/entcResumeData";
+import { useCareerBranch } from "@/hooks/useCareerBranch";
+import CareerBranchSelect from "@/components/common/CareerBranchSelect";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SEO from "@/components/common/SEO";
@@ -391,6 +394,8 @@ const normalizeTplId = (id) =>
     .replace(/[-_\s]/g, "");
 
 export default function Templates() {
+  const [branch, setBranch] = useCareerBranch();
+  const previewResumeData = getCareerExample(branch) || sampleResumeData;
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -517,7 +522,7 @@ export default function Templates() {
     const themeToSave = colorTheme || selectedColorTheme;
     const editorState = {
       resumeData: {
-        name: "",
+        ...createResumeStarter(branch),
         selectedTheme: themeToSave || undefined,
         colorTheme: themeToSave || undefined,
       },
@@ -528,6 +533,7 @@ export default function Templates() {
     if (!user) {
       // OAuth returns to the editor URL without the gallery's navigation state.
       sessionStorage.setItem("templatePreSelected", templateId);
+      sessionStorage.setItem("resumeBranchPreSelected", branch);
       if (themeToSave) localStorage.setItem("selectedColorTheme", themeToSave);
       else localStorage.removeItem("selectedColorTheme");
       navigate("/register", {
@@ -643,13 +649,20 @@ export default function Templates() {
           totalTemplates={templatesList.length}
         />
 
+        <div className="max-w-md space-y-2">
+          <CareerBranchSelect value={branch} onChange={setBranch} label="Resume examples for your branch" />
+          <p className="text-xs text-gray-500 dark:text-zinc-400">
+            Fictional preview examples adapt to your selected background. Every layout remains available; new drafts contain no example achievements.
+          </p>
+        </div>
+
         {/* Templates Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
           {filteredTemplates.map((template) => (
             <TemplateCard
               key={template.id}
               template={template}
-              sampleResumeData={sampleResumeData}
+              sampleResumeData={previewResumeData}
               onOpenPreview={handleOpenPreview}
               onUseTemplate={handleUseTemplate}
             />
@@ -760,7 +773,7 @@ export default function Templates() {
       {/* Fullscreen Interactive Preview Modal */}
       <TemplatePreviewModal
         template={activePreviewTemplate}
-        sampleResumeData={sampleResumeData}
+        sampleResumeData={previewResumeData}
         selectedColorTheme={selectedColorTheme}
         setSelectedColorTheme={setSelectedColorTheme}
         colorThemes={

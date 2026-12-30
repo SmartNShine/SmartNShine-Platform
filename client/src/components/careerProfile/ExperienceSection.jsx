@@ -165,7 +165,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     type="text"
                     value={exp.position || ""}
                     onChange={(e) => updateExperience(idx, "position", e.target.value)}
-                    placeholder="e.g. Senior Software Engineer"
+                    placeholder="e.g. Process Engineer, Financial Analyst"
                     className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
                 </div>
@@ -182,7 +182,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     <option value="Full-time">Full-time</option>
                     <option value="Part-time">Part-time</option>
                     <option value="Contract">Contract</option>
-                    <option value="Internship">Internship</option>
+                    <option value="Internship">Internship</option><option value="Apprenticeship">Apprenticeship</option><option value="Industrial Training">Industrial Training</option><option value="Research">Research</option>
                     <option value="Freelance">Freelance</option>
                   </select>
                 </div>

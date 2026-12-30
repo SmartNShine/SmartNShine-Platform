@@ -1,5 +1,36 @@
+import { CAREER_BRANCHES } from "./careerBranches.js";
 // Job profiles with required skills and weights
+const ENTC_FIELDS = ["electronics", "telecommunication", "telecommunications", "communication engineering", "electrical", "instrumentation", "entc", "e&tc", "ece"];
+
 export const JOB_PROFILES = {
+  "electronics-engineer": {
+    label: "Electronics and Telecommunication — Fundamentals",
+    category: "Engineering",
+    branch: "entc",
+    relevantFields: ENTC_FIELDS,
+    requiredSkills: {
+      programming: [], frameworks: [], databases: [],
+      tools: ["Oscilloscope", "Multimeter", "LTspice", "KiCad"],
+      concepts: ["Circuit Analysis", "Analog Electronics", "Digital Electronics", "Microcontrollers", "Signals and Systems", "Modulation"],
+    },
+    weights: { technical: 0.4, experience: 0.15, projects: 0.3, education: 0.15 },
+    experienceKeywords: ["designed", "simulated", "measured", "tested", "debugged"],
+    minExperience: 0,
+  },
+  "telecommunication-engineer": {
+    label: "Telecommunication Engineer",
+    category: "Engineering",
+    branch: "entc",
+    relevantFields: ENTC_FIELDS,
+    requiredSkills: {
+      programming: [], frameworks: [], databases: [],
+      tools: ["MATLAB", "Spectrum Analyzer"],
+      concepts: ["Modulation", "Multiplexing", "SNR", "Bit Error Rate", "Antennas", "RF", "Link Budget", "Wireless Communication"],
+    },
+    weights: { technical: 0.4, experience: 0.15, projects: 0.3, education: 0.15 },
+    experienceKeywords: ["simulated", "measured", "analyzed", "tested", "optimized"],
+    minExperience: 0,
+  },
   "software-engineer": {
     label: "Software Engineer",
     category: "Engineering",
@@ -1978,12 +2009,15 @@ export const JOB_PROFILES = {
   "embedded-systems-engineer": {
     label: "Embedded Systems Engineer",
     category: "Engineering",
+    branch: "entc",
+    skillAliases: { "Embedded C": ["C"], RTOS: ["FreeRTOS"], I2C: ["I²C"] },
+    relevantFields: [...ENTC_FIELDS, "computer engineering", "computer science"],
     requiredSkills: {
-      programming: ["C", "C++", "Python", "Assembly"],
-      frameworks: ["RTOS", "FreeRTOS", "Arduino"],
+      programming: ["Embedded C", "C++"],
+      frameworks: ["RTOS"],
       databases: [],
-      tools: ["Git", "Oscilloscope", "Logic Analyzer", "JTAG"],
-      concepts: ["Microcontrollers", "Hardware Interface", "Real-Time", "IoT"],
+      tools: ["Oscilloscope", "Logic Analyzer", "JTAG"],
+      concepts: ["Microcontrollers", "Interrupts", "UART", "SPI", "I2C", "Memory Management"],
     },
     weights: {
       technical: 0.45,
@@ -2124,6 +2158,17 @@ export const JOB_PROFILES = {
 };
 
 // Get all job categories
+// Reference topics are suggestions, never a mandatory checklist for a branch.
+const neutralProfile = (label = "General resume quality", branch = "") => ({
+  label, branch, category: "Professional", referenceOnly: true,
+  requiredSkills: { programming: [], frameworks: [], databases: [], tools: [], concepts: [] },
+  weights: { technical: 0.3, experience: 0.2, projects: 0.3, education: 0.2 },
+  minExperience: 0, experienceKeywords: [],
+});
+for (const domain of CAREER_BRANCHES) {
+  for (const role of domain.roles) if (!JOB_PROFILES[role.id]) JOB_PROFILES[role.id] = { ...neutralProfile(role.name, domain.id), category: domain.family };
+}
+
 export const getJobCategories = () => {
   const categories = new Set();
   Object.values(JOB_PROFILES).forEach((profile) => {
@@ -2149,5 +2194,5 @@ export const getAllJobs = () => {
 
 // Get job profile by key
 export const getJobProfile = (jobKey) => {
-  return JOB_PROFILES[jobKey];
+  return JOB_PROFILES[jobKey] || Object.values(JOB_PROFILES).find((entry) => entry.label.toLowerCase() === String(jobKey).toLowerCase()) || neutralProfile(jobKey || "General resume quality");
 };

@@ -15,7 +15,7 @@ export default function ATSAnalyzerBanner({ actions }) {
         </h1>
 
         <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-          Paste a target job description and test your resume against real-world Applicant Tracking Systems. Get instant match scores, missing keyword alerts, and actionable optimization insights.
+          Review resume quality for any profession. Add a job description to estimate relevant qualification and skill alignment. These estimates do not reproduce an employer’s ATS.
         </p>
 
         {/* Highlight Pills */}

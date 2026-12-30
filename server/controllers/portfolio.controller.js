@@ -1,3 +1,6 @@
+import CareerProfile from "../models/CareerProfile.model.js";
+import { exportProfileToResumeFormat } from "../services/career.service.js";
+import { CAREER_DOMAINS } from "../services/career-context.service.js";
 import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import Portfolio from "../models/Portfolio.model.js";
@@ -62,7 +65,10 @@ const isValidUrl = (value) => {
 };
 
 const getFirstProfessionalTitle = (resume) => {
+  const role = resume?.targetJobRole || resume?.customJobRole;
+  const suggested = CAREER_DOMAINS.flatMap((domain) => domain.roles).find((entry) => entry.id === role);
   return (
+    suggested?.name || role ||
     resume?.experience?.find((item) => item?.title)?.title ||
     resume?.resumeTitle ||
     ""
@@ -568,7 +574,10 @@ export const createBlankPortfolio = async (req, res) => {
     const userId = getUserId(req);
     const {themeId, themeAccent} = resolveThemeSelection(req.body);
     const user = await User.findById(userId).select("name email");
-    const displayName = user?.name?.trim() || "My";
+    const profile = req.body?.useCareerProfile === true ? await CareerProfile.findOne({ userId }).lean() : null;
+    if (req.body?.useCareerProfile === true && !profile) return res.status(404).json({ error: "Add your Master Career Profile first" });
+    const source = profile ? exportProfileToResumeFormat(profile) : {};
+    const displayName = source.name || user?.name?.trim() || "My";
     const title =
       typeof req.body?.title === "string" && req.body.title.trim()
         ? req.body.title.trim()
@@ -581,24 +590,24 @@ export const createBlankPortfolio = async (req, res) => {
       slug,
       title,
       tagline: "",
-      professionalTitle: "",
-      about: "",
-      location: "",
+      professionalTitle: profile ? getFirstProfessionalTitle(source) : "",
+      about: source.summary || "",
+      location: source.contact?.location || "",
       themeId,
       themeAccent,
       contact: {
-        email: user?.email || "",
-        phone: "",
+        email: source.contact?.email || user?.email || "",
+        phone: source.contact?.phone || "",
         showEmail: Boolean(user?.email),
         showPhone: false,
       },
-      socialLinks: [],
-      skills: [],
-      experience: [],
-      education: [],
-      certifications: [],
-      achievements: [],
-      customSections: [],
+      socialLinks: profile ? getSocialLinksFromResume(source) : [],
+      skills: source.skills || [],
+      experience: source.experience || [],
+      education: source.education || [],
+      certifications: source.certifications || [],
+      achievements: source.achievements || [],
+      customSections: source.customSections || [],
       seo: {
         title,
         description: "",
@@ -607,10 +616,12 @@ export const createBlankPortfolio = async (req, res) => {
       sectionOrder: DEFAULT_SECTION_ORDER,
     });
 
+    const projects = source.projects?.length ? await PortfolioProject.insertMany(mapResumeProjectsToPortfolioProjects(source.projects, userId, portfolio._id), { ordered: true }) : [];
+
     res.status(201).json({
       message: "Blank portfolio draft created successfully",
       portfolio,
-      projects: [],
+      projects,
     });
   } catch (error) {
     if (handleDuplicateSlug(error, res)) return;

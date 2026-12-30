@@ -28,6 +28,26 @@ export default function ATSResultsBreakdown({
 
   return (
     <div className="space-y-4">
+      {[
+        ["Missing required qualifications", analysisResult.missing_required_skills],
+        ["Missing preferred qualifications", analysisResult.missing_preferred_skills],
+        ["Qualification gaps", analysisResult.qualification_gaps],
+        ["Experience gaps", analysisResult.experience_gaps],
+        ["Transferable skills", analysisResult.transferable_skills],
+        ["Score explanations", analysisResult.score_explanations],
+        ["Interview preparation topics", analysisResult.interview_topics],
+        ["Learning recommendations", analysisResult.learning_recommendations],
+      ].filter(([, items]) => items?.length).map(([title, items]) => (
+        <details key={title} className="rounded-2xl border border-gray-200 p-4 dark:border-white/10">
+          <summary className="cursor-pointer text-sm font-semibold">{title}</summary>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600 dark:text-zinc-400">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        </details>
+      ))}
+      {analysisResult.jobAnalysis && <details className="rounded-2xl border border-gray-200 p-4 dark:border-white/10">
+        <summary className="cursor-pointer text-sm font-semibold">Job requirements: {analysisResult.jobAnalysis.jobTitle || "Target role"}</summary>
+        <dl className="mt-3 space-y-2 text-sm">{Object.entries(analysisResult.jobAnalysis).filter(([, value]) => Array.isArray(value) ? value.length : value).map(([key, value]) => <div key={key}><dt className="font-semibold">{key.replace(/([A-Z])/g, " $1")}</dt><dd className="text-gray-600 dark:text-zinc-400">{Array.isArray(value) ? value.join("; ") : value}</dd></div>)}</dl>
+      </details>}
+
       {/* 1. Top Recommendations */}
       {showRecommendations && <div className="bg-white dark:bg-zinc-950 rounded-3xl p-5 sm:p-6 border border-zinc-200/90 dark:border-white/10 shadow-xs">
         <button

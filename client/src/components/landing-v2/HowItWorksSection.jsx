@@ -31,7 +31,7 @@ const steps = [
     number: "03",
     icon: Rocket,
     title: "Apply & win interviews",
-    description: "Export clean vector PDFs, deploy your live developer portfolio, and walk into interviews prepared with calibrated AI mock prep.",
+    description: "Export clean vector PDFs, publish your live professional portfolio, and walk into interviews prepared with calibrated AI mock prep.",
     details: ["High-DPI vector PDF export", "1-click live web portfolio deploy", "AI career Q&A interview studio"],
     iconBg: "bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60",
     iconColor: "text-emerald-600 dark:text-emerald-400",

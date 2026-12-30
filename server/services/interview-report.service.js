@@ -1,3 +1,4 @@
+import { getInterviewRoleGuidance, careerContextData } from "./career-context.service.js";
 import logger from "../utils/logger.js";
 import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 /**
@@ -46,7 +47,7 @@ function buildFallbackReport(session) {
  */
 export async function generateExecutiveReport(session, user) {
   const startTime = Date.now();
-  const role = session.role || "Software Engineer";
+  const role = session.role || "Target profession";
   const experienceLevel = session.experienceLevel || "mid";
 
   // Summarize questions and evaluations
@@ -87,8 +88,9 @@ export async function generateExecutiveReport(session, user) {
   const measured = computeCompetencies(session.questions);
   const topics = computeTopicScores(session.questions);
 
-  const systemPrompt = `You are a Principal Engineering Bar Raiser and Hiring Committee Lead generating an Executive Interview Performance Report for a ${experienceLevel.toUpperCase()} ${role}.
+  const systemPrompt = `You are a Principal Engineering Bar Raiser and Hiring Committee Lead generating an Executive Interview Performance Report for a ${experienceLevel.toUpperCase()} target occupation described in the user data.
 ${formatGuidance}
+${getInterviewRoleGuidance(role, experienceLevel, session)}
 
 YOUR JOB: write the report that explains scores the system has already measured. You do not set scores.
 1. Base every statement on what the candidate actually said. Each strength and weakness names the question or the detail it comes from.
@@ -107,6 +109,7 @@ MEASURED SCORES (explain these, do not change them):
 
 ${SCORE_CALIBRATION}
 
+PRACTICE READINESS INDICATOR ONLY, never an actual hiring decision. Legacy recommendation labels are retained for compatibility.
 HIRING RECOMMENDATION: strong-hire needs 88+ with no weak answers; hire needs 75+; maybe is 60-74; no-hire is 40-59; strong-no-hire is below 40.
 
 Return ONLY a JSON object. Keep each summary or feedback to 1-2 sentences:
@@ -136,7 +139,7 @@ Return ONLY a JSON object. Keep each summary or feedback to 1-2 sentences:
 }
 "studyRoadmap" covers 14 days in 3 steps.`;
 
-  const userPrompt = `
+  const userPrompt = `${careerContextData(session)}\n
 INTERVIEW QUESTIONS & ANSWERS DATA:
 ${JSON.stringify(qaSummary)}
 

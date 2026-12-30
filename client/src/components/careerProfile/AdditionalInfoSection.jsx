@@ -1,4 +1,4 @@
-export default function AdditionalInfoSection({ profile, setProfile }) {
+export default function AdditionalInfoSection({profile, setProfile}) {
   const additional = profile.additionalInfo || {};
 
   const updateLanguages = (val) => {
@@ -6,10 +6,10 @@ export default function AdditionalInfoSection({ profile, setProfile }) {
       .split(",")
       .map((l) => l.trim())
       .filter(Boolean)
-      .map((l) => ({ language: l, proficiency: "Fluent" }));
+      .map((l) => ({language: l, proficiency: "Fluent"}));
     setProfile({
       ...profile,
-      additionalInfo: { ...additional, languages: langs },
+      additionalInfo: {...additional, languages: langs},
     });
   };
 
@@ -20,7 +20,7 @@ export default function AdditionalInfoSection({ profile, setProfile }) {
       .filter(Boolean);
     setProfile({
       ...profile,
-      additionalInfo: { ...additional, hobbies },
+      additionalInfo: {...additional, hobbies},
     });
   };
 
@@ -65,11 +65,95 @@ export default function AdditionalInfoSection({ profile, setProfile }) {
             type="text"
             value={hobbiesValue}
             onChange={(e) => updateHobbies(e.target.value)}
-            placeholder="Competitive Coding, Open Source, UI Design, Chess, Hiking"
+            placeholder="Research, design, reading, community work, chess, hiking"
             className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
       </div>
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h4 className="text-sm font-semibold">
+            Research & Publications (optional)
+          </h4>
+          <button
+            type="button"
+            className="rounded-xl border px-3 py-2 text-xs dark:border-white/10"
+            onClick={() =>
+              setProfile({
+                ...profile,
+                additionalInfo: {
+                  ...additional,
+                  publications: [
+                    ...(additional.publications || []),
+                    {
+                      title: "",
+                      publisher: "",
+                      date: "",
+                      url: "",
+                      description: "",
+                    },
+                  ],
+                },
+              })
+            }
+          >
+            Add publication
+          </button>
+        </div>
+        {(additional.publications || []).map((publication, index) => (
+          <div
+            key={index}
+            className="grid gap-3 rounded-2xl border border-gray-200 p-4 dark:border-white/10 sm:grid-cols-2"
+          >
+            {["title", "publisher", "date", "url", "description"].map(
+              (field) => (
+                <label
+                  key={field}
+                  className="text-xs capitalize text-gray-600 dark:text-zinc-400"
+                >
+                  {field}
+                  <input
+                    aria-label={`Publication ${index + 1} ${field}`}
+                    value={publication[field] || ""}
+                    onChange={(event) =>
+                      setProfile({
+                        ...profile,
+                        additionalInfo: {
+                          ...additional,
+                          publications: additional.publications.map(
+                            (item, itemIndex) =>
+                              itemIndex === index
+                                ? {...item, [field]: event.target.value}
+                                : item
+                          ),
+                        },
+                      })
+                    }
+                    className="input-field mt-1.5"
+                  />
+                </label>
+              )
+            )}
+            <button
+              type="button"
+              className="text-left text-xs text-red-600"
+              onClick={() =>
+                setProfile({
+                  ...profile,
+                  additionalInfo: {
+                    ...additional,
+                    publications: additional.publications.filter(
+                      (_, itemIndex) => itemIndex !== index
+                    ),
+                  },
+                })
+              }
+            >
+              Remove publication
+            </button>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

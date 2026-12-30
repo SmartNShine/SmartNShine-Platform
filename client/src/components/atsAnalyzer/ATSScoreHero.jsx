@@ -2,7 +2,8 @@ import { CheckCircle2, AlertCircle } from "lucide-react";
 import { getScoreTierMeta } from "@/utils/scorePresentation";
 
 export default function ATSScoreHero({ analysisResult }) {
-  const matchScore = analysisResult.match_score || 0;
+  const isGeneral = analysisResult.analysis_mode === "general-quality";
+  const matchScore = (isGeneral ? analysisResult.formatting_score : analysisResult.match_score) || 0;
   const scoreMeta = getScoreTierMeta(matchScore);
   const improvements = analysisResult.improvements || [];
   const strengths = analysisResult.strengths || [];
@@ -14,10 +15,10 @@ export default function ATSScoreHero({ analysisResult }) {
       <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
-            ATS Compatibility Score
+            {isGeneral ? "Resume Quality Review" : "Estimated Job Compatibility"}
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-0.5">
-            Automated applicant tracking system parsing rating
+            {analysisResult.score_notice || "Estimated compatibility, not an employer ATS score or hiring decision."}
           </p>
         </div>
 
@@ -29,10 +30,15 @@ export default function ATSScoreHero({ analysisResult }) {
           ) : (
             <AlertCircle className="w-4 h-4" />
           )}
-          {analysisResult.eligible ? "Eligible for Interview" : "Optimization Needed"}
+          {analysisResult.eligible ? "Relevant evidence found" : "Review suggested improvements"}
         </span>
       </div>
 
+      <div className="flex flex-wrap gap-4 text-xs text-gray-600 dark:text-zinc-400">
+        {typeof analysisResult.formatting_score === "number" && <span>Structure & readability: {analysisResult.formatting_score}/100</span>}
+        {typeof analysisResult.role_readiness_score === "number" && <span>Role readiness: {analysisResult.role_readiness_score}/100</span>}
+        {isGeneral && <span>No employer-specific match score without a job description.</span>}
+      </div>
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-6">
         {/* Radial Meter */}
         <div className="relative w-36 h-36 shrink-0 mx-auto sm:mx-0">
@@ -81,7 +87,7 @@ export default function ATSScoreHero({ analysisResult }) {
               {matchScore}%
             </span>
             <span className="text-xs font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">
-              Match
+              {isGeneral ? "Quality" : "Match"}
             </span>
           </div>
         </div>

@@ -1,8 +1,8 @@
+import CareerSelect from "@/components/common/CareerSelect";
 import {useState, useEffect, useCallback, useMemo} from "react";
 import {
   getAllJobs,
   getJobCategories,
-  getJobsByCategory,
 } from "@/utils/jobProfiles";
 import {calculateJobSpecificScore} from "@/utils/jobSpecificScoring";
 import {useToggle} from "@/hooks";
@@ -37,7 +37,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
   const allJobs = useMemo(() => getAllJobs(), []);
 
   // Get selected job from resumeData or default
-  const selectedJob = resumeData?.targetJobRole || "software-engineer";
+  const selectedJob = resumeData?.targetJobRole || "";
 
   // Sub-categories for Engineering
   const engineeringSubCategories = [
@@ -51,6 +51,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
     {value: "ai-ml", label: "AI & Machine Learning"},
     {value: "security", label: "Security Engineering"},
     {value: "embedded", label: "Embedded Systems & IoT"},
+    {value: "entc", label: "Electronics and Telecommunication"},
     {value: "game", label: "Game Development"},
     {value: "blockchain", label: "Blockchain & Web3"},
     {value: "testing", label: "Testing & QA"},
@@ -59,6 +60,8 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
   // Map job keys to subcategories
   const jobSubCategoryMap = useMemo(
     () => ({
+    "electronics-engineer": "entc",
+    "telecommunication-engineer": "entc",
     // Frontend - All Modern Frameworks
     "frontend-developer": "frontend",
     "react-developer": "frontend",
@@ -201,7 +204,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
       // Apply subcategory filter for Engineering roles
       if (selectedCategory === "Engineering" && selectedSubCategory) {
         jobs = jobs.filter(
-          (job) => jobSubCategoryMap[job.key] === selectedSubCategory
+          (job) => selectedSubCategory === "entc" ? job.branch === "entc" : jobSubCategoryMap[job.key] === selectedSubCategory
         );
       }
     }
@@ -308,10 +311,10 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
         <div>
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1 flex items-center gap-2">
             <BriefcaseBusiness className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-            Job-Specific ATS Score
+            Resume Quality & Role Readiness
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            See how well your resume matches specific job roles and tech stacks
+            Estimated readiness using your selected role. Add a job description in ATS Analyzer for a specific compatibility review.
           </p>
         </div>
         <button
@@ -410,35 +413,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
               </span>
             )}
           </label>
-          <select
-            value={selectedJob}
-            onChange={(e) => handleJobChange(e.target.value)}
-            className="input-field"
-          >
-            {selectedCategory ? (
-              // Show filtered jobs
-              filteredJobs.length > 0 ? (
-                filteredJobs.map((job) => (
-                  <option key={job.key} value={job.key}>
-                    {job.label}
-                  </option>
-                ))
-              ) : (
-                <option value="">No roles found for this filter</option>
-              )
-            ) : (
-              // Show all jobs grouped by category
-              categories.map((category) => (
-                <optgroup key={category} label={category}>
-                  {getJobsByCategory(category).map((job) => (
-                    <option key={job.key} value={job.key}>
-                      {job.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))
-            )}
-          </select>
+          <CareerSelect label="Target role for readiness review" roles={(selectedCategory ? filteredJobs : allJobs).map((job) => ({ id: job.key, name: job.label }))} selectedRole={selectedJob} onSelect={handleJobChange} />
         </div>
 
         {/* Helper Text */}
@@ -454,7 +429,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
           </p>
         </div>
 
-        {/* Custom Tech Stack */}
+        {/* Additional role requirements */}
         <div>
           <button
             onClick={toggleCustomTech}
@@ -463,7 +438,7 @@ const JobSpecificScoreCard = ({resumeData, onUpdateField}) => {
             <ChevronDown
               className={`w-4 h-4 transition-transform ${showCustomTech ? "rotate-180" : ""}`}
             />
-            {showCustomTech ? "Hide" : "Add"} Custom Tech Stack
+            {showCustomTech ? "Hide" : "Add"} Additional role requirements
           </button>
 
           {showCustomTech && (

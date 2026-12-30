@@ -1,3 +1,4 @@
+import { getCareerExample } from "../../../data/entcResumeData.js";
 /**
  * Rich, professional demo resume data used for:
  * 1. Template selection previews (TemplateSelectorModal thumbnails)
@@ -121,7 +122,7 @@ export function isResumeDataEmpty(data) {
   );
   const hasExp = Boolean(data.experience && data.experience.length > 0);
   const hasEdu = Boolean(data.education && data.education.length > 0);
-  const hasSkills = Boolean(data.skills && data.skills.length > 0);
+  const hasSkills = Boolean(data.skills?.some((skill) => typeof skill === "string" ? skill.trim() : skill?.items?.length));
 
   // If user hasn't filled name and at least one core section, treat as empty for preview
   return !hasName && !hasExp && !hasEdu && !hasSkills && !hasSummary;
@@ -131,6 +132,8 @@ export function isResumeDataEmpty(data) {
  * Returns either user data or demo data to ensure a template preview is never blank
  */
 export function getTemplatePreviewData(userData) {
+  const careerExample = getCareerExample(userData?.branch);
+  if (careerExample) return isResumeDataEmpty(userData) ? careerExample : userData;
   if (isResumeDataEmpty(userData)) {
     return DEMO_RESUME_DATA;
   }

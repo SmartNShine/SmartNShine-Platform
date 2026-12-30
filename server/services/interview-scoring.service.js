@@ -1,3 +1,4 @@
+import { getCareerEvaluationWeights } from "./career-context.service.js";
 /**
  * Interview scoring.
  *
@@ -127,7 +128,7 @@ export function estimateAnswerScore(signals = {}) {
  * @param {string} [context.questionType]
  * @param {number} [context.cognitiveLevel]
  */
-export function finalizeAnswerEvaluation(raw, { signals = {}, questionType = "technical", cognitiveLevel = 2 } = {}) {
+export function finalizeAnswerEvaluation(raw, { signals = {}, questionType = "technical", cognitiveLevel = 2, role = "", careerContext = {} } = {}) {
   const keyPoints = normalizeKeyPoints(raw?.keyPoints);
   const factualErrors = normalizeFactualErrors(raw?.factualErrors);
   const completeness = keyPoints.length
@@ -143,7 +144,7 @@ export function finalizeAnswerEvaluation(raw, { signals = {}, questionType = "te
   const caps = [];
 
   let scoringMethod = "ai";
-  let score = weightedDimensions(dims, weightsFor(questionType, cognitiveLevel)) ?? toScore(raw?.score);
+  let score = weightedDimensions(dims, role ? getCareerEvaluationWeights({ ...careerContext, role, questionType, cognitiveLevel }) : weightsFor(questionType, cognitiveLevel)) ?? toScore(raw?.score);
   if (score === null) {
     scoringMethod = "estimate";
     score = estimateAnswerScore(signals);

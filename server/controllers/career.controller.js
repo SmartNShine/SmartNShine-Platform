@@ -1,3 +1,4 @@
+import { validateCareerFields } from "../services/career-context.service.js";
 import logger from "../utils/logger.js";
 import mongoose from "mongoose";
 import CareerProfile from "../models/CareerProfile.model.js";
@@ -51,11 +52,12 @@ export const getProfile = async (req, res) => {
 export const updateProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const updateData = req.body;
+    const updateData = { ...req.body };
+    if (updateData.personalInfo) updateData.personalInfo = { ...updateData.personalInfo, ...validateCareerFields(updateData.personalInfo) };
 
     let profile = await CareerProfile.findOne({ userId });
     if (!profile) {
-      profile = new CareerProfile({ userId, ...updateData });
+      profile = new CareerProfile({ ...updateData, userId });
     } else {
       // Update fields
       if (updateData.personalInfo !== undefined) profile.personalInfo = updateData.personalInfo;
@@ -80,7 +82,7 @@ export const updateProfile = async (req, res) => {
     });
   } catch (error) {
     logger.error("Update career profile error", error, {}, "CAREER");
-    res.status(500).json({ error: error.message || "Failed to update career profile" });
+    res.status(error.status || (error.name === "ValidationError" ? 400 : 500)).json({ error: error.message || "Failed to update career profile" });
   }
 };
 
@@ -101,6 +103,7 @@ export const structureWithAI = async (req, res) => {
       section,
       rawText,
       user,
+      context: { ...validateCareerFields(req.body), targetCompany: req.body.targetCompany, difficulty: req.body.difficulty },
     });
 
     res.json({
@@ -259,6 +262,7 @@ export const generateAnswer = async (req, res) => {
       jobDescription: jobDescription || "",
       selectedProject: selectedProject || "",
       user,
+      context: { ...validateCareerFields(req.body), targetCompany: req.body.targetCompany, difficulty: req.body.difficulty },
     });
 
     res.json({
@@ -272,7 +276,7 @@ export const generateAnswer = async (req, res) => {
     });
   } catch (error) {
     logger.error("Generate answer error", error, {}, "CAREER");
-    res.status(500).json({ error: error.message || "Failed to generate answer" });
+    res.status(error.status || 500).json({ error: error.message || "Failed to generate answer" });
   }
 };
 
@@ -420,13 +424,14 @@ export const generateJobQuestions = async (req, res) => {
     const { jobDescription } = req.body;
     const user = await User.findById(req.user.userId);
 
-    if (!jobDescription || !jobDescription.trim()) {
-      return res.status(400).json({ error: "Job description is required" });
+    if ((!jobDescription || !jobDescription.trim()) && !req.body.targetJobRole) {
+      return res.status(400).json({ error: "Enter a target role or a job description" });
     }
 
     const result = await careerService.generateJobSpecificQuestions({
       jobDescription,
       user,
+      context: { ...validateCareerFields(req.body), targetCompany: req.body.targetCompany, difficulty: req.body.difficulty },
     });
 
     res.json({
@@ -435,7 +440,7 @@ export const generateJobQuestions = async (req, res) => {
     });
   } catch (error) {
     logger.error("Generate job questions error", error, {}, "CAREER");
-    res.status(500).json({ error: error.message || "Failed to generate job questions" });
+    res.status(error.status || 500).json({ error: error.message || "Failed to generate job questions" });
   }
 };
 
@@ -455,6 +460,7 @@ export const generateProjectQuestions = async (req, res) => {
     const result = await careerService.generateProjectQuestions({
       project,
       user,
+      context: { ...validateCareerFields(req.body), targetCompany: req.body.targetCompany, difficulty: req.body.difficulty },
     });
 
     res.json({
@@ -463,6 +469,6 @@ export const generateProjectQuestions = async (req, res) => {
     });
   } catch (error) {
     logger.error("Generate project questions error", error, {}, "CAREER");
-    res.status(500).json({ error: error.message || "Failed to generate project questions" });
+    res.status(error.status || 500).json({ error: error.message || "Failed to generate project questions" });
   }
 };

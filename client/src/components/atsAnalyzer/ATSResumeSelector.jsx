@@ -23,7 +23,6 @@ export default function ATSResumeSelector({
   jobDescription,
 }) {
   const canAnalyze =
-    jobDescription.trim().length > 0 &&
     (selectedResume || uploadedFile);
 
   return (
@@ -37,11 +36,12 @@ export default function ATSResumeSelector({
             Resume
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400">
-            Pick what to compare against the job
+            Select a resume for quality review or comparison with a job
           </p>
         </div>
       </div>
 
+      <button type="button" aria-pressed={selectedResume === "career-profile"} onClick={() => setSelectedResume("career-profile")} className={`rounded-xl border px-4 py-2 text-sm ${selectedResume === "career-profile" ? "border-blue-500 bg-blue-500/10" : "border-gray-200 dark:border-white/10"}`}>Use Master Career Profile</button>
       {/* Saved Resume Dropdown */}
       <div className="space-y-1.5">
         <label className="block text-xs font-bold text-gray-700 dark:text-zinc-300">

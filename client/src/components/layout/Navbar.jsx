@@ -88,7 +88,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
       return { title: "Career Q&A", icon: Mic, color: "text-blue-600 dark:text-blue-400" };
     }
     if (path.startsWith("/portfolio")) {
-      return { title: "Developer Portfolios", icon: Globe2, color: "text-cyan-600 dark:text-cyan-400" };
+      return { title: "Professional Portfolios", icon: Globe2, color: "text-cyan-600 dark:text-cyan-400" };
     }
     if (path.startsWith("/pricing")) {
       return { title: "Pricing & Plans", icon: Tag, color: "text-blue-600 dark:text-blue-400" };

@@ -63,7 +63,7 @@ export default function FinalCTABanner() {
                 isDarkMode ? "text-zinc-400" : "text-slate-600"
               }`}
             >
-              Build ATS-proof resumes, deploy live developer portfolios, and land top tech offers. Powered by{" "}
+              Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by{" "}
               <span
                 className={
                   isDarkMode

@@ -241,6 +241,12 @@ const interviewSessionSchema = new mongoose.Schema(
       type: String,
       default: "unknown",
     },
+    branch: { type: String, trim: true, maxlength: 160, default: "" },
+    customBranch: { type: String, trim: true, maxlength: 160, default: "" },
+    professionalDomain: { type: String, trim: true, maxlength: 160, default: "" },
+    targetCompany: { type: String, trim: true, maxlength: 160, default: "" },
+    difficulty: { type: String, enum: ["adaptive", "easy", "medium", "hard"], default: "adaptive" },
+    careerContext: { type: mongoose.Schema.Types.Mixed, default: {} },
     // Source Data
     resumeId: {
       type: mongoose.Schema.Types.ObjectId,

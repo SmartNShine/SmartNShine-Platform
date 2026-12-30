@@ -1,3 +1,4 @@
+import CareerProfile from "../models/CareerProfile.model.js";
 import assert from "node:assert/strict";
 import {once} from "node:events";
 import test from "node:test";
@@ -48,8 +49,14 @@ test("the stored admin role grants interview and plan access without billing rec
   const none = {sort: () => none, limit: () => none, select: () => none, populate: () => none, lean: async () => []};
   t.mock.method(InterviewSession, "find", () => none);
   t.mock.method(StudentInstitution, "find", () => none);
+  t.mock.method(CareerProfile, "findOne", () => ({ lean: async () => null }));
   const saveInterview = t.mock.method(InterviewSession.prototype, "save", async function () {
     assert.ok(this.userId.equals(admin._id));
+    assert.equal(this.difficulty, "adaptive");
+    assert.equal(this.careerContext.difficulty, "adaptive");
+    assert.equal(this.currentCognitiveLevel, this.syllabus[0].cognitiveLevel);
+    assert.equal(this.currentCognitiveLevel, 1);
+    assert.ok(this.syllabus.every((item) => item.cognitiveLevel <= 3));
   });
 
   const app = express();
@@ -70,7 +77,7 @@ test("the stored admin role grants interview and plan access without billing rec
       body: body && JSON.stringify(body),
     });
 
-  const interview = {interviewType: "technical", role: "Backend Engineer", mode: "live"};
+  const interview = {interviewType: "technical", role: "Backend Engineer", mode: "live", experienceLevel: "fresher", difficulty: "hard"};
   const adminSession = await request(admin, "interview/sessions", interview);
   assert.equal(adminSession.status, 201);
   assert.equal((await adminSession.json()).data.mode, "live");

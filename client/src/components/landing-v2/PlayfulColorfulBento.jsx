@@ -605,7 +605,7 @@ export default function PlayfulColorfulBento() {
                   <span className={isDarkMode ? "text-white" : "text-slate-900"}>& vector PDF resumes.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
-                  Launch an interactive developer portfolio on your custom subdomain, or export pixel-perfect, machine-readable vector PDFs ready for immediate submission.
+                  Launch an interactive professional portfolio on your custom subdomain, or export pixel-perfect, machine-readable vector PDFs ready for immediate submission.
                 </p>
               </div>
 

@@ -20,7 +20,7 @@ export const row1Faqs = [
   {
     id: "03",
     q: "What is the One Master Profile, and how does it sync?",
-    a: "Your central career database holding all verified experience, GitHub projects, and skills. Sync updates across multiple role-tailored resumes and portfolios in 1 click.",
+    a: "Your central career database holding your experience, projects, training, research and skills. Sync updates across multiple role-tailored resumes and portfolios in 1 click.",
     tag: "Master Profile",
     takeaway: "✓ 1 Master Profile powers all resumes",
     tagColor: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
@@ -28,7 +28,7 @@ export const row1Faqs = [
   },
   {
     id: "04",
-    q: "Can I deploy a live developer portfolio from my resume?",
+    q: "Can I deploy a live professional portfolio from my resume?",
     a: "Yes! Instantly deploy a live, responsive portfolio website with custom themes (Glassmorphism, Tech 3D, Minimal) and your own shareable public URL slug.",
     tag: "Web Portfolio",
     takeaway: "✓ 1-click live deploy with custom slug",

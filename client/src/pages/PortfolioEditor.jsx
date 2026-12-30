@@ -1753,19 +1753,19 @@ export default function PortfolioEditor() {
 
                       <div>
                         <label className="text-xs sm:text-sm font-bold text-gray-800 dark:text-zinc-200 mb-1.5 block">
-                          Technologies (comma-separated)
+                          Tools & Technologies (comma-separated)
                         </label>
                         <input
                           value={getProjectTechnologiesText(project)}
                           onChange={(e) => updateProjectDraft(project._id, { technologiesText: e.target.value })}
-                          placeholder="React, Node.js, MongoDB"
+                          placeholder="e.g. STM32, KiCad, React"
                           className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
 
                       <div>
                         <label className="text-xs sm:text-sm font-bold text-gray-800 dark:text-zinc-200 mb-1.5 block">
-                          Live URL
+                          Project / Demo URL
                           <span className="ml-1 font-medium text-gray-400">(optional)</span>
                         </label>
                         <input
@@ -1775,7 +1775,7 @@ export default function PortfolioEditor() {
                               links: { ...(cur.links || {}), live: e.target.value },
                             }))
                           }
-                          placeholder="Leave empty if not deployed"
+                          placeholder="Optional project demonstration link"
                           className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
                         />
                       </div>
@@ -1797,7 +1797,7 @@ export default function PortfolioEditor() {
 
                       <div>
                         <label className="text-xs sm:text-sm font-bold text-gray-800 dark:text-zinc-200 mb-1.5 block">
-                          Case Study URL
+                          Documentation / Case Study URL
                         </label>
                         <input
                           value={project.links?.caseStudy || ""}
@@ -1865,13 +1865,13 @@ export default function PortfolioEditor() {
                     className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-sm sm:text-base font-bold"
                   />
                   <input
-                    placeholder="Technologies (e.g. React, Node.js)"
+                    placeholder="Tools & Technologies (e.g. STM32, KiCad, React)"
                     value={newProject.technologiesText || ""}
                     onChange={(e) => setNewProject((cur) => ({ ...cur, technologiesText: e.target.value }))}
                     className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-sm font-medium"
                   />
                   <input
-                    placeholder="Live URL"
+                    placeholder="Project / Demo URL"
                     value={newProject.links.live}
                     onChange={(e) =>
                       setNewProject((cur) => ({ ...cur, links: { ...cur.links, live: e.target.value } }))
@@ -2186,7 +2186,7 @@ export default function PortfolioEditor() {
                     <input
                       value={group.category || ""}
                       onChange={(e) => updatePortfolioArrayItem("skills", index, { category: e.target.value })}
-                      placeholder="Category (e.g. Frontend)"
+                      placeholder="Category (e.g. Embedded Systems, Frontend)"
                       className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-zinc-900 text-sm sm:text-base font-bold"
                     />
                     <input

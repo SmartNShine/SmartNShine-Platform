@@ -18,6 +18,8 @@ import {
   Code2,
   Rocket,
   Layers,
+  Cpu,
+  Radio,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
@@ -25,7 +27,7 @@ import { resolveImageUrl } from "@/utils/imageUrlResolver";
 
 const hasItems = (arr) => Array.isArray(arr) && arr.length > 0;
 
-export default function ModernFresherTheme({ data = {}, isDarkMode = false, accentColor }) {
+export default function ModernFresherTheme({ data = {}, isDarkMode = false, accentColor, engineering = false }) {
   const {
     profile = {},
     settings = {},
@@ -170,6 +172,9 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
               className="group rounded-3xl border border-gray-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 p-6 shadow-sm hover:border-sky-500 dark:hover:border-sky-500 hover:shadow-xl transition-all flex flex-col justify-between cursor-pointer"
             >
               <div>
+                {engineering && project.image && (
+                  <img src={resolveImageUrl(project.image)} alt={project.title} loading="lazy" className="mb-4 h-40 w-full rounded-2xl object-cover" />
+                )}
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <span className="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">
                     0{idx + 1}
@@ -218,7 +223,7 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
             Technical Capabilities
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white tracking-tight">
-            Skills & Knowledge Areas
+            {engineering ? "Tools & Technologies" : "Skills & Knowledge Areas"}
           </h2>
         </div>
 
@@ -417,14 +422,14 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
   return (
     <main className="min-h-screen bg-gray-50/50 dark:bg-zinc-950 text-gray-950 dark:text-zinc-100 transition-colors duration-200 font-sans selection:bg-sky-500 selection:text-white">
       {/* Hero Section */}
-      <section id="hero" className="border-b border-gray-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <section id="hero" style={engineering ? { backgroundImage: "radial-gradient(circle, rgba(2,132,199,0.14) 1px, transparent 1px)", backgroundSize: "24px 24px" } : undefined} className="border-b border-gray-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 pt-16 pb-20 sm:pt-24 sm:pb-28">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1fr_260px] xl:grid-cols-[1fr_280px] gap-8 lg:gap-10 items-stretch">
             <div className="space-y-6 flex flex-col justify-between">
               {/* Ready to start badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-bold w-fit">
-                <Rocket className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>Ready for Early Career &amp; Junior Roles</span>
+                {engineering ? <Radio className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> : <Rocket className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />}
+                <span>{engineering ? "Electronics and Telecommunication" : "Ready for Early Career & Junior Roles"}</span>
               </div>
 
               <div>
@@ -432,7 +437,7 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
                   {profile.name || "Graduate"}
                 </h1>
                 <p className="mt-3 text-lg sm:text-2xl text-sky-600 dark:text-sky-400 font-bold">
-                  {profile.title || "Aspiring Software Engineer"}
+                  {profile.title || (engineering ? "Electronics and Telecommunication" : "Aspiring Software Engineer")}
                 </p>
               </div>
 
@@ -574,7 +579,7 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
               {hasItems(selectedProject.technologies) && (
                 <div>
                   <h4 className="text-xs uppercase text-gray-400 font-bold mb-2">
-                    Technologies
+                    {engineering ? "Tools & Technologies" : "Technologies"}
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedProject.technologies.map((t) => (
@@ -598,8 +603,18 @@ export default function ModernFresherTheme({ data = {}, isDarkMode = false, acce
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm"
                   >
-                    <span>Live Demo</span>
+                    <span>{engineering ? "Project Demo" : "Live Demo"}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                {engineering && selectedProject.links?.caseStudy && (
+                  <a href={selectedProject.links.caseStudy} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-300 dark:border-zinc-700 text-xs font-bold">
+                    <Cpu className="w-3.5 h-3.5" /> Project Documentation
+                  </a>
+                )}
+                {engineering && selectedProject.links?.video && (
+                  <a href={selectedProject.links.video} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-300 dark:border-zinc-700 text-xs font-bold">
+                    <ExternalLink className="w-3.5 h-3.5" /> Demo Video
                   </a>
                 )}
                 {selectedProject.links?.github && (

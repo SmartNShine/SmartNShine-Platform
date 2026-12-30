@@ -114,7 +114,7 @@ function scoreContact(contact) {
     };
   }
 
-  const fields = ["email", "phone", "location", "linkedin", "github"];
+  const fields = ["email", "phone", "location"];
   const provided = fields.filter((field) => contact[field]?.trim()).length;
   const score = Math.round((provided / fields.length) * 10);
 
@@ -122,8 +122,6 @@ function scoreContact(contact) {
   if (!contact.email) issues.push("Missing email address");
   if (!contact.phone) issues.push("Missing phone number");
   if (!contact.location) issues.push("Missing location");
-  if (!contact.linkedin) issues.push("Missing LinkedIn profile");
-  if (!contact.github) issues.push("Missing GitHub profile");
 
   return {
     score,
@@ -180,7 +178,7 @@ function scoreSummary(summary) {
   if (hasNumbers) {
     score += 2;
   } else {
-    issues.push("Add quantifiable achievements or years of experience");
+    issues.push("Describe supported achievements or relevant experience; include measurements only when available");
   }
 
   return {

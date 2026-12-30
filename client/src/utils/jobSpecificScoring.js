@@ -1,4 +1,18 @@
-import {getJobProfile} from "./jobProfiles";
+import { calculateResumeScore } from "./resumeScoring.js";
+import {getJobProfile} from "./jobProfiles.js";
+
+const normalizeSkill = (skill) => String(skill).toLowerCase().replace(/²/g, "2").trim();
+const containsTerm = (text, term) => {
+  const escaped = normalizeSkill(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return Boolean(escaped) && new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "i").test(normalizeSkill(text));
+};
+const matchesSkill = (skill, required, profile) => profile.branch === "entc"
+  ? [required, ...(profile.skillAliases?.[required] || [])].some((term) => containsTerm(skill, term))
+  : skill.includes(required.toLowerCase()) || required.toLowerCase().includes(skill);
+
+const hasRoleMetrics = (text, profile) => (profile.branch === "entc"
+  ? /\d+(?:\.\d+)?\s*(?:%|[mkgu]?hz\b|[munpk]?w\b|[munp]?a\b|[munp]?v\b|dbm?\b|[mun]?s\b|[kcm]?m\b|bps\b)/i
+  : /\d+%|\$\d+|\d+x|\d+ users|\d+ customers/i).test(text);
 
 /**
  * Calculate job-specific resume score
@@ -16,6 +30,19 @@ export const calculateJobSpecificScore = (
 
   if (!jobProfile) {
     throw new Error(`Invalid job type: ${jobType}`);
+  }
+
+  if (jobProfile.referenceOnly && !customTechStack.length) {
+    const quality = calculateResumeScore(resumeData);
+    const toDimension = (item) => ({ score: item?.maxScore ? Math.round(item.score / item.maxScore * 100) : 0, details: item?.details || "Review your evidence", feedback: item?.issues || [] });
+    return {
+      totalScore: quality.totalScore,
+      analysisMode: "general-quality",
+      breakdown: { technical: { ...toDimension(quality.breakdown.skills), matched: [], missing: [] }, experience: toDimension(quality.breakdown.experience), projects: toDimension(quality.breakdown.extras), education: toDimension(quality.breakdown.education) },
+      jobProfile, matchedSkills: [], missingSkills: [],
+      recommendations: [{ category: "Role readiness", priority: "medium", message: "This is a general resume quality estimate. Use ATS/JD analysis for relevant required and preferred qualifications; reference branch topics are not mandatory skills." }],
+      level: quality.level,
+    };
   }
 
   const scores = {
@@ -66,9 +93,10 @@ const calculateTechnicalScore = (resumeData, jobProfile, customTechStack) => {
   // Flatten skills from resume
   const resumeSkills = skills
     .flatMap((category) =>
-      Array.isArray(category.items) ? category.items : []
+      typeof category === "string" ? [category] : Array.isArray(category.items) ? category.items : []
     )
-    .map((skill) => skill.toLowerCase());
+    .filter((skill) => typeof skill === "string" && skill.trim())
+    .map((skill) => skill.toLowerCase().trim());
 
   // Match skills
   const matched = [];
@@ -76,9 +104,7 @@ const calculateTechnicalScore = (resumeData, jobProfile, customTechStack) => {
 
   allRequiredSkills.forEach((reqSkill) => {
     const isMatched = resumeSkills.some(
-      (skill) =>
-        skill.includes(reqSkill.toLowerCase()) ||
-        reqSkill.toLowerCase().includes(skill)
+      (skill) => matchesSkill(skill, reqSkill, jobProfile)
     );
 
     if (isMatched) {
@@ -124,7 +150,7 @@ const calculateExperienceScore = (resumeData, jobProfile) => {
     return {
       score: jobProfile.minExperience > 0 ? 20 : 60,
       details: "No experience listed",
-      feedback: ["Add at least 1-2 relevant work experiences"],
+      feedback: [jobProfile.branch === "entc" ? "Include relevant internships or industrial training if you have them; academic work belongs in Projects." : "Add at least 1-2 relevant work experiences"],
     };
   }
 
@@ -145,7 +171,7 @@ const calculateExperienceScore = (resumeData, jobProfile) => {
   const experienceText = experience
     .map(
       (exp) =>
-        `${exp.title || ""} ${exp.company || ""} ${(exp.bullets || []).join(
+        `${exp.title || exp.position || ""} ${exp.company || ""} ${exp.description || ""} ${(exp.bullets || []).join(
           " "
         )}`
     )
@@ -167,14 +193,12 @@ const calculateExperienceScore = (resumeData, jobProfile) => {
   }
 
   // Check for metrics and quantification
-  const hasMetrics = /\d+%|\$\d+|\d+x|\d+ users|\d+ customers/i.test(
-    experienceText
-  );
+  const hasMetrics = hasRoleMetrics(experienceText, jobProfile);
   if (hasMetrics) {
     score += 10;
     feedback.push("Great use of metrics!");
   } else {
-    feedback.push("Add quantifiable achievements (%, $, numbers)");
+    feedback.push(jobProfile.branch === "entc" ? "Include actual measured results with units, such as power, frequency, range or accuracy" : "Add quantifiable achievements (%, $, numbers)");
   }
 
   return {
@@ -215,26 +239,27 @@ const calculateProjectsScore = (resumeData, jobProfile) => {
   }
 
   // Check for project links
-  const hasLinks = projects.some((proj) => proj.link);
+  const hasLinks = projects.some((proj) => proj.link || proj.demoUrl || proj.liveUrl || proj.githubUrl || proj.caseStudyUrl);
   if (hasLinks) {
     score += 15;
     feedback.push("Great! Projects include links");
   } else {
-    feedback.push("Add GitHub/demo links to projects");
+    feedback.push(jobProfile.branch === "entc" ? "Add a project report, simulation, schematic or demo link if available" : "Add GitHub/demo links to projects");
   }
 
   // Check for relevant technologies
   const projectTech = projects
-    .flatMap((proj) => proj.technologies || [])
+    .flatMap((proj) => typeof proj.technologies === "string" ? proj.technologies.split(",") : proj.technologies || [])
     .map((tech) => tech.toLowerCase());
 
   const allJobSkills = [
     ...(jobProfile.requiredSkills.programming || []),
     ...(jobProfile.requiredSkills.frameworks || []),
-  ].map((skill) => skill.toLowerCase());
+    ...(jobProfile.branch === "entc" ? [...(jobProfile.requiredSkills.tools || []), ...(jobProfile.requiredSkills.concepts || [])] : []),
+  ];
 
   const techMatches = projectTech.filter((tech) =>
-    allJobSkills.some((skill) => tech.includes(skill) || skill.includes(tech))
+    allJobSkills.some((skill) => matchesSkill(tech, skill, jobProfile))
   );
 
   if (techMatches.length >= 3) {
@@ -268,11 +293,11 @@ const calculateEducationScore = (resumeData, jobProfile) => {
 
   // Check for relevant degrees
   const educationText = education
-    .map((edu) => `${edu.degree || ""} ${edu.field || ""}`)
+    .map((edu) => `${edu.degree || ""} ${edu.field || edu.fieldOfStudy || edu.major || ""}`)
     .join(" ")
     .toLowerCase();
 
-  const relevantFields = [
+  const relevantFields = jobProfile.relevantFields || [
     "computer science",
     "software engineering",
     "information technology",
@@ -283,7 +308,7 @@ const calculateEducationScore = (resumeData, jobProfile) => {
   ];
 
   const hasRelevantDegree = relevantFields.some((field) =>
-    educationText.includes(field)
+    jobProfile.branch === "entc" ? containsTerm(educationText, field) : educationText.includes(field)
   );
 
   if (hasRelevantDegree) {
@@ -317,15 +342,15 @@ const generateJobSpecificRecommendations = (scores, jobProfile, resumeData) => {
     recommendations.push({
       category: "Technical Skills",
       priority: "high",
-      message: `Add ${scores.technical.missing
+      message: `If supported by your work, document relevant skills such as ${scores.technical.missing
         .slice(0, 5)
-        .join(", ")} to your skills section`,
+        .join(", ")}`,
       impact: "+15-20 points",
     });
   }
 
   // Experience recommendations
-  if (scores.experience.score < 70) {
+  if (scores.experience.score < 70 && (jobProfile.branch !== "entc" || resumeData.experience?.length)) {
     recommendations.push({
       category: "Experience",
       priority: "high",
@@ -335,12 +360,13 @@ const generateJobSpecificRecommendations = (scores, jobProfile, resumeData) => {
       impact: "+10-15 points",
     });
 
-    if (!/\d+%|\$\d+|\d+x/.test(JSON.stringify(resumeData.experience))) {
+    if (!hasRoleMetrics(JSON.stringify(resumeData.experience), jobProfile)) {
       recommendations.push({
         category: "Experience",
         priority: "high",
-        message:
-          "Add quantifiable metrics (%, $, numbers) to your achievements",
+        message: jobProfile.branch === "entc"
+          ? "Include measured results where available, such as power, frequency, range, accuracy or bit error rate."
+          : "Add quantifiable metrics (%, $, numbers) to your achievements",
         impact: "+10 points",
       });
     }

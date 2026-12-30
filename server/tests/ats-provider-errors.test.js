@@ -1,3 +1,4 @@
+import CareerProfile from "../models/CareerProfile.model.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { analyzeResume } from "../controllers/ats.controller.js";
@@ -25,6 +26,7 @@ function response() {
 }
 
 function mockProviderFailure(t, error) {
+  t.mock.method(CareerProfile, "findOne", () => ({ lean: async () => null }));
   const savedKey = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = "ats-provider-error-fixture";
   t.after(() => {

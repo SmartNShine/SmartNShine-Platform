@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROLE_ONTOLOGIES, extractJobRequirements, generateInterviewSyllabus, getOntologyForRole } from "../services/interview-syllabus.service.js";
-import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
+import { estimateQuestionCount, getAnswerTimeLimitSec, SENIORITY_BASELINES } from "../services/interview-difficulty.service.js";
 import { planNextTurn } from "../services/interview-conversation.service.js";
 import { getFallbackQuestion, getQuestionPlan } from "../services/interview-progression.service.js";
 
@@ -19,6 +19,21 @@ const COUNTS = [5, 10, 15, 20, 30].map((minutes) => estimateQuestionCount(minute
 
 const plan = (interviewType, totalQuestions, experienceLevel = "mid") => generateInterviewSyllabus({
   role: "Backend Developer", experienceLevel, interviewType, totalQuestions, jobDescription: JD, resumeText: RESUME,
+});
+
+test("experience controls difficulty even when an older client sends a manual setting", () => {
+  for (const experienceLevel of LEVELS) {
+    for (const interviewType of ["technical", "behavioral", "resume-based", "job-description", "mixed"]) {
+      const options = { role: "Backend Developer", experienceLevel, interviewType, totalQuestions: 5, spareTopics: 3, jobDescription: JD, resumeText: RESUME, random: () => 0.5 };
+      const expected = generateInterviewSyllabus(options);
+      for (const difficulty of ["easy", "medium", "hard"]) {
+        assert.deepEqual(generateInterviewSyllabus({ ...options, difficulty }), expected);
+      }
+      const { maxLevel } = SENIORITY_BASELINES[experienceLevel];
+      assert.ok(expected.every((item) => item.cognitiveLevel <= maxLevel));
+    }
+  }
+  assert.ok(plan("technical", 5, "lead")[0].cognitiveLevel > plan("technical", 5, "fresher")[0].cognitiveLevel);
 });
 
 test("every format plans exactly as many questions as the selected time allows", () => {
@@ -107,7 +122,7 @@ test("every offered role has its own question bank, by id and by title", () => {
   assert.equal(getOntologyForRole("Data Engineer"), ROLE_ONTOLOGIES["data-engineer"]);
   assert.equal(getOntologyForRole("AI/ML Engineer"), ROLE_ONTOLOGIES["ai-ml"]);
   assert.equal(getOntologyForRole("React Native Developer"), ROLE_ONTOLOGIES.mobile);
-  assert.equal(getOntologyForRole("").title, "Software Engineer");
+  assert.equal(getOntologyForRole("").title, "Target profession");
 });
 
 test("topics vary between interviews and recently asked ones come last", () => {
