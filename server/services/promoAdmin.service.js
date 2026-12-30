@@ -115,6 +115,7 @@ const checkDates = ({ startsAt, expiresAt }) => {
 async function checkCollege(next, campaign, db = null) {
   if (next === undefined || String(next) === String(campaign?.institutionId ?? null)) return;
   if (next && !(await Institution.exists({ _id: next }).session(db))) throw invalid("That college doesn't exist any more. Choose another.");
+  // A college that was deleted can be replaced: its links don't carry over, so students are asked again.
   if (!campaign?.institutionId || !(await Institution.exists({ _id: campaign.institutionId }).session(db))) return;
   if (await PromoRedemption.exists({ campaignId: campaign._id, sharing: "accepted" }).session(db)) {
     throw invalid("Students already share their progress with this college, so it can't be changed.");

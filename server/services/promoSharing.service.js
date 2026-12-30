@@ -14,6 +14,7 @@ import {
   withStudentSeatTransaction,
 } from "../utils/institutionStudentLimit.js";
 import { isInstitutionAccessBlocked } from "../utils/institutionStatus.js";
+import { resolveCampusPlan } from "./campusEntitlement.service.js";
 import { PromoError, recordPromoEvent } from "./promoCampaign.service.js";
 
 /**
@@ -36,26 +37,40 @@ const isSharing = (link) => link?.status === "active" && link.consentGiven;
 /** The college took the student off its list. Their consent still stands, so only the college can undo it. */
 const isRemoved = (link) => link?.status === "deactivated" && link.consentGiven;
 
-/** The student's latest claim with a linked college, and where sharing stands. Null when there is nothing to ask. */
+const planLives = ({ status, subscriptionId: plan }, now) => status === "active" &&
+  (plan?.status === "pending" || (plan?.status === "active" && plan.endDate > now));
+
+/** The claim to show the student, and where sharing stands with its college. Null when there is nothing to ask. */
 async function sharingRecord(userId, now) {
-  const claims = await PromoRedemption.find({ userId }).sort({ redeemedAt: -1 })
-    .populate("campaignId", "institutionId").populate("subscriptionId", "status endDate").lean();
-  const redemption = claims.find((claim) => claim.campaignId?.institutionId);
-  const institution = redemption && await Institution.findById(redemption.campaignId.institutionId)
-    .select("name shortName status departments").lean();
-  if (!institution) return null;
+  const claims = (await PromoRedemption.find({ userId }).sort({ redeemedAt: -1 })
+    .populate("campaignId", "institutionId").populate("subscriptionId", "status endDate").lean())
+    .filter((claim) => claim.campaignId?.institutionId);
+  if (!claims.length) return null;
 
-  const link = await StudentInstitution.findOne({ userId, institutionId: institution._id }).lean();
-  const record = (state) => ({ state, redemption, institution });
-  // Checked first, so a student can always stop, even after the plan or the college's access ended.
-  if (isSharing(link)) return record("on");
+  const ids = claims.map((claim) => claim.campaignId.institutionId);
+  const [institutions, links] = await Promise.all([
+    Institution.find({ _id: { $in: ids } }).select("name shortName status departments").lean(),
+    StudentInstitution.find({ userId, institutionId: { $in: ids } }).lean(),
+  ]);
+  const options = claims.map((redemption) => {
+    const at = String(redemption.campaignId.institutionId);
+    return {
+      redemption,
+      institution: institutions.find(({ _id }) => String(_id) === at),
+      link: links.find(({ institutionId }) => String(institutionId) === at),
+    };
+  }).filter(({ institution }) => institution);
 
-  const plan = redemption.subscriptionId;
-  const planLives = redemption.status === "active" &&
-    (plan?.status === "pending" || (plan?.status === "active" && plan.endDate > now));
-  if (!planLives || isInstitutionAccessBlocked(institution.status)) return null;
-  if (isRemoved(link)) return record("removed");
-  return record(redemption.sharing === "declined" ? "off" : "ask");
+  // Checked first, so a student can always stop: after the plan or the college's access ended,
+  // and after a newer claim with another college.
+  const on = options.find(({ link }) => isSharing(link));
+  if (on) return { ...on, state: "on" };
+
+  const live = options.find(({ redemption, institution }) =>
+    planLives(redemption, now) && !isInstitutionAccessBlocked(institution.status));
+  if (!live) return null;
+  if (isRemoved(live.link)) return { ...live, state: "removed" };
+  return { ...live, state: live.redemption.sharing === "declined" ? "off" : "ask" };
 }
 
 const activeBranches = (institution) => (institution.departments ?? []).filter(({ isActive }) => isActive !== false);
@@ -69,6 +84,10 @@ export async function sharingStatus(userId, now = new Date()) {
     state,
     institutionName: institution.name,
     shortName: institution.shortName || institution.name,
+    // Stopping also ends a plan the student gets through the college, so the card says so first.
+    ...(state === "on" && {
+      collegePlan: String((await resolveCampusPlan(userId, now))?.institutionId) === String(institution._id),
+    }),
     ...(["ask", "off"].includes(state) && {
       branches: activeBranches(institution).map(({ _id, name }) => ({ id: _id, name })),
       years: passingYears(now),

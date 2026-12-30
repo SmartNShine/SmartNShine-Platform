@@ -84,7 +84,8 @@ export default function SharingCard({onlyWhenAsked = false, className = ""}) {
     send({share: true, branchId: branch === "other" ? null : branch, passingYear: Number(form.get("year")), rollNumber: form.get("roll")});
   };
   const stop = () => {
-    if (window.confirm(`Stop sharing? ${shortName} won't see you in its dashboard any more. Your plan stays the same.`)) send({share: false});
+    const plan = sharing.collegePlan ? "You'll also lose the plan it gives you. Your student offer stays the same." : "Your plan stays the same.";
+    if (window.confirm(`Stop sharing? ${shortName} won't see you in its dashboard any more. ${plan}`)) send({share: false});
   };
 
   const titles = {
@@ -124,7 +125,7 @@ export default function SharingCard({onlyWhenAsked = false, className = ""}) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className={labelClass}>Branch
-              <select name="branch" required defaultValue="" className={fieldClass}>
+              <select name="branch" required defaultValue="" autoFocus={state === "off"} className={fieldClass}>
                 <option value="" disabled>Choose your branch</option>
                 {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                 <option value="other">Not in this list</option>

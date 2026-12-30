@@ -137,7 +137,7 @@ function OfferProgress({ offer }) {
   return (
     <section aria-labelledby="offer-progress" className="p-5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80">
       <h2 id="offer-progress" className="text-sm font-semibold text-zinc-900 dark:text-white [overflow-wrap:anywhere]">{offer.name}</h2>
-      <p className="text-xs text-zinc-500 mt-0.5">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
         Students choose whether you can see their progress.
         {offer.unanswered > 0 && ` ${offer.unanswered} ${offer.unanswered === 1 ? "hasn't" : "haven't"} answered yet.`}
         {offer.declined > 0 && ` ${offer.declined} said no.`}

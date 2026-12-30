@@ -181,6 +181,26 @@ test("college offer shared with the placement cell", { skip: mongoUnavailable },
     assert.equal((await agree(student)).status, 409);
   });
 
+  await t.test("a newer claim never hides a college the student shares with", async () => {
+    const [first, second] = [await setUp({ trial: true }), await setUp({ trial: true })];
+    const student = await claim(first);
+    await agree(student);
+    // A second offer can be claimed once the first plan is over. Sharing with the first college is still on.
+    const over = new Date(Date.now() - DAY);
+    await Subscription.updateOne({ userId: student.id }, { endDate: over });
+    await User.updateOne({ _id: student.id }, { "subscription.endDate": over });
+    await redeemSeat({
+      campaignId: second.campaignId, invitationId: second.invitationId,
+      identity: { sub: `google-${students}`, email: student.email, name: "Asha" },
+    });
+
+    const shared = (institutionId) => StudentInstitution.countDocuments({ userId: student.id, institutionId, status: "active" });
+    assert.equal((await card(student)).state, "on");
+    assert.equal((await answer(student, { share: false })).status, 200);
+    assert.deepEqual([await shared(first.institutionId), await shared(second.institutionId)], [0, 0], "stopped with the first college");
+    assert.equal((await card(student)).state, "ask", "now asked about the second");
+  });
+
   await t.test("bad answers are refused and strangers are never asked", async () => {
     const college = await setUp({ trial: true });
     const student = await claim(college);
@@ -212,6 +232,7 @@ test("college offer shared with the placement cell", { skip: mongoUnavailable },
       return [user.getUsageLimit("resumesPerMonth"), user.getUsageLimit("atsScansPerMonth"), monthlyLimit];
     };
     assert.deepEqual(await limits(), [5, 15, 3], "college on a trial");
+    assert.equal((await card(student)).collegePlan, false);
     await Institution.collection.updateOne(
       { _id: new mongoose.Types.ObjectId(college.institutionId) }, { $unset: { campusSubscription: 1 } },
     );
@@ -227,6 +248,7 @@ test("college offer shared with the placement cell", { skip: mongoUnavailable },
     });
     assert.equal(paid.status, 200, paid.text);
     assert.deepEqual(await limits(), [Infinity, Infinity, 10], "college with a paid plan");
+    assert.equal((await card(student)).collegePlan, true, "the card warns that stopping ends the college's plan");
   });
 
   await t.test("a full college list refuses sharing but never the claim", async () => {

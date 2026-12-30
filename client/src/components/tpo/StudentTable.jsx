@@ -91,6 +91,7 @@ export default function StudentTable({
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
+            aria-label="Search students by name, email or roll number"
             placeholder="Search by name, email, roll no..."
             value={searchTerm}
             onChange={(e) => {
