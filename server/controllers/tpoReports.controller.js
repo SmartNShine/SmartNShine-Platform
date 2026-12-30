@@ -10,6 +10,8 @@ import Assignment from "../models/Assignment.model.js";
 import AssignmentSubmission from "../models/AssignmentSubmission.model.js";
 import ReadinessSnapshot from "../models/ReadinessSnapshot.model.js";
 import TPOAuditLog from "../models/TPOAuditLog.model.js";
+import { collegeOffer } from "../services/promoSharing.service.js";
+import { freshenReadiness, latestSnapshots } from "./tpoReadiness.controller.js";
 
 /**
  * Overview KPIs for TPO Dashboard
@@ -65,14 +67,9 @@ export const getOverviewStats = async (req, res) => {
     });
 
     // 5. Readiness stats
-    const snapshots = await ReadinessSnapshot.find({
-      institutionId,
-      userId: { $in: activeUserIds },
-    })
-      .sort({ computedAt: -1 })
-      .lean();
+    await freshenReadiness(institutionId, activeUserIds);
+    const snapshots = await latestSnapshots(institutionId, activeUserIds);
 
-    const seenUsers = new Set();
     let readinessScoreSum = 0;
     let assessedCount = 0;
     const distribution = {
@@ -83,18 +80,13 @@ export const getOverviewStats = async (req, res) => {
     };
 
     snapshots.forEach((s) => {
-      const uid = s.userId.toString();
-      if (!seenUsers.has(uid)) {
-        seenUsers.add(uid);
-        if (s.overallScore !== null) {
-          readinessScoreSum += s.overallScore;
-          assessedCount++;
-          if (s.overallScore >= 80) distribution.excellent++;
-          else if (s.overallScore >= 60) distribution.good++;
-          else if (s.overallScore >= 40) distribution.average++;
-          else distribution.needsWork++;
-        }
-      }
+      if (s.overallScore === null) return;
+      readinessScoreSum += s.overallScore;
+      assessedCount++;
+      if (s.overallScore >= 80) distribution.excellent++;
+      else if (s.overallScore >= 60) distribution.good++;
+      else if (s.overallScore >= 40) distribution.average++;
+      else distribution.needsWork++;
     });
 
     const avgReadiness =
@@ -121,6 +113,7 @@ export const getOverviewStats = async (req, res) => {
           avgReadiness,
         },
         readinessDistribution: distribution,
+        offer: await collegeOffer(institutionId),
         recentActivity: recentLogs.map((log) => ({
           id: log._id,
           action: log.action,
@@ -572,6 +565,11 @@ export const exportStudentsCSV = async (req, res) => {
       batchMap[b._id.toString()] = b.name;
     });
 
+    const interviewCounts = new Map((await InterviewSession.aggregate([
+      { $match: { userId: { $in: activeLinks.map((link) => link.userId?._id).filter(Boolean) }, status: "completed" } },
+      { $group: { _id: "$userId", count: { $sum: 1 } } },
+    ])).map(({ _id, count }) => [String(_id), count]));
+
     // CSV Header
     let csv =
       "Name,Email,Roll Number,Department,Batch,Status,Consent,Resumes Created,Interviews Completed,Last Active\n";
@@ -586,7 +584,7 @@ export const exportStudentsCSV = async (req, res) => {
       const status = link.status;
       const consent = link.consentGiven ? "Yes" : "No";
       const resumes = u.usage?.resumesCreated || 0;
-      const interviews = 0; // count from usage if present
+      const interviews = interviewCounts.get(String(u._id)) || 0;
       const lastActive =
         link.lastActiveAt || u.lastLogin
           ? new Date(link.lastActiveAt || u.lastLogin)
@@ -627,12 +625,8 @@ export const exportReadinessCSV = async (req, res) => {
 
     const userIds = activeLinks.map((l) => l.userId?._id).filter(Boolean);
 
-    const snapshots = await ReadinessSnapshot.find({
-      institutionId: req.institutionId,
-      userId: { $in: userIds },
-    })
-      .sort({ computedAt: -1 })
-      .lean();
+    await freshenReadiness(req.institutionId, userIds);
+    const snapshots = await latestSnapshots(req.institutionId, userIds);
 
     const snapshotMap = {};
     snapshots.forEach((s) => {

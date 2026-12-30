@@ -1,6 +1,6 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import toast from "react-hot-toast";
-import {campaignAPI} from "@/api/admin.api";
+import {campaignAPI, getInstitutions} from "@/api/admin.api";
 import AdminDialog from "./AdminDialog";
 import {headingClass, hintClass, inputClass, labelClass} from "./adminFormStyles";
 import {errorText} from "./campaignParts";
@@ -19,6 +19,14 @@ const checkClass = "mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-indigo-
 export default function CampaignForm({campaign, limitFields, onClose, onSaved}) {
   const [busy, setBusy] = useState(false);
   const claimed = campaign?.redeemedCount ?? 0;
+  const [colleges, setColleges] = useState(null); // null until loaded, false if that failed
+  const [collegeId, setCollegeId] = useState(campaign?.institutionId ?? "");
+  const [seats, setSeats] = useState(campaign?.maxRedemptions ?? 100);
+  const college = colleges && colleges.find(({_id}) => _id === collegeId);
+
+  useEffect(() => {
+    getInstitutions().then(({data}) => setColleges(data.institutions)).catch(() => setColleges(false));
+  }, []);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -38,6 +46,8 @@ export default function CampaignForm({campaign, limitFields, onClose, onSaved}) 
       additionalVerification: form.has("emailCode") ? "email_otp" : "none",
       invitedEmailsOnly: form.has("invitedEmailsOnly"),
       limits: Object.fromEntries(limitFields.map(({key}) => [key, get(`limit-${key}`) || null])),
+      // Left out when the list didn't load, so saving can't unlink the college by accident.
+      ...(colleges && {institutionId: college ? collegeId : null}),
       ...(campaign ? {applyLimitsToClaimed: form.has("applyLimitsToClaimed")} : {slug: get("slug")}),
     };
     setBusy(true);
@@ -74,6 +84,17 @@ export default function CampaignForm({campaign, limitFields, onClose, onSaved}) 
             <input name="slug" required={!campaign} disabled={Boolean(campaign)} maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={campaign?.slug} placeholder="sggs" className={`${inputClass} disabled:opacity-60`} />
             <span className={`mt-1 block font-normal ${hintClass}`}>{campaign ? "Fixed, because links already use it." : "Small letters, numbers and dashes. It can't be changed later."}</span>
           </label>
+          <label className={`${labelClass} sm:col-span-2`}>Placement dashboard
+            <select value={college ? collegeId : ""} disabled={!colleges} onChange={(event) => setCollegeId(event.target.value)} className={`${inputClass} disabled:opacity-60`}>
+              <option value="">{colleges === null ? "Loading colleges…" : colleges ? "Not linked" : "Couldn't load colleges"}</option>
+              {(colleges || []).map(({_id, name}) => <option key={_id} value={_id}>{name}</option>)}
+            </select>
+            <span className={`mt-1 block font-normal ${hintClass}`}>
+              {college && college.studentLimit - college.studentSeatsUsed < seats - claimed
+                ? `This college has room for ${Math.max(0, college.studentLimit - college.studentSeatsUsed)} more students, fewer than the seats left here. Raise its limit under Campus & TPO Management.`
+                : "After claiming, students are asked whether this college's placement officers can see their progress. Add colleges under Campus & TPO Management."}
+            </span>
+          </label>
           <label className={`${labelClass} sm:col-span-2`}>Logo address
             <input name="logoUrl" type="url" maxLength={500} defaultValue={campaign?.logoUrl} placeholder="https://" className={inputClass} />
             <span className={`mt-1 block font-normal ${hintClass}`}>Only use a logo the college has approved. Without one, the page shows the name.</span>
@@ -83,7 +104,7 @@ export default function CampaignForm({campaign, limitFields, onClose, onSaved}) 
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className={`mb-3 ${headingClass}`}>Offer</legend>
           <label className={labelClass}>Seats
-            <input name="maxRedemptions" type="number" required min={Math.max(1, claimed)} max={100000} defaultValue={campaign?.maxRedemptions ?? 100} className={inputClass} />
+            <input name="maxRedemptions" type="number" required min={Math.max(1, claimed)} max={100000} value={seats} onChange={(event) => setSeats(event.target.value)} className={inputClass} />
             {claimed > 0 && <span className={`mt-1 block font-normal ${hintClass}`}>{claimed} already claimed.</span>}
           </label>
           <label className={labelClass}>Length of the Pro trial, in days

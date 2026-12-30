@@ -1,5 +1,6 @@
 import { PromoError, publicOffer, resolveInvitation } from "../services/promoCampaign.service.js";
 import { checkEmailCode, claimOffer, finishSignIn, sendEmailCode, startSignIn } from "../services/promoOffer.service.js";
+import { sharingStatus, startSharing, stopSharing } from "../services/promoSharing.service.js";
 import { getClientUrl } from "../utils/oauthRedirect.js";
 import logger from "../utils/logger.js";
 
@@ -78,3 +79,15 @@ export const checkCode = endpoint((req) => checkEmailCode({ ...sessionOf(req), c
 
 /** POST /api/offers/claim { session, verifier } */
 export const claim = endpoint((req) => claimOffer(sessionOf(req)));
+
+/* Sharing progress with the college. These two need the student's normal login. */
+
+/** GET /api/offers/sharing */
+export const viewSharing = endpoint(async (req) => ({ sharing: await sharingStatus(req.user.userId) }));
+
+/** POST /api/offers/sharing { share, branchId, passingYear, rollNumber } */
+export const answerSharing = endpoint(async (req) => {
+  const { share, ...details } = req.body ?? {};
+  if (typeof share !== "boolean") throw new PromoError("invalid_input", { status: 400, message: "Choose yes or no." });
+  return { sharing: await (share ? startSharing(req.user.userId, details) : stopSharing(req.user.userId)) };
+});

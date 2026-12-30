@@ -7,6 +7,7 @@ import {
   revokeAllAccess, revokeInvitation, setCampaignStatus, toCsv, updateCampaign,
 } from "../services/promoAdmin.service.js";
 import { extendPromoAccess, PromoError, revokePromoAccess } from "../services/promoCampaign.service.js";
+import { linkedCollege } from "../services/promoSharing.service.js";
 import logger from "../utils/logger.js";
 import { normalizeIp } from "../utils/clientIp.js";
 import mongoose from "mongoose";
@@ -48,7 +49,8 @@ export const list = endpoint(async () => ({
 
 export const detail = endpoint(async (req) => {
   const campaign = await getCampaign(req.params.id);
-  return { campaign, stats: await campaignStats(campaign), limitFields: limitFields() };
+  const [stats, college] = await Promise.all([campaignStats(campaign), linkedCollege(campaign)]);
+  return { campaign, stats, college, limitFields: limitFields() };
 });
 
 export const create = endpoint(async (req) => {
@@ -105,8 +107,11 @@ export const exportRedemptions = endpoint(async (req, res) => {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${campaign.slug}-redemptions.csv"`);
   res.send(toCsv(
-    ["Seat", "Name", "Email", "Claimed at", "Plan ends at", "Status"],
-    rows.reverse().map((row) => [row.seatNumber, row.name, row.email, row.redeemedAt, row.planEndsAt, row.state]),
+    ["Seat", "Name", "Email", "Claimed at", "Plan ends at", "Status", "Shares progress"],
+    rows.reverse().map((row) => [
+      row.seatNumber, row.name, row.email, row.redeemedAt, row.planEndsAt, row.state,
+      { accepted: "Yes", declined: "No" }[row.sharing] ?? "Not answered",
+    ]),
   ));
 });
 

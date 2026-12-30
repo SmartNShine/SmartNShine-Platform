@@ -65,6 +65,10 @@ const tpoSchema = new mongoose.Schema(
     lastLogin: {
       type: Date,
     },
+    // Logins from before this moment stop working.
+    passwordChangedAt: {
+      type: Date,
+    },
     resetPasswordToken: {
       type: String,
     },

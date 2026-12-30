@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tpoStudentsAPI, tpoSettingsAPI } from "@/api/tpo.api";
 import StudentTable from "@/components/tpo/StudentTable";
 import { UserPlus, X, RefreshCw } from "lucide-react";
@@ -30,10 +30,20 @@ export default function TPOStudents() {
   });
   const [inviteLoading, setInviteLoading] = useState(false);
 
+  const search = useRef("");
+  const searchTimer = useRef(null);
+  const latestRequest = useRef(0);
+
   const fetchStudents = async (page = 1) => {
+    latestRequest.current += 1;
+    const request = latestRequest.current;
     try {
       setLoading(true);
-      const res = await tpoStudentsAPI.list({ limit: 100, page, status: "all" });
+      const res = await tpoStudentsAPI.list({
+        limit: 100, page, status: "all", search: search.current,
+      });
+      // A slower answer to an earlier search must not replace the newest one.
+      if (request !== latestRequest.current) return;
       setSeatUsage(res.data.data.seatUsage);
       setPagination(res.data.data.pagination);
       setStudents(res.data.data?.students || []);
@@ -41,9 +51,16 @@ export default function TPOStudents() {
       console.error(err);
       toast.error("Failed to load students list.");
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
+
+  const handleSearch = (term) => {
+    search.current = term.trim();
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => fetchStudents(), 300);
+  };
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
 
   const fetchSettings = async () => {
     try {
@@ -187,6 +204,7 @@ export default function TPOStudents() {
         students={students}
         departments={departments}
         batches={batches}
+        onSearch={handleSearch}
         onDeactivate={handleDeactivate}
         onReactivate={handleReactivate}
         canAdd={seatUsage?.limit != null && !full}

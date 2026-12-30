@@ -16,6 +16,8 @@ const promoCampaignSchema = new mongoose.Schema(
     // Used in running text, like "the first 100 verified SGGS students".
     institutionShortName: { type: String, trim: true, maxlength: 40, default: "" },
     logoUrl: { type: String, trim: true, maxlength: 500, default: "" },
+    // The college's placement portal. Students who agree to share appear in its dashboard.
+    institutionId: { type: mongoose.Schema.Types.ObjectId, ref: "Institution", default: null, index: true },
     // Matched exactly: "sggs.ac.in" does not allow "mail.sggs.ac.in".
     allowedDomains: { type: [String], required: true, validate: (domains) => domains.length > 0 },
 

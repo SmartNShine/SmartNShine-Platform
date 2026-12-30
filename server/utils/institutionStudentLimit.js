@@ -35,6 +35,11 @@ export function assertStudentCapacity(institution, used, additional, feature) {
   if (!institution) throw new SeatError(404, "Institution not found.");
   const denied = campusAccessError(institution, feature);
   if (denied) throw new SeatError(403, denied.message);
+  assertFreeSeats(institution, used, additional);
+}
+
+/** Only the seat count. College offers use it alone, so students can agree before the campus trial starts. */
+export function assertFreeSeats(institution, used, additional) {
   const limit = getEffectiveStudentLimit(institution);
   if (limit === null) {
     throw new SeatError(403, "Student seat limit is not configured. Contact SmartNShine.", { used, limit });

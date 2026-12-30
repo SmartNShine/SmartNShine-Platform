@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import SEO from "@/components/common/SEO";
+import SharingCard from "@/components/offer/SharingCard";
 import { resumeAPI } from "@/api/api";
 import { portfolioAPI } from "@/api/portfolio.api";
 import careerAPI from "@/api/career.api";
@@ -144,6 +145,8 @@ export default function DashboardOverview() {
             </Link>
           </div>
         </div>
+
+        <SharingCard onlyWhenAsked />
 
         {/* 2. THREE KEY METRIC STAT CARDS (Refined Accents matching Feature Pages) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -14,6 +14,8 @@ function questions(offer) {
       `We add the offer to it, and your resumes stay. ${offer.startsAfterExistingPlan
         ? "If you're on a paid plan, that plan runs to its end first and the free days start after it."
         : "If you're on a paid plan, we leave it alone and don't use up a seat."} If you signed up with a password, it stops working, because we never checked back then that the mailbox was yours. Sign in with Google from now on, or set a new password with "Forgot password".`],
+    ...(offer.asksToShare ? [["Can my college see what I do on SmartNShine?",
+      `Only if you say yes. After you claim, we ask whether the ${offer.shortName} placement cell can see your progress. The offer is the same if you say no, and you can change your answer later on your plan page.`]] : []),
     ["How do I log in after claiming?",
       "Use the normal login page and choose Google. You won't need this link again."],
     [`What happens after ${offer.durationDays} days?`,

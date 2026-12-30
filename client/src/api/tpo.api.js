@@ -15,7 +15,7 @@ const api = axios.create({
 // Surface a plan change on the next protected request, even for an open tab.
 export function onCampusAccessBlocked(callback) {
   const id = api.interceptors.response.use(undefined, (error) => {
-    if (error.response?.data?.code === "CAMPUS_ACCESS_BLOCKED") {
+    if (["CAMPUS_ACCESS_BLOCKED", "TPO_SIGN_IN_AGAIN"].includes(error.response?.data?.code)) {
       callback(error.response.data.message);
     }
     return Promise.reject(error);
@@ -38,6 +38,7 @@ export const tpoAuthAPI = {
   getProfile: () => api.get("/tpo/auth/profile"),
   updateProfile: (data) => api.put("/tpo/auth/profile", data),
   inviteTpo: (data) => api.post("/tpo/auth/invite-tpo", data),
+  changePassword: (data) => api.put("/tpo/auth/password", data),
 };
 
 // ==========================================

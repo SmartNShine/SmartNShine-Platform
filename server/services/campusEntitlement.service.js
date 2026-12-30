@@ -1,7 +1,7 @@
 import logger from "../utils/logger.js";
 import StudentInstitution from "../models/StudentInstitution.model.js";
 import { campusAccess } from "../utils/campusSubscription.js";
-import { CAMPUS_STUDENT_FEATURES, CAMPUS_STUDENT_LIMITS } from "../config/plans.js";
+import { CAMPUS_STUDENT_FEATURES, CAMPUS_STUDENT_LIMITS, PROMO_SOURCE } from "../config/plans.js";
 
 export { CAMPUS_STUDENT_FEATURES, CAMPUS_STUDENT_LIMITS };
 
@@ -13,7 +13,7 @@ export async function resolveCampusPlan(userId, now = new Date()) {
   let links;
   try {
     links = await StudentInstitution.find({ userId, status: "active" })
-      .select("institutionId")
+      .select("institutionId source")
       .populate("institutionId", "name shortName status campusSubscription")
       .lean();
   } catch (error) {
@@ -21,10 +21,13 @@ export async function resolveCampusPlan(userId, now = new Date()) {
     return null;
   }
 
-  for (const { institutionId: institution } of links) {
+  for (const { institutionId: institution, source } of links) {
     if (!institution) continue;
     const access = campusAccess(institution, now);
     if (access.status !== "active") continue;
+    // A college offer has its own limits. Letting the placement cell see progress must not lift
+    // them, so these students get campus limits only once the college has a plan of its own.
+    if (source === PROMO_SOURCE && (access.trial || access.legacy)) continue;
     const kind = access.trial ? "trial" : "paid";
     return {
       kind,
