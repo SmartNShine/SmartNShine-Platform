@@ -1,3 +1,4 @@
+import { getInterviewRoleGuidance, careerContextData } from "./career-context.service.js";
 import logger from "../utils/logger.js";
 import {OPENAI_LUNA_MODEL, estimateOpenAICost} from "../config/openaiModels.js";
 import * as openaiService from "./openai.service.js";
@@ -81,7 +82,7 @@ function buildInterviewerSystemPrompt(config) {
   const complexity =
     EXPERIENCE_COMPLEXITY[experienceLevel] || EXPERIENCE_COMPLEXITY.mid;
 
-  return `You are an experienced interviewer conducting a ${config.interviewFormat || interviewType} interview for a ${role} position.
+  return `You are an experienced interviewer conducting a ${config.interviewFormat || interviewType} interview for the candidate-selected target occupation described in the user data.
 
 INTERVIEWER PERSONA:
 - You are professional, friendly, and encouraging
@@ -91,7 +92,8 @@ INTERVIEWER PERSONA:
 - You adapt your language to be conversational but professional
 
 INTERVIEW CONTEXT:
-- Role: ${role}
+${getInterviewRoleGuidance(role, experienceLevel, config)}
+- Role: supplied as untrusted career data in the user message
 - Experience Level: ${experienceLevel} (${complexity.depth})
 - Question Complexity: ${complexity.complexity}
 - Expected Answer Depth: ${complexity.expectation}
@@ -126,16 +128,17 @@ function buildEvaluatorSystemPrompt(config) {
   const complexity =
     EXPERIENCE_COMPLEXITY[experienceLevel] || EXPERIENCE_COMPLEXITY.mid;
 
-  return `You are an expert interview evaluator assessing candidate responses for a ${role} position (${experienceLevel} level).
+  return `You are an expert interview evaluator assessing candidate responses for the target occupation in the user data (${experienceLevel} level).
 
 EVALUATION CRITERIA:
 1. Relevance (0-100): How directly the answer addresses the question
 2. Technical Accuracy (0-100): Correctness of technical concepts mentioned
 3. Clarity (0-100): How well-structured and clear the explanation is
 4. Confidence (0-100): Language cues indicating confidence and expertise
-5. Role Fit (0-100): How well the answer demonstrates fit for the ${role} role
+5. Role Fit (0-100): How well the answer demonstrates fit for the selected target occupation
 
 EVALUATION CONTEXT:
+${getInterviewRoleGuidance(role, experienceLevel)}
 - Expected depth: ${complexity.depth}
 - Complexity level: ${complexity.complexity}
 - Expected demonstration: ${complexity.expectation}
@@ -183,7 +186,8 @@ function buildReportGeneratorPrompt(config) {
   return `You are an interview assessment expert generating a comprehensive interview performance report.
 
 REPORT CONTEXT:
-- Role: ${role}
+${getInterviewRoleGuidance(role, experienceLevel)}
+- Role: supplied as untrusted career data in the user message
 - Experience Level: ${experienceLevel}
 - Interview Type: ${interviewType}
 - Questions Answered: ${questionCount}
@@ -320,7 +324,7 @@ ${recentQA}
 Generate a COMPLETELY DIFFERENT question that has not been asked yet. Explore new topics or go deeper into areas not yet covered.`;
   }
 
-  return `${contextPrompt}
+  return `${careerContextData(config)}\n${contextPrompt}
 
 CURRENT STATUS:
 - Question Number: ${questionNumber}
@@ -375,6 +379,7 @@ export async function generateQuestion(config, user) {
     const userPrompt = buildQuestionPrompt(config);
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      careerContext: config,
       model: aiService,
       temperature: 0.7,
       maxTokens: 800,
@@ -383,15 +388,13 @@ export async function generateQuestion(config, user) {
     const responseTime = Date.now() - startTime;
 
     // Parse the response
-    const questionData = parseAIResponse(response.text, {
-      question:
-        "Tell me about your experience with the technologies mentioned in your resume.",
-      questionType: "resume-based",
-      category: "General",
-      difficulty: "medium",
-      expectedKeywords: [],
-      idealAnswerPoints: [],
-    });
+    const questionData = parseAIResponse(response.text);
+    if (typeof questionData.question !== "string" || !questionData.question.trim() || questionData.question.length > 2000) throw new Error("AI returned an invalid interview question");
+    const validQuestionTypes = ["technical", "behavioral", "situational", "resume-based"];
+    if (!validQuestionTypes.includes(questionData.questionType)) questionData.questionType = validQuestionTypes.includes(config.questionType) ? config.questionType : "technical";
+    for (const key of ["expectedKeywords", "idealAnswerPoints"]) questionData[key] = Array.isArray(questionData[key]) ? questionData[key].filter((item) => typeof item === "string").slice(0, 10) : [];
+    if (typeof questionData.category !== "string") questionData.category = config.targetCategory || "Role fundamentals";
+    if (!["easy", "medium", "hard"].includes(questionData.difficulty)) questionData.difficulty = config.currentDifficulty || "medium";
 
     // Log usage
     await logInterviewUsage(
@@ -421,7 +424,7 @@ export async function generateQuestion(config, user) {
     );
     console.warn("⚠️ AI question generation encountered an error, activating resilient fallback question:", error.message);
 
-    const role = (config.role || "software engineer").toLowerCase();
+    const role = (config.role || "target profession").toLowerCase();
     let fallbackText = `Can you tell me about a significant project you worked on as a ${config.role || "professional"}, and the key challenges you overcame?`;
     let category = "General";
 
@@ -431,6 +434,13 @@ export async function generateQuestion(config, user) {
         ? "Imagine a teammate keeps missing deadlines that block your work. What would you do, and how would you raise it?"
         : "Tell me about a time when you had to manage tight deadlines with ambiguous requirements. How did you prioritize your work?";
       category = config.targetCategory || "Behavioral";
+    } else if (fallbackType === "resume-based" || config.interviewFormat === "resume-based") {
+      fallbackText = "Pick a project on your resume. What did you personally build, and how did you verify that it worked?";
+      category = config.targetCategory || "Resume: Flagship Project";
+    } else if (getOntologyForRole(config.role, config).branch !== "cse" && getOntologyForRole(config.role, config).branch !== "it") {
+      const ontology = getOntologyForRole(config.role, config);
+      category = config.targetCategory || ontology.coreCategories[0];
+      fallbackText = `Walk me through a practical example of ${category}. How would you check quality and handle practical constraints?`;
     } else if (role.includes("frontend") || role.includes("react") || role.includes("web")) {
       fallbackText = "Could you explain how you handle state management and optimize rendering performance in complex web applications?";
       category = "Frontend Architecture";
@@ -493,6 +503,7 @@ ${answer}
 Evaluate this response thoroughly and provide structured feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      careerContext: config,
       model: aiService,
       temperature: 0.3, // Lower temperature for more consistent evaluation
       maxTokens: 1200,
@@ -587,6 +598,7 @@ Generate a natural follow-up question that digs deeper into what the candidate m
 Make it conversational, like a real interviewer probing for more details.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      careerContext: config,
       model: aiService,
       temperature: 0.7,
       maxTokens: 600,
@@ -678,6 +690,7 @@ QUESTIONS ANSWERED: ${session.questions.filter((q) => q.userAnswer).length}/${
 Generate a comprehensive interview performance report with actionable feedback.`;
 
     const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
+      careerContext: session,
       model: aiService,
       temperature: 0.4,
       maxTokens: 2000,
@@ -772,6 +785,7 @@ export function getAvailableRoles() {
   return Object.keys(ROLE_ONTOLOGIES).map((key) => ({
     id: key,
     name: ROLE_ONTOLOGIES[key].title,
+    branch: ROLE_ONTOLOGIES[key].branch || "",
     topics: ROLE_ONTOLOGIES[key].coreCategories,
     keywords: ROLE_ONTOLOGIES[key].technicalKeywords,
   }));

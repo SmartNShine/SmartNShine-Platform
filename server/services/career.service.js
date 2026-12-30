@@ -1,3 +1,6 @@
+import { trackAIUsage } from "../middleware/aiUsageTracker.middleware.js";
+import { validateCareerQuestions } from "../utils/careerAIValidation.js";
+import { CAREER_FIELDS, CAREER_AI_POLICY, careerContextData } from "./career-context.service.js";
 import logger from "../utils/logger.js";
 import CareerProfile from "../models/CareerProfile.model.js";
 import CareerQA from "../models/CareerQA.model.js";
@@ -78,11 +81,11 @@ export const DEFAULT_QUESTIONS = [
     category: "project",
   },
   {
-    question: "What was the biggest technical or architectural challenge you overcame in your project?",
+    question: "What was the biggest practical or technical challenge you overcame in your project?",
     category: "project",
   },
   {
-    question: "Why did you choose this specific tech stack over alternatives?",
+    question: "Why did you choose these methods and tools over alternatives?",
     category: "project",
   },
   {
@@ -90,7 +93,7 @@ export const DEFAULT_QUESTIONS = [
     category: "project",
   },
   {
-    question: "How did you design for scalability, performance, and maintainability?",
+    question: "How did you ensure quality, efficiency and reliability in your work?",
     category: "project",
   },
   {
@@ -205,9 +208,9 @@ export const calculateCompleteness = (profile) => {
   if (p.fullName?.trim()) personalScore += 25;
   if (p.headline?.trim() || p.bio?.trim()) personalScore += 25;
   if (p.email?.trim() && p.phone?.trim()) personalScore += 25;
-  if (p.linkedin?.trim() || p.github?.trim() || p.portfolio?.trim()) personalScore += 25;
+  if (p.careerObjective?.trim() || p.targetJobRole?.trim() || p.location?.trim()) personalScore += 25;
   if (personalScore < 75) {
-    if (!p.linkedin?.trim()) suggestions.push("Add your LinkedIn or GitHub profile link");
+    if (!p.targetJobRole?.trim()) suggestions.push("Add a target role or career objective");
     if (!p.headline?.trim()) suggestions.push("Add a professional headline summarizing your expertise");
   }
 
@@ -267,7 +270,7 @@ export const calculateCompleteness = (profile) => {
   if (projList.length === 0) {
     suggestions.push("Add at least 1-2 major projects with problem, solution, and tech stack");
   } else if (!projList.some((pr) => pr.metrics && pr.metrics.length > 0)) {
-    suggestions.push("Add measurable results or impact metrics to your projects (e.g., 'Reduced latency by 35%')");
+    suggestions.push("Describe verifiable results of your projects; include actual measurements only when available");
   }
 
   // 6. Achievements (Weight: 10%)
@@ -339,37 +342,32 @@ export const calculateCompleteness = (profile) => {
 /**
  * Execute AI prompt with tier-aware fallback
  */
-async function executeAIPrompt(systemPrompt, userPrompt, user) {
+async function executeAIPrompt(systemPrompt, userPrompt, user, context = {}) {
+  const startedAt = Date.now();
+  systemPrompt = `${CAREER_AI_POLICY}\n${systemPrompt}`;
   try {
     if (process.env.OPENAI_API_KEY?.trim()) {
       const response = await openaiService.chatCompletion(systemPrompt, userPrompt, {
         temperature: 0.3,
         maxTokens: 2000,
-        jsonMode: true,
+        json: true,
+        careerContext: context,
       });
       const textResult = response?.text || response?.content || (typeof response === "string" ? response : "");
-      if (textResult) return textResult;
+      if (textResult) {
+        await trackAIUsage(user._id || user.userId, "ai_suggestions", response.tokenUsage?.totalTokens || 0, Date.now() - startedAt);
+        return textResult;
+      }
     }
   } catch (error) {
     logger.error("OpenAI Career AI Generation Error", error, {}, "CAREER");
   }
 
-  // Graceful structured fallback
-  return JSON.stringify({
-    answer: "In my professional work, I focus on delivering high-impact solutions through structured problem solving and collaboration. I prioritize understanding core requirements, executing with clean engineering standards, and continuously learning to drive measurable team success.",
-    talkingPoints: [
-      "Highlights structured approach to execution",
-      "Demonstrates proactive collaboration and ownership",
-      "Focused on quantifiable results and domain rigor"
-    ],
-    relatedProjects: [],
-    relatedExperience: [],
-    missingInfoTip: "Complete your Career Profile sections (projects, experience, metrics) to unlock fully customized AI drafts."
-  });
-}
+  throw Object.assign(new Error("AI preparation is temporarily unavailable. Please try again; no answer has been invented."), { status: 503 });
+};
 
 /**
- * Fast Import / AI Structuring for a section
+ * Build optimized context from CareerProfile for a specific question & JD
  */
 export const structureSectionWithAI = async ({ section, rawText, user }) => {
   if (!rawText || !rawText.trim()) {
@@ -425,7 +423,7 @@ Return valid JSON only.`;
 [
   {
     "name": string,
-    "category": one of ["Programming Languages", "Frameworks", "Libraries", "Databases", "Cloud", "DevOps", "Tools", "AI/ML", "Other"],
+    "category": string (a relevant profession-specific category; preserve custom categories),
     "proficiency": one of ["Beginner", "Intermediate", "Advanced", "Expert", ""],
     "yearsOfExperience": string
   }
@@ -565,7 +563,7 @@ Extract and structure the data now. Return ONLY JSON.`;
 export const buildCareerContext = ({ question, category, jobDescription, profile, selectedProject }) => {
   if (!profile) return "No career profile data available.";
 
-  const parts = [];
+  const parts = [careerContextData({ profile, jobDescription, task: category || "career preparation" })];
 
   // Personal
   if (profile.personalInfo) {
@@ -659,6 +657,7 @@ export const generatePersonalizedAnswer = async ({
   jobDescription = "",
   selectedProject = "",
   user,
+  context = {},
 }) => {
   const userId = user?._id || user?.userId;
   let profile = await CareerProfile.findOne({ userId });
@@ -751,30 +750,22 @@ ${careerContext}
 
 Generate the personalized response in JSON now.`;
 
-  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user);
+  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user, { ...context, profile, jobDescription, task: "career preparation" });
   try {
     const cleaned = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
-    return JSON.parse(cleaned);
+    const result = JSON.parse(cleaned);
+    if (typeof result.answer !== "string" || !result.answer.trim()) throw new Error("Missing AI answer");
+    return result;
   } catch (err) {
     logger.error("Failed to parse JSON for answer generation", err, {}, "CAREER");
-    return {
-      answer: rawJson.trim(),
-      talkingPoints: ["Clear narrative grounded in your real profile", "Directly addresses the question"],
-      relatedProjects: [],
-      relatedExperience: [],
-      missingInfoTip: "",
-    };
+    throw new Error("AI returned an invalid answer. Please try again.");
   }
 };
 
 /**
  * Generate job-specific questions based on a Job Description and the user's Career Profile
  */
-export const generateJobSpecificQuestions = async ({ jobDescription, user }) => {
-  if (!jobDescription || !jobDescription.trim()) {
-    throw new Error("Job description is required");
-  }
-
+export const generateJobSpecificQuestions = async ({ jobDescription = "", user, context = {} }) => {
   const profile = await CareerProfile.findOne({ userId: user._id || user.userId });
   const careerContext = buildCareerContext({
     question: "Job specific preparation",
@@ -783,7 +774,7 @@ export const generateJobSpecificQuestions = async ({ jobDescription, user }) => 
     profile,
   });
 
-  const systemPrompt = `You are an executive tech recruiter and interview strategist.
+  const systemPrompt = `You are an experienced industry recruiter and interview strategist for the target profession.
 Analyze the target Job Description against the Candidate's Career Profile.
 Identify 5 to 7 high-probability, high-impact interview and application questions that the hiring manager or recruiter is most likely to ask this specific candidate for this role.
 
@@ -819,21 +810,23 @@ ${careerContext}
 
 Analyze and output JSON now.`;
 
-  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user);
+  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user, { ...context, profile, jobDescription, task: "career preparation" });
   const cleaned = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
-  return JSON.parse(cleaned);
+  return validateCareerQuestions(JSON.parse(cleaned));
 };
 
 /**
  * Generate deep project-aware questions for a specific project in the user's profile
  */
-export const generateProjectQuestions = async ({ project, user }) => {
+export const generateProjectQuestions = async ({ project, user, context = {} }) => {
   if (!project) {
     throw new Error("Project details are required");
   }
 
-  const systemPrompt = `You are a Principal Software Architect conducting a senior technical interview.
-Analyze the candidate's project details and generate 5 targeted, high-value technical & architectural interview questions about this specific project (architecture decisions, tech choices, scaling, trade-offs, challenges, and edge cases).
+  const profile = await CareerProfile.findOne({ userId: user._id || user.userId });
+  const jobDescription = context.jobDescription || "";
+  const systemPrompt = `You are an experienced interviewer in the project's industry, calibrated to the candidate's experience.
+Analyze the candidate's project details and generate 5 targeted, high-value role-relevant interview questions about this specific project (methods, practical decisions, tools, constraints, safety where relevant, personal contributions and outcomes).
 
 Return valid JSON:
 {
@@ -841,7 +834,7 @@ Return valid JSON:
   "questions": [
     {
       "question": string,
-      "focusArea": string (e.g., "Architecture & Tech Stack", "Scalability & Performance", "Technical Challenges", "Database Design", "Security / Deployment"),
+      "focusArea": string (e.g., "Methods & Tools", "Practical Constraints", "Problem Solving", "Quality & Safety", "Results & Evidence"),
       "suggestedAngle": string
     }
   ]
@@ -849,7 +842,7 @@ Return valid JSON:
 
   const userPrompt = `PROJECT DETAILS:
 Name: ${project.name}
-Role: ${project.role || "Developer"}
+Role: ${project.role || "Project contributor"}
 Tech Stack: ${(project.technologies || []).join(", ")}
 Short Description: ${project.shortDescription || ""}
 Detailed Description: ${project.detailedDescription || ""}
@@ -860,9 +853,9 @@ Metrics/Results: ${(project.metrics || []).join("; ")}
 
 Generate the 5 project-aware questions in JSON now.`;
 
-  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user);
+  const rawJson = await executeAIPrompt(systemPrompt, userPrompt, user, { ...context, profile, jobDescription, task: "career preparation" });
   const cleaned = rawJson.replace(/```json/g, "").replace(/```/g, "").trim();
-  return JSON.parse(cleaned);
+  return validateCareerQuestions(JSON.parse(cleaned));
 };
 
 /**
@@ -891,6 +884,7 @@ export const importFromResumeData = async ({ userId, sourceResumeId, selectedSec
   // 1. Personal Info
   if (shouldImport("personal")) {
     profile.personalInfo = {
+      ...Object.fromEntries(CAREER_FIELDS.map((field) => [field, resume[field] || profile.personalInfo?.[field] || ""])),
       fullName: resume.name || profile.personalInfo?.fullName || "",
       preferredName: profile.personalInfo?.preferredName || "",
       headline: resume.summary ? resume.summary.split("\n")[0].slice(0, 100) : profile.personalInfo?.headline || "",
@@ -911,7 +905,7 @@ export const importFromResumeData = async ({ userId, sourceResumeId, selectedSec
     const importedEdu = resume.education.map((e) => ({
       institution: e.institution || "Institution",
       degree: e.degree || "Degree",
-      fieldOfStudy: e.field || "",
+      fieldOfStudy: e.field || e.fieldOfStudy || e.major || "",
       startDate: e.startDate || "",
       endDate: e.endDate || "",
       isCurrent: false,
@@ -935,21 +929,10 @@ export const importFromResumeData = async ({ userId, sourceResumeId, selectedSec
 
   // 3. Skills
   if (shouldImport("skills") && resume.skills?.length > 0) {
-    const validCategories = [
-      "Programming Languages",
-      "Frameworks",
-      "Libraries",
-      "Databases",
-      "Cloud",
-      "DevOps",
-      "Tools",
-      "AI/ML",
-      "Other",
-    ];
 
     const importedSkills = [];
     resume.skills.forEach((group) => {
-      const cat = validCategories.includes(group.category) ? group.category : "Other";
+      const cat = typeof group.category === "string" && group.category.trim() ? group.category.trim().slice(0, 160) : "Other";
       if (Array.isArray(group.items)) {
         group.items.forEach((item) => {
           if (item && item.trim()) {
@@ -1179,7 +1162,7 @@ export const exportProfileToResumeFormat = (profile) => {
       name: pr.name,
       description: pr.shortDescription || pr.detailedDescription || "",
       technologies: pr.technologies || [],
-      link: pr.liveUrl || pr.githubUrl || "",
+      link: pr.liveUrl || pr.demoUrl || pr.githubUrl || "",
       bullets,
     };
   });
@@ -1205,12 +1188,16 @@ export const exportProfileToResumeFormat = (profile) => {
       location: p.location || "",
     },
     summary: p.bio || p.careerObjective || p.headline || "",
+    ...Object.fromEntries(CAREER_FIELDS.map((field) => [field, p[field] || ""])),
     skills: skillsArray,
     experience: experienceArray,
     education: educationArray,
     projects: projectsArray,
     certifications: certificationsArray,
     achievements: achievementsArray,
-    customSections: [],
+    customSections: (profile.additionalInfo?.publications || []).length ? [{
+      id: "career-publications", title: "Research & Publications", content: "",
+      items: profile.additionalInfo.publications.map((item) => ({ title: item.title || "", subtitle: item.publisher || "", date: item.date || "", link: item.url || "", description: item.description || "", bullets: [] })),
+    }] : [],
   };
 };

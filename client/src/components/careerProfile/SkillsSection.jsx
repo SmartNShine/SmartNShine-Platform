@@ -41,7 +41,7 @@ export default function SkillsSection({
             </span>
           </h3>
           <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-            Add technical skills, frameworks, and tools. Copy all skills as a comma-separated list into job applications with 1 click.
+            Add technical and professional skills, industry methods, and tools. Copy all skills as a comma-separated list into job applications with 1 click.
           </p>
         </div>
 

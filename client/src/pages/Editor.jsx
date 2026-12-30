@@ -1,3 +1,5 @@
+import careerAPI from "@/api/career.api";
+import { createResumeStarter } from "@/data/entcResumeData";
 import { memo, useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -399,11 +401,23 @@ const Editor = () => {
       const selectedFields = tailoringReview?.selectionBase && initialExcluded
         ? getTailoringFields(tailoringReview, initialExcluded)
         : undefined;
-      initializeResumeData(stateData || { name: "" }, selectedFields, tailoringReview?.selectionBase);
+      const starter = { ...(stateData || createResumeStarter(pendingTemplate ? sessionStorage.getItem("resumeBranchPreSelected") || "" : "")) };
+      if (userId && !starter._id) {
+        try {
+          const response = await careerAPI.getProfile();
+          if (!isMounted) return;
+          const info = response.data?.profile?.personalInfo || {};
+          for (const field of ["branch", "customBranch", "professionalDomain", "targetJobRole", "customJobRole", "experienceLevel", "careerObjective"]) {
+            if (!starter[field] && info[field]) starter[field] = info[field];
+          }
+        } catch { /* New drafts still work without a saved career profile. */ }
+      }
+      initializeResumeData(starter, selectedFields, tailoringReview?.selectionBase);
       if (selectedFields?.sectionOrder) setSectionOrder(selectedFields.sectionOrder);
       setTailoringReview(tailoringReview);
       if (pendingTemplate) {
         sessionStorage.removeItem("templatePreSelected");
+        sessionStorage.removeItem("resumeBranchPreSelected");
         localStorage.removeItem("selectedColorTheme");
       }
     };

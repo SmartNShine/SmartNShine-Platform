@@ -1,3 +1,6 @@
+import { CAREER_DOMAINS, buildCareerContext } from "./career-context.service.js";
+import { ENTC_ONTOLOGIES, getEntcOntology } from "./interview-entc.service.js";
+
 /**
  * Interview Syllabus & Role Competency Service
  * Provides rich technical ontologies, structured 5-phase interview agendas,
@@ -154,13 +157,15 @@ export const ROLE_ONTOLOGIES = {
       "Context Window Optimization", "Tokenization"
     ],
   },
+  ...Object.fromEntries(CAREER_DOMAINS.flatMap((domain) => domain.roles.filter((role) => !["frontend", "backend", "fullstack", "devops", "data-engineer", "mobile", "system-architect", "ai-ml"].includes(role.id)).map((role) => [role.id, { title: role.name, branch: domain.id, coreCategories: domain.topics, technicalKeywords: domain.topics }]))),
+  ...ENTC_ONTOLOGIES,
 };
 
 // Role ids and free-text titles → question bank. Checked in order: specific before broad.
 const ROLE_MATCHERS = [
   ["data-engineer", /\bdata\W*engineer|\betl\b|\bbig data\b/],
   ["ai-ml", /\b(?:ai|ml)\b|machine learning|deep learning|\bdata scien/],
-  ["system-architect", /\barchitect/],
+  ["system-architect", /\b(?:system|software|solutions?|cloud)\W*architect/],
   ["mobile", /\bmobile\b|\bandroid\b|\bios\b|\breact\W*native\b|\bflutter\b/],
   ["devops", /\bdev\W*ops\b|\bsre\b|site reliability|\bcloud engineer/],
   ["fullstack", /\bfull\W*stack\b|\bmern\b/],
@@ -168,27 +173,26 @@ const ROLE_MATCHERS = [
   ["backend", /\bback\W*end\b|\bnode(?:\.?js)?\b/],
 ];
 
-// Fallback ontology for custom / unlisted roles
-export const getOntologyForRole = (roleName = "") => {
+// Unlisted occupations use a neutral agenda; the model identifies the
+// profession from structured role/JD data rather than a software question bank.
+export const getOntologyForRole = (roleName = "", context = {}) => {
   const normalized = String(roleName || "").toLowerCase().trim();
+  const exactTitle = Object.values(ROLE_ONTOLOGIES).find((entry) => entry.title.toLowerCase() === normalized);
+  if (ROLE_ONTOLOGIES[normalized]) return ROLE_ONTOLOGIES[normalized];
+  if (exactTitle) return exactTitle;
+  const entc = getEntcOntology(roleName);
+  if (entc) return entc;
   const match = ROLE_ONTOLOGIES[normalized] ? normalized : ROLE_MATCHERS.find(([, pattern]) => pattern.test(normalized))?.[0];
   if (match) return ROLE_ONTOLOGIES[match];
-  // Generic Software Engineering fallback
+  const career = buildCareerContext({ ...context, role: roleName });
   return {
-    title: roleName || "Software Engineer",
-    coreCategories: [
-      "Core Technical Competency & Coding Principles",
-      "Architecture, System Design & Modularity",
-      "Performance, Caching & Bottleneck Resolution",
-      "Security, Authentication & Data Protection",
-      "Testing, Quality Assurance & CI/CD",
-      "Problem Solving & Edge-Case Analysis",
-      "Cross-Functional Collaboration & Engineering Leadership",
+    title: roleName || "Target profession",
+    coreCategories: career.referenceTopics.length ? career.referenceTopics : [
+      "Role-specific fundamentals", "Practical methods and tools",
+      "Workplace problem solving", "Quality and professional standards",
+      "Project decisions and evidence", "Industry scenarios and responsibilities",
     ],
-    technicalKeywords: [
-      "Scalability", "Architecture", "Design Patterns", "Performance", "Security",
-      "Caching", "Database Optimization", "Clean Code", "Observability", "Testing"
-    ],
+    technicalKeywords: career.referenceTopics,
   };
 };
 
@@ -204,8 +208,8 @@ const LEVEL_RANGE = {
 const TECHNICAL_PHASES = {
   1: { phase: "Phase 1: Fundamentals", objective: "Check conceptual clarity of core terms and mechanics, asked through a practical lens." },
   2: { phase: "Phase 2: Core Mechanics & Implementation", objective: "Test hands-on implementation: how they would actually build or configure it." },
-  3: { phase: "Phase 3: Trade-Offs & Optimization", objective: "Make them compare approaches and justify a choice (latency, cost, complexity, consistency)." },
-  4: { phase: "Phase 4: Architecture & System Design", objective: "Have them design or decompose a component for real scale and explain the boundaries." },
+  3: { phase: "Phase 3: Trade-Offs & Optimization", objective: "Compare role-relevant approaches and justify a choice using practical constraints, quality, cost and safety where applicable." },
+  4: { phase: "Phase 4: Architecture & System Design", objective: "Plan a role-relevant system, process or professional task and explain responsibilities, constraints and quality checks." },
   5: { phase: "Phase 5: Failure Modes & Recovery", objective: "Present a production failure or edge case and assess diagnosis and recovery." },
 };
 
@@ -443,7 +447,7 @@ function mixedItems(count, options) {
  */
 export function generateInterviewSyllabus(options = {}) {
   const {
-    role = "Software Engineer",
+    role = "Target profession",
     experienceLevel = "mid",
     interviewType = "mixed",
     resumeText = "",
@@ -457,7 +461,7 @@ export function generateInterviewSyllabus(options = {}) {
 
   const count = Math.max(1, Math.round(Number(totalQuestions) || 10));
   const variety = { recentCategories, random };
-  const roleCategories = getOntologyForRole(role).coreCategories;
+  const roleCategories = getOntologyForRole(role, options).coreCategories;
   const extraSkills = (targetSkills || [])
     .filter((skill) => !roleCategories.some((category) => category.toLowerCase().includes(skill.toLowerCase())))
     .map((skill) => `Target Skill: ${skill}`);
@@ -483,7 +487,13 @@ export function generateInterviewSyllabus(options = {}) {
     items.push(...spares.slice(0, spareTopics));
   }
 
-  return items.map((item, index) => ({ ...item, targetQuestionNumber: index + 1 }));
+  return items.map((item, index) => ({
+    ...item,
+    ...(getEntcOntology(role) && item.category.startsWith("Resume: Rebuild") ? {
+      objective: "What they would change if they rebuilt a listed project today with tighter power, bandwidth, timing or cost constraints, where relevant to that project.",
+    } : {}),
+    targetQuestionNumber: index + 1,
+  }));
 }
 
 /**

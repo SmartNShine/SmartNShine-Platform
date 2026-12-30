@@ -1,3 +1,4 @@
+import CareerContextFields from "@/components/common/CareerContextFields";
 import {
   SlidersHorizontal,
   BarChart3,
@@ -122,6 +123,7 @@ export default function EditorSectionRenderer({
           isDragging={draggedSection === "personal"}
           forceExpanded={forceSectionExpand}
         >
+          <CareerContextFields value={resumeData} onChange={(next) => setResumeData((current) => ({ ...current, branch: next.branch, customBranch: next.customBranch, professionalDomain: next.professionalDomain, targetJobRole: next.targetJobRole, experienceLevel: next.experienceLevel }))} />
           <div className="space-y-2">
             <input
               type="text"

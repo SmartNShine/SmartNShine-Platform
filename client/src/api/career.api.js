@@ -18,10 +18,10 @@ export const careerAPI = {
   deleteQAItem: (id) => api.delete(`/career/qa/${id}`),
 
   // Job & Project Questions
-  generateJobQuestions: (jobDescription) =>
-    api.post("/career/qa/job-questions", { jobDescription }),
-  generateProjectQuestions: (project) =>
-    api.post("/career/qa/project-questions", { project }),
+  generateJobQuestions: (jobDescription, context = {}) =>
+    api.post("/career/qa/job-questions", { ...context, jobDescription }),
+  generateProjectQuestions: (project, context = {}) =>
+    api.post("/career/qa/project-questions", { ...context, project }),
 };
 
 export default careerAPI;

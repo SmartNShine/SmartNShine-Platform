@@ -210,7 +210,7 @@ export default function EvilChartsLandingMatrix() {
               isDarkMode ? "text-zinc-400" : "text-slate-600"
             }`}
           >
-            Build ATS-proof resumes, deploy live developer portfolios, and land top tech offers. Powered by <span className={isDarkMode ? "text-amber-400 font-medium" : "text-amber-600 font-medium"}>AI</span>. Built for you.
+            Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by <span className={isDarkMode ? "text-amber-400 font-medium" : "text-amber-600 font-medium"}>AI</span>. Built for you.
           </p>
 
           {/* Action CTAs with Luxury Black & Gold Shade Styling */}

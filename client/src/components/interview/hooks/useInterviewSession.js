@@ -1,3 +1,4 @@
+import { useCareerContext } from "@/hooks/useCareerBranch";
 import { useState, useRef, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 import interviewAPI from "@/api/interview.api";
@@ -36,6 +37,9 @@ export function useInterviewSession({
   const [voiceProviders, setVoiceProviders] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [careerContext, setCareerContext, loadingCareerContext] = useCareerContext();
+  const careerPrefilled = useRef(false);
+
   // Setup form state
   const [step, setStep] = useState("setup"); // 'setup' | 'interview' | 'result'
   const [selectedType, setSelectedType] = useState("");
@@ -48,6 +52,13 @@ export function useInterviewSession({
   const [interviewDuration, setInterviewDuration] = useState(10);
   // "practice" (light-touch) or "proctored" (assessment rules); see security plan §4.
   const [proctoringLevel, setProctoringLevel] = useState("practice");
+
+  useEffect(() => {
+    if (loadingCareerContext || careerPrefilled.current) return;
+    careerPrefilled.current = true;
+    setSelectedRole((current) => current || careerContext.targetJobRole || careerContext.customJobRole || "");
+    if (careerContext.experienceLevel) setSelectedLevel(careerContext.experienceLevel);
+  }, [loadingCareerContext, careerContext]);
 
   // Live session state
   const [session, setSession] = useState(null);
@@ -257,6 +268,10 @@ export function useInterviewSession({
       // The server derives the count from interviewDuration; this is a fallback.
       const estimatedQuestions = estimateQuestionCount(interviewDuration, selectedMode);
       const createRes = await interviewAPI.createSession({
+        branch: careerContext.branch || "",
+        customBranch: careerContext.customBranch || "",
+        professionalDomain: careerContext.professionalDomain || "",
+        targetCompany: careerContext.targetCompany || "",
         interviewType: selectedType,
         role: selectedRole,
         experienceLevel: selectedLevel,
@@ -620,6 +635,8 @@ export function useInterviewSession({
     setSelectedType,
     selectedRole,
     setSelectedRole,
+    careerContext,
+    setCareerContext,
     selectedLevel,
     setSelectedLevel,
     selectedMode,

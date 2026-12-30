@@ -1,3 +1,4 @@
+import ElectronicsTelecommunicationTheme from "./ElectronicsTelecommunicationTheme";
 import MinimalDeveloperTheme from "./MinimalDeveloperTheme";
 import ModernFresherTheme from "./ModernFresherTheme";
 import ProfessionalCorporateTheme from "./ProfessionalCorporateTheme";
@@ -14,6 +15,20 @@ import SwissArchitecturalTheme from "./SwissArchitecturalTheme";
 import SmartNShineKineticTheme from "./SmartNShineKineticTheme";
 
 export const portfolioThemes = {
+  entc: {
+    id: "entc",
+    name: "Engineering Professional",
+    branch: "entc",
+    category: "Core Engineering",
+    badge: "Professional",
+    defaultMode: "light",
+    subtitle: "Projects, practical skills and professional experience for any career.",
+    description: "An education and project-focused layout for presenting professional skills, practical work, project demonstrations and documentation.",
+    tags: ["Engineering", "Professional", "Projects", "Research", "Experience"],
+    component: ElectronicsTelecommunicationTheme,
+    allowedTiers: ["free", "one-time", "pro"],
+    accentPresets: ["#0284c7", "#0d9488", "#2563eb"],
+  },
   kinetic: {
     id: "kinetic",
     name: "SmartNShine Kinetic",

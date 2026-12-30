@@ -1,3 +1,5 @@
+import CareerContextFields from "@/components/common/CareerContextFields";
+import { useCareerContext } from "@/hooks/useCareerBranch";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -29,7 +31,7 @@ const CATEGORIES = [
   { id: "all", label: "All Questions", icon: Layers },
   { id: "hr", label: "HR & Culture", icon: MessageSquare },
   { id: "behavioral", label: "Behavioral (STAR)", icon: Target },
-  { id: "project", label: "Project & Tech", icon: Briefcase },
+  { id: "project", label: "Projects & Practice", icon: Briefcase },
   { id: "application", label: "Application & Fit", icon: HelpCircle },
   { id: "job-specific", label: "Job-Specific", icon: Flame },
   { id: "saved", label: "Saved", icon: Star },
@@ -57,6 +59,7 @@ const CATEGORY_BADGE_STYLES = {
 
 export default function CareerQA() {
   const navigate = useNavigate();
+  const [careerContext, setCareerContext] = useCareerContext();
 
   // State: Filter & List
   const [activeCategory, setActiveCategory] = useState("all");
@@ -177,6 +180,7 @@ export default function CareerQA() {
     try {
       setGenerating(true);
       const res = await careerAPI.generateAnswer({
+        ...careerContext,
         question: selectedItem.question,
         category: selectedItem.category,
         answerLength,
@@ -260,14 +264,14 @@ export default function CareerQA() {
 
   // Job Specific Analysis
   const handleAnalyzeJobDescription = async () => {
-    if (!jobDescriptionInput.trim()) {
+    if (!jobDescriptionInput.trim() && !careerContext.targetJobRole) {
       toast.error("Please paste a job description");
       return;
     }
 
     try {
       setAnalyzingJob(true);
-      const res = await careerAPI.generateJobQuestions(jobDescriptionInput.trim());
+      const res = await careerAPI.generateJobQuestions(jobDescriptionInput.trim(), careerContext);
       setJobAnalysisResult(res.data);
       toast.success("Generated tailored interview questions based on the JD!");
     } catch (err) {
@@ -308,7 +312,7 @@ export default function CareerQA() {
 
     try {
       setGeneratingProjectQ(true);
-      const res = await careerAPI.generateProjectQuestions(proj);
+      const res = await careerAPI.generateProjectQuestions(proj, careerContext);
       setProjectQuestionsResult(res.data);
       toast.success("Generated architectural questions for your project!");
     } catch (err) {
@@ -376,6 +380,7 @@ export default function CareerQA() {
           onOpenProjectModal={() => setProjectModalOpen(true)}
           onOpenCustomModal={() => setCustomModalOpen(true)}
         />
+      <div className="workspace-container my-4"><CareerContextFields value={careerContext} onChange={setCareerContext} preparation /></div>
 
         {/* Main 2-Column Interface */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -430,6 +435,7 @@ export default function CareerQA() {
         jobDescriptionInput={jobDescriptionInput}
         setJobDescriptionInput={setJobDescriptionInput}
         analyzingJob={analyzingJob}
+        targetRole={careerContext.targetJobRole}
         onAnalyzeJob={handleAnalyzeJobDescription}
         jobAnalysisResult={jobAnalysisResult}
         onAddJobQuestionToBank={handleAddJobQuestionToBank}

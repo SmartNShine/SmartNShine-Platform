@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState, Component } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Search,
   Sparkles,
   X,
-  Palette,
   Eye,
   Crown,
   LayoutTemplate,
@@ -14,126 +13,7 @@ import {
 } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks";
 import { portfolioThemeList } from "./themes/themeRegistry";
-import adaptPortfolioData from "./themes/adaptPortfolioData";
-
-class ThumbnailErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.warn("Thumbnail preview error handled gracefully:", error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback;
-    }
-    return this.props.children;
-  }
-}
-
-const PortfolioTemplateThumbnail = ({ theme, form, resume, projects, isDarkMode }) => {
-  const wrapperRef = useRef(null);
-  const [scale, setScale] = useState(0.25);
-  const ThemeComponent = theme.component;
-  const shouldBeDark =
-    isDarkMode !== undefined
-      ? isDarkMode
-      : theme.defaultMode === "dark";
-
-  useEffect(() => {
-    if (!wrapperRef.current) return;
-    const updateScale = () => {
-      if (!wrapperRef.current) return;
-      const width = wrapperRef.current.clientWidth;
-      if (width) {
-        // Desktop design base is 1280px width
-        setScale(width / 1280);
-      }
-    };
-
-    updateScale();
-    const observer = new ResizeObserver(updateScale);
-    observer.observe(wrapperRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const previewPortfolio = useMemo(() => {
-    return {
-      ...(form || {}),
-      themeId: theme.id,
-      themeAccent: form?.themeAccent || theme.accentPresets?.[0],
-    };
-  }, [form, theme]);
-
-  const previewData = useMemo(() => {
-    try {
-      return adaptPortfolioData({
-        portfolio: previewPortfolio,
-        resume,
-        projects,
-        mode: "preview",
-      });
-    } catch (err) {
-      console.warn("adaptPortfolioData failed for preview:", err);
-      return null;
-    }
-  }, [previewPortfolio, resume, projects]);
-
-  const fallbackUI = (
-    <div className={`w-full h-full flex flex-col items-center justify-center p-4 text-center ${
-      shouldBeDark
-        ? "bg-gradient-to-br from-zinc-900 to-zinc-950 text-white"
-        : "bg-gradient-to-br from-stone-100 to-stone-200 text-stone-900"
-    }`}>
-      <Palette className="w-8 h-8 text-emerald-500 mb-2 opacity-80" />
-      <span className="font-bold text-sm">{theme.name}</span>
-      <span className="text-xs opacity-70 mt-1">{theme.category}</span>
-    </div>
-  );
-
-  if (!ThemeComponent || !previewData) {
-    return fallbackUI;
-  }
-
-  return (
-    <ThumbnailErrorBoundary fallback={fallbackUI}>
-      <div className={`relative w-full h-full overflow-hidden select-none pointer-events-none ${
-        shouldBeDark ? "bg-zinc-950" : "bg-stone-50"
-      }`}>
-        <div ref={wrapperRef} className="w-full h-full relative">
-          <div
-            style={{
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
-              width: "1280px",
-              height: "820px",
-            }}
-            className={`absolute top-0 left-0 overflow-hidden pointer-events-none ${
-              shouldBeDark ? "bg-zinc-950" : "bg-stone-50"
-            }`}
-          >
-            <ThemeComponent
-              data={previewData}
-              portfolio={previewPortfolio}
-              resume={resume}
-              projects={projects}
-              mode="preview"
-              isDarkMode={shouldBeDark}
-              accentColor={previewPortfolio.themeAccent}
-            />
-          </div>
-        </div>
-      </div>
-    </ThumbnailErrorBoundary>
-  );
-};
+import PortfolioTemplateThumbnail from "./PortfolioTemplateThumbnail";
 
 export default function PortfolioTemplateSelectorModal({
   isOpen,

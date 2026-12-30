@@ -1,3 +1,5 @@
+import CareerProfile from "../models/CareerProfile.model.js";
+import { validateCareerFields } from "../services/career-context.service.js";
 import logger from "../utils/logger.js";
 import PDFParser from "pdf-parse/lib/pdf-parse.js";
 import mammoth from "mammoth";
@@ -19,18 +21,19 @@ const analysisStrings = (value) => Array.isArray(value)
  */
 export const analyzeResume = async (req, res) => {
   try {
-    const {jobDescription, resumeId, useCareerProfile} = req.body;
+    const {jobDescription = "", resumeId, useCareerProfile} = req.body;
+    const careerFields = validateCareerFields(req.body);
     const resumeFile = req.file;
 
-    if (typeof jobDescription !== "string" || !jobDescription.trim()) {
-      return res.status(400).json({error: "Job description is required"});
-    }
+    if (typeof jobDescription !== "string" || jobDescription.length > 20000) return res.status(400).json({ error: "Job description must be text of at most 20000 characters" });
 
     let resumeText = "";
     let source;
     let sourceResumeId;
     let sourceLabel;
     const userId = req.user._id || req.user.userId;
+    const careerProfile = await CareerProfile.findOne({ userId }).lean();
+    let contextResume;
 
     // Extract resume text from uploaded file, career profile, or database
     if (useCareerProfile === "true" || useCareerProfile === true) {
@@ -41,6 +44,7 @@ export const analyzeResume = async (req, res) => {
         return res.status(404).json({error: "Career Profile not found"});
       }
       const resumeData = exportProfileToResumeFormat(profile);
+      contextResume = resumeData;
       resumeText = convertResumeDataToText(resumeData);
       sourceLabel = "Career Profile";
     } else if (resumeFile) {
@@ -71,6 +75,7 @@ export const analyzeResume = async (req, res) => {
 
       // Convert resume data to text
       resumeText = convertResumeDataToText(resume);
+      contextResume = resume;
       source = snapshotResume(resume);
       sourceResumeId = resume._id;
       sourceLabel = resume.resumeTitle || "Saved resume";
@@ -105,7 +110,7 @@ export const analyzeResume = async (req, res) => {
       data: analysis,
       tokenUsage,
       aiModel,
-    } = await aiRouter.analyzeJobMatch(resumeText, jobDescription, user);
+    } = await aiRouter.analyzeJobMatch(resumeText, jobDescription, user, { ...careerFields, profile: careerProfile, resumeData: contextResume });
     const responseTime = Date.now() - startTime;
 
     console.log(`✅ ATS analysis completed using ${aiModel} model`);
@@ -117,7 +122,7 @@ export const analyzeResume = async (req, res) => {
     const presentKeywords = analysisStrings(analysis.present_keywords);
     const missingKeywords = analysisStrings(analysis.missing_keywords);
     const uploadedText = !source && resumeFile && ![true, "true"].includes(useCareerProfile) ? resumeText : undefined;
-    if ((source || uploadedText) && jobDescription.length <= 20_000 &&
+    if (jobDescription.trim() && (source || uploadedText) && jobDescription.length <= 20_000 &&
         Buffer.byteLength(JSON.stringify(source || uploadedText)) <= 500_000) {
       try {
         scan = await ATSScan.create({
@@ -139,9 +144,10 @@ export const analyzeResume = async (req, res) => {
         _id: scan?._id,
         userId,
         sourceLabel,
-        jobDescription,
-        jobDescriptionPreview: getJobDescriptionPreview(jobDescription),
+        jobDescription: jobDescription || "General resume quality review",
+        jobDescriptionPreview: getJobDescriptionPreview(jobDescription || "General resume quality review"),
         result: {
+          ...analysis,
           match_score: Number.isFinite(analysis.match_score) ? analysis.match_score : undefined,
           eligible: analysis.eligible === true,
           present_keywords: presentKeywords,
@@ -363,7 +369,7 @@ export const calculateMatchScore = async (req, res) => {
       });
     }
 
-    if (!jobDescription || jobDescription.trim().length < 50) {
+    if (jobDescription !== undefined && (typeof jobDescription !== "string" || (jobDescription.trim() && jobDescription.trim().length < 50))) {
       return res.status(400).json({
         success: false,
         error: "Job description is required (at least 50 characters)",
@@ -394,15 +400,17 @@ export const calculateMatchScore = async (req, res) => {
     const {data: analysis, aiModel} = await aiRouter.analyzeJobMatch(
       resumeText,
       jobDescription,
-      user
+      user,
+      { resumeData, ...validateCareerFields(req.body) }
     );
 
     console.log(`✅ Match score calculated using ${aiModel}`);
 
-    const matchScore = analysis.match_score ?? analysis.atsScore ?? analysis.overallMatch ?? 0;
+    const matchScore = analysis.match_score;
     res.json({
       success: true,
       data: {
+        ...analysis,
         matchScore,
         overallMatch: matchScore,
         keywordMatch: analysis.keywordMatch || 0,

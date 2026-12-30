@@ -1,0 +1,1321 @@
+{
+  "version": 1,
+  "domains": [
+    {
+      "id": "cse",
+      "name": "Computer Science and Engineering",
+      "family": "Technology",
+      "aliases": [
+        "software",
+        "programming",
+        "computer science"
+      ],
+      "roles": [
+        {
+          "id": "software-developer",
+          "name": "Software Developer",
+          "branch": "cse"
+        },
+        {
+          "id": "frontend",
+          "name": "Frontend Engineer",
+          "branch": "cse"
+        },
+        {
+          "id": "backend",
+          "name": "Backend Engineer",
+          "branch": "cse"
+        },
+        {
+          "id": "fullstack",
+          "name": "Full Stack Engineer",
+          "branch": "cse"
+        }
+      ],
+      "topics": [
+        "Programming fundamentals",
+        "Software design",
+        "Testing",
+        "Data structures",
+        "Application security"
+      ],
+      "skillCategories": [
+        "Programming Languages",
+        "Frameworks",
+        "Databases"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "it",
+      "name": "Information Technology",
+      "family": "Technology",
+      "aliases": [
+        "information technology",
+        "it support"
+      ],
+      "roles": [
+        {
+          "id": "it-support-specialist",
+          "name": "IT Support Specialist",
+          "branch": "it"
+        },
+        {
+          "id": "network-administrator",
+          "name": "Network Administrator",
+          "branch": "it"
+        }
+      ],
+      "topics": [
+        "IT operations",
+        "Networking",
+        "Troubleshooting",
+        "Service management",
+        "Security"
+      ],
+      "skillCategories": [
+        "Networking",
+        "Cloud",
+        "Tools"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "ai-ml",
+      "name": "Artificial Intelligence and Machine Learning",
+      "family": "Technology",
+      "aliases": [
+        "machine learning",
+        "artificial intelligence"
+      ],
+      "roles": [
+        {
+          "id": "ai-ml",
+          "name": "Machine Learning Engineer",
+          "branch": "ai-ml"
+        },
+        {
+          "id": "ai-engineer",
+          "name": "AI Engineer",
+          "branch": "ai-ml"
+        }
+      ],
+      "topics": [
+        "Model evaluation",
+        "Data quality",
+        "Learning algorithms",
+        "Responsible AI",
+        "Model deployment"
+      ],
+      "skillCategories": [
+        "AI/ML",
+        "Statistics",
+        "Data Tools"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "data-science",
+      "name": "Data Science",
+      "family": "Technology",
+      "aliases": [
+        "data science",
+        "data analytics"
+      ],
+      "roles": [
+        {
+          "id": "data-scientist",
+          "name": "Data Scientist",
+          "branch": "data-science"
+        },
+        {
+          "id": "data-analyst",
+          "name": "Data Analyst",
+          "branch": "data-science"
+        },
+        {
+          "id": "data-engineer",
+          "name": "Data Engineer",
+          "branch": "data-science"
+        }
+      ],
+      "topics": [
+        "Statistics",
+        "Data analysis",
+        "Experiment design",
+        "Data quality",
+        "Data communication"
+      ],
+      "skillCategories": [
+        "Statistics",
+        "Data Tools",
+        "Programming Languages"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "entc",
+      "name": "Electronics and Telecommunication Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "electronics and telecommunication",
+        "telecom",
+        "rf engineer"
+      ],
+      "roles": [
+        {
+          "id": "entc",
+          "name": "Electronics and Telecommunication \u2014 Fundamentals",
+          "branch": "entc"
+        },
+        {
+          "id": "embedded-systems",
+          "name": "Embedded Systems Engineer",
+          "branch": "entc"
+        },
+        {
+          "id": "telecommunication",
+          "name": "Telecommunication Engineer",
+          "branch": "entc"
+        }
+      ],
+      "topics": [
+        "Analog and digital electronics",
+        "Communication systems",
+        "Embedded systems",
+        "Microcontrollers",
+        "Signal processing",
+        "VLSI",
+        "PCB design",
+        "RF fundamentals",
+        "Circuit troubleshooting"
+      ],
+      "skillCategories": [
+        "Electronics Fundamentals",
+        "Embedded Systems",
+        "Telecommunication"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "ece",
+      "name": "Electronics and Communication Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "electronics and communication"
+      ],
+      "roles": [
+        {
+          "id": "communication-systems-engineer",
+          "name": "Communication Systems Engineer",
+          "branch": "ece"
+        }
+      ],
+      "topics": [
+        "Analog and digital electronics",
+        "Communication systems",
+        "Signal processing",
+        "Embedded systems",
+        "RF fundamentals"
+      ],
+      "skillCategories": [
+        "Electronics Fundamentals",
+        "Telecommunication",
+        "Simulation Tools"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "electronics engineer",
+        "vlsi",
+        "pcb"
+      ],
+      "roles": [
+        {
+          "id": "electronics-engineer",
+          "name": "Electronics Engineer",
+          "branch": "electronics"
+        },
+        {
+          "id": "vlsi-engineer",
+          "name": "VLSI Engineer",
+          "branch": "electronics"
+        },
+        {
+          "id": "pcb-design-engineer",
+          "name": "PCB Design Engineer",
+          "branch": "electronics"
+        }
+      ],
+      "topics": [
+        "Analog and digital electronics",
+        "Electronic circuits",
+        "Embedded systems",
+        "VLSI",
+        "PCB design",
+        "Lab measurements"
+      ],
+      "skillCategories": [
+        "Electronics Fundamentals",
+        "Hardware Design",
+        "Test & Measurement"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "electrical",
+        "power systems"
+      ],
+      "roles": [
+        {
+          "id": "power-systems-engineer",
+          "name": "Power Systems Engineer",
+          "branch": "electrical"
+        },
+        {
+          "id": "electrical-engineer",
+          "name": "Electrical Engineer",
+          "branch": "electrical"
+        }
+      ],
+      "topics": [
+        "Electrical machines",
+        "Power systems",
+        "Transformers",
+        "Circuit analysis",
+        "Power electronics",
+        "Protection systems",
+        "Renewable energy",
+        "Electrical maintenance",
+        "Electrical safety"
+      ],
+      "skillCategories": [
+        "Power Systems",
+        "Electrical Design",
+        "Simulation Tools"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "eee",
+      "name": "Electrical and Electronics Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "electrical and electronics"
+      ],
+      "roles": [
+        {
+          "id": "electrical-design-engineer",
+          "name": "Electrical Design Engineer",
+          "branch": "eee"
+        }
+      ],
+      "topics": [
+        "Circuit analysis",
+        "Electrical machines",
+        "Power electronics",
+        "Control systems",
+        "Electrical safety"
+      ],
+      "skillCategories": [
+        "Electrical Design",
+        "Electronics Fundamentals",
+        "Test & Measurement"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "mechanical",
+      "name": "Mechanical Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "mechanical",
+        "maintenance engineer",
+        "machine design"
+      ],
+      "roles": [
+        {
+          "id": "design-engineer",
+          "name": "Design Engineer",
+          "branch": "mechanical"
+        },
+        {
+          "id": "mechanical-maintenance-engineer",
+          "name": "Mechanical Maintenance Engineer",
+          "branch": "mechanical"
+        }
+      ],
+      "topics": [
+        "Thermodynamics",
+        "Fluid mechanics",
+        "Strength of materials",
+        "Manufacturing processes",
+        "Machine design",
+        "CAD/CAM",
+        "Heat transfer",
+        "Quality control",
+        "Maintenance engineering",
+        "Industrial safety"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Manufacturing",
+        "Simulation Tools"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "civil",
+      "name": "Civil Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "civil",
+        "site engineer",
+        "construction",
+        "structural engineer"
+      ],
+      "roles": [
+        {
+          "id": "site-engineer",
+          "name": "Site Engineer",
+          "branch": "civil"
+        },
+        {
+          "id": "structural-engineer",
+          "name": "Structural Engineer",
+          "branch": "civil"
+        }
+      ],
+      "topics": [
+        "Structural engineering",
+        "Concrete technology",
+        "Surveying",
+        "Geotechnical engineering",
+        "Construction management",
+        "Transportation engineering",
+        "Estimation and costing",
+        "AutoCAD and BIM",
+        "Site safety and quality assurance"
+      ],
+      "skillCategories": [
+        "Civil Design",
+        "Surveying",
+        "Construction Management"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "chemical",
+      "name": "Chemical Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "chemical",
+        "process engineer",
+        "process engineering"
+      ],
+      "roles": [
+        {
+          "id": "process-engineer",
+          "name": "Process Engineer",
+          "branch": "chemical"
+        },
+        {
+          "id": "chemical-engineer",
+          "name": "Chemical Engineer",
+          "branch": "chemical"
+        }
+      ],
+      "topics": [
+        "Mass and energy balance",
+        "Chemical reaction engineering",
+        "Process engineering",
+        "Heat and mass transfer",
+        "Separation processes",
+        "Process control",
+        "Plant operations",
+        "Process safety",
+        "Equipment fundamentals"
+      ],
+      "skillCategories": [
+        "Process Engineering",
+        "Simulation Tools",
+        "Process Safety"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "instrumentation",
+      "name": "Instrumentation Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "instrumentation",
+        "calibration engineer"
+      ],
+      "roles": [
+        {
+          "id": "instrumentation-engineer",
+          "name": "Instrumentation Engineer",
+          "branch": "instrumentation"
+        },
+        {
+          "id": "automation-engineer",
+          "name": "Automation Engineer",
+          "branch": "instrumentation"
+        }
+      ],
+      "topics": [
+        "Sensors and transducers",
+        "Measurement systems",
+        "Process instrumentation",
+        "PLC",
+        "SCADA",
+        "DCS",
+        "PID controllers",
+        "Calibration",
+        "Industrial automation",
+        "Control systems"
+      ],
+      "skillCategories": [
+        "Instrumentation",
+        "Industrial Automation",
+        "Test & Measurement"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "instrumentation-control",
+      "name": "Instrumentation and Control Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "instrumentation and control"
+      ],
+      "roles": [
+        {
+          "id": "control-systems-engineer",
+          "name": "Control Systems Engineer",
+          "branch": "instrumentation-control"
+        }
+      ],
+      "topics": [
+        "Control systems",
+        "PID controllers",
+        "Process instrumentation",
+        "PLC",
+        "SCADA",
+        "DCS",
+        "Calibration",
+        "Functional safety"
+      ],
+      "skillCategories": [
+        "Industrial Automation",
+        "Instrumentation",
+        "Simulation Tools"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "production",
+      "name": "Production Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "production engineer"
+      ],
+      "roles": [
+        {
+          "id": "production-engineer",
+          "name": "Production Engineer",
+          "branch": "production"
+        }
+      ],
+      "topics": [
+        "Manufacturing processes",
+        "Production planning",
+        "Lean manufacturing",
+        "Six Sigma",
+        "CNC machining",
+        "Industrial engineering",
+        "Supply chain management",
+        "Quality management",
+        "Operations management",
+        "Process optimization"
+      ],
+      "skillCategories": [
+        "Manufacturing",
+        "Quality Management",
+        "Operations"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "textile",
+      "name": "Textile Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "textile",
+        "fabric",
+        "yarn"
+      ],
+      "roles": [
+        {
+          "id": "textile-quality-control-engineer",
+          "name": "Textile Quality Control Engineer",
+          "branch": "textile"
+        },
+        {
+          "id": "textile-engineer",
+          "name": "Textile Engineer",
+          "branch": "textile"
+        }
+      ],
+      "topics": [
+        "Fiber science",
+        "Yarn manufacturing",
+        "Spinning",
+        "Weaving",
+        "Knitting",
+        "Dyeing and finishing",
+        "Textile testing",
+        "Quality assurance",
+        "Fabric manufacturing",
+        "Sustainable textile processes"
+      ],
+      "skillCategories": [
+        "Textile Processes",
+        "Quality Management",
+        "Test & Measurement"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "automobile",
+      "name": "Automobile Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "automobile",
+        "automotive"
+      ],
+      "roles": [
+        {
+          "id": "automotive-engineer",
+          "name": "Automotive Engineer",
+          "branch": "automobile"
+        }
+      ],
+      "topics": [
+        "Vehicle systems",
+        "Powertrain",
+        "Vehicle dynamics",
+        "Manufacturing",
+        "Testing",
+        "Vehicle safety"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Simulation Tools",
+        "Quality Management"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "aerospace",
+      "name": "Aerospace Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "aerospace",
+        "aeronautical"
+      ],
+      "roles": [
+        {
+          "id": "aerospace-engineer",
+          "name": "Aerospace Engineer",
+          "branch": "aerospace"
+        }
+      ],
+      "topics": [
+        "Aerodynamics",
+        "Propulsion",
+        "Flight mechanics",
+        "Structures",
+        "Testing",
+        "Aerospace safety"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Simulation Tools",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "biomedical",
+      "name": "Biomedical Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "biomedical",
+        "medical device"
+      ],
+      "roles": [
+        {
+          "id": "biomedical-engineer",
+          "name": "Biomedical Engineer",
+          "branch": "biomedical"
+        }
+      ],
+      "topics": [
+        "Medical instrumentation",
+        "Biomechanics",
+        "Device testing",
+        "Biomaterials",
+        "Quality systems",
+        "Patient safety"
+      ],
+      "skillCategories": [
+        "Instrumentation",
+        "Research",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "biotechnology",
+      "name": "Biotechnology Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "biotechnology",
+        "bioprocess"
+      ],
+      "roles": [
+        {
+          "id": "biotechnology-research-associate",
+          "name": "Biotechnology Research Associate",
+          "branch": "biotechnology"
+        }
+      ],
+      "topics": [
+        "Bioprocesses",
+        "Molecular biology",
+        "Lab methods",
+        "Experimental design",
+        "Biosafety",
+        "Quality assurance"
+      ],
+      "skillCategories": [
+        "Research",
+        "Laboratory Methods",
+        "Quality Management"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "mechatronics",
+      "name": "Mechatronics Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "mechatronics"
+      ],
+      "roles": [
+        {
+          "id": "mechatronics-engineer",
+          "name": "Mechatronics Engineer",
+          "branch": "mechatronics"
+        }
+      ],
+      "topics": [
+        "Mechanical systems",
+        "Electronics",
+        "Embedded control",
+        "Sensors",
+        "Actuators",
+        "Automation"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Embedded Systems",
+        "Industrial Automation"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "robotics",
+      "name": "Robotics and Automation",
+      "family": "Engineering",
+      "aliases": [
+        "robotics",
+        "robot"
+      ],
+      "roles": [
+        {
+          "id": "robotics-engineer",
+          "name": "Robotics Engineer",
+          "branch": "robotics"
+        }
+      ],
+      "topics": [
+        "Kinematics",
+        "Control systems",
+        "Sensors",
+        "Actuators",
+        "Industrial automation",
+        "Robot safety"
+      ],
+      "skillCategories": [
+        "Industrial Automation",
+        "Mechanical Design",
+        "Programming Languages"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "industrial engineer"
+      ],
+      "roles": [
+        {
+          "id": "industrial-engineer",
+          "name": "Industrial Engineer",
+          "branch": "industrial"
+        }
+      ],
+      "topics": [
+        "Operations research",
+        "Process optimization",
+        "Ergonomics",
+        "Quality systems",
+        "Supply chain",
+        "Industrial safety"
+      ],
+      "skillCategories": [
+        "Operations",
+        "Quality Management",
+        "Data Tools"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "manufacturing",
+      "name": "Manufacturing Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "manufacturing engineer"
+      ],
+      "roles": [
+        {
+          "id": "manufacturing-engineer",
+          "name": "Manufacturing Engineer",
+          "branch": "manufacturing"
+        }
+      ],
+      "topics": [
+        "Manufacturing processes",
+        "Lean manufacturing",
+        "Six Sigma",
+        "CNC machining",
+        "Production planning",
+        "OEE",
+        "Quality management",
+        "Operations management",
+        "Process optimization"
+      ],
+      "skillCategories": [
+        "Manufacturing",
+        "Quality Management",
+        "Operations"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "petroleum",
+      "name": "Petroleum Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "petroleum",
+        "reservoir"
+      ],
+      "roles": [
+        {
+          "id": "petroleum-engineer",
+          "name": "Petroleum Engineer",
+          "branch": "petroleum"
+        }
+      ],
+      "topics": [
+        "Reservoir engineering",
+        "Drilling",
+        "Production operations",
+        "Fluid properties",
+        "Process safety"
+      ],
+      "skillCategories": [
+        "Process Engineering",
+        "Simulation Tools",
+        "Process Safety"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "environmental",
+      "name": "Environmental Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "environmental"
+      ],
+      "roles": [
+        {
+          "id": "environmental-engineer",
+          "name": "Environmental Engineer",
+          "branch": "environmental"
+        }
+      ],
+      "topics": [
+        "Water treatment",
+        "Waste management",
+        "Environmental assessment",
+        "Pollution control",
+        "Environmental compliance"
+      ],
+      "skillCategories": [
+        "Research",
+        "Standards & Compliance",
+        "Process Engineering"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "mining",
+      "name": "Mining Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "mining"
+      ],
+      "roles": [
+        {
+          "id": "mining-engineer",
+          "name": "Mining Engineer",
+          "branch": "mining"
+        }
+      ],
+      "topics": [
+        "Mining methods",
+        "Geomechanics",
+        "Mine planning",
+        "Ventilation",
+        "Mine safety"
+      ],
+      "skillCategories": [
+        "Operations",
+        "Simulation Tools",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "materials",
+      "name": "Metallurgical and Materials Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "metallurgical",
+        "metallurgy",
+        "materials engineer"
+      ],
+      "roles": [
+        {
+          "id": "materials-engineer",
+          "name": "Materials Engineer",
+          "branch": "materials"
+        }
+      ],
+      "topics": [
+        "Materials science",
+        "Metallurgy",
+        "Heat treatment",
+        "Materials testing",
+        "Failure analysis"
+      ],
+      "skillCategories": [
+        "Research",
+        "Test & Measurement",
+        "Manufacturing"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "agricultural",
+      "name": "Agricultural Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "agricultural",
+        "agriculture engineer"
+      ],
+      "roles": [
+        {
+          "id": "agricultural-engineer",
+          "name": "Agricultural Engineer",
+          "branch": "agricultural"
+        }
+      ],
+      "topics": [
+        "Farm machinery",
+        "Irrigation",
+        "Soil and water management",
+        "Food processing",
+        "Sustainable agriculture"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Process Engineering",
+        "Research"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "marine",
+      "name": "Marine Engineering",
+      "family": "Engineering",
+      "aliases": [
+        "marine"
+      ],
+      "roles": [
+        {
+          "id": "marine-engineer",
+          "name": "Marine Engineer",
+          "branch": "marine"
+        }
+      ],
+      "topics": [
+        "Marine machinery",
+        "Propulsion",
+        "Ship systems",
+        "Maintenance",
+        "Marine safety"
+      ],
+      "skillCategories": [
+        "Mechanical Design",
+        "Operations",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "management",
+      "name": "Management",
+      "family": "Professional",
+      "aliases": [
+        "management",
+        "business analyst",
+        "business analysis"
+      ],
+      "roles": [
+        {
+          "id": "business-analyst",
+          "name": "Business Analyst",
+          "branch": "management"
+        },
+        {
+          "id": "management-trainee",
+          "name": "Management Trainee",
+          "branch": "management"
+        }
+      ],
+      "topics": [
+        "Business analysis",
+        "Stakeholder management",
+        "Operations",
+        "Decision making",
+        "Strategy"
+      ],
+      "skillCategories": [
+        "Business Analysis",
+        "Operations",
+        "Professional Skills"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "commerce",
+      "name": "Commerce",
+      "family": "Professional",
+      "aliases": [
+        "commerce",
+        "accounting",
+        "accountant"
+      ],
+      "roles": [
+        {
+          "id": "accountant",
+          "name": "Accountant",
+          "branch": "commerce"
+        }
+      ],
+      "topics": [
+        "Accounting",
+        "Financial reporting",
+        "Tax fundamentals",
+        "Business processes",
+        "Professional ethics"
+      ],
+      "skillCategories": [
+        "Accounting",
+        "Finance",
+        "Professional Skills"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "family": "Professional",
+      "aliases": [
+        "finance",
+        "financial analyst",
+        "investment analyst"
+      ],
+      "roles": [
+        {
+          "id": "financial-analyst",
+          "name": "Financial Analyst",
+          "branch": "finance"
+        }
+      ],
+      "topics": [
+        "Financial statements",
+        "Valuation",
+        "Budgeting",
+        "Risk analysis",
+        "Financial modeling",
+        "Professional ethics"
+      ],
+      "skillCategories": [
+        "Finance",
+        "Data Tools",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "family": "Professional",
+      "aliases": [
+        "marketing",
+        "sales"
+      ],
+      "roles": [
+        {
+          "id": "marketing-executive",
+          "name": "Marketing Executive",
+          "branch": "marketing"
+        },
+        {
+          "id": "marketing-analyst",
+          "name": "Marketing Analyst",
+          "branch": "marketing"
+        }
+      ],
+      "topics": [
+        "Market research",
+        "Customer segmentation",
+        "Campaign planning",
+        "Brand positioning",
+        "Marketing measurement"
+      ],
+      "skillCategories": [
+        "Marketing",
+        "Communication",
+        "Data Tools"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "family": "Professional",
+      "aliases": [
+        "scientific",
+        "science",
+        "research associate"
+      ],
+      "roles": [
+        {
+          "id": "research-associate",
+          "name": "Research Associate",
+          "branch": "science"
+        }
+      ],
+      "topics": [
+        "Research methods",
+        "Experimental design",
+        "Data interpretation",
+        "Laboratory practice",
+        "Research ethics"
+      ],
+      "skillCategories": [
+        "Research",
+        "Laboratory Methods",
+        "Statistics"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "arts",
+      "name": "Arts and Humanities",
+      "family": "Professional",
+      "aliases": [
+        "arts",
+        "humanities",
+        "content writer"
+      ],
+      "roles": [
+        {
+          "id": "content-writer",
+          "name": "Content Writer",
+          "branch": "arts"
+        }
+      ],
+      "topics": [
+        "Research",
+        "Critical analysis",
+        "Communication",
+        "Creative practice",
+        "Professional ethics"
+      ],
+      "skillCategories": [
+        "Communication",
+        "Research",
+        "Creative Skills"
+      ],
+      "safetyRelevant": false
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare",
+      "family": "Professional",
+      "aliases": [
+        "healthcare",
+        "nursing",
+        "clinical"
+      ],
+      "roles": [
+        {
+          "id": "healthcare-administrator",
+          "name": "Healthcare Administrator",
+          "branch": "healthcare"
+        }
+      ],
+      "topics": [
+        "Healthcare operations",
+        "Patient safety",
+        "Quality systems",
+        "Confidentiality",
+        "Professional standards"
+      ],
+      "skillCategories": [
+        "Healthcare",
+        "Operations",
+        "Standards & Compliance"
+      ],
+      "safetyRelevant": true
+    },
+    {
+      "id": "other",
+      "name": "Other / Custom Branch or Domain",
+      "family": "Custom",
+      "aliases": [],
+      "roles": [],
+      "topics": [
+        "Role-specific fundamentals",
+        "Practical applications",
+        "Relevant tools and methods",
+        "Problem solving",
+        "Professional responsibilities"
+      ],
+      "skillCategories": [
+        "Professional Skills",
+        "Tools",
+        "Other"
+      ],
+      "safetyRelevant": false
+    }
+  ],
+  "evaluationWeights": {
+    "technical": {
+      "basic": {
+        "technicalAccuracy": 0.45,
+        "completeness": 0.25,
+        "depthAndTradeoffs": 0.1,
+        "evidenceAndGrounding": 0.05,
+        "communicationSignal": 0.15
+      },
+      "advanced": {
+        "technicalAccuracy": 0.3,
+        "completeness": 0.2,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.1,
+        "communicationSignal": 0.15
+      },
+      "story": {
+        "technicalAccuracy": 0.25,
+        "completeness": 0.15,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.2,
+        "communicationSignal": 0.15
+      }
+    },
+    "practical": {
+      "basic": {
+        "technicalAccuracy": 0.4,
+        "completeness": 0.25,
+        "depthAndTradeoffs": 0.1,
+        "evidenceAndGrounding": 0.15,
+        "communicationSignal": 0.1
+      },
+      "advanced": {
+        "technicalAccuracy": 0.3,
+        "completeness": 0.2,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.15,
+        "communicationSignal": 0.1
+      },
+      "story": {
+        "technicalAccuracy": 0.25,
+        "completeness": 0.15,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.2,
+        "communicationSignal": 0.15
+      }
+    },
+    "professional": {
+      "basic": {
+        "technicalAccuracy": 0.35,
+        "completeness": 0.25,
+        "depthAndTradeoffs": 0.15,
+        "evidenceAndGrounding": 0.1,
+        "communicationSignal": 0.15
+      },
+      "advanced": {
+        "technicalAccuracy": 0.25,
+        "completeness": 0.2,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.15,
+        "communicationSignal": 0.15
+      },
+      "story": {
+        "technicalAccuracy": 0.2,
+        "completeness": 0.15,
+        "depthAndTradeoffs": 0.25,
+        "evidenceAndGrounding": 0.2,
+        "communicationSignal": 0.2
+      }
+    }
+  }
+}

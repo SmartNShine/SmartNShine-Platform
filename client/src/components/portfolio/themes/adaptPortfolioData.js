@@ -78,7 +78,7 @@ export const categorizeSkillsSmartly = (skills = []) => {
 
   // If user already provided 2+ distinct non-generic categories, preserve them
   if (
-    existingCategories.length >= 2 &&
+    existingCategories.length >= 1 &&
     existingCategories.some((c) => !isGenericCategory(c.category))
   ) {
     return existingCategories;
@@ -86,6 +86,12 @@ export const categorizeSkillsSmartly = (skills = []) => {
 
   // Domain classification rules
   const rules = [
+    { category: "Embedded Systems", patterns: [/embedded/i, /microcontroller/i, /\b(stm32|esp32|avr|arm|gpio|uart|spi|i[2²]c|rtos|freertos|jtag)\b/i, /arduino/i, /firmware/i] },
+    { category: "Telecommunication", patterns: [/telecom/i, /modulation/i, /multiplex/i, /antenna/i, /\b(rf|snr|ofdm|qam|psk|ber)\b/i, /link budget/i, /wireless/i] },
+    { category: "Test & Measurement", patterns: [/oscilloscope/i, /multimeter/i, /logic analyzer/i, /spectrum analyzer/i, /signal generator/i] },
+    { category: "Simulation Tools", patterns: [/matlab/i, /simulink/i, /ltspice/i, /proteus/i, /multisim/i] },
+    { category: "Hardware Design", patterns: [/kicad/i, /altium/i, /\bpcb\b/i, /circuit design/i, /verilog/i, /vhdl/i, /fpga/i] },
+    { category: "Electronics Fundamentals", patterns: [/circuit analysis/i, /analog electronics/i, /digital electronics/i, /signals and systems/i, /op[ -]?amp/i] },
     {
       category: "Languages & Core",
       patterns: [

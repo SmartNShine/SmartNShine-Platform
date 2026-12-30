@@ -1,11 +1,12 @@
 // Run with: node client/tests/interview-continuity.mjs
 import assert from "node:assert/strict";
+import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 import {chromium} from "playwright";
 
 const bundle = await build({
   stdin: {
-    resolveDir: new URL("..", import.meta.url).pathname,
+    resolveDir: fileURLToPath(new URL("..", import.meta.url)),
     loader: "jsx",
     contents: `
       import React, {useRef, useState} from "react";
@@ -93,7 +94,7 @@ const bundle = await build({
   format: "iife",
   jsx: "automatic",
   define: {"process.env.NODE_ENV": '"development"', "import.meta.env.DEV": "false"},
-  alias: {"@": new URL("../src", import.meta.url).pathname},
+  alias: {"@": fileURLToPath(new URL("../src", import.meta.url))},
   plugins: [{
     name: "synthetic-camera-and-telemetry",
     setup(build) {
@@ -124,7 +125,10 @@ const bundle = await build({
   }],
 });
 
-const browser = await chromium.launch({headless: true});
+const browser = await chromium.launch({
+  headless: true,
+  channel: process.env.INTERVIEW_TEST_BROWSER_CHANNEL || undefined,
+});
 try {
   const page = await browser.newPage();
   await page.clock.install();

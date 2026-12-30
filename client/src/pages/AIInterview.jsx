@@ -875,6 +875,8 @@ const AIInterview = () => {
           {session.step === "setup" && session.access?.canStart !== false && (
             <SetupStep
               config={session.config}
+              careerContext={session.careerContext}
+              setCareerContext={session.setCareerContext}
               resumes={session.resumes}
               selectedType={session.selectedType}
               setSelectedType={session.setSelectedType}

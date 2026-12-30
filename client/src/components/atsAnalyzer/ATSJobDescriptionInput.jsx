@@ -1,18 +1,9 @@
 import { FileText, CheckCircle2, WandSparkles } from "lucide-react";
 
 const SAMPLE_JOB_DESCRIPTIONS = [
-  {
-    role: "Full Stack Engineer",
-    text: `Job Title: Senior Full Stack Engineer\nCompany: TechCorp Innovations\n\nRequirements:\n- 3+ years experience with React.js, Node.js, Express, and MongoDB or PostgreSQL\n- Strong proficiency in JavaScript (ES6+), TypeScript, HTML5, and Tailwind CSS\n- Experience building and deploying scalable RESTful APIs and microservices\n- Familiarity with Git, Docker, CI/CD pipelines, and AWS cloud deployment\n- Excellent problem-solving, debugging, and cross-functional team communication skills`,
-  },
-  {
-    role: "Frontend Developer",
-    text: `Job Title: Frontend React Developer\nCompany: PixelCraft Studio\n\nRequirements:\n- Strong knowledge of React.js, Next.js, Redux Toolkit, and modern CSS architectures\n- Experience converting Figma designs into responsive, accessible, pixel-perfect user interfaces\n- Deep understanding of Web Vitals, performance optimization, and browser compatibility\n- Experience with unit testing (Jest, React Testing Library) and Git workflows`,
-  },
-  {
-    role: "Backend Developer",
-    text: `Job Title: Backend Node.js / Python Developer\nCompany: CloudSphere Solutions\n\nRequirements:\n- Proficient in Node.js, Python/FastAPI, Express.js, and SQL/NoSQL databases\n- Experience designing secure authentication systems (OAuth2, JWT), database indexing, and caching with Redis\n- Knowledge of message brokers (Kafka/RabbitMQ) and containerization with Docker & Kubernetes\n- Understanding of automated testing, monitoring, and cloud infrastructure`,
-  },
+ { role: "Mechanical Design Engineer", text: "Job Title: Mechanical Design Engineer\nRequired: Mechanical design fundamentals, CAD drawings, tolerance analysis, engineering documentation and teamwork.\nPreferred: SolidWorks or equivalent CAD experience. Academic or industrial design projects are welcome." },
+ { role: "Financial Analyst", text: "Job Title: Financial Analyst\nRequired: Financial statement analysis, spreadsheet skills, budgeting, clear reporting and attention to detail.\nPreferred: Financial modeling experience. No software engineering background is required." },
+ { role: "Software Developer", text: "Job Title: Software Developer\nRequired: Programming fundamentals, application testing and teamwork.\nPreferred: Experience with React, Node.js or equivalent application frameworks. Academic projects or internships are welcome." },
 ];
 
 export default function ATSJobDescriptionInput({
@@ -28,10 +19,10 @@ export default function ATSJobDescriptionInput({
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
-              Job description
+              Job description (optional)
             </h2>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400">
-              Paste the role you're applying for
+              Paste a job for compatibility analysis, or leave blank for general resume quality.
             </p>
           </div>
         </div>
@@ -56,6 +47,7 @@ export default function ATSJobDescriptionInput({
 
       <div className="relative">
         <textarea
+          maxLength={20000}
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
           placeholder="Paste the complete job description here...&#10;&#10;Include:&#10;• Required skills and technologies&#10;• Qualifications and years of experience&#10;• Core job responsibilities&#10;• Preferred / nice-to-have tools"

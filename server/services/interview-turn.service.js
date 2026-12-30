@@ -1,3 +1,4 @@
+import { getInterviewRoleGuidance, careerContextData } from "./career-context.service.js";
 import logger from "../utils/logger.js";
 import { OPENAI_LUNA_MODEL } from "../config/openaiModels.js";
 /**
@@ -47,7 +48,8 @@ function buildEvaluationPrompt({ session, question, parent, answer, signals, isV
   const kind = PEOPLE_TYPES.has(question.questionType) ? "people" : question.questionType === "resume-based" ? "resume" : "technical";
   const depth = COGNITIVE_LEVELS[question.cognitiveLevel || 2];
 
-  const systemPrompt = `You are an experienced interviewer grading ONE answer from a mock interview for a ${session.role || "Software Engineer"} role.
+  const systemPrompt = `You are an experienced interviewer grading ONE answer from a mock interview for a target profession specified in the user data role.
+${getInterviewRoleGuidance(session.role, level, session)}
 CANDIDATE LEVEL: ${level} — ${LEVEL_EXPECTATION[level] || LEVEL_EXPECTATION.mid}.
 QUESTION DEPTH: ${depth?.name || "Practical Implementation"}.
 
@@ -89,7 +91,7 @@ Return ONLY a JSON object, fields in this order (the numbers are placeholders, 0
   "starBreakdown": {"situation": "... or (Missing)", "task": "... or (Missing)", "action": "... or (Missing)", "result": "... or (Missing)"}` : ""}
 }`;
 
-  const userPrompt = [
+  const userPrompt = [careerContextData(session),
     session.interviewType === "job-description" && session.jobDescription ? `JOB DESCRIPTION: ${session.jobDescription.slice(0, 600)}` : null,
     kind === "resume" && session.resumeText ? `RESUME: ${session.resumeText.slice(0, 1500)}` : null,
     parent ? `EARLIER ON THIS TOPIC (context only, do not grade it)\nQ: ${parent.questionText}\nA: ${(parent.userAnswer || "").slice(0, 1200)}` : null,
@@ -143,7 +145,7 @@ export async function evaluateInterviewAnswer({
 
   // raw === null → a conservative estimate, never a made-up passing score.
   const evaluation = finalizeAnswerEvaluation(raw, {
-    signals, questionType: currentQuestion.questionType, cognitiveLevel: currentQuestion.cognitiveLevel,
+    signals, questionType: currentQuestion.questionType, cognitiveLevel: currentQuestion.cognitiveLevel, role: session.role, careerContext: session.careerContext,
   });
   return {
     evaluation: applyScoreHardCaps({ ...evaluation, toneScore: raw?.toneScore, deliveryFlags: Array.isArray(raw?.deliveryFlags) ? raw.deliveryFlags.map(String) : [] }, signals),

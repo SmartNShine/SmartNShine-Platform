@@ -16,6 +16,7 @@ const DEFAULT_DEPARTMENTS = [
   { name: "Computer Science & Engineering", code: "CSE", type: "Engineering" },
   { name: "Information Technology", code: "IT", type: "Engineering" },
   { name: "Electronics & Communication", code: "ECE", type: "Engineering" },
+  { name: "Electronics and Telecommunication", code: "ENTC", type: "Engineering" },
 ];
 
 const PAID_PLAN_MESSAGE = "This campus has a paid plan that has not expired. Cancel that plan and save before starting a free trial.";

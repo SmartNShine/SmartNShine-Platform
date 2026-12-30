@@ -1,3 +1,5 @@
+import * as aiRouter from "../services/aiRouter.service.js";
+import { validateCareerFields } from "../services/career-context.service.js";
 import logger from "../utils/logger.js";
 import Resume from "../models/Resume.model.js";
 import User from "../models/User.model.js";
@@ -436,7 +438,7 @@ export const saveResume = async (req, res) => {
   try {
     // After checkSubscription middleware, req.user is the full User document
     const userId = req.user._id || req.user.userId;
-    const resumeData = { ...req.body };
+    const resumeData = { ...req.body, ...validateCareerFields(req.body) };
 
     // Strip client-side _id if null/empty or passed during new save
     delete resumeData._id;
@@ -546,7 +548,7 @@ export const saveResume = async (req, res) => {
     res.status(201).json(resume);
   } catch (error) {
     logger.error("Save resume error", error, {}, "RESUME");
-    res.status(500).json({
+    res.status(error.status || (error.name === "ValidationError" ? 400 : 500)).json({
       error: error.message || "Failed to save resume",
     });
   }
@@ -561,6 +563,7 @@ export const updateResume = async (req, res) => {
     const userId = req.user._id || req.user.userId;
     const {id} = req.params;
     const {expectedUpdatedAt, ...resumeData} = req.body;
+    Object.assign(resumeData, validateCareerFields(resumeData));
     const filter = {_id: id, userId};
     if (expectedUpdatedAt !== undefined) {
       if (expectedUpdatedAt !== null &&
@@ -646,7 +649,7 @@ export const updateResume = async (req, res) => {
     res.json(updatedResume);
   } catch (error) {
     logger.error("Update resume error", error, {}, "RESUME");
-    res.status(500).json({
+    res.status(error.status || (error.name === "ValidationError" ? 400 : 500)).json({
       error: error.message || "Failed to update resume",
     });
   }

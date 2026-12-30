@@ -1,3 +1,4 @@
+import { SKILL_CATEGORIES, getCareerSkillSuggestions } from "@/utils/careerBranches";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -35,18 +36,6 @@ import {
   CareerProfileExplainer,
   ApplicationCopilotDrawer,
 } from "@/components/careerProfile";
-
-const SKILL_CATEGORIES = [
-  "Programming Languages",
-  "Frameworks",
-  "Libraries",
-  "Databases",
-  "Cloud",
-  "DevOps",
-  "Tools",
-  "AI/ML",
-  "Other",
-];
 
 const SECTIONS = [
   { id: "personal", label: "Personal Info", icon: User, weight: "15%" },
@@ -115,7 +104,7 @@ export default function CareerProfile() {
 
   // Skill Quick Add
   const [newSkillName, setNewSkillName] = useState("");
-  const [newSkillCategory, setNewSkillCategory] = useState("Programming Languages");
+  const [newSkillCategory, setNewSkillCategory] = useState("Professional Skills");
   const [newSkillProficiency, setNewSkillProficiency] = useState("Intermediate");
   const [newSkillExp, setNewSkillExp] = useState("");
 
@@ -350,7 +339,7 @@ export default function CareerProfile() {
                 <SkillsSection
                   profile={profile}
                   setProfile={setProfile}
-                  skillCategories={SKILL_CATEGORIES}
+                  skillCategories={[...new Set([...getCareerSkillSuggestions(profile.personalInfo?.branch), ...(profile.skills || []).map((skill) => skill.category).filter(Boolean), ...SKILL_CATEGORIES])]}
                   newSkillName={newSkillName}
                   setNewSkillName={setNewSkillName}
                   newSkillCategory={newSkillCategory}

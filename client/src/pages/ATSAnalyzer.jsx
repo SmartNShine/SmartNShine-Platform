@@ -1,3 +1,5 @@
+import CareerContextFields from "@/components/common/CareerContextFields";
+import { useCareerContext } from "@/hooks/useCareerBranch";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -36,6 +38,7 @@ function getScanRetryTime(error) {
 
 function ATSScanner({ user, owner }) {
   const navigate = useNavigate();
+  const [careerContext, setCareerContext] = useCareerContext();
   const { state, update, setSource, uploadedFile, missingAttachment } = useATSScanSession(owner);
   const { jobDescription, selectedResume, completedScan, showInputs, showAllImprovements, expandedSections } = state;
   const analysisResult = completedScan?.result;
@@ -96,7 +99,7 @@ function ATSScanner({ user, owner }) {
         const resumes = response.data?.resumes || [];
         setUserResumes(resumes);
         update((current) => ({
-          selectedResume: resumes.some((resume) => resume._id === current.selectedResume)
+          selectedResume: (current.selectedResume === "career-profile" || resumes.some((resume) => resume._id === current.selectedResume))
             ? current.selectedResume
             : null,
         }));
@@ -146,14 +149,6 @@ function ATSScanner({ user, owner }) {
       return;
     }
 
-    if (!jobDescription.trim()) {
-      toast.error("Please enter a job description", {
-        icon: "📝",
-        duration: 3000,
-      });
-      return;
-    }
-
     if (!selectedResume && !uploadedFile) {
       toast.error("Please select a saved resume or upload a file", {
         icon: "📁",
@@ -170,9 +165,12 @@ function ATSScanner({ user, owner }) {
     try {
       const formData = new FormData();
       formData.append("jobDescription", jobDescription);
+      for (const field of ["branch", "customBranch", "professionalDomain", "targetJobRole", "customJobRole", "experienceLevel"]) if (careerContext[field]) formData.append(field, careerContext[field]);
 
       if (uploadedFile) {
         formData.append("resumeFile", uploadedFile);
+      } else if (selectedResume === "career-profile") {
+        formData.append("useCareerProfile", "true");
       } else if (selectedResume) {
         formData.append("resumeId", selectedResume);
       }
@@ -185,7 +183,7 @@ function ATSScanner({ user, owner }) {
           result: response.data,
           resumeId: uploadedFile ? null : selectedResume,
           attachmentId: uploadedFile ? state.attachment?.id : undefined,
-          sourceLabel: uploadedFile?.name ||
+          sourceLabel: uploadedFile?.name || (selectedResume === "career-profile" ? "Master Career Profile" : "") ||
             userResumes.find((resume) => resume._id === selectedResume)?.resumeTitle,
           jobDescription,
         },
@@ -292,7 +290,7 @@ function ATSScanner({ user, owner }) {
     <div className="min-h-screen dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
         title="Free ATS Resume Score Checker &amp; Compatibility Analyzer"
-        description="Check your resume's ATS score in real time against job descriptions. Discover missing keywords, fix formatting flaws, and pass Taleo, Workday, Greenhouse &amp; Lever filters."
+        description="Review resume quality and estimated job compatibility across professions. Compare relevant required and preferred qualifications without inventing candidate claims."
         keywords="ATS resume checker, free ATS score test, Taleo resume scanner, Workday resume checker, ATS compatibility analyzer, keyword gap scanner, resume score checker, pass ATS 2026"
         url="https://smartnshine.in/ats-analyzer"
         structuredData={{
@@ -342,7 +340,7 @@ function ATSScanner({ user, owner }) {
                   <button
                     type="button"
                     onClick={handleAnalyze}
-                    disabled={analyzing || tailoring || scanRetryBlocked || !jobDescription.trim() || (!selectedResume && !uploadedFile)}
+                    disabled={analyzing || tailoring || scanRetryBlocked || (!selectedResume && !uploadedFile)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
@@ -394,7 +392,8 @@ function ATSScanner({ user, owner }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left Column: Inputs */}
             <div className="lg:col-span-6 space-y-6">
-              <ATSJobDescriptionInput
+<CareerContextFields value={careerContext} onChange={setCareerContext} />
+                            <ATSJobDescriptionInput
                 jobDescription={jobDescription}
                 setJobDescription={setJobDescription}
               />

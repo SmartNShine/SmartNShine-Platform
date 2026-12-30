@@ -27,7 +27,7 @@ export default function PortfolioBanner({
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              Developer Portfolios Hub
+              Professional Portfolios Hub
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
               Create from a resume or start blank, pick a theme, refine in the live editor, then publish your public site.

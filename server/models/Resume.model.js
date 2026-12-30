@@ -7,6 +7,12 @@ const resumeSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    branch: { type: String, trim: true, maxlength: 160, default: "" },
+    customBranch: { type: String, trim: true, maxlength: 160, default: "" },
+    professionalDomain: { type: String, trim: true, maxlength: 160, default: "" },
+    customJobRole: { type: String, trim: true, maxlength: 160, default: "" },
+    experienceLevel: { type: String, trim: true, maxlength: 160, default: "" },
+    careerObjective: { type: String, trim: true, maxlength: 1000, default: "" },
     resumeTitle: {
       type: String,
       default: "Untitled Resume",

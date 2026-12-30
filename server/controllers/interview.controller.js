@@ -1,3 +1,5 @@
+import CareerProfile from "../models/CareerProfile.model.js";
+import { buildCareerContext, cleanCareerText, validateCareerFields } from "../services/career-context.service.js";
 import {OPENAI_LUNA_MODEL} from "../config/openaiModels.js";
 import InterviewSession from "../models/InterviewSession.model.js";
 import InterviewResult from "../models/InterviewResult.model.js";
@@ -22,7 +24,7 @@ import {
   scheduleInterviewWork, validateInterviewTurn,
 } from "../services/interview-progression.service.js";
 import { SPARE_TOPICS, questionProgress } from "../services/interview-pacing.service.js";
-import { estimateQuestionCount, getAnswerTimeLimitSec } from "../services/interview-difficulty.service.js";
+import { estimateQuestionCount, getAnswerTimeLimitSec, SENIORITY_BASELINES } from "../services/interview-difficulty.service.js";
 import { isAdaptiveTurnsEnabled, planOpeningQuestion } from "../services/interview-conversation.service.js";
 import { createTurnToken, timingAnomalyFor, verifyTurnToken } from "../services/interview-integrity.service.js";
 import { normalizeProctoringLevel } from "../services/proctoring-events.js";
@@ -158,7 +160,7 @@ export const createSession = async (req, res) => {
 
     const {
       interviewType,
-      role,
+      role: rawRole,
       experienceLevel = "mid",
       mode = "text",
       resumeId,
@@ -172,7 +174,19 @@ export const createSession = async (req, res) => {
       proctoringLevel,
       proctoringConsent,
       screenShare: screenShareInput,
+      targetCompany = "",
     } = req.body;
+
+    // Difficulty is selected by the experience-based agenda, not by clients.
+    const difficulty = "adaptive";
+    const careerFields = validateCareerFields(req.body);
+    const role = cleanCareerText(rawRole);
+    if (typeof rawRole !== "string" || rawRole.length > 160 || !role) return res.status(400).json({ success: false, error: "Enter a target role (at most 160 characters)" });
+    if (!["fresher", "junior", "mid", "senior", "lead"].includes(experienceLevel)) return res.status(400).json({ success: false, error: "Invalid experience level" });
+    if (!Array.isArray(targetSkills) || targetSkills.length > 40 || targetSkills.some((skill) => typeof skill !== "string" || skill.length > 160)) return res.status(400).json({ success: false, error: "Target skills must be a list of at most 40 skills" });
+    if (jobDescription !== undefined && (typeof jobDescription !== "string" || jobDescription.length > 20000)) return res.status(400).json({ success: false, error: "Job description must contain at most 20000 characters" });
+    const profile = await CareerProfile.findOne({ userId }).lean();
+    const careerContext = buildCareerContext({ ...careerFields, role, experienceLevel, profile, jobDescription, targetCompany, difficulty, interviewType, targetSkills: targetSkills.length ? targetSkills : undefined });
 
     // Validate required fields
     if (!interviewType || !role) {
@@ -252,6 +266,8 @@ export const createSession = async (req, res) => {
     const { recentCategories, recentQuestions } = await getRecentInterviewHistory(userId);
     const syllabus = interviewService.generateInterviewSyllabus({
       role,
+      careerContext,
+      difficulty,
       experienceLevel,
       interviewType,
       resumeText,
@@ -267,6 +283,12 @@ export const createSession = async (req, res) => {
       userId,
       interviewType,
       role,
+      branch: careerContext.branch,
+      customBranch: careerContext.customBranch,
+      professionalDomain: careerContext.professionalDomain,
+      targetCompany: cleanCareerText(targetCompany),
+      difficulty,
+      careerContext,
       experienceLevel,
       mode,
       resumeId,
@@ -277,7 +299,7 @@ export const createSession = async (req, res) => {
       durationMinutes,
       syllabus,
       recentQuestions,
-      currentCognitiveLevel: 2,
+      currentCognitiveLevel: syllabus[0]?.cognitiveLevel || SENIORITY_BASELINES[experienceLevel].defaultLevel,
       status: "created",
       voiceEngineUsed: mode === "text" ? "none" : voiceEngineUsed,
       personaUsed: mode === "text" ? "standard" : SUPPORTED_PERSONAS.has(personaUsed) ? personaUsed : "shubh",
@@ -321,8 +343,8 @@ export const createSession = async (req, res) => {
   } catch (error) {
     logger.error("Create session error", error, {}, "INTERVIEW");
     res
-      .status(500)
-      .json({success: false, error: "Failed to create interview session"});
+      .status(error.status || 500)
+      .json({success: false, error: error.status === 400 ? error.message : "Failed to create interview session"});
   }
 };
 

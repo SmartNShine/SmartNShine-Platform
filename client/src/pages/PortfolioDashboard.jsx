@@ -66,7 +66,7 @@ export default function PortfolioDashboard() {
   return (
     <div className="min-h-screen text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
-        title="Developer Portfolios | SmartNShine"
+        title="Professional Portfolios | SmartNShine"
         description="Manage, customize, and publish your personalized developer portfolio websites. View live traffic metrics and resume engagement."
         noindex={true}
       />

@@ -1,0 +1,12 @@
+.entc-portfolio .text-sky-600 {
+  color: var(--entc-accent);
+}
+
+.entc-portfolio .bg-sky-600,
+.entc-portfolio [class~="hover:bg-sky-500"]:hover {
+  background-color: var(--entc-accent);
+}
+
+.entc-portfolio [class~="bg-sky-500/10"] {
+  background-color: color-mix(in srgb, var(--entc-accent) 10%, transparent);
+}

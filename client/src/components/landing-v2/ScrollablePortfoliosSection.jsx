@@ -138,7 +138,7 @@ export default function ScrollablePortfoliosSection() {
               </div>
 
               <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed font-light">
-                Choose any template below to deploy your developer portfolio with zero coding or hosting fees.
+                Choose any template below to publish your professional portfolio with zero coding or hosting fees.
               </p>
 
               <Dashboard3DButton

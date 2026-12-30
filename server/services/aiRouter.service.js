@@ -266,14 +266,15 @@ export async function categorizeSkills(skillsText, user) {
 /**
  * Analyze ATS job match with OpenAI
  */
-export async function analyzeJobMatch(resumeText, jobDescription, user) {
+export async function analyzeJobMatch(resumeText, jobDescription, user, context = {}) {
   const startTime = Date.now();
   console.log("🤖 Calling OpenAI for resume-job match analysis...");
 
   try {
     const result = await openaiService.analyzeResumeJobMatch(
       resumeText,
-      jobDescription
+      jobDescription,
+      context
     );
 
     const responseTime = Date.now() - startTime;

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import {fileURLToPath} from "node:url";
 import { build } from "esbuild";
 
 const fixture = { resolver: 0, face: 0, object: 0, closed: 0 };
 globalThis.visionModelFixture = fixture;
 const bundle = await build({
-  entryPoints: [new URL("../src/lib/vision/visionModels.js", import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL("../src/lib/vision/visionModels.js", import.meta.url))],
   bundle: true,
   write: false,
   format: "esm",

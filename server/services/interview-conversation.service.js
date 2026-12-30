@@ -1,3 +1,4 @@
+import { getInterviewRoleGuidance, careerContextData } from "./career-context.service.js";
 import logger from "../utils/logger.js";
 import {
   OPENAI_LUNA_MODEL,
@@ -153,7 +154,7 @@ const OPENING_STYLES = [
 const pickOpeningStyle = () => OPENING_STYLES[Math.floor(Math.random() * OPENING_STYLES.length)];
 
 function buildSystemPrompt(session, { allowFollowUp, allowContinue = false, opening, questionType, followUpsAsked = 0, followUpsToAim = 0 }) {
-  const role = session.role || "Software Engineer";
+  const role = session.role || "Target profession";
   const level = (session.experienceLevel || "mid").toUpperCase();
   const guide = PEOPLE_TYPES.has(questionType) ? FOLLOW_UP_GUIDE.people : FOLLOW_UP_GUIDE.technical;
   const task = opening
@@ -165,8 +166,9 @@ ${guide}${allowContinue ? `
 - ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling), or follow-ups are not allowed. Ask an opening question on the NEXT TOPIC.
 ${allowFollowUp && followUpsAsked < followUpsToAim ? `There is time to go deeper: aim for ${followUpsToAim} follow-up${followUpsToAim > 1 ? "s" : ""} on this topic (${followUpsAsked} asked so far). FOLLOW_UP from a different angle each time: the how, the why, a failure or edge case, the result, what they'd change. ADVANCE only when they clearly don't know it or nothing useful is left to ask.` : allowFollowUp && followUpsAsked ? `You already asked ${followUpsAsked} of at most ${MAX_FOLLOW_UPS_PER_QUESTION} follow-ups on this topic. Ask another only if this answer opened something new and important or left a real gap; otherwise ADVANCE.` : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
 
-  return `You are Shubh, a senior interviewer running a live, spoken mock interview for a ${level} ${role} (${session.interviewType} interview).
+  return `You are Shubh, a senior interviewer running a live, spoken mock interview for the ${level} target occupation in the user data (${session.interviewType} interview).
 ${FORMAT_RULES[session.interviewType] || ""}
+${getInterviewRoleGuidance(role, session.experienceLevel, session)}
 ${task}
 
 Spoken answers are auto-transcribed: if a wrong-looking word sounds like the right technical term, read it as the right term.
@@ -199,7 +201,7 @@ function buildUserPrompt(session, { question, answer, topic, opening, skipped })
 
   const resumeLimit = session.interviewType === "resume-based" ? 1500 : 700;
   const jdLimit = session.interviewType === "job-description" ? 1200 : 450;
-  const parts = [
+  const parts = [careerContextData(session),
     "CANDIDATE CONTEXT",
     session.candidateIntroduction && !opening ? `Self-introduction: ${truncate(session.candidateIntroduction, 500)}` : null,
     session.resumeText ? `Resume: ${truncate(session.resumeText, resumeLimit)}` : null,

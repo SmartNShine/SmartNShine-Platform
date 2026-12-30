@@ -1,12 +1,13 @@
 // Run with: node client/tests/pr131-regressions.mjs
 // Requires the client's installed esbuild, Playwright, and Chromium browser.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
 const bundle = await build({
   stdin: {
-    resolveDir: new URL('..', import.meta.url).pathname,
+    resolveDir: fileURLToPath(new URL('..', import.meta.url)),
     loader: 'jsx',
     contents: `
       import React, { useState } from 'react';
@@ -49,13 +50,16 @@ const bundle = await build({
   },
   bundle: true, write: false, format: 'iife', jsx: 'automatic',
   define: { 'process.env.NODE_ENV': '"development"' },
-  alias: { '@': new URL('../src', import.meta.url).pathname },
+  alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) },
   plugins: [{ name: 'mock-portfolio-api', setup(b) {
     b.onResolve({ filter: /portfolio\.api$/ }, () => ({ path: 'portfolio-api', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const portfolioAPI = { uploadImage: async (...args) => { window.uploadArgs = args.length; return { data: { url: "https://example.com/new.png" } }; }, deleteImage: async () => { window.deletes++; } };' }));
   } }],
 });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  channel: process.env.INTERVIEW_TEST_BROWSER_CHANNEL || undefined,
+});
 try {
   const page = await browser.newPage();
   await page.clock.install();

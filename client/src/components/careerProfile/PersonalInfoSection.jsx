@@ -1,3 +1,4 @@
+import CareerContextFields from "@/components/common/CareerContextFields";
 import { useState } from "react";
 import { Sparkles, Copy, Check } from "lucide-react";
 import toast from "react-hot-toast";
@@ -73,6 +74,9 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
         </button>
       </div>
 
+      <CareerContextFields value={info} onChange={(personalInfo) => setProfile({ ...profile, personalInfo })} />
+      <p className="text-xs text-gray-500 dark:text-zinc-400">Your saved career information prefills preparation tools. Every role and template remains available.</p>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center justify-between mb-1.5">
@@ -117,7 +121,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             type="text"
             value={info.headline || ""}
             onChange={(e) => updateField("headline", e.target.value)}
-            placeholder="e.g. Full-Stack Engineer | React, Node.js & Cloud Architectures"
+            placeholder="e.g. Graduate Engineer | Process Improvement & Quality"
             className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
@@ -133,7 +137,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             rows={3}
             value={info.bio || ""}
             onChange={(e) => updateField("bio", e.target.value)}
-            placeholder="Concise overview of your professional background, engineering philosophy, and strengths..."
+            placeholder="Concise overview of your professional background, professional interests, and strengths..."
             className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm leading-relaxed transition-all shadow-xs"
           />
         </div>
@@ -149,7 +153,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             type="text"
             value={info.careerObjective || ""}
             onChange={(e) => updateField("careerObjective", e.target.value)}
-            placeholder="e.g. Seeking high-impact software engineering roles building scalable distributed systems"
+            placeholder="e.g. Seeking a role where I can apply my skills to practical industry challenges"
             className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>

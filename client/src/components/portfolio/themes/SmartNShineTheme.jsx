@@ -188,16 +188,7 @@ export default function SmartNShineTheme({
         };
       });
     }
-    // Fallback sample experience if none provided (e.g. template preview)
-    return (experienceTimeline || []).map((item, idx) => ({
-      id: idx,
-      year: item.year || "",
-      role: item.role || "",
-      company: item.company || "",
-      location: item.location || "",
-      description: item.description || "",
-      contributions: item.contributions || [],
-    }));
+    return [];
   }, [rawExperience]);
 
   // 5. Education Normalization
@@ -211,16 +202,6 @@ export default function SmartNShineTheme({
         location: edu.location || "",
         year: edu.dateRange || `${edu.startDate || ""} ${edu.startDate && edu.endDate ? "—" : ""} ${edu.endDate || ""}`.trim() || edu.year || "",
       }));
-    }
-    if (personalInfo.education) {
-      return [{
-        id: 0,
-        degree: personalInfo.education.degree || "B.S. in Computer Science",
-        institution: personalInfo.education.institution || "Institute of Technology",
-        gpa: personalInfo.education.gpa || personalInfo.education.cgpa || "3.9 / 4.0",
-        location: personalInfo.location || "San Francisco, CA",
-        year: personalInfo.education.year || "2020 — 2024",
-      }];
     }
     return [];
   }, [rawEducation]);

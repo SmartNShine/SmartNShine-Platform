@@ -7,6 +7,7 @@ export default function JobPrepModal({
   jobDescriptionInput,
   setJobDescriptionInput,
   analyzingJob,
+  targetRole,
   onAnalyzeJob,
   jobAnalysisResult,
   onAddJobQuestionToBank,
@@ -48,7 +49,7 @@ export default function JobPrepModal({
         {/* Modal Body */}
         <div className="flex-1 px-6 py-5 space-y-4 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-zinc-800">
           <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 block">
-            Job Description / Requirements
+            Job Description / Requirements (optional with a target role)
           </label>
           <textarea
             rows={6}
@@ -100,7 +101,7 @@ export default function JobPrepModal({
           </button>
           <button
             onClick={onAnalyzeJob}
-            disabled={analyzingJob || !jobDescriptionInput.trim()}
+            disabled={analyzingJob || (!jobDescriptionInput.trim() && !targetRole)}
             className="flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm disabled:opacity-50 transition-all cursor-pointer"
           >
             {analyzingJob ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Flame className="w-3.5 h-3.5" />}

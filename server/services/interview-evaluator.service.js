@@ -1,3 +1,4 @@
+import { getInterviewRoleGuidance, careerContextData } from "./career-context.service.js";
 /**
  * Interview Evaluator Service
  * Implements multi-rubric evaluation, STAR behavioral parsing,
@@ -272,14 +273,16 @@ export function buildEvaluatorPrompt({
   questionType = "technical",
   category = "General",
   expectedKeywords = [],
-  role = "Software Engineer",
+  role = "Target profession",
   experienceLevel = "mid",
   cognitiveLevel = 2,
   signals = {},
 }) {
   const isBehavioral = questionType === "behavioral" || category.toLowerCase().includes("behavioral");
 
-  const systemPrompt = `You are a Principal Engineering Interviewer and Staff Bar Raiser assessing candidates for a ${experienceLevel.toUpperCase()} ${role} role.
+  const systemPrompt = `You are a Principal Engineering Interviewer and Staff Bar Raiser assessing candidates for a ${experienceLevel.toUpperCase()} target occupation provided in the user data.
+
+${getInterviewRoleGuidance(role, experienceLevel)}
 
 EVALUATION RUBRIC:
 1. Technical Precision & Accuracy (0-100):
@@ -288,7 +291,7 @@ EVALUATION RUBRIC:
 
 2. Depth & Trade-off Awareness (0-100):
    - Did the candidate explain WHY they chose a solution over alternatives?
-   - Did they address latency, cost, memory, or operational trade-offs?
+   - Did they address role-relevant quality, cost, safety or operational trade-offs?
 
 3. Evidence & Concrete Grounding (0-100):
    - Real-world specifics, metrics, edge cases, and personal technical agency.
@@ -356,7 +359,7 @@ Respond with ONLY valid JSON:
   "vagueClaimDetail": "Specific point that sounded like a buzzword without depth, or null"
 }`;
 
-  const userPrompt = `
+  const userPrompt = `${careerContextData({ role, experienceLevel })}\n
 INTERVIEW QUESTION:
 "${question}" (Category: ${category}, Type: ${questionType})
 

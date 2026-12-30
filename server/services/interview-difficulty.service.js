@@ -1,6 +1,6 @@
 /**
  * Interview Difficulty & Adaptive Cognitive Ladder Service
- * Implements a 5-level cognitive ladder (Bloom's Taxonomy adapted for Software Engineering),
+ * Implements a 5-level cognitive ladder (a profession-independent cognitive ladder),
  * seniority baselines, and state-driven turn decision logic.
  */
 
@@ -9,7 +9,7 @@ export const COGNITIVE_LEVELS = {
     level: 1,
     name: "Foundations & Recall",
     label: "Level 1: Fundamentals",
-    description: "Definition of terms, core concepts, syntax mechanics, and basic tool purposes.",
+    description: "Definition of terms, core professional concepts and the purpose of role-relevant tools.",
     sampleActionVerbs: ["Define", "Describe", "Explain difference between", "Identify"],
     rubricFocus: "Conceptual accuracy and clear definitions.",
   },
@@ -17,32 +17,32 @@ export const COGNITIVE_LEVELS = {
     level: 2,
     name: "Practical Implementation",
     label: "Level 2: Implementation",
-    description: "Writing code, assembling standard components, API usage, and configuring setups.",
+    description: "Applying standard methods, using relevant tools, carrying out a task and checking the result.",
     sampleActionVerbs: ["Implement", "Build", "Configure", "Demonstrate", "Integrate"],
-    rubricFocus: "Working knowledge of practical implementation and standard library/framework idioms.",
+    rubricFocus: "Working knowledge of profession-specific methods, procedures and tools.",
   },
   3: {
     level: 3,
     name: "Optimization & Trade-offs",
     label: "Level 3: Trade-offs & Tuning",
-    description: "Benchmarking, caching trade-offs, query tuning, concurrency nuances, and space/time complexity.",
+    description: "Comparing approaches, improving quality and efficiency, and explaining practical constraints.",
     sampleActionVerbs: ["Analyze", "Optimize", "Compare trade-offs", "Diagnose bottleneck"],
-    rubricFocus: "Awareness of resource costs (latency, CPU, memory) and why one solution is chosen over another.",
+    rubricFocus: "Awareness of role-relevant resource, quality, time, cost and safety constraints and reasons for choosing an approach.",
   },
   4: {
     level: 4,
     name: "System Design & Architecture",
     label: "Level 4: Architecture",
-    description: "High availability, distributed data partitioning, consistency guarantees, and failover design.",
-    sampleActionVerbs: ["Architect", "Design for 100k RPS", "Decompose", "Structure multi-region"],
-    rubricFocus: "Handling scale, distributed consensus, decoupling, and operational resilience.",
+    description: "Planning a complex role-relevant system, process or professional assignment with clear responsibilities and quality checks.",
+    sampleActionVerbs: ["Design", "Plan", "Decompose", "Assess constraints"],
+    rubricFocus: "Handling complexity, dependencies, quality, risk and operational resilience within the target profession.",
   },
   5: {
     level: 5,
     name: "Chaos, Recovery & Synthesis",
     label: "Level 5: Chaos & Recovery",
-    description: "Complex incident triage, cascading failure prevention, split-brain recovery, and zero-downtime migrations.",
-    sampleActionVerbs: ["Triage live outage", "Resolve split-brain", "Recover from data corruption", "Execute zero-downtime cutover"],
+    description: "Diagnosing complex failures, controlling risk, planning recovery and learning from outcomes.",
+    sampleActionVerbs: ["Diagnose a failure", "Manage risk", "Plan recovery", "Verify corrective action"],
     rubricFocus: "Executive composure, root-cause diagnosis under ambiguity, and robust disaster recovery.",
   },
 };
@@ -168,7 +168,7 @@ export function getCognitiveLevelPrompt(level = 2, role = "Engineer", experience
 COGNITIVE DEPTH TARGET: ${meta.label} (${meta.name})
 - Target Expectation: ${meta.description}
 - Rubric Focus: ${meta.rubricFocus}
-- Suitable for: ${experienceLevel.toUpperCase()} level ${role}
+- Suitable for: ${experienceLevel.toUpperCase()} level target occupation described in the user data
 - Question must NOT be trivia; test real-world reasoning appropriate for this cognitive depth.
 `;
 }

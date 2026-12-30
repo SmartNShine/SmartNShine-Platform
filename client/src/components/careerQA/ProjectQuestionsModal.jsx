@@ -34,7 +34,7 @@ export default function ProjectQuestionsModal({
                 Project Deep-Dive Questions
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Generate architectural and tech-choice questions for your projects.
+                Generate questions about project decisions, tools, practical challenges and outcomes.
               </p>
             </div>
           </div>

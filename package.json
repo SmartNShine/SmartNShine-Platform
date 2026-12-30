@@ -9,7 +9,8 @@
         "server": "cd server && npm run dev",
         "client": "cd client && npm run dev",
         "build": "cd client && npm run build",
-        "test": "echo 'Run tests: npm test --prefix server && npm test --prefix client'"
+        "test": "echo 'Run tests: npm test --prefix server && npm test --prefix client'",
+        "sync:career-domains": "node scripts/sync-career-domains.mjs"
     },
     "keywords": [
         "resume",

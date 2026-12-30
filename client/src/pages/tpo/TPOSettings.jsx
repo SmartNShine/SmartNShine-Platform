@@ -447,7 +447,7 @@ export default function TPOSettings() {
               Academic Branches & Departments ({departments.length})
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Configure all college streams, programs, and branches (e.g. CSE, Mechanical, MBA, MCA).
+              Configure all college streams, programs, and branches (e.g. CSE, ENTC, Mechanical, MBA, MCA).
             </p>
           </div>
         </div>

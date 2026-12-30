@@ -1,3 +1,5 @@
+import { useCareerBranch } from "@/hooks/useCareerBranch";
+import CareerBranchSelect from "@/components/common/CareerBranchSelect";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -17,6 +19,7 @@ import { resumeAPI } from "@/api/api";
 import { portfolioAPI } from "@/api/portfolio.api";
 import { useAuth } from "@/hooks/useAuth";
 import { portfolioThemeList } from "@/components/portfolio/themes/themeRegistry";
+import PortfolioTemplateThumbnail from "@/components/portfolio/PortfolioTemplateThumbnail";
 
 const STEPS = [
   { id: "theme", label: "Theme", number: 1 },
@@ -25,6 +28,8 @@ const STEPS = [
 ];
 
 export default function PortfolioCreate() {
+  const [branch, setBranch] = useCareerBranch();
+  const suggestedThemes = portfolioThemeList;
   const navigate = useNavigate();
   const { user } = useAuth();
   const [step, setStep] = useState("theme");
@@ -83,7 +88,7 @@ export default function PortfolioCreate() {
 
   const canContinueFromTheme = Boolean(selectedThemeId);
   const canContinueFromSource =
-    sourceMode === "blank" ||
+    sourceMode === "blank" || sourceMode === "profile" ||
     (sourceMode === "resume" && Boolean(selectedResumeId));
 
   const handleCreate = async () => {
@@ -97,8 +102,8 @@ export default function PortfolioCreate() {
 
     try {
       const response =
-        sourceMode === "blank"
-          ? await portfolioAPI.createBlank(themePayload)
+        ["blank", "profile"].includes(sourceMode)
+          ? await portfolioAPI.createBlank({ ...themePayload, ...(sourceMode === "profile" ? { useCareerProfile: true } : {}) })
           : await portfolioAPI.createFromResume(selectedResumeId, themePayload);
 
       toast.success("Portfolio draft created!");
@@ -116,12 +121,15 @@ export default function PortfolioCreate() {
   return (
     <div className="min-h-screen text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
-        title="Create Developer Portfolio | SmartNShine"
+        title="Create Portfolio | SmartNShine"
         description="Pick a theme, import a resume or start blank, and launch your portfolio draft."
         noindex={true}
       />
 
       <main className="flex-1 workspace-container py-8 space-y-6">
+        <div className="max-w-md">
+          <CareerBranchSelect value={branch} onChange={setBranch} label="Portfolio suggestions for your branch" />
+        </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-zinc-400">
           <Link
             to="/portfolio"
@@ -197,53 +205,79 @@ export default function PortfolioCreate() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {portfolioThemeList.map((theme) => {
+              {suggestedThemes.map((theme) => {
                 const allowed = isThemeAllowed(theme);
                 const selected = selectedThemeId === theme.id;
                 return (
-                  <button
+                  <div
                     key={theme.id}
-                    type="button"
-                    onClick={() => handleSelectTheme(theme)}
-                    className={`text-left rounded-3xl border p-4 transition-all ${
+                    className={`group relative overflow-hidden text-left rounded-3xl border transition-all focus-within:ring-2 focus-within:ring-emerald-500 ${
                       selected
                         ? "border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-md"
                         : "border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-gray-300 dark:hover:border-white/20"
-                    } ${!allowed ? "opacity-75" : ""}`}
+                    }`}
                   >
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                          <Palette className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-                            {theme.name}
-                          </h3>
-                          <p className="text-[11px] text-gray-500 dark:text-zinc-400">
-                            {theme.category}
-                          </p>
-                        </div>
-                      </div>
-                      {!allowed && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
-                          <Crown className="w-3 h-3" /> Pro
+                    <div className="flex h-8 items-center gap-1.5 border-b border-gray-200/80 bg-gray-100 px-4 dark:border-white/[0.08] dark:bg-zinc-900">
+                      <span className="h-2 w-2 rounded-full bg-red-400" />
+                      <span className="h-2 w-2 rounded-full bg-amber-400" />
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      <span className="ml-auto text-[10px] text-gray-500 dark:text-zinc-400">
+                        {theme.defaultMode === "dark" ? "Dark" : "Light"} preview
+                      </span>
+                    </div>
+                    <div className="relative aspect-[1280/820] w-full overflow-hidden border-b border-gray-200/80 dark:border-white/[0.08]" aria-hidden="true" inert="">
+                      <PortfolioTemplateThumbnail
+                        theme={theme}
+                        form={selected ? { themeAccent: selectedAccent } : undefined}
+                      />
+                      {selected && (
+                        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow">
+                          <Check className="h-3.5 w-3.5" /> Selected
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed line-clamp-2 mb-3">
-                      {theme.subtitle || theme.description}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(theme.accentPresets || []).slice(0, 5).map((color) => (
-                        <span
-                          key={color}
-                          className="w-4 h-4 rounded-full border border-black/10 dark:border-white/20"
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <Palette className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                              {theme.name}
+                            </h3>
+                            <p className="text-[11px] text-gray-500 dark:text-zinc-400">
+                              {theme.category}
+                            </p>
+                          </div>
+                        </div>
+                        {!allowed && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                            <Crown className="w-3 h-3" /> Pro
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed line-clamp-2 mb-3">
+                        {theme.subtitle || theme.description}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(theme.accentPresets || []).slice(0, 5).map((color) => (
+                          <span
+                            key={color}
+                            className="w-4 h-4 rounded-full border border-black/10 dark:border-white/20"
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTheme(theme)}
+                      aria-label={`Select ${theme.name}${!allowed ? " (Pro)" : ""}`}
+                      aria-pressed={selected}
+                      className="absolute inset-0 z-10 rounded-3xl focus:outline-none"
+                    />
+                  </div>
                 );
               })}
             </div>
@@ -293,6 +327,10 @@ export default function PortfolioCreate() {
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
+              <button type="button" onClick={() => setSourceMode("profile")} className={`rounded-3xl border p-5 text-left ${sourceMode === "profile" ? "border-emerald-500 bg-emerald-500/10" : "border-gray-200 bg-white dark:border-white/10 dark:bg-zinc-950"}`}>
+                <h3 className="text-base font-bold">Use Master Career Profile</h3>
+                <p className="mt-2 text-xs text-gray-600 dark:text-zinc-400">Reuse your saved skills, projects, training, education and experience in any existing theme.</p>
+              </button>
               <button
                 type="button"
                 onClick={() => setSourceMode("resume")}
@@ -470,7 +508,7 @@ export default function PortfolioCreate() {
                     Source
                   </dt>
                   <dd className="font-semibold text-gray-900 dark:text-white">
-                    {sourceMode === "blank"
+                    {sourceMode === "profile" ? "Master Career Profile" : sourceMode === "blank"
                       ? "Blank portfolio"
                       : `Resume: ${
                           selectedResume?.resumeTitle ||

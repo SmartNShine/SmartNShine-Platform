@@ -10,7 +10,7 @@ export function normalizeResumeData(rawData, { restoreColorTheme = true } = {}) 
   const data = { ...(rawData || {}) };
 
   if (!data.targetJobRole) {
-    data.targetJobRole = "software-engineer";
+    data.targetJobRole = "";
   }
 
   if (restoreColorTheme && !data.colorTheme) {
