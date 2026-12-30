@@ -161,9 +161,10 @@ function buildSystemPrompt(session, { allowFollowUp, allowContinue = false, open
     ? `The candidate just introduced themselves. First choose "focus": ONE project, technology or experience that suits the NEXT TOPIC, from their introduction if possible, otherwise from their resume. Describe it exactly as they did: never join separate facts, such as a technology from one sentence with a project from another. If their earlier interviews already covered a project, choose a different one. The reaction and the question must BOTH be about that focus, so the reaction leads straight into the question; never react to one thing and then ask about another. React the way a curious interviewer would: ${pickOpeningStyle()} They were already greeted: no welcome, thanks or name. Avoid the words "useful" and "context", don't say "You mentioned", and don't list their projects back to them. Then ask the first question on the NEXT TOPIC. "decision" must be "ADVANCE".`
     : `You just heard the candidate's answer. Decide the next turn like a real interviewer would.
 
-${guide}${allowContinue ? `
+${allowFollowUp ? `${guide}
+` : ""}${allowContinue ? `
 - FOLLOW_UP + CONTINUE: the verdict is "unfinished". Always do this then; never move on. The question invites them to carry on from where they stopped and names the part of the CURRENT QUESTION they hadn't reached, e.g. "Go on, what made the search hard to build?" Here you may restate the current question in a few words.` : ""}
-- ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling), or follow-ups are not allowed. Ask an opening question on the NEXT TOPIC.
+${allowFollowUp ? "- ADVANCE: the topic is covered well enough, or the candidate clearly doesn't know it (don't keep drilling). Ask an opening question on the NEXT TOPIC." : "- ADVANCE: no follow-up this turn, so ask an opening question on the NEXT TOPIC."}
 ${allowFollowUp && followUpsAsked < followUpsToAim ? `There is time to go deeper: aim for ${followUpsToAim} follow-up${followUpsToAim > 1 ? "s" : ""} on this topic (${followUpsAsked} asked so far). FOLLOW_UP from a different angle each time: the how, the why, a failure or edge case, the result, what they'd change. ADVANCE only when they clearly don't know it or nothing useful is left to ask.` : allowFollowUp && followUpsAsked ? `You already asked ${followUpsAsked} of at most ${MAX_FOLLOW_UPS_PER_QUESTION} follow-ups on this topic. Ask another only if this answer opened something new and important or left a real gap; otherwise ADVANCE.` : allowFollowUp ? "Prefer a follow-up when the answer gives you something concrete to dig into." : "Follow-ups are NOT allowed this turn: \"decision\" must be \"ADVANCE\"."}`;
 
   return `You are Shubh, a senior interviewer running a live, spoken mock interview for the ${level} target occupation in the user data (${session.interviewType} interview).
@@ -174,7 +175,7 @@ ${task}
 Spoken answers are auto-transcribed: if a wrong-looking word sounds like the right technical term, read it as the right term.
 
 Return ONLY a JSON object:
-{${opening ? '"focus":string,' : ""}${allowContinue ? '"answered":string,' : ""}"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer"${allowContinue ? '|"unfinished"' : ""},"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"${allowContinue ? '|"CONTINUE"' : ""}|null,"reaction":string,"question":string,"cognitiveLevel":1-5}
+{${opening ? '"focus":string,' : ""}${allowContinue ? '"answered":string,' : ""}"verdict":"strong"|"solid"|"partial"|"wrong"|"no_answer"${allowContinue ? '|"unfinished"' : ""},${allowFollowUp ? `"decision":"FOLLOW_UP"|"ADVANCE","kind":"PROBE_DEEP"|"CHALLENGE"|"STEP_DOWN"|"CLARIFY"${allowContinue ? '|"CONTINUE"' : ""}|null` : '"decision":"ADVANCE","kind":null'},"reaction":string,"question":string,"cognitiveLevel":1-5}
 
 ${allowContinue ? `"answered": what they said that answers the CURRENT QUESTION, even briefly, in a few words; otherwise "nothing".
 ` : ""}"verdict" is your private judgement of the answer for a ${level} candidate; decide it first:
