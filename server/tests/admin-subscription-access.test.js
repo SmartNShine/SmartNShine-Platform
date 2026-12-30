@@ -50,6 +50,8 @@ test("the stored admin role grants interview and plan access without billing rec
   t.mock.method(InterviewSession, "find", () => none);
   t.mock.method(StudentInstitution, "find", () => none);
   t.mock.method(CareerProfile, "findOne", () => ({ lean: async () => null }));
+  const noOffer = {sort: () => noOffer, populate: () => noOffer, lean: async () => null};
+  t.mock.method(Subscription, "findOne", () => noOffer);
   const saveInterview = t.mock.method(InterviewSession.prototype, "save", async function () {
     assert.ok(this.userId.equals(admin._id));
     assert.equal(this.difficulty, "adaptive");

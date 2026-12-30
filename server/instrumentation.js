@@ -59,6 +59,10 @@ if (consoleMode || otlpMode) {
       "@opentelemetry/instrumentation-fs": { enabled: false },
       "@opentelemetry/instrumentation-dns": { enabled: false },
       "@opentelemetry/instrumentation-net": { enabled: false },
+      "@opentelemetry/instrumentation-http": {
+        // Google's sign-in code and state are in this URL, and traces store the full URL.
+        ignoreIncomingRequestHook: (request) => request.url?.startsWith("/api/offers/auth/callback"),
+      },
     }),
   });
   sdk.start();

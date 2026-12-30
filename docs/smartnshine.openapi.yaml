@@ -1156,27 +1156,6 @@ paths:
               properties:
                 reason:
                   type: string
-  /api/subscription/renew:
-    post:
-      summary: Renew subscription
-      responses:
-        '200':
-          description: OK
-      tags:
-      - Subscription
-      security:
-      - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                paymentId:
-                  type: string
-                orderId:
-                  type: string
   /api/subscription/status:
     get:
       summary: Subscription status

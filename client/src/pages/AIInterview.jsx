@@ -97,7 +97,7 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
     title = freeInterviewTimeLabel(access.remainingSeconds);
   }
   if (access.canStart && access.tier === "pro") {
-    title = `${access.remainingInterviews} of ${access.monthlyLimit} AI interviews remaining this subscription month`;
+    title = `${access.remainingInterviews} of ${access.monthlyLimit} AI interviews remaining ${access.collegeOffer ? "in your college offer" : "this subscription month"}`;
   }
   if (access.canStart && access.tier === "campus") {
     title = `${access.remainingInterviews} of ${access.monthlyLimit} AI interviews remaining this month, provided by ${access.institutionName}`;

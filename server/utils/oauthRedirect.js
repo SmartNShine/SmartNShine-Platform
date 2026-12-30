@@ -11,16 +11,21 @@ const migrateLegacyOrigin = (url) => {
   return url.origin;
 };
 
-export const getSafeClientRedirectUrl = (req) => {
-  let defaultClientUrl = productionClientUrl;
+/** The configured website origin. Never taken from the request. */
+export const getClientUrl = () => {
   try {
     const configured = new URL(process.env.CLIENT_URL || productionClientUrl);
     if (["http:", "https:"].includes(configured.protocol)) {
-      defaultClientUrl = migrateLegacyOrigin(configured);
+      return migrateLegacyOrigin(configured);
     }
   } catch {
     // A malformed setting must not break OAuth callbacks.
   }
+  return productionClientUrl;
+};
+
+export const getSafeClientRedirectUrl = (req) => {
+  const defaultClientUrl = getClientUrl();
 
   try {
     const rawOrigin = req.query.state || req.query.origin;

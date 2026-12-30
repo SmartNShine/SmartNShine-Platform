@@ -112,6 +112,7 @@ cd chatterbox-service && bash start.sh
 | `/api/interview/*` | AI interview sessions, answers, results |
 | `/api/voice/*` | Voice health, transcription proxy, TTS synthesis |
 | `/api/subscription/*` | Payment orders, verification, status |
+| `/api/offers/*` | College offers: invitation, Google sign-in, claiming a seat (see `docs/college-promotions.md`) |
 | `/api/admin/*` | Admin panel operations (role-protected) |
 | `/api/contact/*` | Contact form |
 | `/api/feedback/*` | User feedback |

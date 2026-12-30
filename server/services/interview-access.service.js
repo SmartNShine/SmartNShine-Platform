@@ -3,55 +3,13 @@ import User from "../models/User.model.js";
 import { isStateConflict, STATES, transitionTo } from "./interview-state.service.js";
 import { campusPlanOf } from "./campusEntitlement.service.js";
 
-import { FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH } from "../config/plans.js";
+import { FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH, PROMO_SOURCE, promoCap } from "../config/plans.js";
+import { getProPeriod } from "../utils/planPeriod.js";
 
 export { FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH };
 
 const hasUnlimitedInterviewAccess = (user) =>
   user.role === "admin" || user.role === "tpo" || user.isTpo;
-
-function billingAnniversary(startedAt, months) {
-  const date = new Date(startedAt);
-  date.setUTCDate(1);
-  date.setUTCMonth(date.getUTCMonth() + months);
-  const monthEnd = new Date(date);
-  monthEnd.setUTCMonth(monthEnd.getUTCMonth() + 1, 0);
-  date.setUTCDate(Math.min(startedAt.getUTCDate(), monthEnd.getUTCDate()));
-  return date;
-}
-
-function getProPeriod(user, now) {
-  const subscription = user.subscription;
-  if (subscription?.tier !== "pro" || subscription.status !== "active" ||
-      (subscription.startDate && subscription.startDate > now) ||
-      (subscription.endDate && subscription.endDate <= now)) {
-    return null;
-  }
-
-  const startedAt = subscription.startDate || user.createdAt || now;
-  let startsAt;
-  let nextMonth;
-  if (subscription.plan === "monthly") {
-    // Match the monthly end dates used by checkout and renewal, including month-end rollover.
-    startsAt = new Date(startedAt);
-    nextMonth = new Date(startsAt);
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-    while (nextMonth <= now) {
-      startsAt = new Date(nextMonth);
-      nextMonth.setMonth(nextMonth.getMonth() + 1);
-    }
-  } else {
-    let months = (now.getUTCFullYear() - startedAt.getUTCFullYear()) * 12 +
-      now.getUTCMonth() - startedAt.getUTCMonth();
-    if (billingAnniversary(startedAt, months) > now) months -= 1;
-    startsAt = billingAnniversary(startedAt, months);
-    nextMonth = billingAnniversary(startedAt, months + 1);
-  }
-  const resetsAt = subscription.endDate && subscription.endDate < nextMonth
-    ? subscription.endDate
-    : nextMonth;
-  return { startsAt, resetsAt };
-}
 
 export async function getInterviewAccess(user, { transaction = null, now = new Date() } = {}) {
   if (hasUnlimitedInterviewAccess(user)) return { tier: "unlimited", canStart: true };
@@ -71,27 +29,33 @@ export async function getInterviewAccess(user, { transaction = null, now = new D
   }
 
   const period = getProPeriod(user, now);
-  if (period) {
+  const campus = campusPlanOf(user);
+  // A college promotion caps interviews below the Pro plan's own limit.
+  const monthlyLimit = Math.min(PRO_INTERVIEWS_PER_MONTH, promoCap(user.subscription, "interviewsPerMonth") ?? Infinity);
+  if (period && !(campus?.limits.interviewsPerMonth > monthlyLimit)) {
     const used = await InterviewSession.countDocuments({
       userId,
       accessTier: "pro",
       startedAt: { $gte: period.startsAt, $lt: period.resetsAt },
     }).session(transaction);
-    const remainingInterviews = Math.max(0, PRO_INTERVIEWS_PER_MONTH - used);
+    const remainingInterviews = Math.max(0, monthlyLimit - used);
+    const collegeOffer = user.subscription.source === PROMO_SOURCE;
     return {
       tier: "pro",
+      collegeOffer,
       canStart: remainingInterviews > 0,
-      monthlyLimit: PRO_INTERVIEWS_PER_MONTH,
+      monthlyLimit,
       remainingInterviews,
       resetsAt: period.resetsAt,
       ...(remainingInterviews === 0 && {
         code: "PRO_INTERVIEW_LIMIT_REACHED",
-        message: `You've used all ${PRO_INTERVIEWS_PER_MONTH} AI interviews in this subscription month.`,
+        message: collegeOffer
+          ? `You've used all ${monthlyLimit} AI interviews your college offer includes.`
+          : `You've used all ${monthlyLimit} AI interviews in this subscription month.`,
       }),
     };
   }
 
-  const campus = campusPlanOf(user);
   if (campus) {
     // Campus interviews reset on the first of each calendar month (UTC).
     const startsAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

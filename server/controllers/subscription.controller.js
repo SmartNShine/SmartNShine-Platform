@@ -1,6 +1,8 @@
 import logger from "../utils/logger.js";
 import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
 import { campusPlanSummary } from "../services/campusEntitlement.service.js";
+import { promoPlanSummary } from "../services/promoCampaign.service.js";
+import { PROMO_SOURCE, promoCap } from "../config/plans.js";
 import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
@@ -78,7 +80,6 @@ export async function verifyPayment(req, res) {
   try {
     const {orderId, paymentId, signature, tier, plan, resumeId} = req.body;
     const userId = req.user._id;
-    const expectedAmount = await paymentService.getPlanAmountAsync(tier, plan);
 
     console.log("💳 Payment verification request:", {
       orderId,
@@ -87,7 +88,6 @@ export async function verifyPayment(req, res) {
       tier,
       plan,
       resumeId,
-      amount: expectedAmount,
       userId,
     });
 
@@ -100,35 +100,16 @@ export async function verifyPayment(req, res) {
       });
     }
 
-    // For UPI and some payment methods, signature might not be provided
-    // In such cases, we verify the payment using Razorpay API instead
-    let isValid = false;
+    // For UPI and some payment methods, signature might not be provided. Either way the
+    // payment itself is confirmed with Razorpay.
+    const hasValidSignature =
+      !signature ||
+      signature === "UPI_PAYMENT" ||
+      paymentService.verifyPaymentSignature(orderId, paymentId, signature);
+    const paid =
+      hasValidSignature && (await paymentService.getPaidOrder(paymentId, orderId));
 
-    if (signature && signature !== "UPI_PAYMENT") {
-      // Verify signature (for card payments, net banking, etc.)
-      console.log("🔐 Verifying payment signature...");
-      const hasValidSignature = paymentService.verifyPaymentSignature(
-        orderId,
-        paymentId,
-        signature
-      );
-      const hasCapturedPayment = await paymentService.verifyPaymentViaAPI(
-        paymentId,
-        orderId,
-        expectedAmount
-      );
-      isValid = hasValidSignature && hasCapturedPayment;
-    } else {
-      // For UPI payments, verify via Razorpay API
-      console.log("💳 Verifying UPI payment via Razorpay API...");
-      isValid = await paymentService.verifyPaymentViaAPI(
-        paymentId,
-        orderId,
-        expectedAmount
-      );
-    }
-
-    if (!isValid) {
+    if (!paid) {
       logger.error("Payment verification failed", null, {}, "SUBSCRIPTION");
       return res.status(400).json({
         success: false,
@@ -136,13 +117,11 @@ export async function verifyPayment(req, res) {
       });
     }
 
-    const isOrderValid = await paymentService.verifyOrderForPlan(
-      orderId,
-      userId,
-      tier,
-      plan,
-      resumeId
-    );
+    const isOrderValid =
+      paid.userId === userId.toString() &&
+      paid.tier === tier &&
+      paid.plan === plan &&
+      (tier !== "one-time" || paid.resumeId === (resumeId?.toString() || null));
 
     if (!isOrderValid) {
       logger.error("Payment order validation failed", null, {}, "SUBSCRIPTION");
@@ -154,16 +133,22 @@ export async function verifyPayment(req, res) {
 
     console.log("✅ Payment verified successfully");
 
-    // Create subscription
-    const subscription = await paymentService.createSubscription(
-      userId,
-      tier,
-      plan,
-      paymentId,
-      orderId,
-      expectedAmount,
-      resumeId
-    );
+    // Create subscription, unless Razorpay's webhook already did. The running plan is then
+    // returned as it is: asking again never extends it.
+    const subscription = await paymentService
+      .createSubscription(userId, tier, plan, paymentId, orderId, paid.amount, resumeId, {
+        paidAt: paid.paidAt,
+      })
+      .catch(async (error) => {
+        if (error.code !== paymentService.PAYMENT_ALREADY_USED) throw error;
+        const existing = await Subscription.findOne({
+          userId,
+          paymentMethod: "razorpay",
+          paymentId,
+        });
+        if (!existing?.isActive()) throw error;
+        return existing;
+      });
 
     console.log("✅ Subscription created successfully:", {
       tier: subscription.tier,
@@ -199,9 +184,15 @@ export async function verifyPayment(req, res) {
     });
   } catch (error) {
     logger.error("Verify payment error", error, {}, "SUBSCRIPTION");
+    if (error.code === paymentService.PAYMENT_ALREADY_USED) {
+      return res.status(409).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+    }
     const statusCode =
       error.message?.includes("Invalid subscription") ||
-      error.message?.includes("amount does not match") ||
       error.message?.includes("select a resume") ||
       error.message?.includes("Selected resume")
         ? 400
@@ -296,6 +287,8 @@ export async function getSubscriptionStatus(req, res) {
           paymentService.PRICING[tier]?.features || [],
         // Access provided by the student's college (trial or paid), if any.
         campus: campusPlanSummary(req.user),
+        // The student's college offer: running, waiting for a paid plan to end, or ended.
+        promotion: user ? await promoPlanSummary(user) : null,
       },
     });
   } catch (error) {
@@ -382,46 +375,6 @@ export async function cancelSubscription(req, res) {
 }
 
 /**
- * Renew subscription
- */
-export async function renewSubscription(req, res) {
-  try {
-    const {paymentId, orderId} = req.body;
-    const userId = req.user._id;
-
-    if (!paymentId || !orderId) {
-      return res.status(400).json({
-        success: false,
-        message: "Payment ID and Order ID are required",
-      });
-    }
-
-    const subscription = await paymentService.renewSubscription(
-      userId,
-      paymentId,
-      orderId
-    );
-
-    res.json({
-      success: true,
-      message: "Subscription renewed successfully",
-      subscription: {
-        tier: subscription.tier,
-        plan: subscription.plan,
-        status: subscription.status,
-        endDate: subscription.endDate,
-      },
-    });
-  } catch (error) {
-    logger.error("Renew subscription error", error, {}, "SUBSCRIPTION");
-    res.status(500).json({
-      success: false,
-      message: error.message || "Failed to renew subscription",
-    });
-  }
-}
-
-/**
  * Get usage statistics
  */
 export async function getUsageStats(req, res) {
@@ -475,6 +428,13 @@ export async function getUsageStats(req, res) {
           ...getFeatureLimit("coverLettersPerMonth"),
         },
       },
+      // Limits of a college offer that have no counter above. `null` means no cap.
+      promotion: user.subscription?.source === PROMO_SOURCE
+        ? {
+          livePortfolios: promoCap(user.subscription, "livePortfolios"),
+          interviewsPerMonth: promoCap(user.subscription, "interviewsPerMonth"),
+        }
+        : null,
     };
 
     // Get detailed usage logs for last 30 days
@@ -827,7 +787,6 @@ export default {
   getSubscriptionStatus,
   getSubscriptionHistory,
   cancelSubscription,
-  renewSubscription,
   getUsageStats,
   getAdvancedAnalytics,
   handleWebhook,

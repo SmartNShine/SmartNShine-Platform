@@ -28,13 +28,14 @@ const adminLogSchema = new mongoose.Schema(
         "reset_user_quota",
         "send_custom_email",
         "email_sent",
+        "promo_campaign",
         "login",
         "other",
       ],
     },
     targetType: {
       type: String,
-      enum: ["user", "template", "resume", "feedback", "contact", "system"],
+      enum: ["user", "template", "resume", "feedback", "contact", "system", "campaign"],
     },
     targetId: {
       type: mongoose.Schema.Types.ObjectId,

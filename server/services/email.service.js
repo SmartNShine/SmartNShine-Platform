@@ -929,3 +929,23 @@ export const sendCampusTrialReminderEmail = async ({ to, institutionName, endDat
     return false;
   }
 };
+
+/** The mailbox check of a college offer. Throws when it cannot be sent. */
+export const sendOfferCodeEmail = async ({ email, name, code, minutes, offer }) => {
+  await createTransporter().sendMail({
+    from: `"SmartNShine" <${process.env.EMAIL_USER}>`,
+    replyTo: "contact@smartnshine.in",
+    to: email,
+    subject: `${code} is your SmartNShine code`,
+    html: `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <p>Hi ${escapeHtml(name || "there")},</p>
+        <p>Enter this code to finish claiming ${escapeHtml(offer)}:</p>
+        <p style="font-size: 32px; font-weight: bold; letter-spacing: 6px; margin: 16px 0;">${code}</p>
+        <p>It works once and expires in ${minutes} minutes. SmartNShine will never ask you for this code by phone or chat.</p>
+        <p>If you didn't ask for it, you can ignore this email.</p>
+        <p style="color: #666; font-size: 12px;">&copy; ${new Date().getFullYear()} SmartNShine</p>
+      </div>
+    `,
+  });
+};

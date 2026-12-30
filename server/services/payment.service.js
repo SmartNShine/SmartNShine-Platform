@@ -6,8 +6,9 @@ import User from "../models/User.model.js";
 import Resume from "../models/Resume.model.js";
 import Settings from "../models/Settings.model.js";
 import {sendPaymentConfirmationEmail} from "./email.service.js";
-import {notifyPaymentFailure} from "./adminNotification.service.js";
+import {notifyPaymentFailure, notifyPaymentWithoutPlan} from "./adminNotification.service.js";
 import {FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH} from "./interview-access.service.js";
+import {PROMO_SOURCE} from "../config/plans.js";
 
 /**
  * Payment Service (Razorpay Integration)
@@ -270,12 +271,12 @@ function getResetUsage(existingUsage = {}) {
  */
 async function assertOwnedResume(userId, resumeId) {
   if (!resumeId) {
-    throw new Error("Please select a resume for the one-time plan");
+    throw refusal("Please select a resume for the one-time plan");
   }
 
   const resume = await Resume.findOne({_id: resumeId, userId}).select("_id");
   if (!resume) {
-    throw new Error("Selected resume was not found for this account");
+    throw refusal("Selected resume was not found for this account");
   }
 
   return resume;
@@ -391,99 +392,81 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
 }
 
 /**
- * Verify payment via Razorpay API (for UPI and other async payment methods)
+ * Look up a completed plan purchase at Razorpay. Who bought what, and the price, come from the
+ * order: only createOrder can set those, and they stay right if prices change before payment.
  * @param {string} paymentId - Razorpay payment ID
  * @param {string} orderId - Razorpay order ID
- * @param {number} amount - Expected amount
- * @returns {Promise<boolean>} - True if payment is valid
+ * @returns {Promise<Object|null>} - null when this isn't a captured payment for a plan order
  */
-export async function verifyPaymentViaAPI(paymentId, orderId, amount) {
-  try {
-    if (!razorpay) {
-      logger.error("Razorpay is not configured", null, {}, "PAYMENT");
-      return false;
-    }
-
-    // Fetch payment details from Razorpay
-    const payment = await razorpay.payments.fetch(paymentId);
-
-    console.log("💳 Payment details from Razorpay:", {
-      id: payment.id,
-      order_id: payment.order_id,
-      status: payment.status,
-      amount: payment.amount,
-      method: payment.method,
-    });
-
-    // Verify payment details
-    const isValid =
-      payment.status === "captured" &&
-      payment.order_id === orderId &&
-      payment.amount === amount * 100; // Razorpay amount is in paise
-
-    if (isValid) {
-      console.log("✅ Payment verified via Razorpay API");
-    } else {
-      logger.error("Payment verification failed", null, {
-        statusMatch: payment.status === "captured",
-        orderIdMatch: payment.order_id === orderId,
-        amountMatch: payment.amount === amount * 100,
-      }, "PAYMENT");
-    }
-
-    return isValid;
-  } catch (error) {
-    logger.error("Razorpay API verification error", error, {}, "PAYMENT");
-    return false;
+export async function getPaidOrder(paymentId, orderId) {
+  if (!razorpay) {
+    throw new Error("Razorpay not configured");
   }
+
+  let payment, order;
+  try {
+    [payment, order] = await Promise.all([
+      razorpay.payments.fetch(paymentId),
+      razorpay.orders.fetch(orderId),
+    ]);
+  } catch (error) {
+    if ([400, 404].includes(error?.statusCode)) return null; // No such payment or order
+    logger.error("Razorpay lookup error", error, {}, "PAYMENT");
+    throw new Error("We could not reach Razorpay to confirm this payment");
+  }
+
+  const {userId, tier, plan, resumeId} = order.notes || {};
+  const checks = {
+    // "pay_1?x" also fetches pay_1, but would be stored as if it were another payment.
+    paymentIdMatch: payment.id === paymentId,
+    orderIdMatch: order.id === orderId && payment.order_id === orderId,
+    captured: payment.status === "captured",
+    amountMatch: payment.amount === order.amount && order.currency === "INR",
+    planOrder:
+      Boolean(userId) &&
+      PAID_TIERS.includes(tier) &&
+      PLAN_DURATIONS[tier].includes(plan),
+  };
+  if (!Object.values(checks).every(Boolean)) {
+    logger.error("Payment verification failed", null, checks, "PAYMENT");
+    return null;
+  }
+
+  return {
+    userId: String(userId),
+    tier,
+    plan,
+    resumeId: resumeId ? String(resumeId) : null,
+    amount: order.amount / 100, // Razorpay amounts are in paise
+    paidAt: new Date(payment.created_at * 1000),
+  };
 }
 
-export async function verifyOrderForPlan(
-  orderId,
-  userId,
-  tier,
-  plan,
-  resumeId = null
-) {
-  try {
-    if (!razorpay) {
-      throw new Error("Razorpay not configured");
-    }
+export const PAYMENT_ALREADY_USED = "PAYMENT_ALREADY_USED";
 
-    const expectedAmount = await assertPaidPlanAsync(tier, plan);
-    const order = await razorpay.orders.fetch(orderId);
+/** A reason not to start a plan that trying again won't change. */
+const refusal = (message, code) =>
+  Object.assign(new Error(message), {code, final: true});
 
-    const orderUserId = order.notes?.userId?.toString();
-    const orderResumeId = order.notes?.resumeId?.toString() || null;
-    const expectedResumeId = resumeId?.toString() || null;
-    const isValid =
-      order.id === orderId &&
-      order.amount === expectedAmount * 100 &&
-      order.currency === "INR" &&
-      order.notes?.tier === tier &&
-      order.notes?.plan === plan &&
-      orderUserId === userId.toString() &&
-      (tier !== "one-time" || orderResumeId === expectedResumeId);
-
-    if (!isValid) {
-      logger.error("Razorpay order metadata mismatch", null, {}, "PAYMENT");
-    }
-
-    return isValid;
-  } catch (error) {
-    logger.error("Razorpay order validation error", error, {}, "PAYMENT");
-    return false;
-  }
-}
+const paymentAlreadyUsed = () =>
+  refusal(
+    "This payment has already been used to activate a plan",
+    PAYMENT_ALREADY_USED
+  );
 
 /**
- * Create subscription after successful payment
+ * Create subscription after successful payment. Each payment works once: a second call
+ * with the same paymentId throws PAYMENT_ALREADY_USED and changes nothing.
  * @param {string} userId - User ID
  * @param {string} tier - Subscription tier
  * @param {string} plan - Plan duration
  * @param {string} paymentId - Razorpay payment ID
  * @param {string} orderId - Razorpay order ID
  * @param {number} amount - Amount paid
+ * @param {string} resumeId - Resume to unlock, for the one-time plan
+ * @param {Object} options
+ * @param {Date} options.paidAt - When the payment was made
+ * @param {boolean} options.keepNewerPlan - Refuse if a plan started after this payment is running
  * @returns {Promise<Object>} - Created subscription
  */
 export async function createSubscription(
@@ -493,86 +476,118 @@ export async function createSubscription(
   paymentId,
   orderId,
   amount,
-  resumeId = null
+  resumeId = null,
+  {paidAt = new Date(), keepNewerPlan = false} = {}
 ) {
   try {
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("User not found");
-    }
-
     // Generate unique receipt ID
     const receiptId = generateReceiptId();
     console.log(`📧 Generated Receipt ID: ${receiptId}`);
 
     const startDate = new Date();
-    const expectedAmount = await assertPaidPlanAsync(tier, plan);
-
-    if (Number(amount) !== expectedAmount) {
-      throw new Error("Payment amount does not match selected plan");
-    }
-
+    assertPaidPlan(tier, plan);
     const endDate = getEndDateForPlan(plan, startDate);
     const normalizedResumeId = resumeId || null;
 
-    if (tier === "one-time") {
-      await assertOwnedResume(userId, normalizedResumeId);
-    }
+    // Saved together or not at all, so a failed attempt never uses up the payment.
+    const {user, subscription} = await Subscription.db.transaction(async (db) => {
+      // First, so that a repeated payment is always reported as one, whatever changed since.
+      // The unique index guarantees the first part. The check also covers a database that
+      // doesn't have the index yet because of old duplicates.
+      const used = await Subscription.exists({
+        $or: [
+          {paymentMethod: "razorpay", paymentId},
+          // The removed /renew endpoint set lastBillingDate and overwrote the payment id, so
+          // whatever this user paid before that counts as used.
+          {userId, lastBillingDate: {$gte: paidAt}},
+        ],
+      }).session(db);
+      if (used) {
+        throw paymentAlreadyUsed();
+      }
 
-    // Create subscription record
-    const subscription = await Subscription.create({
-      userId,
-      tier,
-      plan,
-      status: "active",
-      startDate,
-      endDate,
-      amount,
-      currency: "INR",
-      paymentMethod: "razorpay",
-      paymentId,
-      orderId,
-      receiptId, // Add receipt ID
-      autoRenew: plan === "monthly" || plan === "yearly",
-      unlockedResumeId: tier === "one-time" ? normalizedResumeId : null,
-      assignmentStatus:
-        tier === "one-time" && normalizedResumeId ? "assigned" : "pending",
-      assignedAt: tier === "one-time" && normalizedResumeId ? startDate : null,
-    });
+      const user = await User.findById(userId).session(db);
+      if (!user) {
+        throw refusal("User not found");
+      }
+      if (tier === "one-time") {
+        await assertOwnedResume(userId, normalizedResumeId);
+      }
 
-    if (tier === "one-time" && normalizedResumeId) {
-      await Resume.findOneAndUpdate(
-        {_id: normalizedResumeId, userId},
-        {
-          $set: {
-            "subscriptionInfo.subscriptionId": subscription._id,
-            "subscriptionInfo.createdWithTier": "one-time",
-            "subscriptionInfo.createdWithSubscription": true,
-            "subscriptionInfo.linkedAt": startDate,
+      const current = user.subscription;
+      if (
+        keepNewerPlan &&
+        PAID_TIERS.includes(current?.tier) &&
+        current.source !== PROMO_SOURCE &&
+        current.startDate > paidAt &&
+        (!current.endDate || current.endDate > startDate)
+      ) {
+        throw refusal("The customer already has a newer plan, so they may have paid twice");
+      }
+
+      // Create subscription record
+      const [subscription] = await Subscription.create(
+        [
+          {
+            userId,
+            tier,
+            plan,
+            status: "active",
+            startDate,
+            endDate,
+            amount,
+            currency: "INR",
+            paymentMethod: "razorpay",
+            paymentId,
+            orderId,
+            receiptId, // Add receipt ID
+            autoRenew: plan === "monthly" || plan === "yearly",
+            unlockedResumeId: tier === "one-time" ? normalizedResumeId : null,
+            assignmentStatus:
+              tier === "one-time" && normalizedResumeId ? "assigned" : "pending",
+            assignedAt:
+              tier === "one-time" && normalizedResumeId ? startDate : null,
           },
-        }
+        ],
+        {session: db}
       );
-    }
 
-    // Update user subscription
-    user.subscription = {
-      tier,
-      plan,
-      status: "active",
-      startDate,
-      endDate,
-      paymentId,
-      orderId,
-      receiptId, // Add receipt ID to user model
-      autoRenew: subscription.autoRenew,
-    };
+      if (tier === "one-time" && normalizedResumeId) {
+        await Resume.findOneAndUpdate(
+          {_id: normalizedResumeId, userId},
+          {
+            $set: {
+              "subscriptionInfo.subscriptionId": subscription._id,
+              "subscriptionInfo.createdWithTier": "one-time",
+              "subscriptionInfo.createdWithSubscription": true,
+              "subscriptionInfo.linkedAt": startDate,
+            },
+          },
+          {session: db}
+        );
+      }
 
-    // Reset usage counters when new subscription is purchased
-    // This allows users to buy the same plan again (e.g., one-time plan)
-    // Reset both monthly/daily and total counters
-    user.usage = getResetUsage(user.usage);
+      // Update user subscription
+      user.subscription = {
+        tier,
+        plan,
+        status: "active",
+        startDate,
+        endDate,
+        paymentId,
+        orderId,
+        receiptId, // Add receipt ID to user model
+        autoRenew: subscription.autoRenew,
+      };
 
-    await user.save();
+      // Reset usage counters when new subscription is purchased
+      // This allows users to buy the same plan again (e.g., one-time plan)
+      // Reset both monthly/daily and total counters
+      user.usage = getResetUsage(user.usage);
+
+      await user.save({session: db});
+      return {user, subscription};
+    });
 
     console.log(
       `✅ Subscription created for user ${userId}: ${tier} (${plan})`
@@ -600,6 +615,11 @@ export async function createSubscription(
 
     return subscription;
   } catch (error) {
+    // The index refused a payment that another request used at the same moment.
+    if (error.code === 11000 && error.keyPattern?.paymentId) {
+      throw paymentAlreadyUsed();
+    }
+    if (error.final) throw error;
     logger.error("Subscription creation error", error, {}, "PAYMENT");
     throw new Error(`Failed to create subscription: ${error.message}`);
   }
@@ -627,6 +647,9 @@ export async function cancelSubscription(userId, reason = "User requested") {
     if (subscription.tier !== "pro") {
       throw new Error("Only active Pro subscriptions can be cancelled");
     }
+    if (subscription.source === PROMO_SOURCE) {
+      throw new Error("a college offer is free and ends by itself, so there is nothing to cancel");
+    }
 
     // Cancel subscription
     await subscription.cancel(reason);
@@ -644,62 +667,6 @@ export async function cancelSubscription(userId, reason = "User requested") {
   } catch (error) {
     logger.error("Subscription cancellation error", error, {}, "PAYMENT");
     throw new Error(`Failed to cancel subscription: ${error.message}`);
-  }
-}
-
-/**
- * Renew subscription
- * @param {string} userId - User ID
- * @param {string} paymentId - New payment ID
- * @param {string} orderId - New order ID
- * @returns {Promise<Object>} - Renewed subscription
- */
-export async function renewSubscription(userId, paymentId, orderId) {
-  try {
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const currentSub = await Subscription.getActiveSubscription(userId);
-    if (!currentSub) {
-      throw new Error("No subscription to renew");
-    }
-
-    const currentEndDate = new Date(currentSub.endDate);
-    const now = new Date();
-    const startDate = currentEndDate > now ? currentEndDate : now;
-
-    if (currentSub.tier !== "pro") {
-      throw new Error(`Cannot renew ${currentSub.tier} plan`);
-    }
-
-    const newEndDate = getEndDateForPlan(currentSub.plan, startDate);
-
-    // Renew subscription
-    await currentSub.renew(newEndDate);
-
-    // Update payment details
-    currentSub.paymentId = paymentId;
-    currentSub.orderId = orderId;
-    await currentSub.save();
-
-    // Update user
-    user.subscription.endDate = newEndDate;
-    user.subscription.status = "active";
-    user.subscription.paymentId = paymentId;
-    user.subscription.orderId = orderId;
-
-    await user.save();
-
-    console.log(
-      `✅ Subscription renewed for user ${userId} until ${newEndDate}`
-    );
-
-    return currentSub;
-  } catch (error) {
-    logger.error("Subscription renewal error", error, {}, "PAYMENT");
-    throw new Error(`Failed to renew subscription: ${error.message}`);
   }
 }
 
@@ -771,41 +738,33 @@ function verifyWebhookSignature(body, signature) {
 }
 
 /**
- * Handle payment captured event
+ * Handle payment captured event: start the plan if the browser hasn't, e.g. because the
+ * customer closed it right after paying. An error makes Razorpay send the event again.
  */
-async function handlePaymentCaptured(payment) {
-  console.log(
-    `✅ Payment captured: ${payment.id} for ₹${payment.amount / 100}`
-  );
-  // Additional handling if needed
+async function handlePaymentCaptured({id: paymentId, order_id: orderId}) {
+  const paid = orderId ? await getPaidOrder(paymentId, orderId) : null;
+  if (!paid) return; // Refunded meanwhile, or not a plan purchase
+
+  const {userId, tier, plan, resumeId, amount, paidAt} = paid;
+  try {
+    await createSubscription(userId, tier, plan, paymentId, orderId, amount, resumeId, {
+      paidAt,
+      keepNewerPlan: true,
+    });
+  } catch (error) {
+    if (error.code === PAYMENT_ALREADY_USED) return; // The browser was first
+    if (!error.final) throw error;
+    await notifyPaymentWithoutPlan({userId, paymentId, orderId, tier, plan, amount, reason: error.message});
+  }
 }
 
 /**
- * Handle payment failed event
+ * Handle payment failed event. Plans start only once Razorpay has captured the money, so a
+ * failure never ends one: it is an earlier try, or arrives after the payment went through.
  */
 async function handlePaymentFailed(payment) {
   logger.error("Razorpay reported a failed payment", null, {}, "PAYMENT");
-
-  // Update subscription status if exists
-  const subscription = await Subscription.findOne({
-    orderId: payment.order_id,
-  });
-
-  if (subscription) {
-    subscription.status = "failed";
-    await subscription.save();
-
-    // Update user
-    const user = await User.findById(subscription.userId);
-    if (user) {
-      user.subscription.status = "failed";
-      await user.save();
-    }
-
-    notifyPaymentFailure({user, payment, subscription});
-  } else {
-    notifyPaymentFailure({payment});
-  }
+  await notifyPaymentFailure({payment});
 }
 
 /**
@@ -849,11 +808,9 @@ export async function refundPayment(paymentId, amount = null) {
 export default {
   createOrder,
   verifyPaymentSignature,
-  verifyPaymentViaAPI,
-  verifyOrderForPlan,
+  getPaidOrder,
   createSubscription,
   cancelSubscription,
-  renewSubscription,
   handleWebhook,
   getPaymentDetails,
   refundPayment,
