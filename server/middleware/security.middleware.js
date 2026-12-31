@@ -29,11 +29,11 @@ export const securityHeaders = helmet({
   // Content Security Policy - Restricts resource loading
   contentSecurityPolicy: {
     directives: {
-      defaultSrc: ["'self'", "https:", "http:", "data:", "blob:"],
+      defaultSrc: ["'self'"],
       scriptSrc: [
         "'self'",
-        "'unsafe-inline'", // Allow inline scripts (needed for React)
-        "'unsafe-eval'", // Allow eval (needed for some build tools)
+        "'sha256-y7dNZQgH8p1NyVFho7qfWfs8j9rYrnaaPeKTsrIZOoU='",
+        "'sha256-wsH0xPzU7Ti62VGd6lrBBxD4YoYgJFJe70ywPADVkps='",
         "https://cdnjs.cloudflare.com", // CDN for libraries
         "https://checkout.razorpay.com",
         "https://cdn.razorpay.com",
@@ -61,20 +61,21 @@ export const securityHeaders = helmet({
       ],
       connectSrc: [
         "'self'",
-        "https:",
-        "http:",
-        "wss:",
-        "ws:",
-        "http://localhost:*",
-        "http://127.0.0.1:*",
-        "ws://localhost:*",
-        "ws://127.0.0.1:*",
+        ...(process.env.NODE_ENV !== "production"
+          ? [
+              "http://localhost:*",
+              "http://127.0.0.1:*",
+              "ws://localhost:*",
+              "ws://127.0.0.1:*",
+            ]
+          : []),
+        "https://api.smartnshine.in",
         "https://api.github.com",
         "https://generativelanguage.googleapis.com",
         "https://api.openai.com",
         "https://*.razorpay.com",
         "https://api.razorpay.com",
-        process.env.CLIENT_ORIGIN || "http://localhost:5173",
+        ...[process.env.CLIENT_ORIGIN, process.env.SERVER_URL].filter(Boolean),
       ],
       frameSrc: [
         "'self'",

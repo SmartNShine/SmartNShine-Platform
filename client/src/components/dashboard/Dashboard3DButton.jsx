@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useDarkMode } from "@/context/DarkModeContext";
 
 /**
@@ -98,15 +98,15 @@ function depthShadow(offsetX, offsetY, color) {
   return `${offsetX}px ${offsetY}px 0 0 ${color}`;
 }
 
-function useMotionDepth(v, isDarkMode, disabled, slabDepth, flat) {
+function useMotionDepth(v, isDarkMode, disabled, slabDepth, flat, reduceMotion) {
   const offsetX = v.offsetX ?? -5;
   const offsetY = v.offsetY ?? 5;
 
   if (flat) {
     return {
       style: { boxShadow: "none" },
-      whileTap: disabled ? undefined : { scale: 0.98 },
-      transition: { duration: 0.12 },
+      whileTap: disabled || reduceMotion ? undefined : { scale: 0.985 },
+      transition: { type: "tween", duration: 0.1, ease: "easeOut" },
     };
   }
 
@@ -116,11 +116,6 @@ function useMotionDepth(v, isDarkMode, disabled, slabDepth, flat) {
 
   const color = isDarkMode ? v.shadow.dark : v.shadow.light;
   const rest = depthShadow(offsetX, offsetY, color);
-  const hover =
-    offsetX === 0
-      ? depthShadow(0, offsetY + 1, color)
-      : depthShadow(offsetX - 1, offsetY + 1, color);
-
   const reserve = v.reserveDepth ? offsetY + 2 : 0;
 
   return {
@@ -128,22 +123,22 @@ function useMotionDepth(v, isDarkMode, disabled, slabDepth, flat) {
       boxShadow: rest,
       ...(reserve > 0 ? { marginBottom: reserve } : null),
     },
-    whileHover: disabled
+    whileHover: disabled || reduceMotion
       ? undefined
       : {
           x: offsetX < 0 ? 2 : 0,
           y: -1,
-          boxShadow: hover,
         },
-    whileTap: disabled
+    whileTap: disabled || reduceMotion
       ? undefined
       : {
           x: offsetX,
           y: offsetY,
-          boxShadow: "0 0 0 0 rgba(0,0,0,0)",
-          scale: 0.98,
+          scale: 0.985,
         },
-    transition: { type: "spring", stiffness: 780, damping: 32, mass: 0.48 },
+    // Keep feedback on compositor-friendly transforms. Animating box-shadow
+    // forces repeated repaints and makes clicks feel delayed on busy pages.
+    transition: { type: "tween", duration: 0.1, ease: "easeOut" },
   };
 }
 
@@ -162,9 +157,17 @@ export default function Dashboard3DButton({
   ...rest
 }) {
   const { isDarkMode } = useDarkMode();
+  const reduceMotion = useReducedMotion();
   const v = VARIANTS[variant] || VARIANTS.primary;
   const sizeClass = SIZES[size] || SIZES.md;
-  const motionProps = useMotionDepth(v, isDarkMode, disabled, slabDepth, flat);
+  const motionProps = useMotionDepth(
+    v,
+    isDarkMode,
+    disabled,
+    slabDepth,
+    flat,
+    reduceMotion
+  );
 
   const sharedClass = [
     "inline-flex items-center justify-center font-semibold select-none",
@@ -193,10 +196,19 @@ export default function Dashboard3DButton({
   }
 
   if (href) {
+    const isSafeHref =
+      /^(?:https?:|mailto:|tel:|\/|#)/i.test(href) && !/^\/\//.test(href);
     return (
       <motion.a
-        href={href}
+        href={isSafeHref ? href : undefined}
         className={sharedClass}
+        aria-disabled={disabled || !isSafeHref || undefined}
+        tabIndex={disabled || !isSafeHref ? -1 : undefined}
+        onClick={
+          disabled || !isSafeHref
+            ? (event) => event.preventDefault()
+            : undefined
+        }
         {...motionProps}
         {...rest}
       >
