@@ -232,12 +232,12 @@ const EditableSection = ({
   };
 
   return (
-    <div className="card p-3 sm:p-4 mb-3 border border-gray-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 shadow-sm transition-all">
+    <div className="card p-3 sm:p-4 mb-3 border border-stone-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 shadow-sm transition-all">
       {/* Header with Title and Actions */}
       <div className="flex justify-between items-center mb-3">
         <div className="flex-1 min-w-0 flex items-center gap-2">
           {title && (
-            <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-zinc-100 truncate mb-0">
+            <h3 className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-zinc-100 truncate mb-0">
               {title}
             </h3>
           )}
@@ -261,7 +261,7 @@ const EditableSection = ({
           {onMoveUp && (
             <button
               onClick={onMoveUp}
-              className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1 text-xs rounded hover:bg-gray-100 dark:hover:bg-zinc-800"
+              className="text-stone-400 dark:text-gray-500 hover:text-stone-600 dark:hover:text-gray-300 p-1 text-xs rounded hover:bg-stone-100 dark:hover:bg-zinc-800"
               title="Move Up"
             >
               ↑
@@ -270,7 +270,7 @@ const EditableSection = ({
           {onMoveDown && (
             <button
               onClick={onMoveDown}
-              className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1 text-xs rounded hover:bg-gray-100 dark:hover:bg-zinc-800"
+              className="text-stone-400 dark:text-gray-500 hover:text-stone-600 dark:hover:text-gray-300 p-1 text-xs rounded hover:bg-stone-100 dark:hover:bg-zinc-800"
               title="Move Down"
             >
               ↓
@@ -288,7 +288,7 @@ const EditableSection = ({
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-500" />
                 Polish Section
               </>
             )}
@@ -363,9 +363,9 @@ const EditableSection = ({
               type="checkbox"
               checked={experienceData.current || false}
               onChange={(e) => onUpdateExperience("current", e.target.checked)}
-              className="rounded text-amber-700 focus:ring-amber-500"
+              className="rounded text-brand-700 focus:ring-brand-500"
             />
-            <span className="text-xs text-gray-600 dark:text-gray-400">
+            <span className="text-xs text-stone-600 dark:text-gray-400">
               Current position
             </span>
           </label>
@@ -428,7 +428,7 @@ const EditableSection = ({
       {/* Content Editor: Structured Bullets vs Rich Text */}
       {sectionType === "summary" ? (
         <div className="space-y-2">
-          <div className="relative group rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all">
+          <div className="relative group rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all">
             <textarea
               value={typeof content === "string" ? content : ""}
               onChange={(e) => {
@@ -437,7 +437,7 @@ const EditableSection = ({
               }}
               placeholder="Write a concise 3-4 sentence professional summary highlighting your core skills and career impact..."
               rows={4}
-              className="w-full p-3 text-xs sm:text-sm bg-transparent border-0 resize-y focus:outline-none text-gray-900 dark:text-zinc-100"
+              className="w-full p-3 text-xs sm:text-sm bg-transparent border-0 resize-y focus:outline-none text-stone-900 dark:text-zinc-100"
             />
             {/* Inline Floating AI Rewrite Pill for Summary */}
             <div className="absolute top-2 right-2 flex items-center gap-1.5 pointer-events-auto">
@@ -461,14 +461,14 @@ const EditableSection = ({
         <div className="space-y-2">
           {/* Header for bullets with mode switcher */}
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400 flex items-center gap-1">
               <List className="w-3.5 h-3.5 text-zinc-500" />
               Key Accomplishments & Bullets ({bullets.length})
             </span>
             <button
               type="button"
               onClick={() => setUseRichText(!useRichText)}
-              className="text-[11px] text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 inline-flex items-center gap-1"
+              className="text-[11px] text-stone-400 hover:text-stone-600 dark:hover:text-zinc-300 inline-flex items-center gap-1"
             >
               {useRichText ? <List className="w-3 h-3" /> : <AlignLeft className="w-3 h-3" />}
               {useRichText ? "Structured View" : "Rich Text View"}
@@ -481,7 +481,7 @@ const EditableSection = ({
               {bullets.map((bullet, bIdx) => (
                 <div
                   key={bIdx}
-                  className="group relative flex items-start gap-2 p-2 rounded-xl border border-gray-200/90 dark:border-zinc-800 bg-gray-50/40 dark:bg-zinc-950/40 hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all duration-200"
+                  className="group relative flex items-start gap-2 p-2 rounded-xl border border-stone-200/90 dark:border-zinc-800 bg-brand-50/40 dark:bg-zinc-950/40 hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all duration-200"
                 >
                   {/* Bullet Marker */}
                   <span className="text-zinc-500 font-extrabold text-sm select-none mt-1.5 pl-1">
@@ -494,7 +494,7 @@ const EditableSection = ({
                     onChange={(e) => handleUpdateBullet(bIdx, e.target.value)}
                     placeholder="Describe an accomplishment starting with an action verb (e.g. Spearheaded...)"
                     rows={2}
-                    className="flex-1 text-xs sm:text-sm bg-transparent border-0 resize-y focus:outline-none text-gray-900 dark:text-zinc-100 placeholder-gray-400 min-h-[38px] pr-28 leading-relaxed"
+                    className="flex-1 text-xs sm:text-sm bg-transparent border-0 resize-y focus:outline-none text-stone-900 dark:text-zinc-100 placeholder-stone-400 min-h-[38px] pr-28 leading-relaxed"
                   />
 
                   {/* Floating Action Strip: Hover AI Rewrite Pill & Controls */}
@@ -515,7 +515,7 @@ const EditableSection = ({
                         <button
                           type="button"
                           onClick={() => handleMoveBullet(bIdx, bIdx - 1)}
-                          className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 rounded hover:bg-gray-200 dark:hover:bg-zinc-800"
+                          className="p-1 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-300 rounded hover:bg-stone-200 dark:hover:bg-zinc-800"
                           title="Move bullet up"
                         >
                           <ChevronUp className="w-3 h-3" />
@@ -525,7 +525,7 @@ const EditableSection = ({
                         <button
                           type="button"
                           onClick={() => handleMoveBullet(bIdx, bIdx + 1)}
-                          className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 rounded hover:bg-gray-200 dark:hover:bg-zinc-800"
+                          className="p-1 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-300 rounded hover:bg-stone-200 dark:hover:bg-zinc-800"
                           title="Move bullet down"
                         >
                           <ChevronDown className="w-3 h-3" />
@@ -548,7 +548,7 @@ const EditableSection = ({
               <button
                 type="button"
                 onClick={handleAddBullet}
-                className="w-full py-2 px-3 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700 text-xs font-semibold text-gray-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-lg border border-dashed border-stone-300 dark:border-zinc-700 text-xs font-semibold text-stone-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 transition-all flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Bullet Point
@@ -556,15 +556,15 @@ const EditableSection = ({
             </div>
           ) : (
             /* Fallback TipTap Rich Editor */
-            <div className="border border-gray-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">
-              <div className="bg-gray-50 dark:bg-zinc-800/80 border-b border-gray-200 dark:border-zinc-700 p-1.5 flex gap-1.5">
+            <div className="border border-stone-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100">
+              <div className="bg-brand-50 dark:bg-zinc-800/80 border-b border-stone-200 dark:border-zinc-700 p-1.5 flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => editor?.chain().focus().toggleBold().run()}
                   className={`px-2 py-1 rounded text-xs font-semibold ${
                     editor?.isActive("bold")
                       ? "bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100"
-                      : "hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-300"
+                      : "hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-300"
                   }`}
                 >
                   <strong>B</strong>
@@ -575,7 +575,7 @@ const EditableSection = ({
                   className={`px-2 py-1 rounded text-xs font-semibold ${
                     editor?.isActive("italic")
                       ? "bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100"
-                      : "hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-300"
+                      : "hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-300"
                   }`}
                 >
                   <em>I</em>
@@ -586,7 +586,7 @@ const EditableSection = ({
                   className={`px-2 py-1 rounded text-xs font-semibold ${
                     editor?.isActive("bulletList")
                       ? "bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100"
-                      : "hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-300"
+                      : "hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-300"
                   }`}
                 >
                   • List
@@ -594,7 +594,7 @@ const EditableSection = ({
               </div>
               <EditorContent
                 editor={editor}
-                className="max-w-none text-gray-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 p-2 min-h-[90px]"
+                className="max-w-none text-stone-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 p-2 min-h-[90px]"
               />
             </div>
           )}
@@ -602,8 +602,8 @@ const EditableSection = ({
       )}
 
       {/* Footer Helper Tip */}
-      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2.5 flex items-center gap-1.5">
-        <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+      <p className="text-[11px] text-stone-500 dark:text-gray-400 mt-2.5 flex items-center gap-1.5">
+        <Lightbulb className="w-3.5 h-3.5 text-brand-500 shrink-0" />
         <span>
           Hover over any bullet to trigger <strong>AI Rewrite</strong> for Quantified, Executive, or ATS Keyword variations.
         </span>

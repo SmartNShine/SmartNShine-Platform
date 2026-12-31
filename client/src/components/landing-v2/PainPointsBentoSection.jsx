@@ -72,12 +72,12 @@ function StepCard({ step, index, total, progress, stacking }) {
         <div className="relative flex flex-col lg:col-span-5">
           <h3 className="text-2xl font-normal leading-snug tracking-tight sm:text-3xl" style={{ overflowWrap: "break-word", minWidth: 0 }}>
             <span className={`block ${palette.accent}`}>{lead}</span>
-            <span className="text-slate-900 dark:text-white">{title}</span>
+            <span className="text-stone-900 dark:text-white">{title}</span>
           </h3>
-          <p className="mt-3 text-sm font-light leading-relaxed text-slate-600 dark:text-zinc-400 sm:text-[15px]">{body}</p>
+          <p className="mt-3 text-sm font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-[15px]">{body}</p>
           <Link
             to={link.to}
-            className={`mt-6 self-start rounded text-sm font-semibold text-slate-900 underline decoration-2 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:text-white dark:hover:decoration-white lg:mt-auto ${palette.link} ${focusRing}`}
+            className={`mt-6 self-start rounded text-sm font-semibold text-stone-900 underline decoration-2 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:text-white dark:hover:decoration-white lg:mt-auto ${palette.link} ${focusRing}`}
           >
             {link.label}
           </Link>
@@ -104,7 +104,7 @@ export default function PainPointsBentoSection() {
     <section
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="relative overflow-x-clip bg-[#faf9f6] px-4 py-24 font-scoutie text-slate-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-6 sm:py-32 lg:px-8"
+      className="relative overflow-x-clip bg-[#f7f1e8] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-6 sm:py-32 lg:px-8"
     >
       <div className="relative mx-auto max-w-6xl">
         <motion.div
@@ -114,10 +114,10 @@ export default function PainPointsBentoSection() {
           transition={{ duration: 0.7, ease: EASE }}
           className="mx-auto max-w-3xl space-y-4 text-center"
         >
-          <h2 id="workflow-heading" className="text-3xl font-normal leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-            From blank page to interview, <span className="font-light text-slate-400 dark:text-zinc-500">in one place.</span>
+          <h2 id="workflow-heading" className="text-3xl font-normal leading-tight tracking-tight text-stone-900 dark:text-white sm:text-4xl lg:text-5xl">
+            From blank page to interview, <span className="font-light text-stone-400 dark:text-zinc-500">in one place.</span>
           </h2>
-          <p className="text-base font-light leading-relaxed text-slate-600 dark:text-zinc-400 sm:text-lg">
+          <p className="text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-lg">
             Write your experience once. Every step after it builds on the last.
           </p>
         </motion.div>

@@ -37,8 +37,8 @@ export default function EvilChartsLandingMatrix() {
   useEffect(() => {
     if (specularSpanRef.current) {
       specularSpanRef.current.style.backgroundImage = isDarkMode
-        ? "radial-gradient(circle 240px at 180px 120px, #ffffff 0%, #fef08a 35%, #f59e0b 65%, #b45309 100%)"
-        : "radial-gradient(circle 240px at 180px 120px, #1e293b 0%, #475569 35%, #64748b 65%, #94a3b8 100%)";
+        ? "radial-gradient(circle 240px at 180px 120px, #ffffff 0%, #e6d5c1 35%, #cb9574 65%, #b87650 100%)"
+        : "radial-gradient(circle 240px at 180px 120px, #cb9574 0%, #a5613f 35%, #98573a 65%, #7a442c 100%)";
     }
   }, [isDarkMode]);
 
@@ -68,8 +68,8 @@ export default function EvilChartsLandingMatrix() {
       const x = Math.round(e.clientX - rect.left);
       const y = Math.round(e.clientY - rect.top);
       specularSpanRef.current.style.backgroundImage = isDarkMode
-        ? `radial-gradient(circle 240px at ${x}px ${y}px, #ffffff 0%, #fef08a 35%, #f59e0b 65%, #b45309 100%)`
-        : `radial-gradient(circle 240px at ${x}px ${y}px, #1e293b 0%, #475569 35%, #64748b 65%, #94a3b8 100%)`;
+        ? `radial-gradient(circle 240px at ${x}px ${y}px, #ffffff 0%, #e6d5c1 35%, #cb9574 65%, #b87650 100%)`
+        : `radial-gradient(circle 240px at ${x}px ${y}px, #cb9574 0%, #a5613f 35%, #98573a 65%, #7a442c 100%)`;
     });
   };
 
@@ -81,27 +81,27 @@ export default function EvilChartsLandingMatrix() {
 
   return (
     <section
-      className={`relative w-full font-scoutie overflow-hidden selection:bg-amber-500 selection:text-black transition-colors duration-300 ${
-        isDarkMode ? "bg-black text-zinc-100" : "bg-[#fbfbfa] text-zinc-900"
+      className={`relative w-full font-scoutie overflow-hidden selection:bg-brand-500 selection:text-white transition-colors duration-300 ${
+        isDarkMode ? "bg-black text-zinc-100" : "bg-[#faf6ef] text-zinc-900"
       }`}
     >
       {/* Ambient Atmosphere Glows (Warm Gold Radiant Depth) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" style={{ transform: "translateZ(0)" }}>
         <div
           className={`absolute top-[-10%] left-[-5%] w-[650px] h-[650px] rounded-full blur-[120px] opacity-35 transition-colors duration-500 ${
-            isDarkMode ? "bg-amber-500/15" : "bg-amber-400/20"
+            isDarkMode ? "bg-brand-500/15" : "bg-brand-400/20"
           }`}
           style={{ transform: "translateZ(0)" }}
         />
         <div
           className={`absolute bottom-[-10%] right-[10%] w-[650px] h-[650px] rounded-full blur-[120px] opacity-30 transition-colors duration-500 ${
-            isDarkMode ? "bg-yellow-600/10" : "bg-amber-300/25"
+            isDarkMode ? "bg-brand-600/10" : "bg-brand-300/25"
           }`}
           style={{ transform: "translateZ(0)" }}
         />
         <div
           className={`absolute top-[40%] right-[35%] w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 transition-colors duration-500 ${
-            isDarkMode ? "bg-amber-600/10" : "bg-yellow-200/40"
+            isDarkMode ? "bg-brand-600/10" : "bg-brand-200/40"
           }`}
           style={{ transform: "translateZ(0)" }}
         />
@@ -112,7 +112,7 @@ export default function EvilChartsLandingMatrix() {
         className={`hidden lg:block absolute inset-y-0 left-0 w-full lg:w-[50%] xl:w-[46%] z-20 pointer-events-none transition-colors duration-300 ${
           isDarkMode
             ? "bg-gradient-to-r from-black via-black via-80% to-transparent"
-            : "bg-gradient-to-r from-[#fbfbfa] via-[#fbfbfa] via-80% to-transparent"
+            : "bg-gradient-to-r from-[#faf6ef] via-[#faf6ef] via-80% to-transparent"
         }`}
       />
 
@@ -187,7 +187,7 @@ export default function EvilChartsLandingMatrix() {
             ref={headlineRef}
             onMouseMove={handleMouseMove}
             className={`text-2xl sm:text-4xl xl:text-[40px] font-normal tracking-tight leading-[1.18] ${
-              isDarkMode ? "text-white" : "text-slate-900"
+              isDarkMode ? "text-white" : "text-stone-900"
             }`}
           >
             The AI Career Platform. <br />
@@ -207,31 +207,31 @@ export default function EvilChartsLandingMatrix() {
           {/* Value Proposition Paragraph */}
           <p
             className={`text-sm sm:text-lg leading-relaxed font-light ${
-              isDarkMode ? "text-zinc-400" : "text-slate-600"
+              isDarkMode ? "text-zinc-400" : "text-stone-600"
             }`}
           >
-            Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by <span className={isDarkMode ? "text-amber-400 font-medium" : "text-amber-600 font-medium"}>AI</span>. Built for you.
+            Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by <span className={isDarkMode ? "text-brand-400 font-medium" : "text-brand-600 font-medium"}>AI</span>. Built for you.
           </p>
 
           {/* Action CTAs with Luxury Black & Gold Shade Styling */}
           <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-2.5 sm:gap-3 pt-1">
             <Link
               to={activeMode === "resumes" ? "/templates" : "/portfolio/new"}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black text-sm font-extrabold transition-all shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-extrabold transition-all shadow-lg shadow-brand-500/25 active:scale-95 cursor-pointer"
             >
               <span>{activeMode === "resumes" ? "Build Your Resume Free" : "Launch Portfolio"}</span>
-              <ArrowRight className="w-4 h-4 text-black stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </Link>
 
             <Link
               to="/ats-analyzer"
               className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4.5 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl text-sm font-medium transition-all active:scale-95 cursor-pointer border ${
                 isDarkMode
-                  ? "bg-zinc-900/90 border-amber-500/30 text-amber-200 hover:bg-amber-500/10 hover:text-white shadow-sm"
+                  ? "bg-zinc-900/90 border-brand-500/30 text-brand-200 hover:bg-brand-500/10 hover:text-white shadow-sm"
                   : "bg-zinc-100/90 border-zinc-200 text-zinc-900 hover:bg-zinc-200 hover:text-black shadow-sm"
               }`}
             >
-              <ShieldCheck className="w-4 h-4 text-amber-500" />
+              <ShieldCheck className="w-4 h-4 text-brand-500" />
               <span>Check ATS Score</span>
             </Link>
           </div>
@@ -239,15 +239,15 @@ export default function EvilChartsLandingMatrix() {
           {/* 3 Key Pillars directly from Banner */}
           <div className="grid grid-cols-3 gap-2 pt-2.5 sm:pt-3 border-t border-white/[0.08] dark:border-white/[0.08]">
             <div className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] text-zinc-400">
-              <Sparkles className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-400 shrink-0" />
+              <Sparkles className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-brand-400 shrink-0" />
               <span className="truncate font-light">AI-Powered</span>
             </div>
             <div className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] text-zinc-400">
-              <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-400 shrink-0" />
+              <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-brand-400 shrink-0" />
               <span className="truncate font-light">ATS Optimized</span>
             </div>
             <div className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] text-zinc-400">
-              <Rocket className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-400 shrink-0" />
+              <Rocket className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-brand-400 shrink-0" />
               <span className="truncate font-light">Career Driven</span>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function EvilChartsLandingMatrix() {
           className={`pointer-events-auto pt-3 sm:pt-4 text-xs flex items-center justify-between ${
             isDarkMode
               ? "text-zinc-500"
-              : "text-slate-500"
+              : "text-stone-500"
           }`}
         >
           <span>© 2026 SmartNShine</span>
@@ -281,7 +281,7 @@ export default function EvilChartsLandingMatrix() {
               <span className="text-zinc-300 dark:text-zinc-700">•</span>
               <Link
                 to="/register"
-                className="font-bold text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 hover:underline text-xs sm:text-sm"
+                className="font-bold text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 hover:underline text-xs sm:text-sm"
               >
                 Create Free Account →
               </Link>

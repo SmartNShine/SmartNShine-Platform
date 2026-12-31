@@ -39,10 +39,10 @@ const ConfirmationModal = ({
       Icon: CustomIcon || Trash2,
     },
     warning: {
-      bgColor: "bg-yellow-100 dark:bg-yellow-900/20",
-      iconColor: "text-yellow-600 dark:text-yellow-400",
-      buttonBg: "bg-yellow-600 hover:bg-yellow-700",
-      buttonDisabledBg: "bg-yellow-400",
+      bgColor: "bg-brand-100 dark:bg-brand-900/20",
+      iconColor: "text-brand-600 dark:text-brand-400",
+      buttonBg: "bg-brand-600 hover:bg-brand-700",
+      buttonDisabledBg: "bg-brand-400",
       Icon: CustomIcon || AlertTriangle,
     },
     success: {
@@ -74,7 +74,7 @@ const ConfirmationModal = ({
         <button
           onClick={onClose}
           disabled={loading}
-          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-stone-100 dark:hover:bg-gray-700 disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>
@@ -88,12 +88,12 @@ const ConfirmationModal = ({
           </div>
 
           {/* Title */}
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-2">
             {title}
           </h2>
 
           {/* Message */}
-          <div className="text-center text-gray-600 dark:text-gray-400 px-6 mb-6">
+          <div className="text-center text-stone-600 dark:text-gray-400 px-6 mb-6">
             {message}
           </div>
         </div>
@@ -103,7 +103,7 @@ const ConfirmationModal = ({
           <button
             onClick={onClose}
             disabled={loading}
-            className="flex-1 px-4 py-3 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl font-medium transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+            className="flex-1 px-4 py-3 text-stone-700 dark:text-gray-300 bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600 rounded-xl font-medium transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
             {cancelText}
           </button>

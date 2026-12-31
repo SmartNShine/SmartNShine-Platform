@@ -31,7 +31,7 @@ const TemplateThumbnail = ({TemplateComponent, resumeData}) => {
     <div className="absolute inset-0 p-3">
       <div
         ref={wrapperRef}
-        className="relative h-full w-full overflow-hidden rounded-md border border-gray-300 dark:border-zinc-700 bg-white shadow-[0_8px_18px_rgba(15,23,42,0.18)]"
+        className="relative h-full w-full overflow-hidden rounded-md border border-stone-300 dark:border-zinc-700 bg-white shadow-[0_8px_18px_rgba(15,23,42,0.18)]"
       >
         <div
           className="pointer-events-none"
@@ -122,23 +122,23 @@ const TemplateSelectorModal = ({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-zinc-950 rounded-none sm:rounded-xl w-full max-w-7xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden border-0 sm:border border-gray-200 dark:border-zinc-800 flex flex-col"
+        className="bg-white dark:bg-zinc-950 rounded-none sm:rounded-xl w-full max-w-7xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden border-0 sm:border border-stone-200 dark:border-zinc-800 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-white dark:bg-zinc-950 p-4 sm:p-6 border-b border-gray-200 dark:border-zinc-800 shrink-0">
+        <div className="bg-white dark:bg-zinc-950 p-4 sm:p-6 border-b border-stone-200 dark:border-zinc-800 shrink-0">
           <div className="flex justify-between items-start gap-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-white">
                   Change Resume Template
                 </h2>
                 {isScratchMode && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 dark:bg-brand-950/80 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                     <Sparkles className="w-3 h-3" /> Live Demo Preview
                   </span>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-gray-400">
                 {isScratchMode
                   ? "Showing realistic demo content so you can compare typography, layout and badges before editing."
                   : "Pick a style, compare quickly, and apply when ready."}
@@ -146,7 +146,7 @@ const TemplateSelectorModal = ({
             </div>
             <button
               onClick={onClose}
-              className="text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-900 p-2 rounded-lg transition-colors flex-shrink-0"
+              className="text-stone-600 dark:text-gray-400 hover:bg-stone-100 dark:hover:bg-zinc-900 p-2 rounded-lg transition-colors flex-shrink-0"
             >
               <svg
                 className="w-6 h-6 sm:w-7 sm:h-7"
@@ -170,12 +170,12 @@ const TemplateSelectorModal = ({
                 value={templateSearchQuery}
                 onChange={(e) => setTemplateSearchQuery(e.target.value)}
                 placeholder="Search templates"
-                className="w-full sm:max-w-sm px-3 py-2.5 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-zinc-500"
+                className="w-full sm:max-w-sm px-3 py-2.5 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-stone-900 dark:text-white placeholder:text-stone-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-stone-400 dark:focus:ring-zinc-500"
               />
               <button
                 onClick={applyAndClose}
                 disabled={!templateDraftSelection}
-                className="px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                className="px-4 py-2.5 bg-stone-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 Apply
               </button>
@@ -188,8 +188,8 @@ const TemplateSelectorModal = ({
                   onClick={() => setTemplateCategoryFilter(category)}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
                     templateCategoryFilter === category
-                      ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white"
-                      : "bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-zinc-700 hover:border-gray-400 dark:hover:border-zinc-500"
+                      ? "bg-stone-900 dark:bg-white text-white dark:text-gray-900 border-stone-900 dark:border-white"
+                      : "bg-white dark:bg-zinc-900 text-stone-700 dark:text-gray-300 border-stone-200 dark:border-zinc-700 hover:border-stone-400 dark:hover:border-zinc-500"
                   }`}
                 >
                   {category}
@@ -201,11 +201,11 @@ const TemplateSelectorModal = ({
 
         <div className="flex-1 min-h-0 overflow-auto p-3 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-gray-400">
               Showing {filteredTemplateOptions.length} template
               {filteredTemplateOptions.length === 1 ? "" : "s"}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-500">
+            <p className="text-xs text-stone-500 dark:text-gray-500">
               Current: {templates.find((t) => t.id === selectedTemplate)?.name}
             </p>
           </div>
@@ -226,38 +226,38 @@ const TemplateSelectorModal = ({
                   }}
                   className={`group relative bg-white dark:bg-zinc-900 rounded-xl transition-all duration-200 overflow-hidden cursor-pointer border-2 ${
                     isDraft
-                      ? "border-gray-900 dark:border-white shadow-[0_0_0_3px_rgba(17,24,39,0.15)] dark:shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
-                      : "border-gray-200 dark:border-zinc-800 hover:border-gray-400 dark:hover:border-zinc-600"
+                      ? "border-stone-900 dark:border-white shadow-[0_0_0_3px_rgba(17,24,39,0.15)] dark:shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
+                      : "border-stone-200 dark:border-zinc-800 hover:border-stone-400 dark:hover:border-zinc-600"
                   }`}
                 >
                   <div className="absolute top-2 left-2 z-10 flex items-center gap-2">
                     {isLocked(template.id) && (
-                      <span className="bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-amber-300 dark:border-amber-700">
+                      <span className="bg-brand-100 text-brand-900 dark:bg-brand-900/60 dark:text-brand-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-brand-300 dark:border-brand-700">
                         Premium
                       </span>
                     )}
                     {isCurrent && (
-                      <span className="bg-white/95 dark:bg-zinc-900/95 text-gray-800 dark:text-gray-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-700">
+                      <span className="bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-gray-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-stone-200 dark:border-zinc-700">
                         Current
                       </span>
                     )}
                   </div>
 
-                  <div className="absolute top-2 right-2 z-10 bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-700">
+                  <div className="absolute top-2 right-2 z-10 bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 rounded-md border border-stone-200 dark:border-zinc-700">
                     <span
                       className={`text-[11px] font-bold ${
                         template.atsScore >= 95
                           ? "text-green-500"
                           : template.atsScore >= 90
-                            ? "text-amber-600"
-                            : "text-amber-600"
+                            ? "text-brand-600"
+                            : "text-brand-600"
                       }`}
                     >
                       ATS {template.atsScore}%
                     </span>
                   </div>
 
-                  <div className="relative h-56 overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 dark:from-zinc-800 dark:to-zinc-900">
+                  <div className="relative h-56 overflow-hidden bg-gradient-to-b from-stone-100 to-stone-200 dark:from-zinc-800 dark:to-zinc-900">
                     <TemplateThumbnail
                       TemplateComponent={TemplateComponent}
                       resumeData={previewResumeData}
@@ -270,17 +270,17 @@ const TemplateSelectorModal = ({
                     </div>
                   </div>
 
-                  <div className="p-3 sm:p-4 border-t border-gray-200 dark:border-zinc-800">
+                  <div className="p-3 sm:p-4 border-t border-stone-200 dark:border-zinc-800">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white leading-tight">
+                      <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-white leading-tight">
                         {template.name}
                       </h3>
                       {isDraft && <Check className="w-4 h-4 text-green-500" />}
                     </div>
-                    <span className="inline-block text-[11px] bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-gray-300 px-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-700">
+                    <span className="inline-block text-[11px] bg-stone-100 dark:bg-zinc-900 text-stone-700 dark:text-gray-300 px-2.5 py-1 rounded-md border border-stone-200 dark:border-zinc-700">
                       {template.category}
                     </span>
-                    <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                    <p className="mt-2 text-xs text-stone-600 dark:text-gray-400">
                       Optimized for {template.category.toLowerCase()} roles.
                     </p>
                   </div>
@@ -290,8 +290,8 @@ const TemplateSelectorModal = ({
           </div>
         </div>
 
-        <div className="hidden sm:flex p-3 sm:p-4 bg-gray-50 dark:bg-zinc-900 border-t border-gray-200 dark:border-zinc-800 flex-col sm:flex-row justify-between items-center gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
-          <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
+        <div className="hidden sm:flex p-3 sm:p-4 bg-brand-50 dark:bg-zinc-900 border-t border-stone-200 dark:border-zinc-800 flex-col sm:flex-row justify-between items-center gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="text-xs sm:text-sm text-stone-600 dark:text-gray-400 text-center sm:text-left">
             {isLocked(templateDraftSelection)
               ? "Premium template: you can preview and edit with it, but downloading needs a paid plan."
               : "Your content stays unchanged. Only the visual design is applied."}
@@ -299,14 +299,14 @@ const TemplateSelectorModal = ({
           <div className="w-full sm:w-auto flex items-center gap-2">
             <button
               onClick={onClose}
-              className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors font-medium text-sm"
+              className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-stone-200 dark:bg-zinc-800 text-stone-700 dark:text-gray-300 rounded-lg hover:bg-stone-300 dark:hover:bg-zinc-700 transition-colors font-medium text-sm"
             >
               Close
             </button>
             <button
               onClick={applyAndClose}
               disabled={!templateDraftSelection}
-              className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-stone-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-stone-800 dark:hover:bg-gray-100 transition-colors font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Apply Template
             </button>

@@ -1,3 +1,19 @@
+// The one accent colour: muted clay brown, with beige at the light end. Change the site's colour here.
+// White text is readable on 500 and darker; use 600 or 700 for small text on a light background.
+const brand = {
+  50: "#faf5ee",
+  100: "#f3e9dc",
+  200: "#e6d5c1",
+  300: "#dcb89c",
+  400: "#cb9574",
+  500: "#a5613f",
+  600: "#98573a",
+  700: "#7a442c",
+  800: "#613725",
+  900: "#472a1d",
+  950: "#2a1810",
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
@@ -5,19 +21,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand gold. 600 and up are dark enough for small text on white.
-        primary: {
-          50: "#fffbeb",
-          100: "#fef3c7",
-          200: "#fde68a",
-          300: "#fcd34d",
-          400: "#fbbf24",
-          500: "#f59e0b",
-          600: "#b45309",
-          700: "#92400e",
-          800: "#78350f",
-          900: "#451a03",
-        },
+        brand,
+        primary: brand,
         accent: {
           purple: "#8B5CF6",
           blue: "#3B82F6",

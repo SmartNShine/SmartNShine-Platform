@@ -34,32 +34,32 @@ function MobileCardsView({ isDarkMode }) {
   return (
     <section
       className={`relative py-16 px-4 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#faf9f6] text-slate-900"
+        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
       }`}
     >
       {/* Background glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-[140px] bg-amber-500/10 pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-[140px] bg-brand-500/10 pointer-events-none" />
 
       <div className="max-w-md mx-auto text-center space-y-3 relative z-10">
         <div className="flex items-center justify-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
-          <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-slate-500 dark:text-zinc-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(165,97,63,0.8)]" />
+          <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-stone-500 dark:text-zinc-400">
             3 ATS Resume Perspectives
           </span>
         </div>
 
         <h2
           className={`text-2xl xs:text-3xl font-normal tracking-tight leading-tight ${
-            isDarkMode ? "text-white" : "text-slate-900"
+            isDarkMode ? "text-white" : "text-stone-900"
           }`}
         >
           From 1 Live Web Portfolio,{" "}
-          <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500">
+          <span className="font-semibold text-brand-600 dark:text-brand-400">
             3 ATS Resumes.
           </span>
         </h2>
 
-        <p className={`text-xs xs:text-sm font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
+        <p className={`text-xs xs:text-sm font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
           Tap any resume to bring it into focus and explore verified single-column templates.
         </p>
 
@@ -71,10 +71,10 @@ function MobileCardsView({ isDarkMode }) {
               onClick={() => setActiveMobileCard(idx)}
               className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all ${
                 activeMobileCard === idx
-                  ? "bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/20"
+                  ? "bg-brand-500 text-white font-semibold shadow-md shadow-brand-500/20"
                   : isDarkMode
                   ? "bg-zinc-800/80 text-zinc-400 hover:text-zinc-200"
-                  : "bg-slate-200 text-slate-600 hover:text-slate-900"
+                  : "bg-stone-200 text-stone-600 hover:text-stone-900"
               }`}
             >
               Resume {idx + 1}
@@ -117,7 +117,7 @@ function MobileCardsView({ isDarkMode }) {
                   decoding="async"
                   className={`w-full h-full object-contain rounded-xl transition-all duration-300 ${
                     isSelected
-                      ? "drop-shadow-[0_22px_45px_rgba(0,0,0,0.32)] dark:drop-shadow-[0_28px_55px_rgba(0,0,0,0.95)] ring-2 ring-amber-500/40"
+                      ? "drop-shadow-[0_22px_45px_rgba(0,0,0,0.32)] dark:drop-shadow-[0_28px_55px_rgba(0,0,0,0.95)] ring-2 ring-brand-500/40"
                       : "drop-shadow-[0_14px_28px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_20px_40px_rgba(0,0,0,0.7)] opacity-90"
                   }`}
                   loading="lazy"
@@ -136,7 +136,7 @@ function MobileCardsView({ isDarkMode }) {
           size="md"
           className="!rounded-full px-6 text-xs font-medium tracking-normal"
         >
-          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+          <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
           <span>Explore All 15+ ATS Resume Templates</span>
           <ArrowRight className="w-4 h-4 shrink-0" />
         </Dashboard3DButton>
@@ -194,14 +194,14 @@ function DesktopCardsView({ isDarkMode }) {
     <section
       ref={containerRef}
       className={`relative h-[280vh] transition-colors duration-500 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#faf9f6] text-slate-900"
+        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
       }`}
     >
       {/* Ambient background glows */}
       <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-10 md:pt-12 lg:pt-14 pb-5 md:pb-6 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden z-10 pointer-events-none">
         <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[170px] bg-gradient-to-r from-amber-500/10 via-amber-500/10 to-emerald-500/10 dark:from-amber-500/15 dark:via-amber-500/15 dark:to-emerald-500/15 transition-all duration-700" />
-          <div className="absolute bottom-10 right-10 w-[550px] h-[550px] rounded-full blur-[150px] bg-amber-500/5 dark:bg-amber-500/10" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[170px] bg-gradient-to-r from-brand-500/10 via-brand-500/10 to-emerald-500/10 dark:from-brand-500/15 dark:via-brand-500/15 dark:to-emerald-500/15 transition-all duration-700" />
+          <div className="absolute bottom-10 right-10 w-[550px] h-[550px] rounded-full blur-[150px] bg-brand-500/5 dark:bg-brand-500/10" />
         </div>
 
         {/* ─── Top Header ─── */}
@@ -211,26 +211,26 @@ function DesktopCardsView({ isDarkMode }) {
         >
           {/* Phase Status Indicator */}
           <div className="flex items-center justify-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
-            <motion.span className="text-xs font-mono font-medium tracking-wider uppercase text-slate-500 dark:text-zinc-400">
+            <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(165,97,63,0.8)]" />
+            <motion.span className="text-xs font-mono font-medium tracking-wider uppercase text-stone-500 dark:text-zinc-400">
               {phaseText}
             </motion.span>
           </div>
 
           <h2
             className={`text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-normal tracking-tight leading-tight ${
-              isDarkMode ? "text-white" : "text-slate-900"
+              isDarkMode ? "text-white" : "text-stone-900"
             }`}
           >
             From 1 Live Web Portfolio,{" "}
-            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500">
+            <span className="font-semibold text-brand-600 dark:text-brand-400">
               3 ATS-Engineered Resumes.
             </span>
           </h2>
 
           <p
             className={`text-xs md:text-sm lg:text-base font-light max-w-xl mx-auto leading-relaxed ${
-              isDarkMode ? "text-zinc-400" : "text-slate-600"
+              isDarkMode ? "text-zinc-400" : "text-stone-600"
             }`}
           >
             Scroll to watch your single master profile slice and 3D-flip directly into a stacked spread of 3 tailored ATS resumes.
@@ -364,7 +364,7 @@ function DesktopCardsView({ isDarkMode }) {
             size="lg"
             className="!rounded-full px-7 text-xs md:text-sm font-medium tracking-normal"
           >
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+            <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
             <span>Explore All 15+ ATS Resume Templates</span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </Dashboard3DButton>

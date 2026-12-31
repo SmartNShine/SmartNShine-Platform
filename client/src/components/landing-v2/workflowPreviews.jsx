@@ -8,23 +8,23 @@ import { Mic, Square } from "lucide-react";
 export const EASE = [0.16, 1, 0.3, 1];
 
 export const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-white";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:focus-visible:outline-white";
 
 /* ---------- Brand colours: white cards, dark text and one gold accent ---------- */
 
 export const palette = {
-  card: "bg-white border-slate-200/80 shadow-xl shadow-slate-200/50 dark:bg-[#111217] dark:border-white/10 dark:shadow-black/30",
-  panel: "bg-[#faf9f6] border border-slate-200/70 dark:bg-white/[0.03] dark:border-white/10",
-  tile: "bg-white border border-slate-200 dark:bg-zinc-900 dark:border-white/10",
-  accent: "text-amber-600 dark:text-amber-400",
-  label: "text-amber-700 dark:text-amber-400",
-  pill: "bg-amber-500",
-  pillText: "text-black",
-  button: "bg-amber-500 text-black hover:bg-amber-400 active:bg-amber-600",
-  link: "decoration-amber-500",
-  mark: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100",
-  scan: "via-amber-500",
-  bar: "bg-amber-500",
+  card: "bg-white border-stone-200/80 shadow-xl shadow-stone-200/50 dark:bg-[#111217] dark:border-white/10 dark:shadow-black/30",
+  panel: "bg-[#f7f1e8] border border-stone-200/70 dark:bg-white/[0.03] dark:border-white/10",
+  tile: "bg-white border border-stone-200 dark:bg-zinc-900 dark:border-white/10",
+  accent: "text-brand-600 dark:text-brand-400",
+  label: "text-brand-700 dark:text-brand-400",
+  pill: "bg-brand-500",
+  pillText: "text-white",
+  button: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
+  link: "decoration-brand-500",
+  mark: "bg-brand-100 text-brand-900 dark:bg-brand-500/20 dark:text-brand-100",
+  scan: "",
+  bar: "bg-brand-500",
 };
 
 /* ---------- Shared bits ---------- */
@@ -170,7 +170,7 @@ export function BuildPreview() {
         </AnimatePresence>
       </div>
 
-      <p className="text-sm text-slate-600 dark:text-zinc-400">
+      <p className="text-sm text-stone-600 dark:text-zinc-400">
         Same resume, read two ways. Every field lands where the parser expects it.
       </p>
     </div>
@@ -277,7 +277,7 @@ export function TailorPreview() {
         >
           {tailored ? "Show my original" : "Tailor to this job"}
         </motion.button>
-        <span className="text-sm text-slate-600 dark:text-zinc-400">You review every change before it is saved.</span>
+        <span className="text-sm text-stone-600 dark:text-zinc-400">You review every change before it is saved.</span>
       </div>
     </div>
   );
@@ -350,7 +350,7 @@ export function PublishPreview() {
         </div>
       </motion.div>
 
-      <p className="text-sm text-slate-600 dark:text-zinc-400">
+      <p className="text-sm text-stone-600 dark:text-zinc-400">
         Built from your resume and GitHub. Switch the look any time; the link stays the same.
       </p>
     </div>

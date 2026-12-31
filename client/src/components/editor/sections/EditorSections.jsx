@@ -235,16 +235,16 @@ export const SkillsSection = ({ resumeData, updateField }) => {
       <div className="mb-4">
         <div className="flex justify-between items-center mb-2">
           <h2 className="section-title mb-0">Skills</h2>
-          <div className="text-xs text-gray-500 dark:text-gray-400 inline-flex items-center gap-1.5 font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+          <div className="text-xs text-stone-500 dark:text-gray-400 inline-flex items-center gap-1.5 font-medium">
+            <Sparkles className="w-3.5 h-3.5 text-brand-600" />
             AI-Powered &amp; Instant Save
           </div>
         </div>
 
         <div className="space-y-4">
           {/* Single input box for all skills */}
-          <div className="p-3.5 bg-gray-50 dark:bg-zinc-900/60 rounded-xl border border-gray-200 dark:border-zinc-800/80">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+          <div className="p-3.5 bg-brand-50 dark:bg-zinc-900/60 rounded-xl border border-stone-200 dark:border-zinc-800/80">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-gray-300 mb-1.5">
               Enter all your skills (comma-separated or line-separated)
             </label>
             <textarea
@@ -258,12 +258,12 @@ export const SkillsSection = ({ resumeData, updateField }) => {
               spellCheck="false"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
-              <p className="text-xs text-gray-500 dark:text-gray-400 inline-flex items-center gap-1.5">
-                <Lightbulb className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+              <p className="text-xs text-stone-500 dark:text-gray-400 inline-flex items-center gap-1.5">
+                <Lightbulb className="w-3.5 h-3.5 text-brand-500 flex-shrink-0" />
                 List skills and click &quot;Apply Skills&quot; or &quot;Categorize with AI&quot;
               </p>
               {skillsInput && (
-                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-xs font-medium text-stone-600 dark:text-gray-400">
                   {skillsInput.split(/[,\n]/).filter((s) => s.trim()).length}{" "}
                   skills detected
                 </p>
@@ -271,15 +271,15 @@ export const SkillsSection = ({ resumeData, updateField }) => {
             </div>
 
             {/* Action buttons */}
-            <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-stone-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => handleApplyRawSkills(skillsInput)}
                 disabled={!skillsInput.trim()}
                 className={`py-2 px-4 rounded-lg text-xs font-semibold transition-all border inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                   !skillsInput.trim()
-                    ? "bg-gray-100 dark:bg-zinc-800 text-gray-400 dark:text-gray-500 border-gray-200 dark:border-zinc-700 cursor-not-allowed"
-                    : "bg-amber-500 hover:bg-amber-400 text-black border-amber-500 shadow-xs"
+                    ? "bg-stone-100 dark:bg-zinc-800 text-stone-400 dark:text-gray-500 border-stone-200 dark:border-zinc-700 cursor-not-allowed"
+                    : "bg-brand-500 hover:bg-brand-600 text-white border-brand-500 shadow-xs"
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                 disabled={isLoading || !skillsInput.trim()}
                 className={`py-2 px-4 rounded-lg text-xs font-semibold transition-all border inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                   isLoading || !skillsInput.trim()
-                    ? "bg-gray-100 dark:bg-zinc-800 text-gray-400 dark:text-gray-500 border-gray-200 dark:border-zinc-700 cursor-not-allowed"
+                    ? "bg-stone-100 dark:bg-zinc-800 text-stone-400 dark:text-gray-500 border-stone-200 dark:border-zinc-700 cursor-not-allowed"
                     : "bg-zinc-900 hover:bg-black text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 border-zinc-800 dark:border-zinc-200 shadow-xs"
                 }`}
               >
@@ -303,7 +303,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand-400" />
                     Categorize Skills with AI
                   </>
                 )}
@@ -312,7 +312,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
               <button
                 type="button"
                 onClick={addCategory}
-                className="py-2 px-3.5 rounded-lg text-xs font-semibold transition-all border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-zinc-700 inline-flex items-center gap-1.5 cursor-pointer ml-auto"
+                className="py-2 px-3.5 rounded-lg text-xs font-semibold transition-all border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-brand-50 dark:hover:bg-zinc-700 inline-flex items-center gap-1.5 cursor-pointer ml-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Category
@@ -331,15 +331,15 @@ export const SkillsSection = ({ resumeData, updateField }) => {
           {/* Display categorized skills */}
           {resumeData?.skills && resumeData.skills.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-gray-300">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-brand-600" />
                   <span>Categorized Skills ({resumeData.skills.length} categories, {totalSkillCount} skills)</span>
                 </div>
                 <button
                   type="button"
                   onClick={addCategory}
-                  className="text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center gap-1 lowercase font-normal"
+                  className="text-brand-700 dark:text-brand-400 hover:underline inline-flex items-center gap-1 lowercase font-normal"
                 >
                   <Plus className="w-3 h-3" />
                   add another category
@@ -356,7 +356,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                 return (
                   <div
                     key={index}
-                    className="p-3.5 border border-gray-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-950 shadow-xs space-y-3"
+                    className="p-3.5 border border-stone-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-950 shadow-xs space-y-3"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -372,7 +372,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                       <button
                         type="button"
                         onClick={() => removeSkillCategory(index)}
-                        className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors cursor-pointer"
+                        className="text-stone-400 hover:text-red-600 dark:hover:text-red-400 p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors cursor-pointer"
                         title="Remove category"
                       >
                         <X className="w-4 h-4" />
@@ -385,13 +385,13 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                         {itemsList.map((skill, sIdx) => (
                           <span
                             key={sIdx}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200/60 dark:border-brand-800/40"
                           >
                             <span>{skill}</span>
                             <button
                               type="button"
                               onClick={() => removeSkillFromCategory(index, sIdx)}
-                              className="text-amber-500 hover:text-red-600 dark:hover:text-red-400 ml-0.5"
+                              className="text-brand-500 hover:text-red-600 dark:hover:text-red-400 ml-0.5"
                               title={`Remove ${skill}`}
                             >
                               <X className="w-3 h-3" />
@@ -443,7 +443,7 @@ export const SkillsSection = ({ resumeData, updateField }) => {
                           }
                         }}
                         disabled={!(newSkillInputs[index] || "").trim()}
-                        className="py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 disabled:opacity-50 transition-colors cursor-pointer"
+                        className="py-1.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-200 disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         + Add
                       </button>
@@ -544,13 +544,13 @@ export const EducationSection = ({
       </button>
     </div>
     {resumeData.education?.map((edu, index) => (
-      <div key={index} className="mb-4 p-4 border border-gray-200 rounded">
+      <div key={index} className="mb-4 p-4 border border-stone-200 rounded">
         <div className="flex justify-between mb-3">
           <div className="flex gap-2">
             {index > 0 && (
               <button
                 onClick={() => moveItem("education", index, index - 1)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-stone-400 hover:text-stone-600"
               >
                 ↑
               </button>
@@ -558,7 +558,7 @@ export const EducationSection = ({
             {index < resumeData.education.length - 1 && (
               <button
                 onClick={() => moveItem("education", index, index + 1)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-stone-400 hover:text-stone-600"
               >
                 ↓
               </button>
@@ -749,7 +749,7 @@ export const CertificationsSection = ({
       </button>
     </div>
     {resumeData.certifications?.map((cert, index) => (
-      <div key={index} className="mb-4 p-4 border border-gray-200 rounded">
+      <div key={index} className="mb-4 p-4 border border-stone-200 rounded">
         <div className="flex justify-end mb-2">
           <button
             onClick={() => removeArrayItem("certifications", index)}
@@ -978,7 +978,7 @@ export const AchievementsSection = ({resumeData, updateField}) => {
       <div className="mb-4">
         <div className="flex justify-between items-center mb-2">
           <h2 className="section-title mb-0">Achievements</h2>
-          <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+          <div className="text-sm text-stone-500 dark:text-gray-400 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4" />
             AI-Powered Formatting
           </div>
@@ -987,7 +987,7 @@ export const AchievementsSection = ({resumeData, updateField}) => {
         <div className="space-y-3">
           {/* Input textarea for bulk achievements */}
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+            <label className="block text-sm font-medium mb-2 text-stone-700 dark:text-gray-300">
               Enter your achievements (paragraph or mixed format)
             </label>
             <textarea
@@ -998,7 +998,7 @@ export const AchievementsSection = ({resumeData, updateField}) => {
               rows={5}
               autoComplete="off"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5">
+            <p className="text-xs text-stone-500 dark:text-gray-400 mt-1 flex items-center gap-1.5">
               <Lightbulb className="w-3.5 h-3.5" />
               Tip: Write naturally and AI will format them into professional
               bullet points
@@ -1013,8 +1013,8 @@ export const AchievementsSection = ({resumeData, updateField}) => {
               disabled={!achievementsInput.trim()}
               className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all border flex items-center justify-center gap-2 ${
                 !achievementsInput.trim()
-                  ? "bg-gray-200 dark:bg-zinc-800 border-gray-300 dark:border-zinc-700 text-gray-500 cursor-not-allowed"
-                  : "bg-white dark:bg-zinc-900 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                  ? "bg-stone-200 dark:bg-zinc-800 border-stone-300 dark:border-zinc-700 text-stone-500 cursor-not-allowed"
+                  : "bg-white dark:bg-zinc-900 border-brand-500/40 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20"
               }`}
             >
               <Plus className="w-4 h-4" />
@@ -1027,7 +1027,7 @@ export const AchievementsSection = ({resumeData, updateField}) => {
               disabled={isLoading || !achievementsInput.trim()}
               className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all border flex items-center justify-center gap-2 cursor-pointer ${
                 isLoading || !achievementsInput.trim()
-                  ? "bg-gray-200 dark:bg-zinc-800 border-gray-300 dark:border-zinc-700 text-gray-500 cursor-not-allowed"
+                  ? "bg-stone-200 dark:bg-zinc-800 border-stone-300 dark:border-zinc-700 text-stone-500 cursor-not-allowed"
                   : "bg-zinc-900 hover:bg-black text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 border-zinc-800 dark:border-zinc-200 shadow-sm hover:shadow"
               }`}
             >
@@ -1057,10 +1057,10 @@ export const AchievementsSection = ({resumeData, updateField}) => {
           {achievements && achievements.length > 0 && (
             <div className="mt-4 space-y-3">
               <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <div className="flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-gray-300">
                   <Trophy className="w-4 h-4" />
                   <span>Formatted Achievements</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                  <span className="text-xs text-stone-500 dark:text-gray-400">
                     ({achievements.length} items)
                   </span>
                 </div>
@@ -1163,13 +1163,13 @@ export const CustomSectionsManager = ({resumeData, updateField}) => {
       <div className="flex justify-between items-center mb-4">
         <div>
           <h2 className="section-title mb-0">Custom Sections</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
             Add publications, research papers, volunteer work, awards, or custom entries
           </p>
         </div>
         <button
           onClick={() => addCustomSection()}
-          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-medium rounded-lg transition-colors flex items-center gap-1.5 text-sm"
+          className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-medium rounded-lg transition-colors flex items-center gap-1.5 text-sm"
         >
           <Plus className="w-4 h-4" />
           Add Section
@@ -1177,12 +1177,12 @@ export const CustomSectionsManager = ({resumeData, updateField}) => {
       </div>
 
       {customSections.length === 0 ? (
-        <div className="text-center py-8 px-4 bg-gray-50 dark:bg-black rounded-lg border-2 border-dashed border-gray-300 dark:border-zinc-800">
-          <BookOpen className="w-8 h-8 mx-auto mb-2 text-gray-400 dark:text-gray-600" />
-          <p className="text-gray-700 dark:text-gray-300 font-medium mb-1">
+        <div className="text-center py-8 px-4 bg-brand-50 dark:bg-black rounded-lg border-2 border-dashed border-stone-300 dark:border-zinc-800">
+          <BookOpen className="w-8 h-8 mx-auto mb-2 text-stone-400 dark:text-gray-600" />
+          <p className="text-stone-700 dark:text-gray-300 font-medium mb-1">
             No custom sections yet
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-4">
+          <p className="text-xs text-stone-500 dark:text-gray-400 max-w-sm mx-auto mb-4">
             Add sections for Research Papers, Publications, Volunteer Experience, Awards, or Licenses.
           </p>
           <div className="flex flex-wrap justify-center gap-2 max-w-md mx-auto">
@@ -1191,7 +1191,7 @@ export const CustomSectionsManager = ({resumeData, updateField}) => {
                 key={title}
                 type="button"
                 onClick={() => addCustomSection(title)}
-                className="text-xs px-2.5 py-1.5 rounded-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 transition-colors flex items-center gap-1"
+                className="text-xs px-2.5 py-1.5 rounded-full border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-700 dark:text-gray-300 hover:border-brand-500 hover:text-brand-700 dark:hover:text-brand-400 transition-colors flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" />
                 {title}
@@ -1409,13 +1409,13 @@ const CustomSectionItem = ({
   };
 
   return (
-    <div className="p-4 border border-gray-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-black shadow-xs">
+    <div className="p-4 border border-stone-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-black shadow-xs">
       {/* Header */}
       <div className="flex items-center gap-2 mb-3">
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 p-1"
+          className="text-stone-500 hover:text-stone-700 dark:text-gray-400 dark:hover:text-gray-200 p-1"
           title={isExpanded ? "Collapse section" : "Expand section"}
         >
           {isExpanded ? (
@@ -1438,7 +1438,7 @@ const CustomSectionItem = ({
           <button
             type="button"
             onClick={onMoveUp}
-            className="p-1.5 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded"
+            className="p-1.5 text-stone-500 hover:text-stone-800 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded"
             title="Move section up"
           >
             <ArrowUp className="w-4 h-4" />
@@ -1448,7 +1448,7 @@ const CustomSectionItem = ({
           <button
             type="button"
             onClick={onMoveDown}
-            className="p-1.5 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded"
+            className="p-1.5 text-stone-500 hover:text-stone-800 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded"
             title="Move section down"
           >
             <ArrowDown className="w-4 h-4" />
@@ -1468,12 +1468,12 @@ const CustomSectionItem = ({
       {isExpanded && (
         <div className="space-y-4 pt-1">
           {/* Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100 dark:border-zinc-800">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={addManualItem}
-                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs"
+                className="px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Entry (Without AI)
@@ -1483,15 +1483,15 @@ const CustomSectionItem = ({
                 onClick={() => setShowAiAssist(!showAiAssist)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 border ${
                   showAiAssist
-                    ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300"
-                    : "bg-white dark:bg-zinc-900 border-gray-300 dark:border-zinc-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                    ? "bg-brand-50 dark:bg-brand-900/20 border-brand-300 dark:border-brand-700 text-brand-800 dark:text-brand-300"
+                    : "bg-white dark:bg-zinc-900 border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-800"
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
                 {showAiAssist ? "Close AI Assistant" : "Format with AI"}
               </button>
             </div>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-stone-500 dark:text-gray-400">
               {items.length} {items.length === 1 ? "entry" : "entries"}
             </span>
           </div>
@@ -1506,23 +1506,23 @@ const CustomSectionItem = ({
 
           {/* AI-Powered Formatting Panel */}
           {showAiAssist && (
-            <div className="p-3.5 border border-amber-200 dark:border-amber-900/40 rounded-lg bg-amber-50/40 dark:bg-amber-950/20 space-y-3">
+            <div className="p-3.5 border border-brand-200 dark:border-brand-900/40 rounded-lg bg-brand-50/40 dark:bg-brand-950/20 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-900 dark:text-brand-200">
+                  <Sparkles className="w-3.5 h-3.5 text-brand-700" />
                   <span>AI Structured Extractor & Formatter</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAiAssist(false)}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xs"
+                  className="text-stone-400 hover:text-stone-600 dark:hover:text-gray-200 text-xs"
                 >
                   ✕
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-1.5 text-gray-700 dark:text-gray-300">
+                <label className="block text-xs font-medium mb-1.5 text-stone-700 dark:text-gray-300">
                   Paste notes, paper citations, or rough text (e.g. DOI, journal, role, dates):
                 </label>
                 <textarea
@@ -1532,8 +1532,8 @@ const CustomSectionItem = ({
                   className="input-field min-h-[90px] resize-y text-xs"
                   rows={3}
                 />
-                <p className="flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 mt-1">
-                  <Lightbulb className="w-3 h-3 text-amber-600 inline shrink-0" />
+                <p className="flex items-center gap-1 text-[11px] text-stone-500 dark:text-gray-400 mt-1">
+                  <Lightbulb className="w-3 h-3 text-brand-600 inline shrink-0" />
                   <span>
                     AI will automatically extract Title, Publisher/Organization, Date, Links, and bullet points.
                   </span>
@@ -1553,8 +1553,8 @@ const CustomSectionItem = ({
                 disabled={isLoading || !contentInput.trim() || !section.title?.trim()}
                 className={`w-full py-2 px-3 rounded-lg font-medium text-xs border transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   isLoading || !contentInput.trim() || !section.title?.trim()
-                    ? "bg-gray-200 dark:bg-zinc-800 border-gray-300 dark:border-zinc-700 text-gray-400 cursor-not-allowed"
-                    : "bg-amber-500 hover:bg-amber-400 text-black border-amber-500 shadow-xs"
+                    ? "bg-stone-200 dark:bg-zinc-800 border-stone-300 dark:border-zinc-700 text-stone-400 cursor-not-allowed"
+                    : "bg-brand-500 hover:bg-brand-600 text-white border-brand-500 shadow-xs"
                 }`}
               >
                 {isLoading ? (
@@ -1574,22 +1574,22 @@ const CustomSectionItem = ({
 
           {/* Structured Entries List */}
           {items.length === 0 ? (
-            <div className="text-center py-6 px-4 border border-dashed border-gray-200 dark:border-zinc-800 rounded-lg">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            <div className="text-center py-6 px-4 border border-dashed border-stone-200 dark:border-zinc-800 rounded-lg">
+              <p className="text-xs text-stone-500 dark:text-gray-400 mb-2">
                 No entries added to &ldquo;{section.title || "Custom Section"}&rdquo; yet.
               </p>
               <div className="flex items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={addManualItem}
-                  className="text-xs px-3 py-1.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 rounded-md font-medium hover:bg-amber-100 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-800 rounded-md font-medium hover:bg-brand-100 transition-colors"
                 >
                   + Add First Entry Manually
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowAiAssist(true)}
-                  className="text-xs px-3 py-1.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 rounded-md font-medium hover:bg-amber-100 transition-colors flex items-center gap-1"
+                  className="text-xs px-3 py-1.5 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-800 rounded-md font-medium hover:bg-brand-100 transition-colors flex items-center gap-1"
                 >
                   <Sparkles className="w-3 h-3" />
                   Format with AI
@@ -1601,11 +1601,11 @@ const CustomSectionItem = ({
               {items.map((item, itemIdx) => (
                 <div
                   key={item.id || `custom-entry-${itemIdx}`}
-                  className="p-3.5 border border-gray-200 dark:border-zinc-800 rounded-lg bg-gray-50/50 dark:bg-zinc-900/50 space-y-2.5 transition-all"
+                  className="p-3.5 border border-stone-200 dark:border-zinc-800 rounded-lg bg-brand-50/50 dark:bg-zinc-900/50 space-y-2.5 transition-all"
                 >
                   {/* Item Header / Controls */}
-                  <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-gray-200/60 dark:border-zinc-800">
-                    <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">
+                  <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-stone-200/60 dark:border-zinc-800">
+                    <span className="text-xs font-semibold text-stone-700 dark:text-gray-300 truncate">
                       {item.title || `Entry #${itemIdx + 1}`}
                     </span>
                     <div className="flex items-center gap-1">
@@ -1613,7 +1613,7 @@ const CustomSectionItem = ({
                         <button
                           type="button"
                           onClick={() => moveItem(itemIdx, -1)}
-                          className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                          className="p-1 text-stone-400 hover:text-stone-700 dark:hover:text-gray-200"
                           title="Move up"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
@@ -1623,7 +1623,7 @@ const CustomSectionItem = ({
                         <button
                           type="button"
                           onClick={() => moveItem(itemIdx, 1)}
-                          className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                          className="p-1 text-stone-400 hover:text-stone-700 dark:hover:text-gray-200"
                           title="Move down"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
@@ -1643,7 +1643,7 @@ const CustomSectionItem = ({
                   {/* Primary Fields: Title & Subtitle */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                      <label className="block text-[11px] font-medium text-stone-600 dark:text-gray-400 mb-0.5">
                         Title / Role / Paper / Award *
                       </label>
                       <input
@@ -1655,7 +1655,7 @@ const CustomSectionItem = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                      <label className="block text-[11px] font-medium text-stone-600 dark:text-gray-400 mb-0.5">
                         Publisher / Journal / Organization
                       </label>
                       <input
@@ -1671,7 +1671,7 @@ const CustomSectionItem = ({
                   {/* Secondary Fields: Date & Link */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                      <label className="block text-[11px] font-medium text-stone-600 dark:text-gray-400 mb-0.5">
                         Date / Period
                       </label>
                       <input
@@ -1696,7 +1696,7 @@ const CustomSectionItem = ({
                       )}
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                      <label className="block text-[11px] font-medium text-stone-600 dark:text-gray-400 mb-0.5">
                         Link / URL / DOI (Optional)
                       </label>
                       <input
@@ -1711,7 +1711,7 @@ const CustomSectionItem = ({
 
                   {/* Description / Summary Field */}
                   <div>
-                    <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                    <label className="block text-[11px] font-medium text-stone-600 dark:text-gray-400 mb-0.5">
                       Overview / Description (Optional)
                     </label>
                     <input
@@ -1726,7 +1726,7 @@ const CustomSectionItem = ({
                   {/* Bullet Points */}
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-medium text-gray-600 dark:text-gray-400">
+                      <label className="text-[11px] font-medium text-stone-600 dark:text-gray-400">
                         Bullet Points (Optional)
                       </label>
                       <button
@@ -1744,7 +1744,7 @@ const CustomSectionItem = ({
                         key={`bullet-${bulletIdx}`}
                         className="group relative flex gap-1.5 items-center"
                       >
-                        <span className="text-gray-400 text-xs shrink-0">•</span>
+                        <span className="text-stone-400 text-xs shrink-0">•</span>
                         <input
                           type="text"
                           value={bullet || ""}

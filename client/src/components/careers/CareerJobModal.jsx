@@ -157,7 +157,7 @@ export default function CareerJobModal({ job, isOpen, onClose, onApply }) {
                   <ul className="space-y-2.5">
                     {job.niceToHave.map((item, i) => (
                       <li key={i} className="flex items-start gap-3 text-zinc-500 dark:text-zinc-400">
-                        <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-1" />
+                        <Sparkles className="w-4 h-4 text-brand-500 shrink-0 mt-1" />
                         <span>{item}</span>
                       </li>
                     ))}

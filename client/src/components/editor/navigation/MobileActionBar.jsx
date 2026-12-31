@@ -37,7 +37,7 @@ const MobileActionBar = memo(
     onMoveSection,
   }) => (
     <div
-      className="lg:hidden fixed bottom-3 left-3 right-3 z-[60] rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md p-2 shadow-xl no-print"
+      className="lg:hidden fixed bottom-3 left-3 right-3 z-[60] rounded-2xl border border-stone-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md p-2 shadow-xl no-print"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
       <div className="grid grid-cols-4 gap-1.5">
@@ -45,8 +45,8 @@ const MobileActionBar = memo(
           onClick={onToggleSections}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             showFloatingNav
-              ? "bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300"
-              : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800"
+              ? "bg-brand-50 dark:bg-brand-900/30 border-brand-200 dark:border-brand-800 text-brand-800 dark:text-brand-300"
+              : "bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-800"
           }`}
         >
           {showFloatingNav ? <X className="w-4 h-4" /> : <List className="w-4 h-4" />}
@@ -55,10 +55,10 @@ const MobileActionBar = memo(
 
         <button
           onClick={onTogglePreview}
-          className="h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-amber-50/50 dark:hover:bg-zinc-800 active:scale-95 shadow-2xs"
+          className="h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50/50 dark:hover:bg-zinc-800 active:scale-95 shadow-2xs"
           title="Jump to live preview"
         >
-          <Eye className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+          <Eye className="w-4 h-4 text-brand-700 dark:text-brand-400" />
           <span className="text-[10px] font-semibold">Preview</span>
         </button>
 
@@ -67,16 +67,16 @@ const MobileActionBar = memo(
           disabled={saving || autoSaving}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             saving || autoSaving
-              ? "bg-gray-100 dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
+              ? "bg-stone-100 dark:bg-zinc-800 border-stone-200 dark:border-zinc-700 text-stone-400 dark:text-gray-500 cursor-not-allowed"
               : hasUnsavedChanges
-                ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300"
-                : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                ? "bg-brand-50 dark:bg-brand-900/20 border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300"
+                : "bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-800"
           }`}
         >
           {saving || autoSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : hasUnsavedChanges ? (
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="w-2 h-2 rounded-full bg-brand-500" />
           ) : (
             <Check className="w-4 h-4 text-emerald-500" />
           )}
@@ -90,8 +90,8 @@ const MobileActionBar = memo(
           disabled={isExportLocked}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             isExportLocked
-              ? "bg-gray-100 dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-              : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/20 hover:text-green-700 dark:hover:text-green-300"
+              ? "bg-stone-100 dark:bg-zinc-800 border-stone-200 dark:border-zinc-700 text-stone-400 dark:text-gray-500 cursor-not-allowed"
+              : "bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/20 hover:text-green-700 dark:hover:text-green-300"
           }`}
         >
           {isExportLocked ? <Lock className="w-4 h-4" /> : <Download className="w-4 h-4" />}
@@ -100,9 +100,9 @@ const MobileActionBar = memo(
       </div>
 
       <div className="mt-2 flex items-center gap-2">
-        <div className="flex-1 h-9 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 flex items-center gap-2">
+        <div className="flex-1 h-9 rounded-lg border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">
+          <span className="text-xs font-semibold text-stone-700 dark:text-gray-200">
             {completedSectionsCount}/{totalTrackableSections} complete
           </span>
           <span className="ml-auto text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -111,15 +111,15 @@ const MobileActionBar = memo(
         </div>
         <button
           onClick={onJumpToFirstIncomplete}
-          className="h-9 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="h-9 px-3 rounded-lg border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-stone-700 dark:text-gray-200 hover:bg-brand-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           Next
         </button>
       </div>
 
       {showFloatingNav && (
-        <div className="mt-2 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2 shadow-lg">
-          <div className="flex items-center justify-between text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-1 pb-1">
+        <div className="mt-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2 shadow-lg">
+          <div className="flex items-center justify-between text-[11px] font-bold text-stone-500 dark:text-gray-400 uppercase tracking-wide px-1 pb-1">
             <span>Section Outline</span>
             <span className="text-emerald-600 dark:text-emerald-400">
               {completionPercentage}%
@@ -128,13 +128,13 @@ const MobileActionBar = memo(
           <div className="flex items-center gap-1.5 mb-1">
             <button
               onClick={onExpandAll}
-              className="px-2 py-1 rounded-md border border-gray-200 dark:border-zinc-700 text-[10px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-[10px] font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
             >
               Expand all
             </button>
             <button
               onClick={onCollapseAll}
-              className="px-2 py-1 rounded-md border border-gray-200 dark:border-zinc-700 text-[10px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-[10px] font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
             >
               Collapse all
             </button>

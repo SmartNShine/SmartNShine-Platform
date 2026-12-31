@@ -48,7 +48,7 @@ export default function CareersOpenings({ onSelectJob, onApplyJob }) {
           </div>
           <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-zinc-950 dark:text-white">
             Find Your{" "}
-            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-800 dark:from-white dark:via-zinc-200 dark:to-zinc-400">
+            <span className="font-semibold">
               Founding Calling
             </span>
           </h2>
@@ -128,7 +128,7 @@ export default function CareersOpenings({ onSelectJob, onApplyJob }) {
                             {role.experience}
                           </span>
                           {isHot && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center gap-1">
                               <Sparkles className="w-3 h-3" />
                               Key Founding Role
                             </span>

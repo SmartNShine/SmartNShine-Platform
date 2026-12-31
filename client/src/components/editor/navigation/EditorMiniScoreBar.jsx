@@ -11,13 +11,13 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
   const dotColor = isHigh ? "#16a34a" : isMid ? "#ca8a04" : "#dc2626";
 
   return (
-    <div className="relative z-20 mb-3 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm border border-gray-200/90 dark:border-zinc-800 rounded-xl shadow-xs">
+    <div className="relative z-20 mb-3 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm border border-stone-200/90 dark:border-zinc-800 rounded-xl shadow-xs">
       <div className="flex items-center justify-between px-3.5 py-2.5 gap-3">
         {/* Left: Score pills */}
         <div className="flex items-center gap-3 min-w-0">
-          <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 hidden sm:block shrink-0">
+          <span className="text-xs font-semibold text-stone-700 dark:text-gray-300 hidden sm:block shrink-0">
             <span className="inline-flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4 text-amber-700" /> Resume Score
+              <BarChart3 className="w-4 h-4 text-brand-700" /> Resume Score
             </span>
           </span>
 
@@ -35,7 +35,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
 
           {/* Mini progress bar */}
           <div className="hidden sm:flex items-center gap-2 w-24 shrink-0">
-            <div className="flex-1 h-1.5 bg-gray-200 dark:bg-zinc-700 rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-stone-200 dark:bg-zinc-700 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{
@@ -47,7 +47,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
           </div>
 
           {/* Level label */}
-          <span className="hidden md:block text-xs text-gray-500 dark:text-gray-400 truncate">
+          <span className="hidden md:block text-xs text-stone-500 dark:text-gray-400 truncate">
             {atsScore.level?.label}
           </span>
         </div>
@@ -55,7 +55,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
         {/* Right: CTA button */}
         <button
           onClick={onOpenAnalysis}
-          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 bg-brand-50 dark:bg-brand-900/20 hover:bg-brand-100 dark:hover:bg-brand-900/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
         >
           <span>Full Analysis</span>
           <ChevronRight className="w-3.5 h-3.5" />

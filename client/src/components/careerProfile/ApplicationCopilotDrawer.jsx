@@ -62,10 +62,10 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
           onClick={() => setIsOpen(!isOpen)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 via-amber-500 to-amber-500 text-black font-black text-xs shadow-xl shadow-amber-500/30 border border-white/20 hover:shadow-2xl transition-all cursor-pointer"
+          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-brand-500 text-white font-black text-xs shadow-xl shadow-brand-500/30 border border-white/20 hover:shadow-2xl transition-all cursor-pointer"
         >
           <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-            <Zap className="w-3.5 h-3.5 fill-current text-yellow-300 animate-pulse" />
+            <Zap className="w-3.5 h-3.5 fill-current text-brand-300 animate-pulse" />
           </div>
           <span>Application Copilot Dock</span>
           <span className="px-2 py-0.5 rounded-full bg-black/25 text-[10px] uppercase font-mono tracking-wider">
@@ -82,33 +82,33 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-20 right-4 sm:right-6 z-50 w-[94vw] sm:w-[440px] max-h-[82vh] rounded-3xl bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl border border-gray-200/90 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col font-sans"
+            className="fixed bottom-20 right-4 sm:right-6 z-50 w-[94vw] sm:w-[440px] max-h-[82vh] rounded-3xl bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl border border-stone-200/90 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col font-sans"
           >
             {/* Top Dock Header */}
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-amber-500/10 via-amber-500/10 to-amber-500/10 dark:from-zinc-900 dark:to-zinc-950 border-b border-gray-200/80 dark:border-white/10 flex items-center justify-between">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-brand-500/10 via-brand-500/10 to-brand-500/10 dark:from-zinc-900 dark:to-zinc-950 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500 text-black flex items-center justify-center shadow-md">
-                  <Zap className="w-4 h-4 fill-current text-yellow-300" />
+                <div className="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                  <Zap className="w-4 h-4 fill-current text-brand-300" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-black text-gray-900 dark:text-white leading-tight flex items-center gap-1.5">
+                  <h4 className="text-sm font-black text-stone-900 dark:text-white leading-tight flex items-center gap-1.5">
                     Job Application Quick-Copy Dock
                   </h4>
-                  <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-medium">
+                  <p className="text-[10px] text-stone-500 dark:text-zinc-400 font-medium">
                     1-Click copy into Workday, Greenhouse, Lever & LinkedIn
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Segmented Category Filter Tabs */}
-            <div className="flex p-1.5 bg-gray-100 dark:bg-zinc-900/90 border-b border-gray-200/60 dark:border-white/5 gap-1 text-[11px] font-bold overflow-x-auto">
+            <div className="flex p-1.5 bg-stone-100 dark:bg-zinc-900/90 border-b border-stone-200/60 dark:border-white/5 gap-1 text-[11px] font-bold overflow-x-auto">
               {[
                 { id: "qa", label: `Q&A Answers (${savedQAList.length})` },
                 { id: "quick", label: "Contact & Bio" },
@@ -121,8 +121,8 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                   onClick={() => setActiveCopilotTab(tab.id)}
                   className={`py-1.5 px-2.5 rounded-lg text-center whitespace-nowrap transition-all cursor-pointer ${
                     activeCopilotTab === tab.id
-                      ? "bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-400 font-black shadow-xs"
-                      : "text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-brand-700 dark:text-brand-400 font-black shadow-xs"
+                      : "text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white"
                   }`}
                 >
                   {tab.label}
@@ -136,21 +136,21 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
               {activeCopilotTab === "qa" && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-brand-700 dark:text-brand-400">
                       Application Question Answers
                     </span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-[10px] text-stone-400">
                       {savedQAList.length} ready
                     </span>
                   </div>
 
                   {savedQAList.length === 0 ? (
-                    <div className="text-center py-8 text-gray-400 space-y-2">
-                      <MessageSquareQuote className="w-8 h-8 mx-auto opacity-40 text-amber-500" />
+                    <div className="text-center py-8 text-stone-400 space-y-2">
+                      <MessageSquareQuote className="w-8 h-8 mx-auto opacity-40 text-brand-500" />
                       <p className="text-xs">No saved answers yet.</p>
                       <Link
                         to="/career-qa"
-                        className="inline-block text-[11px] text-amber-700 dark:text-amber-400 font-bold hover:underline"
+                        className="inline-block text-[11px] text-brand-700 dark:text-brand-400 font-bold hover:underline"
                       >
                         Generate answers in Career Q&A →
                       </Link>
@@ -161,15 +161,15 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                       return (
                         <div
                           key={qa._id || idx}
-                          className="p-3 rounded-2xl bg-amber-500/5 dark:bg-zinc-900/60 border border-amber-500/20 dark:border-white/5 space-y-2"
+                          className="p-3 rounded-2xl bg-brand-500/5 dark:bg-zinc-900/60 border border-brand-500/20 dark:border-white/5 space-y-2"
                         >
                           <div className="flex justify-between items-start gap-2">
-                            <h5 className="font-bold text-gray-900 dark:text-white text-xs leading-snug">
+                            <h5 className="font-bold text-stone-900 dark:text-white text-xs leading-snug">
                               {qa.question}
                             </h5>
                             <button
                               onClick={() => copyToClipboard(ansText, `Answer for "${qa.question}"`, `qa-${idx}`)}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-[10px] font-bold flex items-center gap-1 shrink-0 shadow-xs cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 shadow-xs cursor-pointer"
                             >
                               {copiedKey === `qa-${idx}` ? (
                                 <>
@@ -184,7 +184,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                               )}
                             </button>
                           </div>
-                          <p className="text-[11px] text-gray-600 dark:text-zinc-300 line-clamp-3 leading-relaxed">
+                          <p className="text-[11px] text-stone-600 dark:text-zinc-300 line-clamp-3 leading-relaxed">
                             {ansText}
                           </p>
                         </div>
@@ -197,7 +197,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
               {/* TAB 1: CONTACT & BIO */}
               {activeCopilotTab === "quick" && (
                 <div className="space-y-2">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-gray-400 dark:text-zinc-500 mb-1">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-stone-400 dark:text-zinc-500 mb-1">
                     Click to Copy Any Field:
                   </div>
 
@@ -218,17 +218,17 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                       disabled={!field.val}
                       className={`w-full p-2.5 rounded-xl border flex items-center justify-between gap-2 text-left transition-all cursor-pointer group ${
                         field.val
-                          ? "bg-gray-50/80 dark:bg-zinc-900/60 border-gray-200/80 dark:border-white/5 hover:bg-amber-50 dark:hover:bg-amber-950/20 hover:border-amber-300 dark:hover:border-amber-500/30"
-                          : "opacity-40 bg-gray-50/40 dark:bg-zinc-900/20 border-dashed border-gray-200 dark:border-white/5 cursor-not-allowed"
+                          ? "bg-brand-50/80 dark:bg-zinc-900/60 border-stone-200/80 dark:border-white/5 hover:bg-brand-50 dark:hover:bg-brand-950/20 hover:border-brand-300 dark:hover:border-brand-500/30"
+                          : "opacity-40 bg-brand-50/40 dark:bg-zinc-900/20 border-dashed border-stone-200 dark:border-white/5 cursor-not-allowed"
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <field.icon className="w-3.5 h-3.5 text-gray-500 dark:text-zinc-400 shrink-0 group-hover:text-amber-600" />
+                        <field.icon className="w-3.5 h-3.5 text-stone-500 dark:text-zinc-400 shrink-0 group-hover:text-brand-600" />
                         <div className="min-w-0 flex-1">
-                          <span className="block text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">
+                          <span className="block text-[10px] font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-wider">
                             {field.label}
                           </span>
-                          <span className="block text-xs font-semibold text-gray-900 dark:text-white truncate">
+                          <span className="block text-xs font-semibold text-stone-900 dark:text-white truncate">
                             {field.val || "Not provided"}
                           </span>
                         </div>
@@ -237,7 +237,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                         className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 flex items-center gap-1 transition-all ${
                           copiedKey === field.key
                             ? "bg-emerald-500 text-white"
-                            : "bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 group-hover:bg-amber-500 group-hover:text-white"
+                            : "bg-stone-200 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 group-hover:bg-brand-500 group-hover:text-white"
                         }`}
                       >
                         {copiedKey === field.key ? (
@@ -260,22 +260,22 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
               {/* TAB 2: SKILLS LIST */}
               {activeCopilotTab === "skills" && (
                 <div className="space-y-3">
-                  <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+                  <div className="p-3 rounded-2xl bg-brand-500/10 border border-brand-500/20 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-brand-700 dark:text-brand-400">
                         All Skills (Comma-Separated)
                       </span>
-                      <span className="text-[10px] font-mono text-gray-500">
+                      <span className="text-[10px] font-mono text-stone-500">
                         {skills.length} skills total
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-600 dark:text-zinc-300 font-mono line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-stone-600 dark:text-zinc-300 font-mono line-clamp-2 leading-relaxed">
                       {allSkillsString || "No skills added yet."}
                     </p>
                     <button
                       onClick={() => copyToClipboard(allSkillsString, "All Skills List", "all-skills")}
                       disabled={skills.length === 0}
-                      className="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                     >
                       {copiedKey === "all-skills" ? (
                         <>
@@ -292,7 +292,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-black uppercase text-gray-400 dark:text-zinc-500">
+                    <span className="text-[10px] font-black uppercase text-stone-400 dark:text-zinc-500">
                       Copy Individual Skills:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -300,7 +300,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                         <button
                           key={idx}
                           onClick={() => copyToClipboard(s.name, s.name, `skill-${idx}`)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-white/5 hover:border-amber-500 text-gray-800 dark:text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-white/5 hover:border-brand-500 text-stone-800 dark:text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
                         >
                           <span>{s.name}</span>
                           {copiedKey === `skill-${idx}` ? (
@@ -319,7 +319,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
               {activeCopilotTab === "experience" && (
                 <div className="space-y-3">
                   {experience.length === 0 ? (
-                    <div className="text-center py-6 text-gray-400">No experience records found</div>
+                    <div className="text-center py-6 text-stone-400">No experience records found</div>
                   ) : (
                     experience.map((exp, idx) => {
                       const bulletsText = Array.isArray(exp.responsibilities)
@@ -329,14 +329,14 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                       return (
                         <div
                           key={idx}
-                          className="p-3 rounded-2xl bg-gray-50/80 dark:bg-zinc-900/60 border border-gray-200/80 dark:border-white/5 space-y-2"
+                          className="p-3 rounded-2xl bg-brand-50/80 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/5 space-y-2"
                         >
                           <div className="flex justify-between items-start">
                             <div>
-                              <h5 className="font-bold text-gray-900 dark:text-white text-xs">
+                              <h5 className="font-bold text-stone-900 dark:text-white text-xs">
                                 {exp.position || exp.jobTitle}
                               </h5>
-                              <p className="text-[10px] text-gray-500 dark:text-zinc-400">
+                              <p className="text-[10px] text-stone-500 dark:text-zinc-400">
                                 {exp.company} • {exp.startDate} - {exp.isCurrent ? "Present" : exp.endDate}
                               </p>
                             </div>
@@ -344,7 +344,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                               onClick={() =>
                                 copyToClipboard(bulletsText, `${exp.company} Bullets`, `exp-bullets-${idx}`)
                               }
-                              className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 text-[10px] font-bold flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20 text-[10px] font-bold flex items-center gap-1 hover:bg-brand-100 cursor-pointer"
                             >
                               {copiedKey === `exp-bullets-${idx}` ? (
                                 <Check className="w-3 h-3 text-emerald-500" />
@@ -355,7 +355,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                             </button>
                           </div>
 
-                          <p className="text-[11px] text-gray-600 dark:text-zinc-300 font-mono line-clamp-3 leading-relaxed whitespace-pre-line">
+                          <p className="text-[11px] text-stone-600 dark:text-zinc-300 font-mono line-clamp-3 leading-relaxed whitespace-pre-line">
                             {bulletsText || "No bullet points"}
                           </p>
                         </div>
@@ -369,19 +369,19 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
               {activeCopilotTab === "projects" && (
                 <div className="space-y-3">
                   {projects.length === 0 ? (
-                    <div className="text-center py-6 text-gray-400">No project records found</div>
+                    <div className="text-center py-6 text-stone-400">No project records found</div>
                   ) : (
                     projects.map((proj, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-2xl bg-gray-50/80 dark:bg-zinc-900/60 border border-gray-200/80 dark:border-white/5 space-y-2"
+                        className="p-3 rounded-2xl bg-brand-50/80 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/5 space-y-2"
                       >
                         <div className="flex justify-between items-start">
                           <div>
-                            <h5 className="font-bold text-gray-900 dark:text-white text-xs">
+                            <h5 className="font-bold text-stone-900 dark:text-white text-xs">
                               {proj.name}
                             </h5>
-                            <p className="text-[10px] text-amber-700 dark:text-amber-400 font-mono truncate">
+                            <p className="text-[10px] text-brand-700 dark:text-brand-400 font-mono truncate">
                               {proj.liveUrl || proj.githubUrl || "Project"}
                             </p>
                           </div>
@@ -397,7 +397,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                                 `proj-${idx}`
                               )
                             }
-                            className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 text-[10px] font-bold flex items-center gap-1 hover:bg-amber-100 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20 text-[10px] font-bold flex items-center gap-1 hover:bg-brand-100 cursor-pointer"
                           >
                             {copiedKey === `proj-${idx}` ? (
                               <Check className="w-3 h-3 text-emerald-500" />
@@ -407,7 +407,7 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
                             <span>Copy</span>
                           </button>
                         </div>
-                        <p className="text-[11px] text-gray-600 dark:text-zinc-300 leading-relaxed line-clamp-2">
+                        <p className="text-[11px] text-stone-600 dark:text-zinc-300 leading-relaxed line-clamp-2">
                           {proj.shortDescription || proj.description}
                         </p>
                       </div>
@@ -418,21 +418,21 @@ export default function ApplicationCopilotDrawer({ profile = {}, qaItems = [] })
             </div>
 
             {/* Bottom Quick Jump Bar */}
-            <div className="p-3 bg-gray-50 dark:bg-zinc-900 border-t border-gray-200/80 dark:border-white/10 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-gray-600 dark:text-zinc-400">
+            <div className="p-3 bg-brand-50 dark:bg-zinc-900 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-stone-600 dark:text-zinc-400">
                 1-Click Application Copilot
               </span>
               <div className="flex items-center gap-2">
                 <Link
                   to="/career-profile"
-                  className="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                  className="text-xs font-bold text-brand-700 dark:text-brand-400 hover:underline"
                 >
                   Master Profile
                 </Link>
-                <span className="text-gray-400">•</span>
+                <span className="text-stone-400">•</span>
                 <Link
                   to="/career-qa"
-                  className="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                  className="text-xs font-bold text-brand-700 dark:text-brand-400 hover:underline"
                 >
                   Career Q&A
                 </Link>

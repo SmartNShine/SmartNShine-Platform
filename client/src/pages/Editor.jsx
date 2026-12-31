@@ -918,7 +918,7 @@ const Editor = () => {
 
   if (!resumeData) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-100 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+      <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-100 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
         <div className="container mx-auto px-4 py-16 text-center">
           <p>Loading...</p>
         </div>
@@ -927,7 +927,7 @@ const Editor = () => {
   }
 
   return (
-    <div className="min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title={`Editing: ${resumeData.resumeTitle || resumeData.name || "Resume"} | SmartNShine`}
         description="Craft, tailor, and design your ATS-optimized resume with AI assistance and live preview."
@@ -1036,7 +1036,7 @@ const Editor = () => {
         )}
 
         {isPaidActionLocked && (
-          <div className="mb-3 shrink-0 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+          <div className="mb-3 shrink-0 rounded-xl border border-brand-200 bg-brand-50 p-4 text-brand-900 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-100">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <Lock className="mt-0.5 h-5 w-5 shrink-0" />
@@ -1047,7 +1047,7 @@ const Editor = () => {
               </div>
               <button
                 onClick={() => navigate("/pricing")}
-                className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
+                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
               >
                 Unlock Access
               </button>
@@ -1081,7 +1081,7 @@ const Editor = () => {
                 }}
                 className={`relative scroll-mt-28 transition-all duration-500 ${
                   highlightedSection === sectionId
-                    ? "ring-4 ring-amber-500/80 dark:ring-amber-400/80 rounded-2xl shadow-xl scale-[1.01] bg-amber-50/10 dark:bg-amber-950/20"
+                    ? "ring-4 ring-brand-500/80 dark:ring-brand-400/80 rounded-2xl shadow-xl scale-[1.01] bg-brand-50/10 dark:bg-brand-950/20"
                     : ""
                 } ${
                   aiUpdatedSection === sectionId ? "animate-ai-section-added" : ""
@@ -1133,15 +1133,15 @@ const Editor = () => {
               <div
                 className={`w-[2px] h-full absolute left-1/2 -translate-x-1/2 transition-colors duration-150 ${
                   isDraggingSplitter
-                    ? "bg-amber-500 dark:bg-amber-400"
-                    : "bg-gray-200/80 dark:bg-zinc-700/80 group-hover:bg-amber-400/70 dark:group-hover:bg-amber-500/70"
+                    ? "bg-brand-500 dark:bg-brand-500"
+                    : "bg-stone-200/80 dark:bg-zinc-700/80 group-hover:bg-brand-400/70 dark:group-hover:bg-brand-500/70"
                 }`}
               />
               <div
                 className={`relative z-10 flex flex-col items-center justify-center gap-[3px] px-1 py-2.5 rounded-lg transition-all duration-150 ${
                   isDraggingSplitter
-                    ? "bg-amber-500 shadow-md shadow-amber-500/30 scale-105"
-                    : "bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-600 shadow-sm group-hover:border-amber-400 dark:group-hover:border-amber-500 group-hover:shadow-md group-hover:scale-105"
+                    ? "bg-brand-500 shadow-md shadow-brand-500/30 scale-105"
+                    : "bg-white dark:bg-zinc-800 border border-stone-200 dark:border-zinc-600 shadow-sm group-hover:border-brand-400 dark:group-hover:border-brand-500 group-hover:shadow-md group-hover:scale-105"
                 }`}
               >
                 {[0, 1, 2].map((row) => (
@@ -1152,7 +1152,7 @@ const Editor = () => {
                         className={`w-[3px] h-[3px] rounded-full transition-colors ${
                           isDraggingSplitter
                             ? "bg-white"
-                            : "bg-gray-400 dark:bg-zinc-400 group-hover:bg-amber-500 dark:group-hover:bg-amber-400"
+                            : "bg-stone-400 dark:bg-zinc-400 group-hover:bg-brand-500 dark:group-hover:bg-brand-400"
                         }`}
                       />
                     ))}
@@ -1180,33 +1180,33 @@ const Editor = () => {
                 : { width: "100%" }}
             >
               {/* Mobile preview top bar */}
-              <div className="lg:hidden mb-3 p-3.5 bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl flex items-center justify-between shadow-xs">
+              <div className="lg:hidden mb-3 p-3.5 bg-white dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-2xl flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
-                    <Eye className="w-4 h-4 text-amber-600" />
+                  <div className="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-950/60 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center text-brand-700 dark:text-brand-400 shrink-0">
+                    <Eye className="w-4 h-4 text-brand-600" />
                   </div>
                   <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                    <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
                       <span>Live Resume Preview</span>
                       <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-800/60">
                         Live
                       </span>
                     </h3>
-                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-zinc-400">
+                    <p className="text-[10px] sm:text-xs text-stone-500 dark:text-zinc-400">
                       Updates in real-time · Directly edit styling below
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800 text-[11px] font-semibold text-gray-700 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-brand-50 dark:bg-zinc-800 text-[11px] font-semibold text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer active:scale-95"
                 >
                   <span>↑ Top</span>
                 </button>
               </div>
 
               {/* Preview content */}
-              <div className="w-full bg-white dark:bg-zinc-950 rounded-2xl border border-gray-200 dark:border-zinc-800 p-2 sm:p-3.5 shadow-xs flex flex-col">
+              <div className="w-full bg-white dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-zinc-800 p-2 sm:p-3.5 shadow-xs flex flex-col">
                 <ResumePreview
                   ref={resumePreviewRef}
                   resumeData={resumeData}

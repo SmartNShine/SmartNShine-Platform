@@ -105,7 +105,7 @@ export default function Dashboard() {
         label: "Paid actions locked",
         icon: Lock,
         className:
-          "bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300 border border-amber-500/20",
+          "bg-brand-100 text-brand-800 dark:bg-brand-400/10 dark:text-brand-300 border border-brand-500/20",
       };
     }
 
@@ -123,7 +123,7 @@ export default function Dashboard() {
         label: "One-time access",
         icon: CheckCircle2,
         className:
-          "bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300 border border-amber-500/20",
+          "bg-brand-100 text-brand-800 dark:bg-brand-400/10 dark:text-brand-300 border border-brand-500/20",
       };
     }
 
@@ -131,7 +131,7 @@ export default function Dashboard() {
       label: "Free access",
       icon: FileText,
       className:
-        "bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-zinc-300 border border-gray-200 dark:border-white/[0.08]",
+        "bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300 border border-stone-200 dark:border-white/[0.08]",
     };
   };
 
@@ -146,7 +146,7 @@ export default function Dashboard() {
   const handleSaveInfo = async () => {
     if (!editForm.name.trim()) {
       toast.error("Resume title is required", {
-        icon: <NotepadText className="w-4 h-4 text-amber-600" />,
+        icon: <NotepadText className="w-4 h-4 text-brand-600" />,
         duration: 2000,
       });
       return;
@@ -203,7 +203,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title="My Resumes | SmartNShine"
         description="Manage and build your tailored AI resumes, download PDF formats, and check ATS optimization scores."
@@ -237,7 +237,7 @@ export default function Dashboard() {
         ) : (
           <div className="space-y-5">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-white tracking-tight">
                 Your Saved Resumes ({resumes.length})
               </h2>
             </div>

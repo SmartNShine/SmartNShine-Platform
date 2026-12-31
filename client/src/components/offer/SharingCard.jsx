@@ -3,13 +3,13 @@ import {Check, Eye, EyeOff, Users} from "lucide-react";
 import {Link} from "react-router-dom";
 import {answerSharing, getSharing} from "@/api/offer.api";
 
-const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
+const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
 const fieldClass =
-  "mt-1.5 h-11 w-full rounded-xl border border-amber-300 bg-white px-3 text-base text-zinc-950 focus-visible:border-amber-500 focus-visible:outline-none " +
-  "focus-visible:ring-4 focus-visible:ring-amber-500/25 dark:border-amber-800 dark:bg-zinc-950 dark:text-white dark:[color-scheme:dark]";
+  "mt-1.5 h-11 w-full rounded-xl border border-brand-300 bg-white px-3 text-base text-zinc-950 focus-visible:border-brand-500 focus-visible:outline-none " +
+  "focus-visible:ring-4 focus-visible:ring-brand-500/25 dark:border-brand-800 dark:bg-zinc-950 dark:text-white dark:[color-scheme:dark]";
 const labelClass = "block text-sm font-medium text-zinc-800 dark:text-zinc-200";
-const mainButton = `rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black hover:bg-amber-400 disabled:opacity-60 ${focusRing}`;
-const quietButton = `rounded-xl border border-amber-400 px-5 py-2.5 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60 dark:border-amber-700 dark:text-amber-100 dark:hover:bg-amber-900/30 ${focusRing}`;
+const mainButton = `rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60 ${focusRing}`;
+const quietButton = `rounded-xl border border-brand-400 px-5 py-2.5 text-sm font-semibold text-brand-950 hover:bg-brand-100 disabled:opacity-60 dark:border-brand-700 dark:text-brand-100 dark:hover:bg-brand-900/30 ${focusRing}`;
 
 // Keep both lists true: they describe what the placement dashboard shows about one student.
 const VISIBLE = [
@@ -101,9 +101,9 @@ export default function SharingCard({onlyWhenAsked = false, className = ""}) {
 
   return (
     <section aria-labelledby={`${id}-title`}
-      className={`rounded-2xl border border-amber-300 bg-amber-50 p-5 text-left font-sans text-zinc-900 dark:border-amber-800/60 dark:bg-[#21180a] dark:text-white sm:p-6 ${className}`}>
+      className={`rounded-2xl border border-brand-300 bg-brand-50 p-5 text-left font-sans text-zinc-900 dark:border-brand-800/60 dark:bg-[#21180a] dark:text-white sm:p-6 ${className}`}>
       <div className="flex items-start gap-4">
-        <span className="rounded-xl bg-amber-500 p-3 text-black"><Users aria-hidden="true" className="h-6 w-6" /></span>
+        <span className="rounded-xl bg-brand-500 p-3 text-white"><Users aria-hidden="true" className="h-6 w-6" /></span>
         <div className="min-w-0 flex-1" aria-live="polite">
           <h2 id={`${id}-title`} className="text-xl font-bold [overflow-wrap:anywhere]">
             {open ? `Share your progress with ${shortName}?` : titles[state]}
@@ -118,9 +118,9 @@ export default function SharingCard({onlyWhenAsked = false, className = ""}) {
       </div>
 
       {open && (
-        <form onSubmit={agree} className="mt-5 space-y-5 border-t border-amber-300/70 pt-5 dark:border-amber-800/50">
+        <form onSubmit={agree} className="mt-5 space-y-5 border-t border-brand-300/70 pt-5 dark:border-brand-800/50">
           <div className="grid gap-5 md:grid-cols-2">
-            <List title="They can see" items={VISIBLE} icon={Eye} tone="text-amber-700 dark:text-amber-400" />
+            <List title="They can see" items={VISIBLE} icon={Eye} tone="text-brand-700 dark:text-brand-400" />
             <List title="They can't see" items={PRIVATE} icon={EyeOff} tone="text-zinc-500 dark:text-zinc-400" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

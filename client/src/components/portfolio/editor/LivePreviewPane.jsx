@@ -85,18 +85,18 @@ export default function LivePreviewPane({ form, resume, projects }) {
   );
 
   return (
-    <div className="rounded-3xl border border-gray-200/90 dark:border-white/[0.1] bg-white dark:bg-zinc-950 shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-100 dark:border-white/[0.06]">
-        <div className="flex items-center gap-2 text-xs font-bold text-gray-800 dark:text-zinc-200">
+    <div className="rounded-3xl border border-stone-200/90 dark:border-white/[0.1] bg-white dark:bg-zinc-950 shadow-sm overflow-hidden">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-stone-100 dark:border-white/[0.06]">
+        <div className="flex items-center gap-2 text-xs font-bold text-stone-800 dark:text-zinc-200">
           <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           Live preview
         </div>
-        <span className="text-[11px] font-semibold text-gray-500 dark:text-zinc-400 capitalize truncate max-w-[140px]">
+        <span className="text-[11px] font-semibold text-stone-500 dark:text-zinc-400 capitalize truncate max-w-[140px]">
           {theme.name}
         </span>
       </div>
-      <div className="p-3 bg-gray-50/80 dark:bg-zinc-900/40">
-        <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-gray-200/80 dark:border-white/10 bg-white dark:bg-zinc-950">
+      <div className="p-3 bg-brand-50/80 dark:bg-zinc-900/40">
+        <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-stone-200/80 dark:border-white/10 bg-white dark:bg-zinc-950">
           {!ThemeComponent || !previewData ? (
             fallbackUI
           ) : (
@@ -133,7 +133,7 @@ export default function LivePreviewPane({ form, resume, projects }) {
             </PreviewErrorBoundary>
           )}
         </div>
-        <p className="mt-2 text-[11px] text-gray-500 dark:text-zinc-400 text-center">
+        <p className="mt-2 text-[11px] text-stone-500 dark:text-zinc-400 text-center">
           Updates as you edit. Use Preview for full desktop/mobile view.
         </p>
       </div>

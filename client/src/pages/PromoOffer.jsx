@@ -19,8 +19,8 @@ import {endSession, inAppBrowser, lastOfferSlug, readInvite, readReturn, startSi
 import {authStorage} from "@/utils/storage";
 
 const DASHBOARD_DELAY_MS = 9000;
-const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500";
-const linkClass = `font-medium underline decoration-amber-500 decoration-2 underline-offset-4 ${focusRing}`;
+const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500";
+const linkClass = `font-medium underline decoration-brand-500 decoration-2 underline-offset-4 ${focusRing}`;
 const NO_INVITE = {
   code: "invalid_invitation",
   message: "This page needs the private link from your college. Open that link again, or ask your college for a new one.",
@@ -29,11 +29,11 @@ const NO_INVITE = {
 function Shell({children}) {
   const {isDarkMode, toggleDarkMode} = useDarkMode();
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#fbfbfa] font-scoutie text-zinc-900 selection:bg-amber-500 selection:text-black dark:bg-black dark:text-zinc-100">
+    <div className="relative min-h-screen overflow-x-clip bg-[#faf6ef] font-scoutie text-zinc-900 selection:bg-brand-500 selection:text-white dark:bg-black dark:text-zinc-100">
       <SEO title="Exclusive student offer" description="A private SmartNShine offer for college students." url="https://smartnshine.in/offer" noindex />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full bg-amber-400/20 blur-[120px] dark:bg-amber-500/15" />
-        <div className="absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-amber-300/25 blur-[130px] dark:bg-amber-500/15" />
+        <div className="absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full bg-brand-400/20 blur-[120px] dark:bg-brand-500/15" />
+        <div className="absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-brand-300/25 blur-[130px] dark:bg-brand-500/15" />
       </div>
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <header className="flex items-center justify-between py-6">
@@ -53,7 +53,7 @@ function Shell({children}) {
 
 const Waiting = ({children}) => (
   <p role="status" className="flex items-center gap-3 text-lg">
-    <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin text-amber-500 motion-reduce:animate-none" /> {children}
+    <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin text-brand-500 motion-reduce:animate-none" /> {children}
   </p>
 );
 
@@ -69,7 +69,7 @@ function OpenInBrowser({slug, invite}) {
     }
   };
   return (
-    <p className="max-w-lg rounded-2xl border border-amber-400 bg-amber-100 p-4 text-base leading-relaxed text-amber-950 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100">
+    <p className="max-w-lg rounded-2xl border border-brand-400 bg-brand-100 p-4 text-base leading-relaxed text-brand-950 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-100">
       Google doesn't allow sign-in inside this app.{" "}
       <button type="button" onClick={copy} className={linkClass}>{copied ? "Link copied" : "Copy your link"}</button>{" "}
       and open it in Chrome or Safari.
@@ -88,7 +88,7 @@ function SeatsLeft({offer, reduce}) {
       <div role="progressbar" aria-label="Seats claimed" aria-valuemin={0} aria-valuemax={offer.seats} aria-valuenow={taken}
         className="mt-2.5 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
         <motion.div
-          className="h-full origin-left rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
+          className="h-full origin-left rounded-full bg-brand-500"
           initial={reduce ? false : {scaleX: 0}} animate={{scaleX: taken / offer.seats}} transition={{duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1]}}
         />
       </div>
@@ -99,7 +99,7 @@ function SeatsLeft({offer, reduce}) {
 function Closed({offer}) {
   const full = offer.state === "seats_full";
   return (
-    <div role="status" className="max-w-xl space-y-6 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-800/70 dark:bg-[#21180a] sm:p-8">
+    <div role="status" className="max-w-xl space-y-6 rounded-3xl border border-brand-300 bg-brand-50 p-6 dark:border-brand-800/70 dark:bg-[#21180a] sm:p-8">
       <p className="text-lg leading-relaxed">
         {offer.message}
         {offer.state === "campaign_not_started" && offer.startsAt && ` It opens on ${formatDate(offer.startsAt)}.`}
@@ -266,7 +266,7 @@ function Offer({slug}) {
           className="min-w-0 space-y-7"
         >
           {offer && (
-            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-amber-500 py-1.5 pl-3 pr-4 text-sm font-medium text-black">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-brand-500 py-1.5 pl-3 pr-4 text-sm font-medium text-white">
               <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="truncate">Exclusive student offer for {offer.institutionName}</span>
             </p>
@@ -276,7 +276,7 @@ function Offer({slug}) {
               <>
                 <span className="block">Your Career.</span>{" "}
                 <span className="block">Your Future.</span>{" "}
-                <span className="block w-fit bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 bg-clip-text font-semibold text-transparent dark:from-amber-300 dark:via-yellow-400 dark:to-amber-500">Our Support.</span>
+                <span className="block w-fit font-semibold text-brand-600 dark:text-brand-400">Our Support.</span>
               </>
             )}
           </h1>

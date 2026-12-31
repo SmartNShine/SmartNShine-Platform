@@ -11,7 +11,7 @@ function Waveform({reduce}) {
       {bars.map((height, index) => (
         <motion.span
           key={index}
-          className="h-full w-2 origin-center rounded-full bg-amber-500 dark:bg-amber-400"
+          className="h-full w-2 origin-center rounded-full bg-brand-500 dark:bg-brand-500"
           initial={false}
           animate={{scaleY: reduce ? height / 100 : [height / 100, (110 - height) / 100, height / 100]}}
           transition={reduce ? {duration: 0} : {duration: 1.6, repeat: Infinity, ease: "easeInOut", delay: index * 0.07}}
@@ -26,10 +26,10 @@ function Keywords({reduce}) {
   return (
     <p aria-hidden="true" className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-base">
       {words.map(([word, match], index) => (
-        <span key={word} className={`relative rounded-md ${match ? "px-1.5 py-0.5 font-medium text-amber-950 dark:text-amber-50" : ""}`}>
+        <span key={word} className={`relative rounded-md ${match ? "px-1.5 py-0.5 font-medium text-brand-950 dark:text-brand-50" : ""}`}>
           {match && (
             <motion.span
-              className="absolute inset-0 origin-left rounded-md bg-amber-300/70 dark:bg-amber-500/40"
+              className="absolute inset-0 origin-left rounded-md bg-brand-300/70 dark:bg-brand-500/40"
               initial={reduce ? false : {scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, amount: 0.8}}
               transition={{duration: 0.45, delay: 0.25 + index * 0.12, ease: EASE}}
             />
@@ -43,11 +43,11 @@ function Keywords({reduce}) {
 
 function ResumeLines({reduce}) {
   return (
-    <div aria-hidden="true" className="max-w-[260px] rounded-xl bg-white p-4 shadow-lg shadow-amber-900/10 dark:bg-zinc-900">
-      <div className="h-3 w-2/5 rounded-full bg-amber-500" />
+    <div aria-hidden="true" className="max-w-[260px] rounded-xl bg-white p-4 shadow-lg shadow-brand-900/10 dark:bg-zinc-900">
+      <div className="h-3 w-2/5 rounded-full bg-brand-500" />
       {[92, 78, 86, 60].map((width, index) => (
         <motion.div
-          key={width} className="mt-2.5 h-2 origin-left rounded-full bg-amber-900/15 dark:bg-white/20" style={{width: `${width}%`}}
+          key={width} className="mt-2.5 h-2 origin-left rounded-full bg-brand-900/15 dark:bg-white/20" style={{width: `${width}%`}}
           initial={reduce ? false : {scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, amount: 0.8}}
           transition={{duration: 0.6, delay: 0.15 + index * 0.1, ease: EASE}}
         />
@@ -57,7 +57,7 @@ function ResumeLines({reduce}) {
 }
 
 function PortfolioTiles({reduce}) {
-  const tiles = ["col-span-2 bg-emerald-500", "bg-emerald-300 dark:bg-emerald-700", "bg-amber-400 dark:bg-amber-500", "col-span-2 bg-amber-300 dark:bg-amber-500"];
+  const tiles = ["col-span-2 bg-emerald-500", "bg-emerald-300 dark:bg-emerald-700", "bg-brand-400 dark:bg-brand-500", "col-span-2 bg-brand-300 dark:bg-brand-500"];
   return (
     <div aria-hidden="true" className="grid h-24 max-w-[260px] grid-cols-3 gap-2">
       {tiles.map((tile, index) => (
@@ -75,17 +75,17 @@ const CARDS = [
   {
     key: "interviewsPerMonth", one: "AI mock interview", many: "AI mock interviews", Picture: Waveform, span: "lg:col-span-7",
     text: "Speak your answers, get follow-up questions, then read a report on what to fix.",
-    tone: "bg-[#f1e9ff] border-amber-200 dark:bg-[#1c1530] dark:border-amber-900/60", number: "text-amber-800 dark:text-amber-300",
+    tone: "bg-[#f1e9ff] border-brand-200 dark:bg-[#1c1530] dark:border-brand-900/60", number: "text-brand-800 dark:text-brand-300",
   },
   {
     key: "atsScansPerMonth", one: "job description analysis", many: "job description analyses", Picture: Keywords, span: "lg:col-span-5",
     text: "Paste a job post and see which of its keywords your resume is missing.",
-    tone: "bg-[#e4f1ff] border-amber-200 dark:bg-[#0e1c2f] dark:border-amber-900/60", number: "text-amber-800 dark:text-amber-300",
+    tone: "bg-[#e4f1ff] border-brand-200 dark:bg-[#0e1c2f] dark:border-brand-900/60", number: "text-brand-800 dark:text-brand-300",
   },
   {
     key: "resumesPerMonth", one: "new resume", many: "new resumes", Picture: ResumeLines, span: "lg:col-span-5",
     text: "Use any template, including the premium ones.",
-    tone: "bg-[#fff3d9] border-amber-200 dark:bg-[#271c08] dark:border-amber-900/60", number: "text-amber-700 dark:text-amber-300",
+    tone: "bg-[#fff3d9] border-brand-200 dark:bg-[#271c08] dark:border-brand-900/60", number: "text-brand-700 dark:text-brand-300",
   },
   {
     key: "livePortfolios", one: "live portfolio website", many: "live portfolio websites", Picture: PortfolioTiles, span: "lg:col-span-7",

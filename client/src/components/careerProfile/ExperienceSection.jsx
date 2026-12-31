@@ -52,29 +52,29 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-white/[0.08]">
+      <div className="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-white/[0.08]">
         <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h3 className="text-xl font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <span>Work Experience</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
               1-Click Copy Ready
             </span>
           </h3>
-          <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
             Full-time, internships, contract roles. Click [Copy Bullets] to paste directly into job portal experience fields.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => onOpenAIModal("experience")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-semibold transition-all hover:bg-brand-100 dark:hover:bg-brand-900/50 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Structure</span>
           </button>
           <button
             onClick={addExperience}
-            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Role</span>
@@ -90,17 +90,17 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
           return (
             <div
               key={idx}
-              className="p-6 rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-zinc-900/40 space-y-4 shadow-xs"
+              className="p-6 rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-brand-50/70 dark:bg-zinc-900/40 space-y-4 shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500">
                     Experience #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(bulletsText, `${exp.company || "Role"} Bullets`, `bullets-${idx}`)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 text-[10px] font-bold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20 text-[10px] font-bold hover:bg-brand-100 dark:hover:bg-brand-900/40 transition-all cursor-pointer"
                   >
                     {copiedKey === `bullets-${idx}` ? (
                       <>
@@ -118,7 +118,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                   <button
                     type="button"
                     onClick={() => copyToClipboard(fullRoleText, `${exp.company || "Role"} Full Summary`, `full-${idx}`)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-white/5 text-[10px] font-bold hover:bg-gray-200 dark:hover:bg-zinc-700 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200 dark:border-white/5 text-[10px] font-bold hover:bg-stone-200 dark:hover:bg-zinc-700 transition-all cursor-pointer"
                   >
                     {copiedKey === `full-${idx}` ? (
                       <>
@@ -145,7 +145,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     Company *
                   </label>
                   <input
@@ -153,12 +153,12 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.company || ""}
                     onChange={(e) => updateExperience(idx, "company", e.target.value)}
                     placeholder="e.g. Google"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     Position / Title *
                   </label>
                   <input
@@ -166,18 +166,18 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.position || ""}
                     onChange={(e) => updateExperience(idx, "position", e.target.value)}
                     placeholder="e.g. Process Engineer, Financial Analyst"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     Employment Type
                   </label>
                   <select
                     value={exp.employmentType || "Full-time"}
                     onChange={(e) => updateExperience(idx, "employmentType", e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   >
                     <option value="Full-time">Full-time</option>
                     <option value="Part-time">Part-time</option>
@@ -188,7 +188,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     Start Date
                   </label>
                   <input
@@ -196,12 +196,12 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.startDate || ""}
                     onChange={(e) => updateExperience(idx, "startDate", e.target.value)}
                     placeholder="e.g. May 2023"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     End Date
                   </label>
                   <input
@@ -209,12 +209,12 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.endDate || ""}
                     onChange={(e) => updateExperience(idx, "endDate", e.target.value)}
                     placeholder="e.g. Present"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                  <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                     Location
                   </label>
                   <input
@@ -222,13 +222,13 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.location || ""}
                     onChange={(e) => updateExperience(idx, "location", e.target.value)}
                     placeholder="e.g. Mountain View, CA"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5 block">
+                <label className="text-xs font-bold text-stone-700 dark:text-zinc-300 mb-1.5 block">
                   Responsibilities & Impact (1 per line)
                 </label>
                 <textarea
@@ -239,7 +239,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     updateExperience(idx, "responsibilities", lines);
                   }}
                   placeholder="• Engineered high-throughput backend services reducing p99 latency by 35%&#10;• Collaborated with product design to deploy real-time analytics..."
-                  className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-amber-500 focus:outline-none font-sans"
+                  className="w-full p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-stone-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none font-sans"
                 />
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
         })}
 
         {(!profile.experience || profile.experience.length === 0) && (
-          <div className="text-center py-12 text-gray-400 dark:text-zinc-500 text-xs">
+          <div className="text-center py-12 text-stone-400 dark:text-zinc-500 text-xs">
             No experience records added yet.
           </div>
         )}

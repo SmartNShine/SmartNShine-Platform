@@ -21,7 +21,7 @@ const GitHubImport = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/50 to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 py-20 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-brand-50/50 to-stone-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 py-20 px-4">
       <div className="container mx-auto">
         <GitHubExtractor onDataExtracted={handleDataExtracted} />
 
@@ -32,14 +32,14 @@ const GitHubImport = () => {
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-2">
+              <h3 className="text-2xl font-bold text-stone-900 dark:text-gray-900 dark:text-white mb-2">
                 Data Extracted Successfully!
               </h3>
-              <p className="text-gray-600 dark:text-gray-600 dark:text-gray-400 mb-4">
+              <p className="text-stone-600 dark:text-gray-600 dark:text-gray-400 mb-4">
                 Redirecting to AI Resume Builder...
               </p>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                <div className="bg-gradient-to-r from-amber-500 to-amber-500 h-full animate-progress"></div>
+              <div className="w-full bg-stone-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                <div className="bg-brand-500 h-full animate-progress"></div>
               </div>
             </div>
           </div>

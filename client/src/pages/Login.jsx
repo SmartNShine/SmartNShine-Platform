@@ -105,28 +105,28 @@ const Login = () => {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-2 tracking-tight">
             Welcome back
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-stone-600 dark:text-gray-400">
             Sign in to your SmartNShine workspace
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
+        <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
           {/* Switcher Tabs */}
-          <div className="flex rounded-xl bg-gray-100 dark:bg-zinc-900 p-1 mb-6">
+          <div className="flex rounded-xl bg-stone-100 dark:bg-zinc-900 p-1 mb-6">
             <button
               type="button"
-              className="flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white dark:bg-zinc-800 text-gray-900 dark:text-white shadow-xs cursor-default"
+              className="flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white dark:bg-zinc-800 text-stone-900 dark:text-white shadow-xs cursor-default"
             >
               Sign In
             </button>
             <Link
               to="/register"
               state={location.state}
-              className="flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white text-center transition-colors"
+              className="flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white text-center transition-colors"
             >
               Create Account
             </Link>
@@ -134,9 +134,9 @@ const Login = () => {
 
           {/* Auth Required Message */}
           {location.state?.from && (
-            <div className="mb-6 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-              <p className="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+            <div className="mb-6 p-3.5 bg-brand-500/10 border border-brand-500/20 rounded-xl flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
+              <p className="text-xs text-brand-800 dark:text-brand-300 font-medium leading-relaxed">
                 Please sign in or create an account to access this feature.
               </p>
             </div>
@@ -155,7 +155,7 @@ const Login = () => {
             <button
               type="button"
               onClick={() => handleOAuth("google")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200 font-semibold text-gray-800 dark:text-gray-200 text-sm shadow-xs active:scale-98"
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 hover:bg-brand-50 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200 font-semibold text-stone-800 dark:text-gray-200 text-sm shadow-xs active:scale-98"
             >
               <FcGoogle className="w-5 h-5 shrink-0" />
               <span>Continue with Google</span>
@@ -164,7 +164,7 @@ const Login = () => {
             <button
               type="button"
               onClick={() => handleOAuth("github")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-black border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-gray-700 dark:text-gray-300 text-sm active:scale-98"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-brand-50 dark:bg-black border border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-stone-700 dark:text-gray-300 text-sm active:scale-98"
             >
               <Github className="w-4 h-4 shrink-0" />
               <span>Continue with GitHub</span>
@@ -174,10 +174,10 @@ const Login = () => {
           {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200 dark:border-zinc-800"></div>
+              <div className="w-full border-t border-stone-200 dark:border-zinc-800"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase tracking-wider">
-              <span className="px-3 bg-white dark:bg-zinc-950 text-gray-400 font-medium">
+              <span className="px-3 bg-white dark:bg-zinc-950 text-stone-400 font-medium">
                 Or sign in with email
               </span>
             </div>
@@ -187,17 +187,17 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   autoComplete="email"
                 />
@@ -207,31 +207,31 @@ const Login = () => {
             {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 uppercase tracking-wide">
                   Password
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline transition-colors"
+                  className="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline transition-colors"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={toggleShowPassword}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4.5 h-4.5" />
@@ -246,7 +246,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-brand-500 hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -263,13 +263,13 @@ const Login = () => {
           </form>
 
           {/* Divider to Sign up */}
-          <div className="mt-6 pt-5 border-t border-gray-200 dark:border-zinc-800/80 text-center">
-            <p className="text-xs text-gray-600 dark:text-zinc-400">
+          <div className="mt-6 pt-5 border-t border-stone-200 dark:border-zinc-800/80 text-center">
+            <p className="text-xs text-stone-600 dark:text-zinc-400">
               Don&apos;t have an account yet?{" "}
               <Link
                 to="/register"
                 state={location.state}
-                className="font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                className="font-bold text-brand-600 dark:text-brand-400 hover:underline"
               >
                 Create a free account →
               </Link>
@@ -278,18 +278,18 @@ const Login = () => {
         </div>
 
         {/* Footer Text */}
-        <p className="mt-6 text-center text-xs text-gray-500 dark:text-zinc-500">
+        <p className="mt-6 text-center text-xs text-stone-500 dark:text-zinc-500">
           By signing in, you agree to our{" "}
           <Link
             to="/terms-and-conditions"
-            className="text-amber-600 dark:text-amber-400 hover:underline"
+            className="text-brand-600 dark:text-brand-400 hover:underline"
           >
             Terms
           </Link>{" "}
           and{" "}
           <Link
             to="/privacy-policy"
-            className="text-amber-600 dark:text-amber-400 hover:underline"
+            className="text-brand-600 dark:text-brand-400 hover:underline"
           >
             Privacy Policy
           </Link>

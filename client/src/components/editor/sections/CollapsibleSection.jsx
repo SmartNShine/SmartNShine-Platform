@@ -29,17 +29,17 @@ const CollapsibleSection = ({
     <div className="card transition-all duration-200 opacity-100 scale-100">
       {/* Clean Header with collapse toggle */}
       <div
-        className="flex items-center justify-between px-3.5 py-2.5 cursor-pointer hover:bg-gray-50/80 dark:hover:bg-zinc-900/80 rounded-t-xl transition-colors select-none"
+        className="flex items-center justify-between px-3.5 py-2.5 cursor-pointer hover:bg-brand-50/80 dark:hover:bg-zinc-900/80 rounded-t-xl transition-colors select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Icon and title */}
           {icon && (
-            <span className="text-base inline-flex shrink-0 text-gray-600 dark:text-gray-400">
+            <span className="text-base inline-flex shrink-0 text-stone-600 dark:text-gray-400">
               {icon}
             </span>
           )}
-          <h2 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 truncate mb-0">
+          <h2 className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-gray-100 truncate mb-0">
             {title}
           </h2>
 
@@ -53,7 +53,7 @@ const CollapsibleSection = ({
 
         {/* Expand/collapse chevron icon */}
         <div
-          className="text-gray-400 dark:text-gray-500 transition-transform duration-200 shrink-0"
+          className="text-stone-400 dark:text-gray-500 transition-transform duration-200 shrink-0"
           style={{
             transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
           }}

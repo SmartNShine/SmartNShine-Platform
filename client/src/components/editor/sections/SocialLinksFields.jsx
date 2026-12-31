@@ -13,7 +13,7 @@ export default function SocialLinksFields({ contact, updateContact }) {
 
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <legend className="text-sm font-medium text-stone-700 dark:text-gray-300">
         Social links
       </legend>
       {links.map((url, index) => {
@@ -21,7 +21,7 @@ export default function SocialLinksFields({ contact, updateContact }) {
 
         return (
           <div key={index} className="flex items-center gap-2">
-            <Icon className="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+            <Icon className="h-4 w-4 shrink-0 text-stone-500 dark:text-gray-400" aria-hidden="true" />
             <input
               type="text"
               inputMode="url"
@@ -35,7 +35,7 @@ export default function SocialLinksFields({ contact, updateContact }) {
             />
             <button
               type="button"
-              className="shrink-0 rounded p-2 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+              className="shrink-0 rounded p-2 text-stone-500 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
               aria-label={`Remove social link ${index + 1}`}
               onClick={() => updateContact("socialLinks", links.filter((_, linkIndex) => linkIndex !== index))}
             >
@@ -46,7 +46,7 @@ export default function SocialLinksFields({ contact, updateContact }) {
       })}
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40"
+        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950/40"
         onClick={() => updateContact("socialLinks", [...links, ""])}
       >
         <Plus className="h-4 w-4" aria-hidden="true" />

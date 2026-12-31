@@ -3,20 +3,20 @@ import { Globe2, Plus, Sparkles, Rocket } from "lucide-react";
 
 export default function EmptyPortfolioState() {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-dashed border-gray-300 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/50 p-12 text-center shadow-xs">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 mb-5">
+    <div className="relative overflow-hidden rounded-3xl border border-dashed border-stone-300 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/50 p-12 text-center shadow-xs">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 mb-5">
         <Globe2 className="h-8 w-8" />
       </div>
 
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold mb-3">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-bold mb-3">
         <Sparkles className="w-3.5 h-3.5" />
         <span>Theme → Source → Publish</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-2">
+      <h2 className="text-2xl font-extrabold text-stone-900 dark:text-white tracking-tight mb-2">
         No Portfolios Created Yet
       </h2>
-      <p className="text-sm text-gray-600 dark:text-zinc-400 max-w-md mx-auto mb-8 leading-relaxed">
+      <p className="text-sm text-stone-600 dark:text-zinc-400 max-w-md mx-auto mb-8 leading-relaxed">
         Pick a theme, import a resume or start blank, then refine and publish your live portfolio site.
       </p>
 

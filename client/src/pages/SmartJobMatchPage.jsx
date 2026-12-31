@@ -118,10 +118,10 @@ const SmartJobMatchPage = () => {
   if (loading) {
     console.log("⏳ Still loading...");
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-amber-700 mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-600 dark:text-gray-400 text-lg">
+          <Loader2 className="w-16 h-16 animate-spin text-brand-700 mx-auto mb-4" />
+          <p className="text-stone-600 dark:text-gray-600 dark:text-gray-400 text-lg">
             Loading your resumes...
           </p>
         </div>
@@ -132,28 +132,28 @@ const SmartJobMatchPage = () => {
   if (resumes.length === 0) {
     console.log("📭 No resumes found, showing empty state");
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+      <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
         <div className="container mx-auto px-4 py-20">
           <div className="max-w-2xl mx-auto text-center">
-            <AlertCircle className="w-20 h-20 text-gray-600 dark:text-gray-400 mx-auto mb-6" />
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-4">
+            <AlertCircle className="w-20 h-20 text-stone-600 dark:text-gray-400 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-stone-900 dark:text-gray-900 dark:text-white mb-4">
               No Resumes Found
             </h2>
-            <p className="text-gray-600 dark:text-gray-600 dark:text-gray-400 mb-8 text-lg">
+            <p className="text-stone-600 dark:text-gray-600 dark:text-gray-400 mb-8 text-lg">
               To use Smart Job Match, you need to create a resume first. Our AI
               will analyze your resume and find the perfect job matches for you!
             </p>
             <div className="flex gap-4 justify-center">
               <button
                 onClick={() => navigate("/my-resumes")}
-                className="bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-bold py-3 px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
+                className="bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
               >
                 <Plus className="w-5 h-5" />
                 Create Resume
               </button>
               <button
                 onClick={() => navigate("/my-resumes")}
-                className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 font-semibold py-3 px-8 rounded-lg transition-all"
+                className="bg-stone-200 dark:bg-gray-700 text-stone-700 dark:text-gray-700 dark:text-gray-300 hover:bg-stone-300 dark:hover:bg-gray-600 font-semibold py-3 px-8 rounded-lg transition-all"
               >
                 Go to My Resumes
               </button>
@@ -173,13 +173,13 @@ const SmartJobMatchPage = () => {
   return (
     <div>
       {/* Resume Selector - Always show to indicate which resume is being used */}
-      <div className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+      <div className="bg-white dark:bg-gray-800 shadow-md border-b border-stone-200 dark:border-gray-700 sticky top-0 z-40">
         <div className="workspace-container py-4">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
             <div className="flex items-center gap-3 flex-1">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                <label className="text-sm font-semibold text-stone-700 dark:text-gray-300">
                   {resumes.length > 1 ? "Select Resume:" : "Active Resume:"}
                 </label>
               </div>
@@ -192,7 +192,7 @@ const SmartJobMatchPage = () => {
                     loadResumeDetails(e.target.value);
                   }
                 }}
-                className="flex-1 max-w-md px-4 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 dark:bg-gray-700 dark:text-gray-900 dark:text-white font-medium transition-all hover:border-amber-400 cursor-pointer"
+                className="flex-1 max-w-md px-4 py-2.5 border-2 border-stone-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 dark:bg-gray-700 dark:text-gray-900 dark:text-white font-medium transition-all hover:border-brand-400 cursor-pointer"
                 style={{
                   backgroundPosition: "right 0.5rem center",
                   paddingBottom: "0.625rem",
@@ -206,7 +206,7 @@ const SmartJobMatchPage = () => {
                 ))}
                 <option
                   value="create-new"
-                  className="font-semibold text-amber-700"
+                  className="font-semibold text-brand-700"
                 >
                   ➕ Create New Resume
                 </option>
@@ -215,7 +215,7 @@ const SmartJobMatchPage = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => navigate("/my-resumes")}
-                className="bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-semibold py-2 px-6 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+                className="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2 px-6 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2"
               >
                 {resumes.length === 1 ? (
                   <>
@@ -231,25 +231,25 @@ const SmartJobMatchPage = () => {
 
           {/* Resume Info Bar */}
           {selectedResume && (
-            <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+            <div className="mt-3 pt-3 border-t border-stone-200 dark:border-gray-700">
+              <div className="flex flex-wrap items-center gap-4 text-sm text-stone-600 dark:text-gray-400">
                 <span className="flex items-center gap-2">
                   <Briefcase className="w-4 h-4" />
-                  <strong className="text-gray-700 dark:text-gray-300">
+                  <strong className="text-stone-700 dark:text-gray-300">
                     Skills:
                   </strong>
                   {selectedResume.skills?.length || 0} listed
                 </span>
                 <span className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4" />
-                  <strong className="text-gray-700 dark:text-gray-300">
+                  <strong className="text-stone-700 dark:text-gray-300">
                     Experience:
                   </strong>
                   {selectedResume.experience?.length || 0} positions
                 </span>
                 <span className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
-                  <strong className="text-gray-700 dark:text-gray-300">
+                  <strong className="text-stone-700 dark:text-gray-300">
                     Education:
                   </strong>
                   {selectedResume.education?.length || 0} entries

@@ -9,8 +9,8 @@ const TONES = {
     confirm: "bg-rose-500 text-white hover:bg-rose-400 focus-visible:outline-rose-300",
   },
   caution: {
-    badge: "bg-amber-400/12 text-amber-200 ring-amber-300/25",
-    confirm: "bg-amber-300 text-neutral-950 hover:bg-amber-200 focus-visible:outline-amber-200",
+    badge: "bg-brand-400/12 text-brand-200 ring-brand-300/25",
+    confirm: "bg-brand-300 text-neutral-950 hover:bg-brand-200 focus-visible:outline-brand-200",
   },
 };
 

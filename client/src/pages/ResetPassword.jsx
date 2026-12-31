@@ -51,8 +51,8 @@ const ResetPassword = () => {
     const strengths = [
       {label: "Very Weak", color: "bg-red-500"},
       {label: "Weak", color: "bg-amber-500"},
-      {label: "Fair", color: "bg-yellow-500"},
-      {label: "Good", color: "bg-amber-500"},
+      {label: "Fair", color: "bg-brand-500"},
+      {label: "Good", color: "bg-brand-500"},
       {label: "Strong", color: "bg-green-500"},
       {label: "Very Strong", color: "bg-green-600"},
     ];
@@ -119,19 +119,19 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-stone-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center px-4 py-8">
       <div className="max-w-md w-full">
         {/* Card */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-amber-500 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-500 rounded-full mb-4">
               <Key className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl font-bold text-stone-900 dark:text-gray-900 dark:text-white mb-2">
               Reset Password
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-stone-600 dark:text-gray-400">
               Create a new secure password for your account
             </p>
           </div>
@@ -178,11 +178,11 @@ const ResetPassword = () => {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* New Password */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-gray-700 dark:text-gray-300 mb-2">
                     New Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-stone-400" />
                     <input
                       type={showPassword ? "text" : "password"}
                       name="password"
@@ -190,12 +190,12 @@ const ResetPassword = () => {
                       onChange={handleChange}
                       placeholder="Enter new password"
                       required
-                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                      className="w-full pl-10 pr-12 py-3 border border-stone-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-stone-900 dark:text-gray-900 dark:text-white placeholder-stone-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
                     />
                     <button
                       type="button"
                       onClick={toggleShowPassword}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-600 dark:text-gray-400 hover:text-stone-600 dark:hover:text-gray-300"
                     >
                       {showPassword ? (
                         <EyeOff className="w-5 h-5" />
@@ -209,7 +209,7 @@ const ResetPassword = () => {
                   {formData.password && (
                     <div className="mt-2">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs text-gray-600 dark:text-gray-400">
+                        <span className="text-xs text-stone-600 dark:text-gray-400">
                           Password Strength
                         </span>
                         <span
@@ -231,12 +231,12 @@ const ResetPassword = () => {
                             className={`h-1 flex-1 rounded-full ${
                               i < passwordStrength.score
                                 ? passwordStrength.color
-                                : "bg-gray-200 dark:bg-gray-700"
+                                : "bg-stone-200 dark:bg-gray-700"
                             }`}
                           />
                         ))}
                       </div>
-                      <ul className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-400">
+                      <ul className="mt-2 space-y-1 text-xs text-stone-600 dark:text-gray-400">
                         <li
                           className={
                             formData.password.length >= 8
@@ -288,11 +288,11 @@ const ResetPassword = () => {
 
                 {/* Confirm Password */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-gray-700 dark:text-gray-300 mb-2">
                     Confirm New Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-stone-400" />
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       name="confirmPassword"
@@ -300,12 +300,12 @@ const ResetPassword = () => {
                       onChange={handleChange}
                       placeholder="Confirm new password"
                       required
-                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                      className="w-full pl-10 pr-12 py-3 border border-stone-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-stone-900 dark:text-gray-900 dark:text-white placeholder-stone-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
                     />
                     <button
                       type="button"
                       onClick={toggleShowConfirmPassword}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-600 dark:text-gray-400 hover:text-stone-600 dark:hover:text-gray-300"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="w-5 h-5" />
@@ -331,7 +331,7 @@ const ResetPassword = () => {
                     formData.password !== formData.confirmPassword ||
                     !token
                   }
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <>
@@ -350,12 +350,12 @@ const ResetPassword = () => {
           )}
 
           {/* Footer */}
-          <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+          <div className="mt-6 pt-6 border-t border-stone-200 dark:border-gray-700">
+            <p className="text-center text-sm text-stone-600 dark:text-gray-400">
               Remember your password?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300"
+                className="font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300"
               >
                 Sign in
               </Link>

@@ -50,10 +50,10 @@ const TONE_OPTIONS = [
 ];
 
 const CATEGORY_BADGE_STYLES = {
-  hr: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  behavioral: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  project: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  application: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  hr: "bg-brand-500/10 text-brand-700 dark:text-brand-400 border-brand-500/20",
+  behavioral: "bg-brand-500/10 text-brand-700 dark:text-brand-400 border-brand-500/20",
+  project: "bg-brand-500/10 text-brand-700 dark:text-brand-400 border-brand-500/20",
+  application: "bg-brand-500/10 text-brand-600 dark:text-brand-400 border-brand-500/20",
   "job-specific": "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
 };
 
@@ -362,7 +362,7 @@ export default function CareerQA() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title="Personalized Career & Interview Q&A | SmartNShine"
         description="Smart, personalized answer bank grounded in your real Career Profile. Prepare HR, behavioral, project architecture, and job-specific interview questions."

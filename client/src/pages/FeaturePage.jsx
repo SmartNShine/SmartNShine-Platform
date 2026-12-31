@@ -21,7 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 const PREVIEWS = { BuildPreview, TailorPreview, PublishPreview, PracticePreview };
 
 const heading = "text-3xl font-normal leading-tight tracking-tight sm:text-4xl";
-const copy = "font-light leading-relaxed text-slate-600 dark:text-zinc-400";
+const copy = "font-light leading-relaxed text-stone-600 dark:text-zinc-400";
 
 function Reveal({ delay = 0, className, children }) {
   const reduce = useReducedMotion();
@@ -56,7 +56,7 @@ function SamplePreview({ sample }) {
             transition={{ duration: 0.5, delay: 0.35 + index * 0.12, ease: EASE }}
           >
             <dt className={`text-sm font-semibold ${palette.label}`}>{part.label}</dt>
-            <dd className="mt-1 space-y-1 text-[15px] leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-zinc-300 sm:mt-0">
+            <dd className="mt-1 space-y-1 text-[15px] leading-relaxed text-stone-700 [overflow-wrap:anywhere] dark:text-zinc-300 sm:mt-0">
               {part.lines.map((line) => <p key={line}>{line}</p>)}
             </dd>
           </motion.div>
@@ -96,14 +96,14 @@ export default function FeaturePage({ path }) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#faf9f6] font-scoutie text-slate-900 dark:bg-[#07080c] dark:text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-[#f7f1e8] font-scoutie text-stone-900 dark:bg-[#07080c] dark:text-zinc-100">
       <SEO title={page.title} description={page.description} url={`${SITE}${page.path}`} structuredData={featurePageSchema(page)} />
       <SaleBanner />
       <LandingNavbar />
 
       <main>
         <section className="relative px-4 pb-20 pt-28 sm:px-6 sm:pb-28 sm:pt-40 lg:px-8">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-amber-100/60 to-transparent dark:from-amber-500/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-brand-100/60 to-transparent dark:from-brand-500/10" />
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <motion.div
               className="min-w-0 lg:col-span-6"
@@ -163,7 +163,7 @@ export default function FeaturePage({ path }) {
                 {section.list && (
                   <ul className="mt-5 space-y-3">
                     {section.list.map((item) => (
-                      <li key={item} className="flex gap-3 text-base font-light leading-relaxed text-slate-700 dark:text-zinc-300">
+                      <li key={item} className="flex gap-3 text-base font-light leading-relaxed text-stone-700 dark:text-zinc-300">
                         <span className={`mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full ${palette.bar}`} aria-hidden="true" />
                         {item}
                       </li>
@@ -175,7 +175,7 @@ export default function FeaturePage({ path }) {
                     {section.examples.map((example) => (
                       <div key={example.label} className={`rounded-2xl p-5 ${palette.tile}`}>
                         <dt className={`font-semibold ${palette.label}`}>{example.label}</dt>
-                        <dd className="mt-1.5 text-base font-light leading-relaxed text-slate-700 dark:text-zinc-300">{example.text}</dd>
+                        <dd className="mt-1.5 text-base font-light leading-relaxed text-stone-700 dark:text-zinc-300">{example.text}</dd>
                       </div>
                     ))}
                   </dl>
@@ -188,7 +188,7 @@ export default function FeaturePage({ path }) {
         <section className="bg-white px-4 py-20 dark:bg-[#0c0d12] sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h2 className={heading}>Questions people ask</h2>
-            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200 dark:divide-zinc-800 dark:border-zinc-800">
+            <div className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
               {page.faqs.map(({ question, answer }) => (
                 <details key={question} className="group">
                   <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded py-5 text-lg [&::-webkit-details-marker]:hidden ${focusRing}`}>
@@ -219,7 +219,7 @@ export default function FeaturePage({ path }) {
               ))}
             </div>
             <h2 className={`mt-20 ${heading}`}>Guides for your first job</h2>
-            <ul className="mt-8 divide-y divide-slate-200 border-y border-slate-200 dark:divide-zinc-800 dark:border-zinc-800">
+            <ul className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
               {guides.map((guide) => (
                 <li key={guide.path}>
                   <Link to={guide.path} className={`group flex items-center justify-between gap-6 rounded py-5 ${focusRing}`}>

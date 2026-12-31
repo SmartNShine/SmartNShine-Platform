@@ -44,7 +44,7 @@ const FONT_MAP = {
   techMono: '"JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 };
 
-const controlCardClass = "min-w-0 rounded-lg border border-slate-200/90 bg-slate-50/70 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/60";
+const controlCardClass = "min-w-0 rounded-lg border border-stone-200/90 bg-brand-50/70 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/60";
 
 function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
   const id = useId();
@@ -55,10 +55,10 @@ function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
   return (
     <div className={controlCardClass}>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+        <label htmlFor={id} className="text-xs font-semibold text-stone-700 dark:text-zinc-200">
           {label}
         </label>
-        <div className="flex h-6 shrink-0 items-center rounded-md border border-slate-200 bg-white pl-1 pr-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-amber-400">
+        <div className="flex h-6 shrink-0 items-center rounded-md border border-stone-200 bg-white pl-1 pr-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-brand-400">
           <input
             type="number"
             min={min}
@@ -66,7 +66,7 @@ function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
             step={step}
             value={numberDraft ?? value}
             aria-label={`${label} (${unitName})`}
-            className="resume-layout-slider-value w-9 bg-transparent text-center text-xs font-semibold tabular-nums text-slate-900 outline-none dark:text-zinc-100"
+            className="resume-layout-slider-value w-9 bg-transparent text-center text-xs font-semibold tabular-nums text-stone-900 outline-none dark:text-zinc-100"
             onChange={(event) => {
               const { value: nextValue, valueAsNumber } = event.currentTarget;
               setNumberDraft(nextValue);
@@ -81,7 +81,7 @@ function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
           />
-          <span className="min-w-3 text-center text-[10px] font-medium text-slate-500 dark:text-zinc-400" aria-hidden="true">
+          <span className="min-w-3 text-center text-[10px] font-medium text-stone-500 dark:text-zinc-400" aria-hidden="true">
             {unit}
           </span>
         </div>
@@ -190,18 +190,18 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
   ];
 
   return (
-    <div className="rounded-xl border border-gray-200/90 bg-white p-3 sm:p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="rounded-xl border border-stone-200/90 bg-white p-3 sm:p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-gray-100 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 dark:border-zinc-800">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="rounded-md border border-gray-200 bg-gray-50 p-1.5 text-gray-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-gray-200 shrink-0">
+          <div className="rounded-md border border-stone-200 bg-brand-50 p-1.5 text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-gray-200 shrink-0">
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate">
+            <h3 className="text-xs font-semibold text-stone-900 dark:text-gray-100 truncate">
               Resume Styling & Layout
             </h3>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+            <p className="text-[11px] text-stone-500 dark:text-gray-400 truncate">
               Fine-tune colors, margins, spacing & density
             </p>
           </div>
@@ -209,7 +209,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
         <button
           type="button"
           onClick={resetLayout}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-gray-200 dark:border-zinc-700 px-2 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-stone-200 dark:border-zinc-700 px-2 py-1 text-[11px] font-medium text-stone-700 dark:text-gray-200 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Reset
@@ -220,15 +220,15 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
       {availableThemes.length > 0 && (
         <div className="mt-3.5">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-              <Palette className="w-3.5 h-3.5 text-gray-400" />
+            <label className="text-xs font-semibold text-stone-700 dark:text-gray-300 flex items-center gap-1.5">
+              <Palette className="w-3.5 h-3.5 text-stone-400" />
               Color Theme &amp; Palette
             </label>
-            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <span className="text-[11px] font-semibold text-brand-700 dark:text-brand-400">
               {activeColorThemeObj?.name || ""}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 p-2 bg-gray-100/90 dark:bg-zinc-900 rounded-lg border border-gray-200/60 dark:border-zinc-800/80">
+          <div className="flex flex-wrap items-center gap-2 p-2 bg-stone-100/90 dark:bg-zinc-900 rounded-lg border border-stone-200/60 dark:border-zinc-800/80">
             {availableThemes.map((t) => {
               const isSelected = activeColorThemeId === t.id;
               const themeBg = t.primary || t.color;
@@ -240,7 +240,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
                   title={`${t.name} (${themeBg})`}
                   className={`relative flex items-center justify-center w-6 h-6 rounded-full transition-all cursor-pointer ${
                     isSelected
-                      ? "ring-2 ring-amber-500 ring-offset-2 scale-110 shadow-xs"
+                      ? "ring-2 ring-brand-500 ring-offset-2 scale-110 shadow-xs"
                       : "opacity-75 hover:opacity-100 hover:scale-105"
                   }`}
                   style={{ backgroundColor: themeBg }}
@@ -258,12 +258,12 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
       {/* 1. Page Density & 1-Page Fit */}
       <div className="mt-3.5">
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-            <Sliders className="w-3.5 h-3.5 text-gray-400" />
+          <label className="text-xs font-semibold text-stone-700 dark:text-gray-300 flex items-center gap-1.5">
+            <Sliders className="w-3.5 h-3.5 text-stone-400" />
             Page Density & Fit
           </label>
         </div>
-        <div className="grid grid-cols-3 gap-1 bg-gray-100/90 dark:bg-zinc-900 p-1 rounded-lg border border-gray-200/60 dark:border-zinc-800/80">
+        <div className="grid grid-cols-3 gap-1 bg-stone-100/90 dark:bg-zinc-900 p-1 rounded-lg border border-stone-200/60 dark:border-zinc-800/80">
           {PREVIEW_DENSITIES.map((d) => {
             const isSelected = activeDensity === d.id;
             const isOnePage = d.id === "compact";
@@ -276,8 +276,8 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
                   isSelected
                     ? isOnePage
                       ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-600 dark:text-white"
-                      : "bg-white text-gray-900 shadow-xs dark:bg-zinc-800 dark:text-white"
-                    : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                      : "bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white"
+                    : "text-stone-500 hover:text-stone-800 dark:text-gray-400 dark:hover:text-gray-200"
                 }`}
               >
                 {d.label}
@@ -289,14 +289,14 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
 
       {/* 3. Font Pairing - Matched 1:1 with Preview Toolbar */}
       <div className="mt-3.5">
-        <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5 mb-1.5">
-          <Type className="w-3.5 h-3.5 text-gray-400" />
+        <label className="text-xs font-semibold text-stone-700 dark:text-gray-300 flex items-center gap-1.5 mb-1.5">
+          <Type className="w-3.5 h-3.5 text-stone-400" />
           Font Pairing
         </label>
         <select
           value={activeFont}
           onChange={(e) => handleFontChange(e.target.value)}
-          className="h-8 w-full rounded-md border border-gray-200 dark:border-zinc-700 bg-white px-2.5 text-xs font-medium text-gray-900 outline-none transition focus:border-amber-500 dark:bg-zinc-900 dark:text-gray-100 cursor-pointer"
+          className="h-8 w-full rounded-md border border-stone-200 dark:border-zinc-700 bg-white px-2.5 text-xs font-medium text-stone-900 outline-none transition focus:border-brand-500 dark:bg-zinc-900 dark:text-gray-100 cursor-pointer"
         >
           {PREVIEW_FONTS.map((font) => (
             <option key={font.id} value={font.id}>
@@ -307,13 +307,13 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
       </div>
 
       {/* 4. Advanced Fine-Tuning Toggle */}
-      <div className="mt-3.5 pt-2 border-t border-gray-100 dark:border-zinc-800">
+      <div className="mt-3.5 pt-2 border-t border-stone-100 dark:border-zinc-800">
         <button
           type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
           aria-expanded={showAdvanced}
           aria-controls={showAdvanced ? advancedId : undefined}
-          className="flex w-full cursor-pointer items-center justify-between rounded-md py-1 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-gray-400 dark:hover:text-gray-200"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md py-1 text-xs font-semibold text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-gray-400 dark:hover:text-gray-200"
         >
           <span>Fine-tune margins & spacing</span>
           {showAdvanced ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
@@ -357,12 +357,12 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
               />
             ))}
 
-            <label className={`${controlCardClass} block text-xs font-semibold text-slate-700 dark:text-zinc-200`}>
+            <label className={`${controlCardClass} block text-xs font-semibold text-stone-700 dark:text-zinc-200`}>
               Contact alignment
               <select
                 value={settings.contactLayout || "left-inline"}
                 onChange={(e) => update("contactLayout", e.target.value)}
-                className="mt-1 h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
+                className="mt-1 h-7 w-full rounded-md border border-stone-200 bg-white px-2 text-xs font-medium text-stone-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-brand-400"
               >
                 {contactOptions.map(([value, label]) => (
                   <option key={value} value={value}>

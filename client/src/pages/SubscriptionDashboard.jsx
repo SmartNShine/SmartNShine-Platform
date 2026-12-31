@@ -191,22 +191,22 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
   const getTierColor = (tier) => {
     const colors = {
-      free: "text-gray-600 dark:text-gray-300",
-      "one-time": "text-amber-700",
-      pro: "text-amber-500 dark:text-amber-400",
+      free: "text-stone-600 dark:text-gray-300",
+      "one-time": "text-brand-700",
+      pro: "text-brand-500 dark:text-brand-400",
     };
-    return colors[tier] || "text-gray-600 dark:text-gray-300";
+    return colors[tier] || "text-stone-600 dark:text-gray-300";
   };
 
   const getTierBadge = (tier) => {
     const badges = {
-      free: {bg: "bg-gray-100 dark:bg-zinc-800", text: "text-gray-800 dark:text-zinc-200", icon: <FaStar />},
+      free: {bg: "bg-stone-100 dark:bg-zinc-800", text: "text-stone-800 dark:text-zinc-200", icon: <FaStar />},
       "one-time": {
-        bg: "bg-amber-100 dark:bg-amber-950/40",
-        text: "text-amber-800 dark:text-amber-300",
+        bg: "bg-brand-100 dark:bg-brand-950/40",
+        text: "text-brand-800 dark:text-brand-300",
         icon: <FaRocket />,
       },
-      pro: {bg: "bg-amber-100 dark:bg-amber-950/40", text: "text-amber-800 dark:text-amber-300", icon: <FaCrown className="text-amber-500" />},
+      pro: {bg: "bg-brand-100 dark:bg-brand-950/40", text: "text-brand-800 dark:text-brand-300", icon: <FaCrown className="text-brand-500" />},
     };
     return badges[tier] || badges.free;
   };
@@ -281,12 +281,12 @@ const SubscriptionDashboard = ({embedded = false}) => {
         className={
           embedded
             ? "flex items-center justify-center py-12"
-            : "min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center"
+            : "min-h-screen bg-brand-50 dark:bg-gray-900 flex items-center justify-center"
         }
       >
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-amber-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-300">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-brand-500 mx-auto"></div>
+          <p className="mt-4 text-stone-600 dark:text-gray-300">
             Loading dashboard...
           </p>
         </div>
@@ -304,10 +304,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
       {/* Header - only show if not embedded */}
       {!embedded && (
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-1">
+          <h1 className="text-3xl font-bold text-stone-900 dark:text-gray-900 dark:text-white mb-1">
             Subscription Dashboard
           </h1>
-          <p className="text-gray-600 dark:text-gray-700 dark:text-gray-300 text-sm">
+          <p className="text-stone-600 dark:text-gray-700 dark:text-gray-300 text-sm">
             Manage your subscription and track your usage
           </p>
         </div>
@@ -322,7 +322,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
       {/* Current Plan Card - Only show for Free tier */}
       {!isAdmin && subscription?.tier === "free" && (
-        <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10 p-6 mb-6">
+        <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10 p-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div className="flex items-center mb-4 md:mb-0">
               <div
@@ -331,10 +331,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
                 {badge.icon}
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white uppercase">
+                <h2 className="text-2xl font-bold text-stone-900 dark:text-white uppercase">
                   Free Plan
                 </h2>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
+                <p className="text-stone-600 dark:text-gray-300 text-sm">
                   <span className="flex items-center text-green-600">
                     <FaCheckCircle className="mr-2" /> Active
                   </span>
@@ -343,7 +343,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </div>
             <button
               onClick={() => navigate("/pricing")}
-              className="bg-amber-500 text-black px-5 py-2.5 rounded-xl font-semibold hover:bg-amber-400 transition-all shadow-md hover:shadow-lg text-sm"
+              className="bg-brand-500 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-brand-600 transition-all shadow-md hover:shadow-lg text-sm"
             >
               Upgrade Now
             </button>
@@ -353,15 +353,15 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
       {/* Admin / Direct Pro Plan Card */}
       {(isAdmin || (subscription?.tier === "pro" && !subscription?.promotion?.inUse && getActiveProPlans().length === 0)) && (
-        <div className="bg-gradient-to-br from-amber-500/10 via-white/80 to-amber-500/10 dark:from-amber-500/10 dark:via-zinc-900/90 dark:to-amber-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-amber-500/30 p-6 mb-6">
+        <div className="bg-gradient-to-br from-brand-500/10 via-white/80 to-brand-500/10 dark:from-brand-500/10 dark:via-zinc-900/90 dark:to-brand-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-brand-500/30 p-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-3.5 rounded-2xl bg-amber-500/20 text-amber-500 border border-amber-500/30 shadow-inner">
+              <div className="p-3.5 rounded-2xl bg-brand-500/20 text-brand-500 border border-brand-500/30 shadow-inner">
                 <FaCrown className="text-2xl" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                     {isAdmin
                       ? "Administrator Pro Access"
                       : "Active Pro Plan"}
@@ -370,7 +370,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     Active • Unlimited
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 dark:text-zinc-300 mt-0.5">
+                <p className="text-sm text-stone-600 dark:text-zinc-300 mt-0.5">
                   {isAdmin
                     ? "Your administrator account has unrestricted access to all features, AI models, and resume tools."
                     : "You have full access to all Pro features with unlimited generations."}
@@ -378,7 +378,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-3 py-1.5 rounded-xl font-semibold bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
+              <span className="text-xs px-3 py-1.5 rounded-xl font-semibold bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200 dark:border-zinc-700">
                 {isAdmin
                   ? "Admin Lifetime Access"
                   : "Unlimited Plan"}
@@ -396,12 +396,12 @@ const SubscriptionDashboard = ({embedded = false}) => {
         return (
           <div className="mb-6 mt-6">
             <div className="flex items-center mb-4">
-              <FaCrown className="text-2xl text-amber-500 mr-2" />
+              <FaCrown className="text-2xl text-brand-500 mr-2" />
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                   Active Pro Plans
                 </h2>
-                <p className="text-xs text-gray-600 dark:text-gray-300">
+                <p className="text-xs text-stone-600 dark:text-gray-300">
                   You have {activeProPlans.length} active Pro subscription
                   {activeProPlans.length > 1 ? "s" : ""}
                 </p>
@@ -426,19 +426,19 @@ const SubscriptionDashboard = ({embedded = false}) => {
                 return (
                   <div
                     key={plan._id || index}
-                    className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10 overflow-hidden"
+                    className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10 overflow-hidden"
                   >
-                    <div className="bg-amber-50/50 dark:bg-amber-950/20 p-4 border-b border-amber-200/50 dark:border-amber-800/30">
+                    <div className="bg-brand-50/50 dark:bg-brand-950/20 p-4 border-b border-brand-200/50 dark:border-brand-800/30">
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                          <h3 className="text-base font-bold text-stone-900 dark:text-white">
                             Pro Plan #{activeProPlans.length - index}
                           </h3>
-                          <p className="text-xs text-gray-600 dark:text-gray-300">
+                          <p className="text-xs text-stone-600 dark:text-gray-300">
                             {plan.plan === "monthly" ? "Monthly" : "Yearly"}{" "}
                             Subscription
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                          <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
                             Started: {formatDate(plan.startDate)}
                           </p>
                         </div>
@@ -449,18 +449,18 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                       <div className="grid grid-cols-2 gap-3 mb-3">
                         <div>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                          <p className="text-xs text-stone-600 dark:text-gray-400 mb-1">
                             Next Renewal
                           </p>
-                          <p className="text-sm font-bold text-gray-900 dark:text-white">
+                          <p className="text-sm font-bold text-stone-900 dark:text-white">
                             {formatDate(plan.endDate)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                          <p className="text-xs text-stone-600 dark:text-gray-400 mb-1">
                             Days Until Renewal
                           </p>
-                          <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">
+                          <p className="text-2xl font-bold text-brand-700 dark:text-brand-400">
                             {daysRemaining}
                           </p>
                         </div>
@@ -468,23 +468,23 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                       {/* Progress Bar */}
                       <div className="mb-3">
-                        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                        <div className="flex justify-between text-xs text-stone-600 dark:text-gray-400 mb-1">
                           <span>Billing Cycle Progress</span>
                           <span>{Math.round(progressPercentage)}%</span>
                         </div>
-                        <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2">
+                        <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2">
                           <div
-                            className="h-2 rounded-full bg-amber-500 transition-all"
+                            className="h-2 rounded-full bg-brand-500 transition-all"
                             style={{width: `${progressPercentage}%`}}
                           ></div>
                         </div>
                       </div>
 
-                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-3 border border-gray-200 dark:border-zinc-800">
-                        <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-3 border border-stone-200 dark:border-zinc-800">
+                        <p className="text-xs font-semibold text-stone-700 dark:text-gray-300 mb-2">
                           ✨ Your Pro Benefits:
                         </p>
-                        <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                        <ul className="text-xs text-stone-600 dark:text-gray-400 space-y-1">
                           <li>🤖 Unlimited AI Requests</li>
                           <li>📄 Unlimited resumes</li>
                           <li>🎯 Premium AI Models (GPT-5.4)</li>
@@ -492,30 +492,30 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         </ul>
                       </div>
 
-                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-4 border border-gray-200 dark:border-zinc-800">
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-4 border border-stone-200 dark:border-zinc-800">
+                        <p className="text-xs text-stone-600 dark:text-gray-400 mb-1">
                           💳 Active until {formatDate(plan.endDate)}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-500">
+                        <p className="text-xs text-stone-500 dark:text-gray-500">
                           You won't be charged automatically. Buy again when it
                           ends to continue.
                         </p>
                       </div>
 
                       {plan.receiptId && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-xs text-stone-500 dark:text-gray-400">
                           Receipt: {plan.receiptId}
                         </p>
                       )}
                     </div>
 
                     {/* Action Buttons for Pro Plan */}
-                    <div className="p-3 bg-gray-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-gray-200/50 dark:border-white/10">
+                    <div className="p-3 bg-brand-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
                       {!isAdmin && (
                         <>
                           <button
                             onClick={() => navigate("/pricing")}
-                            className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
+                            className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
                           >
                             Change Plan
                           </button>
@@ -550,12 +550,12 @@ const SubscriptionDashboard = ({embedded = false}) => {
         return (
           <div className="mb-6">
             <div className="flex items-center mb-4">
-              <FaRocket className="text-2xl text-amber-700 mr-2" />
+              <FaRocket className="text-2xl text-brand-700 mr-2" />
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                   Active One-Time Plans
                 </h2>
-                <p className="text-xs text-gray-600 dark:text-gray-300">
+                <p className="text-xs text-stone-600 dark:text-gray-300">
                   You have {activeOneTimePlans.length} active one-time plan
                   {activeOneTimePlans.length > 1 ? "s" : ""}
                 </p>
@@ -579,15 +579,15 @@ const SubscriptionDashboard = ({embedded = false}) => {
                 return (
                   <div
                     key={plan._id || index}
-                    className="bg-white dark:bg-black rounded-xl shadow-sm dark:shadow-lg border border-gray-200 dark:border-zinc-800 overflow-hidden"
+                    className="bg-white dark:bg-black rounded-xl shadow-sm dark:shadow-lg border border-stone-200 dark:border-zinc-800 overflow-hidden"
                   >
-                    <div className="bg-amber-50 dark:bg-amber-900/10 p-4 border-b border-amber-200 dark:border-amber-800/30">
+                    <div className="bg-brand-50 dark:bg-brand-900/10 p-4 border-b border-brand-200 dark:border-brand-800/30">
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                          <h3 className="text-base font-bold text-stone-900 dark:text-white">
                             One-Time Plan #{activeOneTimePlans.length - index}
                           </h3>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                          <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
                             Started: {formatDate(plan.startDate)}
                           </p>
                         </div>
@@ -598,18 +598,18 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                       <div className="grid grid-cols-2 gap-3 mb-3">
                         <div>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mb-0.5">
+                          <p className="text-xs text-stone-600 dark:text-gray-400 mb-0.5">
                             Expires On
                           </p>
-                          <p className="text-sm font-bold text-gray-900 dark:text-white">
+                          <p className="text-sm font-bold text-stone-900 dark:text-white">
                             {formatDate(plan.endDate)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mb-0.5">
+                          <p className="text-xs text-stone-600 dark:text-gray-400 mb-0.5">
                             Days Left
                           </p>
-                          <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
+                          <p className="text-xl font-bold text-brand-700 dark:text-brand-400">
                             {daysRemaining}
                           </p>
                         </div>
@@ -617,11 +617,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                       {/* Progress Bar */}
                       <div className="mb-3">
-                        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                        <div className="flex justify-between text-xs text-stone-600 dark:text-gray-400 mb-1">
                           <span>Time Used</span>
                           <span>{Math.round(progressPercentage)}%</span>
                         </div>
-                        <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-1.5">
+                        <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-1.5">
                           <div
                             className={`h-1.5 rounded-full transition-all ${
                               progressPercentage >= 90
@@ -635,11 +635,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         </div>
                       </div>
 
-                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-3 border border-gray-200 dark:border-zinc-800">
-                        <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      <div className="bg-white dark:bg-black rounded-lg p-3 mb-3 border border-stone-200 dark:border-zinc-800">
+                        <p className="text-xs font-semibold text-stone-700 dark:text-gray-300 mb-2">
                           ✨ Your Plan Includes:
                         </p>
-                        <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                        <ul className="text-xs text-stone-600 dark:text-gray-400 space-y-1">
                           <li>🤖 150 AI Requests (21-day period)</li>
                           <li>📄 1 Resume</li>
                           <li>🎯 Premium AI Models (GPT-5.4)</li>
@@ -648,7 +648,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       </div>
 
                       {plan.receiptId && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-xs text-stone-500 dark:text-gray-400">
                           Receipt: {plan.receiptId}
                         </p>
                       )}
@@ -656,16 +656,16 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                     {/* Action Buttons for One-Time Plan */}
                     {!isAdmin && (
-                      <div className="p-3 bg-gray-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-gray-200/50 dark:border-white/10">
+                      <div className="p-3 bg-brand-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
                         <button
                           onClick={() => navigate("/pricing")}
-                          className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
+                          className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
                         >
                           Upgrade to Pro
                         </button>
                         <button
                           onClick={handleRenewSubscription}
-                          className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
+                          className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
                         >
                           Buy Another
                         </button>
@@ -677,8 +677,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </div>
 
             {!isAdmin && (
-              <div className="mt-4 bg-amber-50 dark:bg-amber-900/10 border-l-4 border-amber-500 p-3 rounded-r-lg">
-                <p className="text-xs text-amber-800 dark:text-amber-300">
+              <div className="mt-4 bg-brand-50 dark:bg-brand-900/10 border-l-4 border-brand-500 p-3 rounded-r-lg">
+                <p className="text-xs text-brand-800 dark:text-brand-300">
                   💡 <strong>Tip:</strong> Each one-time plan gives you 21 days of
                   access from its purchase date. You can buy multiple plans to
                   extend your access period!
@@ -695,38 +695,38 @@ const SubscriptionDashboard = ({embedded = false}) => {
         if (!stats || stats.total === 0) return null;
 
         return (
-          <div className="bg-gradient-to-br from-amber-50/50 to-amber-50/30 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-lg p-6 mb-6">
+          <div className="bg-gradient-to-br from-brand-50/50 to-brand-50/30 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-lg p-6 mb-6">
             <div className="flex items-center mb-4">
-              <FaChartLine className="text-2xl text-amber-700 mr-3" />
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <FaChartLine className="text-2xl text-brand-700 mr-3" />
+              <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                 Purchase Statistics
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               {/* Total Purchases */}
-              <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10">
+              <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10">
                 <div className="flex items-center justify-between mb-1.5">
-                  <FaShoppingCart className="text-xl text-amber-700" />
-                  <span className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <FaShoppingCart className="text-xl text-brand-700" />
+                  <span className="text-2xl font-bold text-stone-900 dark:text-white">
                     {stats.total}
                   </span>
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                <p className="text-xs text-stone-600 dark:text-gray-300 font-medium">
                   Total Purchases
                 </p>
               </div>
 
               {/* One-Time Plans */}
               {stats.oneTimePlans > 0 && (
-                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10">
+                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10">
                   <div className="flex items-center justify-between mb-1.5">
-                    <FaRocket className="text-xl text-amber-600" />
-                    <span className="text-2xl font-bold text-amber-700">
+                    <FaRocket className="text-xl text-brand-600" />
+                    <span className="text-2xl font-bold text-brand-700">
                       {stats.oneTimePlans}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                  <p className="text-xs text-stone-600 dark:text-gray-300 font-medium">
                     One-Time Plans
                   </p>
                 </div>
@@ -734,14 +734,14 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
               {/* Pro Plans */}
               {stats.proPlans > 0 && (
-                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10">
+                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10">
                   <div className="flex items-center justify-between mb-1.5">
-                    <FaCrown className="text-xl text-amber-500" />
-                    <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                    <FaCrown className="text-xl text-brand-500" />
+                    <span className="text-2xl font-bold text-brand-600 dark:text-brand-400">
                       {stats.proPlans}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                  <p className="text-xs text-stone-600 dark:text-gray-300 font-medium">
                     Pro Plans
                   </p>
                 </div>
@@ -755,7 +755,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     {formatPrice(stats.totalSpent)}
                   </span>
                 </div>
-                <p className="text-xs text-gray-700 dark:text-gray-700 dark:text-gray-300 font-medium">
+                <p className="text-xs text-stone-700 dark:text-gray-700 dark:text-gray-300 font-medium">
                   Total Investment
                 </p>
               </div>
@@ -765,24 +765,24 @@ const SubscriptionDashboard = ({embedded = false}) => {
       })()}
 
       {/* AI Engine Status */}
-      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 mb-6 border border-gray-200/50 dark:border-white/10">
+      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 mb-6 border border-stone-200/50 dark:border-white/10">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                 AI Engine
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 Active
               </span>
             </div>
-            <p className="text-sm text-gray-600 dark:text-gray-300">
-              Powered by <span className="font-bold text-gray-900 dark:text-white">OpenAI GPT-5.4</span> — Enterprise-grade reasoning, recruiter-calibrated STAR achievements, and deep ATS analysis.
+            <p className="text-sm text-stone-600 dark:text-gray-300">
+              Powered by <span className="font-bold text-stone-900 dark:text-white">OpenAI GPT-5.4</span> — Enterprise-grade reasoning, recruiter-calibrated STAR achievements, and deep ATS analysis.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+              <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
               OpenAI GPT-5.4
             </span>
           </div>
@@ -790,8 +790,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
       </div>
 
       {/* Usage Statistics */}
-      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 mb-6 border border-gray-200/50 dark:border-white/10">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 mb-6 border border-stone-200/50 dark:border-white/10">
+        <h2 className="text-xl font-bold text-stone-900 dark:text-white mb-4">
           Usage Statistics
         </h2>
 
@@ -801,11 +801,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
             {usage.resumesLimit !== undefined && (
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">
+                  <span className="font-semibold text-sm text-stone-700 dark:text-gray-200">
                     Resumes Generated
                   </span>
-                  <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
-                    <span className="font-semibold text-gray-900 dark:text-white">
+                  <span className="text-sm text-stone-600 dark:text-gray-300 flex items-center gap-1.5">
+                    <span className="font-semibold text-stone-900 dark:text-white">
                       {usage.resumesUsed}
                     </span>
                     <span>/</span>
@@ -819,7 +819,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                   </span>
                 </div>
                 {usage.resumesLimit !== Infinity && usage.resumesLimit > 0 && (
-                  <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
+                  <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
                     <div
                       className={`h-2 rounded-full transition-all ${getProgressColor(
                         (usage.resumesUsed / usage.resumesLimit) * 100
@@ -840,14 +840,14 @@ const SubscriptionDashboard = ({embedded = false}) => {
             {usage.aiGenerationsLimit !== undefined && (
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">
+                  <span className="font-semibold text-sm text-stone-700 dark:text-gray-200">
                     AI Requests{" "}
                     {subscription?.tier === "one-time"
                       ? "(21-day period)"
                       : subscription?.promotion?.inUse ? "(College Offer)" : "(This Month)"}
                   </span>
-                  <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
-                    <span className="font-semibold text-gray-900 dark:text-white">
+                  <span className="text-sm text-stone-600 dark:text-gray-300 flex items-center gap-1.5">
+                    <span className="font-semibold text-stone-900 dark:text-white">
                       {usage.aiGenerationsUsed}
                     </span>
                     <span>/</span>
@@ -861,7 +861,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                   </span>
                 </div>
                 {usage.aiGenerationsLimit !== Infinity && usage.aiGenerationsLimit > 0 && (
-                  <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
+                  <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
                     <div
                       className={`h-2 rounded-full transition-all ${getProgressColor(
                         (usage.aiGenerationsUsed / usage.aiGenerationsLimit) *
@@ -879,7 +879,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                 )}
                 {usage.aiGenerationsLimit !== Infinity && (
                   <div className="mt-1">
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-stone-500 dark:text-gray-400">
                       💡 AI features include: Resume parsing, content
                       enhancement, summary generation, and skills categorization
                     </p>
@@ -893,11 +893,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
               (usage.atsScansLimit > 0 || usage.atsScansLimit === Infinity) && (
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
-                    <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">
+                    <span className="font-semibold text-sm text-stone-700 dark:text-gray-200">
                       ATS Scans
                     </span>
-                    <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
-                      <span className="font-semibold text-gray-900 dark:text-white">
+                    <span className="text-sm text-stone-600 dark:text-gray-300 flex items-center gap-1.5">
+                      <span className="font-semibold text-stone-900 dark:text-white">
                         {usage.atsScansUsed || 0}
                       </span>
                       <span>/</span>
@@ -911,7 +911,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     </span>
                   </div>
                   {usage.atsScansLimit !== Infinity && usage.atsScansLimit > 0 && (
-                    <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
+                    <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
                       <div
                         className={`h-2 rounded-full transition-all ${getProgressColor(
                           (usage.atsScansUsed / usage.atsScansLimit) * 100
@@ -935,11 +935,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
               (usage.coverLettersLimit > 0 || usage.coverLettersLimit === Infinity) && (
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
-                    <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">
+                    <span className="font-semibold text-sm text-stone-700 dark:text-gray-200">
                       Cover Letters
                     </span>
-                    <span className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
-                      <span className="font-semibold text-gray-900 dark:text-white">
+                    <span className="text-sm text-stone-600 dark:text-gray-300 flex items-center gap-1.5">
+                      <span className="font-semibold text-stone-900 dark:text-white">
                         {usage.coverLettersUsed || 0}
                       </span>
                       <span>/</span>
@@ -953,7 +953,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     </span>
                   </div>
                   {usage.coverLettersLimit !== Infinity && usage.coverLettersLimit > 0 && (
-                    <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
+                    <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2 shadow-inner">
                       <div
                         className={`h-2 rounded-full transition-all ${getProgressColor(
                           (usage.coverLettersUsed / usage.coverLettersLimit) *
@@ -974,8 +974,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
             {/* Reset Date */}
             {usage.resetDate && (
-              <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg p-3 mt-3">
-                <p className="text-xs text-amber-800 dark:text-amber-200 font-semibold">
+              <div className="bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700 rounded-lg p-3 mt-3">
+                <p className="text-xs text-brand-800 dark:text-brand-200 font-semibold">
                   Usage resets on: {formatDate(usage.resetDate)}
                 </p>
               </div>
@@ -984,54 +984,54 @@ const SubscriptionDashboard = ({embedded = false}) => {
         )}
 
         {!usage && (
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-stone-600 dark:text-gray-300">
             No usage data available
           </p>
         )}
       </div>
 
       {/* Payment History */}
-      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 border border-gray-200/50 dark:border-white/10">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+      <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl p-6 border border-stone-200/50 dark:border-white/10">
+        <h2 className="text-xl font-bold text-stone-900 dark:text-white mb-4">
           Payment History
         </h2>
 
         {history && history.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50/50 dark:bg-white/5">
+              <thead className="bg-brand-50/50 dark:bg-white/5">
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Receipt ID
                   </th>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Plan
                   </th>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Amount
                   </th>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Payment ID
                   </th>
-                  <th className="px-3 py-2 text-left text-xs text-gray-700 dark:text-gray-200 font-semibold">
+                  <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-stone-200 dark:divide-gray-700">
                 {history.map((payment, index) => (
                   <tr
                     key={payment._id || payment.receiptId || `payment-${index}`}
-                    className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors"
+                    className="hover:bg-brand-50/50 dark:hover:bg-white/5 transition-colors"
                   >
-                    <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-300">
+                    <td className="px-3 py-2 text-xs text-stone-600 dark:text-gray-300">
                       {formatDate(payment.createdAt || payment.date)}
                     </td>
                     <td className="px-3 py-2">
-                      <span className="font-mono text-xs text-amber-700 dark:text-amber-400">
+                      <span className="font-mono text-xs text-brand-700 dark:text-brand-400">
                         {payment.receiptId || "LEGACY"}
                       </span>
                     </td>
@@ -1044,11 +1044,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         {payment.tier?.toUpperCase()} - {payment.plan}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-semibold text-xs text-gray-900 dark:text-white">
+                    <td className="px-3 py-2 font-semibold text-xs text-stone-900 dark:text-white">
                       {formatPrice(payment.amount)}
                     </td>
                     <td className="px-3 py-2">
-                      <span className="font-mono text-xs text-gray-500 dark:text-gray-500 dark:text-gray-600 dark:text-gray-400 break-all">
+                      <span className="font-mono text-xs text-stone-500 dark:text-gray-500 dark:text-gray-600 dark:text-gray-400 break-all">
                         {payment.paymentId ? payment.paymentId : "N/A"}
                       </span>
                     </td>
@@ -1058,8 +1058,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
                           payment.status === "active"
                             ? "bg-green-100 text-green-800"
                             : payment.status === "expired"
-                              ? "bg-gray-100 text-gray-800"
-                              : "bg-yellow-100 text-yellow-800"
+                              ? "bg-stone-100 text-stone-800"
+                              : "bg-brand-100 text-brand-800"
                         }`}
                       >
                         {payment.status}
@@ -1072,7 +1072,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
           </div>
         ) : (
           <div className="text-center py-6">
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">
+            <p className="text-sm font-medium text-stone-600 dark:text-gray-300 mb-1">
               {isAdmin
                 ? "Administrator Account — Unlimited access active (No billing required)"
                 : "No payment history yet"}
@@ -1080,7 +1080,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             {!isAdmin && (
               <button
                 onClick={() => navigate("/pricing")}
-                className="text-sm text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold mt-2"
+                className="text-sm text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 font-semibold mt-2"
               >
                 View Plans →
               </button>
@@ -1093,10 +1093,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
       {showCancelModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-5">
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-3">
+            <h3 className="text-xl font-bold text-stone-900 dark:text-gray-900 dark:text-white mb-3">
               Cancel Subscription
             </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-700 dark:text-gray-300 mb-3">
+            <p className="text-sm text-stone-600 dark:text-gray-700 dark:text-gray-300 mb-3">
               Are you sure you want to cancel your subscription? You'll continue
               to have access until {formatDate(subscription?.endDate)}.
             </p>
@@ -1104,13 +1104,13 @@ const SubscriptionDashboard = ({embedded = false}) => {
               placeholder="Tell us why you're cancelling (optional)"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-900 dark:text-white rounded-lg p-2.5 mb-3 focus:ring-2 focus:ring-amber-500 focus:border-transparent text-sm"
+              className="w-full border border-stone-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-900 dark:text-white rounded-lg p-2.5 mb-3 focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm"
               rows="3"
             />
             <div className="flex gap-3">
               <button
                 onClick={setShowCancelModalFalse}
-                className="flex-1 bg-gray-200/50 dark:bg-white/10 text-gray-700 dark:text-gray-200 py-1.5 rounded-lg hover:bg-gray-300/50 dark:hover:bg-white/20 transition-all text-sm border border-gray-200/50 dark:border-white/10"
+                className="flex-1 bg-stone-200/50 dark:bg-white/10 text-stone-700 dark:text-gray-200 py-1.5 rounded-lg hover:bg-stone-300/50 dark:hover:bg-white/20 transition-all text-sm border border-stone-200/50 dark:border-white/10"
               >
                 Keep Subscription
               </button>
@@ -1134,7 +1134,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 py-8">
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 py-8">
       <div className="workspace-container">
         {DashboardContent()}
       </div>

@@ -14,10 +14,10 @@ export default function ATSScoreHero({ analysisResult }) {
 
       <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
+          <h3 className="text-lg sm:text-xl font-bold text-stone-900 dark:text-white">
             {isGeneral ? "Resume Quality Review" : "Estimated Job Compatibility"}
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-0.5">
             {analysisResult.score_notice || "Estimated compatibility, not an employer ATS score or hiring decision."}
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function ATSScoreHero({ analysisResult }) {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-4 text-xs text-gray-600 dark:text-zinc-400">
+      <div className="flex flex-wrap gap-4 text-xs text-stone-600 dark:text-zinc-400">
         {typeof analysisResult.formatting_score === "number" && <span>Structure & readability: {analysisResult.formatting_score}/100</span>}
         {typeof analysisResult.role_readiness_score === "number" && <span>Role readiness: {analysisResult.role_readiness_score}/100</span>}
         {isGeneral && <span>No employer-specific match score without a job description.</span>}
@@ -76,8 +76,8 @@ export default function ATSScoreHero({ analysisResult }) {
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor={scoreMeta.ringStart || "#f59e0b"} />
-                <stop offset="100%" stopColor={scoreMeta.ringEnd || "#fbbf24"} />
+                <stop offset="0%" stopColor={scoreMeta.ringStart || "#a5613f"} />
+                <stop offset="100%" stopColor={scoreMeta.ringEnd || "#cb9574"} />
               </linearGradient>
             </defs>
           </svg>
@@ -86,7 +86,7 @@ export default function ATSScoreHero({ analysisResult }) {
             <span className={`text-4xl font-black tracking-tight ${scoreMeta.textClass}`}>
               {matchScore}%
             </span>
-            <span className="text-xs font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-wider">
               {isGeneral ? "Quality" : "Match"}
             </span>
           </div>
@@ -94,22 +94,22 @@ export default function ATSScoreHero({ analysisResult }) {
 
         {/* Breakdown Stats */}
         <div className="flex-1 space-y-3">
-          <p className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-zinc-300 leading-relaxed">
             {scoreMeta.level}. Follow the recommendations below to increase your resume ranking.
           </p>
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-2xl border border-zinc-200 dark:border-white/10 p-2.5">
-              <p className="text-[11px] font-semibold text-gray-400 dark:text-zinc-500">
+              <p className="text-[11px] font-semibold text-stone-400 dark:text-zinc-500">
                 Fixes
               </p>
-              <p className="text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">
+              <p className="text-lg font-black text-brand-600 dark:text-brand-400 mt-0.5">
                 {improvements.length}
               </p>
             </div>
 
             <div className="rounded-2xl border border-zinc-200 dark:border-white/10 p-2.5">
-              <p className="text-[11px] font-semibold text-gray-400 dark:text-zinc-500">
+              <p className="text-[11px] font-semibold text-stone-400 dark:text-zinc-500">
                 Missing
               </p>
               <p className="text-lg font-black text-rose-600 dark:text-rose-400 mt-0.5">
@@ -118,7 +118,7 @@ export default function ATSScoreHero({ analysisResult }) {
             </div>
 
             <div className="rounded-2xl border border-zinc-200 dark:border-white/10 p-2.5">
-              <p className="text-[11px] font-semibold text-gray-400 dark:text-zinc-500">
+              <p className="text-[11px] font-semibold text-stone-400 dark:text-zinc-500">
                 Strengths
               </p>
               <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">

@@ -141,7 +141,7 @@ const PaymentModal = ({
           userId: user._id || user.id,
         },
         theme: {
-          color: "#f59e0b",
+          color: "#a5613f",
         },
         modal: {
           ondismiss: () => {
@@ -297,23 +297,23 @@ const PaymentModal = ({
     <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
       <div className="bg-white dark:bg-zinc-900/90 dark:backdrop-blur-2xl rounded-2xl shadow-2xl dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] max-w-lg w-full max-h-[90vh] overflow-y-auto border dark:border-white/10 transform transition-all animate-slideUp">
         {/* Header */}
-        <div className="bg-white dark:bg-zinc-900 border-b border-gray-200 dark:border-white/10 p-5 sticky top-0 z-10 backdrop-blur-xl">
+        <div className="bg-white dark:bg-zinc-900 border-b border-stone-200 dark:border-white/10 p-5 sticky top-0 z-10 backdrop-blur-xl">
           <button
             onClick={onClose || (() => navigate("/pricing"))}
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 rounded-full p-2 transition-all"
+            className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 dark:text-gray-500 dark:hover:text-gray-300 hover:bg-stone-100 dark:hover:bg-white/5 rounded-full p-2 transition-all"
             aria-label="Close"
           >
             <FaTimes size={18} />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-500 rounded-xl flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 bg-brand-500 rounded-xl flex items-center justify-center shadow-lg">
               <FaCreditCard className="text-white text-xl" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-stone-900 dark:text-white">
                 Complete Payment
               </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-stone-500 dark:text-gray-400">
                 Secure payment via Razorpay
               </p>
             </div>
@@ -322,26 +322,26 @@ const PaymentModal = ({
 
         {/* Order Details */}
         <div className="p-5">
-          <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-zinc-800/50 dark:to-zinc-800/30 dark:backdrop-blur-xl rounded-xl p-4 mb-5 border border-gray-200 dark:border-white/10 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
-              <div className="w-1 h-4 bg-gradient-to-b from-amber-500 to-amber-500 rounded-full"></div>
+          <div className="bg-gradient-to-br from-stone-50 to-stone-100/50 dark:from-zinc-800/50 dark:to-zinc-800/30 dark:backdrop-blur-xl rounded-xl p-4 mb-5 border border-stone-200 dark:border-white/10 shadow-sm">
+            <h3 className="font-semibold text-stone-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
+              <div className="w-1 h-4 bg-brand-500 rounded-full"></div>
               Order Summary
             </h3>
             <div className="space-y-2.5">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-sm text-stone-600 dark:text-gray-400">
                   Plan:
                 </span>
-                <span className="font-semibold text-sm text-gray-900 dark:text-white bg-white dark:bg-white/5 px-3 py-1.5 rounded-lg border dark:border-white/10">
+                <span className="font-semibold text-sm text-stone-900 dark:text-white bg-white dark:bg-white/5 px-3 py-1.5 rounded-lg border dark:border-white/10">
                   {tier.toUpperCase()} - {getPlanName()}
                 </span>
               </div>
               {tier === "one-time" && resumeTitle && (
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                  <span className="text-sm text-stone-600 dark:text-gray-400">
                     Resume:
                   </span>
-                  <span className="max-w-[220px] truncate font-semibold text-sm text-gray-900 dark:text-white bg-white dark:bg-white/5 px-3 py-1.5 rounded-lg border dark:border-white/10">
+                  <span className="max-w-[220px] truncate font-semibold text-sm text-stone-900 dark:text-white bg-white dark:bg-white/5 px-3 py-1.5 rounded-lg border dark:border-white/10">
                     {resumeTitle}
                   </span>
                 </div>
@@ -349,8 +349,8 @@ const PaymentModal = ({
               {pricing && (
                 <>
                   {price.onSale && (
-                    <div className="space-y-1.5 border-t border-gray-200 pt-2 text-sm dark:border-white/10">
-                      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                    <div className="space-y-1.5 border-t border-stone-200 pt-2 text-sm dark:border-white/10">
+                      <div className="flex justify-between text-stone-600 dark:text-gray-400">
                         <span>Regular price:</span>
                         <s>{formatRupees(price.regular)}</s>
                       </div>
@@ -361,11 +361,11 @@ const PaymentModal = ({
                     </div>
                   )}
 
-                  <div className="flex justify-between items-baseline pt-2 border-t border-gray-200 dark:border-white/10">
-                    <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                  <div className="flex justify-between items-baseline pt-2 border-t border-stone-200 dark:border-white/10">
+                    <span className="text-sm text-stone-600 dark:text-gray-400 font-medium">
                       Total Amount:
                     </span>
-                    <span className="font-bold text-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-rose-600 dark:from-amber-400 dark:via-amber-400 dark:to-rose-400 bg-clip-text text-transparent">
+                    <span className="font-bold text-2xl text-brand-600 dark:text-brand-400">
                       {formatRupees(price.amount)}
                     </span>
                   </div>
@@ -384,20 +384,20 @@ const PaymentModal = ({
           {/* Features */}
           {pricing?.features && (
             <div className="mb-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-2.5 flex items-center gap-2 text-sm">
-                <div className="w-1 h-4 bg-gradient-to-b from-amber-500 to-amber-500 rounded-full"></div>
+              <h3 className="font-semibold text-stone-900 dark:text-white mb-2.5 flex items-center gap-2 text-sm">
+                <div className="w-1 h-4 bg-brand-500 rounded-full"></div>
                 What you'll get:
               </h3>
               <ul className="space-y-2">
                 {pricing.features.slice(0, 4).map((feature, index) => (
                   <li
                     key={index}
-                    className="text-xs text-gray-700 dark:text-gray-300 flex items-start gap-2 group"
+                    className="text-xs text-stone-700 dark:text-gray-300 flex items-start gap-2 group"
                   >
                     <span className="text-green-500 dark:text-green-400 mt-0.5 flex-shrink-0">
                       <FaCheckCircle size={14} />
                     </span>
-                    <span className="group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                    <span className="group-hover:text-stone-900 dark:group-hover:text-white transition-colors">
                       {feature}
                     </span>
                   </li>
@@ -407,16 +407,16 @@ const PaymentModal = ({
           )}
 
           {/* Security Info */}
-          <div className="bg-gradient-to-br from-amber-50 to-amber-50/50 dark:from-amber-900/20 dark:to-amber-900/10 dark:backdrop-blur-xl border border-amber-200 dark:border-amber-700/50 rounded-lg p-3 mb-4 shadow-sm">
-            <div className="flex items-center text-amber-800 dark:text-amber-300">
-              <div className="w-7 h-7 bg-amber-100 dark:bg-amber-800/50 rounded-lg flex items-center justify-center mr-2">
+          <div className="bg-gradient-to-br from-brand-50 to-brand-50/50 dark:from-brand-900/20 dark:to-brand-900/10 dark:backdrop-blur-xl border border-brand-200 dark:border-brand-700/50 rounded-lg p-3 mb-4 shadow-sm">
+            <div className="flex items-center text-brand-800 dark:text-brand-300">
+              <div className="w-7 h-7 bg-brand-100 dark:bg-brand-800/50 rounded-lg flex items-center justify-center mr-2">
                 <FaShieldAlt size={14} />
               </div>
               <div>
                 <span className="text-xs font-semibold block">
                   Secure Payment
                 </span>
-                <p className="text-[10px] text-amber-800 dark:text-amber-400">
+                <p className="text-[10px] text-brand-800 dark:text-brand-400">
                   Encrypted and secure
                 </p>
               </div>
@@ -427,10 +427,10 @@ const PaymentModal = ({
           <button
             onClick={handlePayment}
             disabled={payDisabled}
-            className={`w-full py-3 rounded-xl font-semibold text-black transition-all transform shadow-lg text-sm ${
+            className={`w-full py-3 rounded-xl font-semibold text-white transition-all transform shadow-lg text-sm ${
               payDisabled
-                ? "bg-gray-400 dark:bg-gray-600 cursor-not-allowed"
-                : "bg-gradient-to-r from-amber-500 via-amber-500 to-amber-500 dark:from-amber-500 dark:via-amber-500 dark:to-amber-500 hover:from-amber-400 hover:via-amber-400 hover:to-amber-400 dark:hover:from-amber-500 dark:hover:via-amber-500 dark:hover:to-amber-500 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl dark:hover:shadow-amber-500/30"
+                ? "bg-stone-400 dark:bg-gray-600 cursor-not-allowed"
+                : "bg-brand-500 hover:bg-brand-600 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl dark:hover:shadow-brand-500/30"
             }`}
           >
             {loading ? (
@@ -451,7 +451,7 @@ const PaymentModal = ({
           {/* Cancel */}
           <button
             onClick={onClose || (() => navigate("/pricing"))}
-            className="w-full mt-2.5 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 font-medium"
+            className="w-full mt-2.5 py-2 text-sm text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white transition-all rounded-lg hover:bg-stone-100 dark:hover:bg-white/5 font-medium"
             disabled={loading}
           >
             Cancel
@@ -459,19 +459,19 @@ const PaymentModal = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 dark:bg-zinc-800/50 dark:backdrop-blur-xl px-5 py-3 border-t border-gray-200 dark:border-white/10">
-          <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center leading-relaxed">
+        <div className="bg-brand-50 dark:bg-zinc-800/50 dark:backdrop-blur-xl px-5 py-3 border-t border-stone-200 dark:border-white/10">
+          <p className="text-[10px] text-stone-500 dark:text-gray-400 text-center leading-relaxed">
             By completing this payment, you agree to our{" "}
             <a
               href="/terms"
-              className="text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline font-medium transition-colors"
+              className="text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 hover:underline font-medium transition-colors"
             >
               Terms of Service
             </a>{" "}
             and{" "}
             <a
               href="/privacy"
-              className="text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline font-medium transition-colors"
+              className="text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 hover:underline font-medium transition-colors"
             >
               Privacy Policy
             </a>

@@ -38,7 +38,7 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
       {/* The left half sits behind the text on phones, so only wide screens get those. */}
       {theme.sparks && SPARKS.slice(compact ? 4 : 0).map(({left, top, delay}, index) => (
         <span key={left} aria-hidden="true" style={{left, top, animationDelay: delay}}
-          className={`absolute -z-10 h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-amber-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
+          className={`absolute -z-10 h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-brand-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
       ))}
       <div className={`mx-auto flex max-w-7xl items-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm ${compact ? "justify-between" : "justify-between sm:flex-wrap sm:justify-center"}`}>
         {sale.badgeText && !compact && (

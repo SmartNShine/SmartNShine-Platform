@@ -77,25 +77,25 @@ const RecommendationsPanel = ({
   const getCategoryColor = (category) => {
     const colors = {
       Experience:
-        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
+        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
       Summary:
-        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
+        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
       Skills:
         "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20",
       Contact:
-        "border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20",
+        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
       Education:
         "border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-900/20",
       Extras:
-        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
+        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
       Formatting:
-        "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800",
+        "border-stone-200 bg-brand-50 dark:border-gray-700 dark:bg-gray-800",
       Keywords:
-        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
+        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
     };
     return (
       colors[category] ||
-      "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
+      "border-stone-200 bg-brand-50 dark:border-gray-700 dark:bg-gray-800"
     );
   };
 
@@ -423,14 +423,14 @@ const RecommendationsPanel = ({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-primary-600 dark:text-primary-400" />
-            <span className="font-semibold text-gray-900 dark:text-gray-100">
+            <span className="font-semibold text-stone-900 dark:text-gray-100">
               Improvement Recommendations
             </span>
             <span className="text-xs bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 px-2 py-1 rounded-full font-medium">
               {recommendations.length} tips
             </span>
           </div>
-          <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+          <ChevronDown className="w-4 h-4 text-stone-400 dark:text-gray-500" />
         </div>
       </div>
     );
@@ -442,12 +442,12 @@ const RecommendationsPanel = ({
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3
-            className={`${compact ? "text-base" : "text-lg"} font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2`}
+            className={`${compact ? "text-base" : "text-lg"} font-bold text-stone-900 dark:text-gray-100 flex items-center gap-2`}
           >
             <Lightbulb className="w-4 h-4 text-primary-600 dark:text-primary-400" />
             {compact ? "Priority Recommendations" : "How to Improve Your Score"}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-sm text-stone-600 dark:text-gray-400 mt-1">
             {compact
               ? `Focus on high-impact changes to push ATS ${totalScore} toward 90+.`
               : `Follow these recommendations to increase your ATS score from ${totalScore} to 90+.`}
@@ -455,7 +455,7 @@ const RecommendationsPanel = ({
         </div>
         <button
           onClick={() => setExpanded(false)}
-          className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+          className="text-stone-400 dark:text-gray-500 hover:text-stone-600 dark:hover:text-gray-300"
         >
           <X className="w-4 h-4" />
         </button>
@@ -468,7 +468,7 @@ const RecommendationsPanel = ({
             {prioritizedCategories.slice(0, 3).map((item) => (
               <span
                 key={item.category}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-gray-700 dark:text-gray-300"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-brand-50 dark:bg-zinc-900 text-stone-700 dark:text-gray-300"
               >
                 {(() => {
                   const Icon = getPriorityIcon(item.category);
@@ -487,9 +487,9 @@ const RecommendationsPanel = ({
       {/* Quick wins */}
       {quickWins.length > 0 && totalScore < 90 && (
         <div
-          className={`${compact ? "mb-4 p-3" : "mb-6 p-4"} bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg`}
+          className={`${compact ? "mb-4 p-3" : "mb-6 p-4"} bg-brand-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-lg`}
         >
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+          <h4 className="font-semibold text-stone-900 dark:text-white mb-2 flex items-center gap-2">
             <Rocket className="w-4 h-4 text-primary-600 dark:text-primary-400" />
             Quick Wins to Gain {Math.min(90 - totalScore, 20)} Points
           </h4>
@@ -497,7 +497,7 @@ const RecommendationsPanel = ({
             {quickWins.map((rec, index) => (
               <li
                 key={index}
-                className="text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2"
+                className="text-sm text-stone-700 dark:text-gray-300 flex items-start gap-2"
               >
                 <span className="text-primary-600 dark:text-primary-400 font-bold mt-0.5">
                   {index + 1}.
@@ -516,10 +516,10 @@ const RecommendationsPanel = ({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
-            <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+            <h4 className="font-semibold text-stone-900 dark:text-gray-100 text-sm">
               Resume checks
             </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
               These explain your score. Generate AI suggestions below for addable content.
             </p>
           </div>
@@ -535,18 +535,18 @@ const RecommendationsPanel = ({
           >
             <summary className="list-none cursor-pointer group">
               <div className="flex justify-between items-center gap-3">
-                <h5 className="font-semibold text-gray-900 dark:text-gray-100 text-sm flex items-center gap-2">
+                <h5 className="font-semibold text-stone-900 dark:text-gray-100 text-sm flex items-center gap-2">
                   {(() => {
                     const Icon = getPriorityIcon(entry.category);
                     return <Icon className="w-3.5 h-3.5" />;
                   })()}
                   {entry.category}
                 </h5>
-                <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">
+                <span className="text-xs font-semibold text-stone-600 dark:text-gray-400">
                   {entry.score}/{entry.maxScore} ({entry.percent}%)
                 </span>
               </div>
-              <p className="mt-1 pl-5 text-xs text-gray-500 dark:text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-300">
+              <p className="mt-1 pl-5 text-xs text-stone-500 dark:text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-300">
                 View {entry.items.length} check{entry.items.length === 1 ? "" : "s"}
               </p>
             </summary>
@@ -554,9 +554,9 @@ const RecommendationsPanel = ({
               {entry.items.map((item, index) => (
                 <li
                   key={index}
-                  className="text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2"
+                  className="text-sm text-stone-700 dark:text-gray-300 flex items-start gap-2"
                 >
-                  <Circle className="w-2.5 h-2.5 mt-1.5 text-gray-400 dark:text-gray-500 fill-current" />
+                  <Circle className="w-2.5 h-2.5 mt-1.5 text-stone-400 dark:text-gray-500 fill-current" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -577,16 +577,16 @@ const RecommendationsPanel = ({
 
       {/* Bottom Tips */}
       <div className={`${compact ? "mt-4 pt-3" : "mt-6 pt-4"} border-t dark:border-gray-700`}>
-        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mb-3 flex items-center gap-2">
+        <h4 className="font-semibold text-stone-900 dark:text-gray-100 text-sm mb-3 flex items-center gap-2">
           <Lightbulb className="w-4 h-4 text-primary-600 dark:text-primary-400" />
           General ATS Best Practices
         </h4>
         <div className={`grid ${compact ? "grid-cols-1" : "md:grid-cols-2"} gap-4`}>
           <div className="space-y-2">
-            <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+            <h5 className="text-xs font-semibold text-stone-700 dark:text-gray-300 uppercase">
               Content
             </h5>
-            <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+            <ul className="text-xs text-stone-600 dark:text-gray-400 space-y-1">
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Use action verbs (Led, Developed, Achieved)</li>
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Quantify everything (%, $, #, time saved)</li>
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Tailor to job description keywords</li>
@@ -594,10 +594,10 @@ const RecommendationsPanel = ({
             </ul>
           </div>
           <div className="space-y-2">
-            <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+            <h5 className="text-xs font-semibold text-stone-700 dark:text-gray-300 uppercase">
               Format
             </h5>
-            <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+            <ul className="text-xs text-stone-600 dark:text-gray-400 space-y-1">
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Keep to 1 page (for &lt;10 years exp)</li>
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Use standard section headers</li>
               <li className="flex items-start gap-1.5"><CircleCheck className="w-3.5 h-3.5 mt-0.5 text-primary-600 dark:text-primary-400" />Simple fonts (Arial, Calibri, Times)</li>
@@ -625,7 +625,7 @@ const RecommendationsPanel = ({
           {/* Custom Prompt Input */}
           {(!compact || showAdvancedEnhancer) && (
             <div className="mb-4">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 inline-flex items-center gap-1.5">
+              <label className="text-sm font-medium text-stone-700 dark:text-gray-300 mb-2 inline-flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 Custom AI Instructions (Optional)
               </label>
@@ -633,10 +633,10 @@ const RecommendationsPanel = ({
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="e.g., Focus on technical skills, add more metrics, emphasize leadership experience, target software engineering roles..."
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none"
+                className="w-full px-4 py-3 rounded-lg border border-stone-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-stone-900 dark:text-gray-100 placeholder-stone-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none"
                 rows="3"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 inline-flex items-center gap-1.5">
+              <p className="text-xs text-stone-500 dark:text-gray-400 mt-1 inline-flex items-center gap-1.5">
                 <Lightbulb className="w-3.5 h-3.5" />
                 Tip: Give specific instructions like "target data science roles"
                 or "emphasize cloud technologies"
@@ -646,7 +646,7 @@ const RecommendationsPanel = ({
 
           <button
             type="button"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-black bg-primary-500 hover:bg-primary-400 shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-white bg-primary-500 hover:bg-primary-600 shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
             onClick={scanForSuggestions}
             disabled={enhancing}
           >
@@ -662,7 +662,7 @@ const RecommendationsPanel = ({
               </>
             )}
           </button>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+          <p className="text-xs text-stone-500 dark:text-gray-400 mt-2 text-center">
             Review each AI rewrite before it is added to your resume.
           </p>
 
@@ -673,11 +673,11 @@ const RecommendationsPanel = ({
           {suggestions.length > 0 && (
             <div className="mt-4 space-y-3" aria-live="polite">
               <div className="flex items-center justify-between gap-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                <h4 className="text-sm font-semibold text-stone-900 dark:text-gray-100 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                   AI suggestions ready
                 </h4>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
+                <span className="text-xs text-stone-500 dark:text-gray-400">
                   {addedIds.length}/{suggestions.length} added
                 </span>
               </div>
@@ -700,9 +700,9 @@ const RecommendationsPanel = ({
                         <p className="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300">
                           {suggestion.section === "summary" ? "Summary" : suggestion.section}
                         </p>
-                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{suggestion.label}</p>
+                        <p className="text-sm font-medium text-stone-900 dark:text-gray-100 truncate">{suggestion.label}</p>
                         {suggestion.isStarter && (
-                          <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">Starter content — edit the bracketed details after adding.</p>
+                          <p className="mt-0.5 text-xs text-brand-700 dark:text-brand-300">Starter content — edit the bracketed details after adding.</p>
                         )}
                       </div>
                       <button
@@ -711,15 +711,15 @@ const RecommendationsPanel = ({
                         disabled={adding || added}
                         className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all disabled:cursor-default ${
                           added
-                            ? "bg-emerald-600 text-black"
-                            : "bg-primary-500 text-black hover:bg-primary-400 disabled:opacity-60"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-primary-500 text-white hover:bg-primary-600 disabled:opacity-60"
                         }`}
                       >
                         {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : added ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                         {adding ? "Adding..." : added ? "Added to resume" : "Add to resume"}
                       </button>
                     </div>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">
+                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-stone-700 dark:text-gray-300">
                       {preview}
                     </p>
                     {added && (

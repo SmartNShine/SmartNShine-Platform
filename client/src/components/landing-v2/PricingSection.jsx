@@ -93,49 +93,49 @@ const CAMPUS_PLAN_DATA = {
       desc: "11 ATS-certified templates & instant PDF export",
       icon: Sparkles,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "AI Mock Interview Simulator",
       desc: "Voice & tech mock interview practice with AI feedback",
       icon: Mic2,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "Live Web Portfolio Builder",
       desc: "Public student portfolio websites with custom slugs",
       icon: Globe,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "Deep ATS Diagnostic Analyzer",
       desc: "Comprehensive ATS compatibility scan & scoring engine",
       icon: ScanSearch,
       tint:
-        "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "Job Description (JD) Analysis",
       desc: "Role-matching, missing keywords & skill gap detection",
       icon: Target,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "Career Q&A Studio Bank",
       desc: "Targeted interview question bank & verified answers",
       icon: MessageSquareQuote,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
     {
       title: "Institutional TPO Dashboard",
       desc: "Batch & branch analytics, placement tracking & bulk student import",
       icon: LayoutDashboard,
       tint:
-        "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50",
+        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
     },
   ],
   contacts: [
@@ -304,7 +304,7 @@ export default function PricingSection() {
   return (
     <section
       id="pricing"
-      className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-neutral-50 dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]"
+      className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#f7f1e8] dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]"
     >
       <div className="max-w-6xl mx-auto relative z-10 space-y-10 sm:space-y-12">
         {/* Section Header (Liveblocks Clean Style) */}
@@ -543,15 +543,15 @@ export default function PricingSection() {
                     </div>
 
                     {/* Highlighted Custom Campus Pricing Box */}
-                    <div className="p-4 rounded-xl bg-amber-500/[0.04] dark:bg-amber-500/[0.06] border border-amber-500/30 dark:border-amber-500/25 space-y-2.5 shadow-xs">
+                    <div className="p-4 rounded-xl bg-brand-500/[0.04] dark:bg-brand-500/[0.06] border border-brand-500/30 dark:border-brand-500/25 space-y-2.5 shadow-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-bold text-neutral-900 dark:text-white">
                           Custom Campus Pricing
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35 shadow-xs">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/15 text-brand-800 dark:text-brand-300 border border-brand-500/35 shadow-xs">
                           <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
                           </span>
                           Based on Campus Requirement
                         </span>

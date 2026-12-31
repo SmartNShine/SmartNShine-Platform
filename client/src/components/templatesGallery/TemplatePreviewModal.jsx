@@ -128,23 +128,23 @@ export default function TemplatePreviewModal({
         max-w-full sm:max-w-3xl lg:max-w-5xl xl:max-w-[1100px]
       ">
         {/* Drag handle pill (mobile only) */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 bg-gray-300 dark:bg-zinc-700 rounded-full lg:hidden pointer-events-none" />
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 bg-stone-300 dark:bg-zinc-700 rounded-full lg:hidden pointer-events-none" />
 
         {/* ── Header (always pinned) ── */}
-        <div className="shrink-0 px-3 sm:px-5 pt-5 pb-3 lg:py-3.5 border-b border-gray-100 dark:border-white/10 flex items-center justify-between bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm gap-2">
+        <div className="shrink-0 px-3 sm:px-5 pt-5 pb-3 lg:py-3.5 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={onClose}
               aria-label="Back to templates"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shrink-0 cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shrink-0 cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
-            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] sm:text-xs font-bold border border-amber-500/20 uppercase tracking-wide">
+            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] sm:text-xs font-bold border border-brand-500/20 uppercase tracking-wide">
               {template.category}
             </span>
-            <h2 className="text-sm lg:text-base font-black text-gray-900 dark:text-white truncate">
+            <h2 className="text-sm lg:text-base font-black text-stone-900 dark:text-white truncate">
               {template.name}
             </h2>
             {template.badge && (
@@ -156,11 +156,11 @@ export default function TemplatePreviewModal({
 
           <div className="flex items-center gap-2">
             {/* Zoom Controls on desktop */}
-            <div className="hidden sm:flex items-center gap-1 bg-gray-100 dark:bg-zinc-900 rounded-xl p-1 border border-gray-200/80 dark:border-white/5">
+            <div className="hidden sm:flex items-center gap-1 bg-stone-100 dark:bg-zinc-900 rounded-xl p-1 border border-stone-200/80 dark:border-white/5">
               <button
                 type="button"
                 onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-                className="p-1 text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="p-1 text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export default function TemplatePreviewModal({
               <button
                 type="button"
                 onClick={() => setZoomLevel(1)}
-                className="px-2 py-0.5 text-[11px] font-bold text-gray-700 dark:text-zinc-300 rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="px-2 py-0.5 text-[11px] font-bold text-stone-700 dark:text-zinc-300 rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 title="Reset Zoom"
               >
                 {Math.round(effectiveScale * 100)}%
@@ -176,7 +176,7 @@ export default function TemplatePreviewModal({
               <button
                 type="button"
                 onClick={() => setZoomLevel((z) => Math.min(1.6, z + 0.15))}
-                className="p-1 text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="p-1 text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-white dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 title="Zoom In"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -186,7 +186,7 @@ export default function TemplatePreviewModal({
             <button
               onClick={onClose}
               aria-label="Close preview"
-              className="p-1.5 lg:p-2 text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+              className="p-1.5 lg:p-2 text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
             >
               <X className="w-4 h-4 lg:w-5 lg:h-5" />
             </button>
@@ -194,13 +194,13 @@ export default function TemplatePreviewModal({
         </div>
 
         {/* ── Mobile tab bar (hidden on lg+) ── */}
-        <div className="shrink-0 flex lg:hidden border-b border-gray-100 dark:border-white/10 bg-gray-50/80 dark:bg-zinc-900/60">
+        <div className="shrink-0 flex lg:hidden border-b border-stone-100 dark:border-white/10 bg-brand-50/80 dark:bg-zinc-900/60">
           <button
             onClick={() => setMobileTab("preview")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
               mobileTab === "preview"
-                ? "border-amber-500 dark:border-amber-400 text-amber-700 dark:text-amber-400 bg-white dark:bg-zinc-950"
-                : "border-transparent text-gray-500 dark:text-zinc-500"
+                ? "border-brand-500 dark:border-brand-400 text-brand-700 dark:text-brand-400 bg-white dark:bg-zinc-950"
+                : "border-transparent text-stone-500 dark:text-zinc-500"
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -210,8 +210,8 @@ export default function TemplatePreviewModal({
             onClick={() => setMobileTab("info")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
               mobileTab === "info"
-                ? "border-amber-500 dark:border-amber-400 text-amber-700 dark:text-amber-400 bg-white dark:bg-zinc-950"
-                : "border-transparent text-gray-500 dark:text-zinc-500"
+                ? "border-brand-500 dark:border-brand-400 text-brand-700 dark:text-brand-400 bg-white dark:bg-zinc-950"
+                : "border-transparent text-stone-500 dark:text-zinc-500"
             }`}
           >
             <Info className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ export default function TemplatePreviewModal({
                   aria-hidden="true"
                 >
                   <span
-                    className="font-black uppercase tracking-widest text-slate-900/5 dark:text-slate-900/5 select-none"
+                    className="font-black uppercase tracking-widest text-stone-900/5 dark:text-slate-900/5 select-none"
                     style={{
                       fontSize: "64px",
                       letterSpacing: "0.22em",
@@ -295,7 +295,7 @@ export default function TemplatePreviewModal({
                     }}
                   />
                 ) : (
-                  <div className="p-12 text-center text-gray-500">
+                  <div className="p-12 text-center text-stone-500">
                     <p className="font-bold">Template preview currently loading...</p>
                   </div>
                 )}
@@ -309,18 +309,18 @@ export default function TemplatePreviewModal({
           */}
           <div className={`
             lg:col-span-4 flex flex-col h-full min-h-0 max-h-full overflow-hidden
-            border-t lg:border-t-0 lg:border-l border-gray-100 dark:border-white/10
+            border-t lg:border-t-0 lg:border-l border-stone-100 dark:border-white/10
             ${mobileTab === "info" ? "flex flex-1" : "hidden"} lg:flex
             bg-white dark:bg-zinc-950
           `}>
             {/* Scrollable details */}
             <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-4 sm:p-5 space-y-4">
               {/* ATS Score Rating Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-gray-200/80 dark:border-white/5 space-y-2">
+              <div className="p-4 rounded-2xl bg-brand-50 dark:bg-zinc-900 border border-stone-200/80 dark:border-white/5 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span className="text-[11px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-widest">
+                    <Target className="w-4 h-4 text-brand-600 shrink-0" />
+                    <span className="text-[11px] font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-widest">
                       ATS Compliance Score
                     </span>
                   </div>
@@ -328,22 +328,22 @@ export default function TemplatePreviewModal({
                     {template.atsScore || 98}%
                   </span>
                 </div>
-                <p className="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed">
+                <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">
                   {template.description}
                 </p>
               </div>
 
               {/* Color Palette Picker */}
               {colorThemes && colorThemes.length > 0 && (
-                <div className="space-y-3 p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200/60 dark:border-white/6">
+                <div className="space-y-3 p-4 rounded-2xl bg-brand-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-white/6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Palette className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span className="text-xs font-bold text-gray-800 dark:text-zinc-200">
+                      <Palette className="w-4 h-4 text-brand-600 shrink-0" />
+                      <span className="text-xs font-bold text-stone-800 dark:text-zinc-200">
                         Color Palettes
                       </span>
                     </div>
-                    <span className="text-[10px] font-medium text-gray-400 dark:text-zinc-500">
+                    <span className="text-[10px] font-medium text-stone-400 dark:text-zinc-500">
                       {colorThemes.length} curated themes
                     </span>
                   </div>
@@ -355,12 +355,12 @@ export default function TemplatePreviewModal({
                         onClick={() => setSelectedColorTheme(theme.id)}
                         className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                           selectedColorTheme === theme.id
-                            ? "bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-900 dark:text-amber-200 font-bold ring-1 ring-amber-500/30 shadow-xs"
-                            : "bg-white dark:bg-zinc-950 border-gray-200 dark:border-white/5 text-gray-700 dark:text-zinc-300 font-medium hover:border-gray-300 dark:hover:border-white/15"
+                            ? "bg-brand-50 dark:bg-brand-950/60 border-brand-500 text-brand-900 dark:text-brand-200 font-bold ring-1 ring-brand-500/30 shadow-xs"
+                            : "bg-white dark:bg-zinc-950 border-stone-200 dark:border-white/5 text-stone-700 dark:text-zinc-300 font-medium hover:border-stone-300 dark:hover:border-white/15"
                         }`}
                       >
                         <span
-                          className="w-4 h-4 rounded-full border border-gray-300/60 dark:border-zinc-700 shrink-0 shadow-2xs"
+                          className="w-4 h-4 rounded-full border border-stone-300/60 dark:border-zinc-700 shrink-0 shadow-2xs"
                           style={{ backgroundColor: theme.primary }}
                         />
                         <span className="text-xs truncate">{theme.name}</span>
@@ -373,14 +373,14 @@ export default function TemplatePreviewModal({
               {/* Layout Highlights */}
               {template.features && template.features.length > 0 && (
                 <div className="space-y-2.5">
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-widest">
                     Key Template Features
                   </p>
                   <div className="space-y-2">
                     {template.features.map((feat, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2.5 text-xs text-gray-700 dark:text-zinc-300"
+                        className="flex items-center gap-2.5 text-xs text-stone-700 dark:text-zinc-300"
                       >
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>{feat}</span>
@@ -392,11 +392,11 @@ export default function TemplatePreviewModal({
             </div>
 
             {/* Sticky Action CTA */}
-            <div className="shrink-0 p-4 border-t border-gray-100 dark:border-white/10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm">
+            <div className="shrink-0 p-4 border-t border-stone-100 dark:border-white/10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => onApply(template.id)}
-                className="w-full py-3.5 px-5 bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-5 bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl shadow-xl shadow-brand-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Use This Template</span>
                 <ArrowRight className="w-4 h-4" />

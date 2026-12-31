@@ -45,10 +45,10 @@ export default function StudentPass({offer, claimed}) {
       >
         <motion.div
           style={reduce ? undefined : {rotateX, rotateY}}
-          className="relative flex aspect-[1.586] w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#fde68a_0%,#fbbf24_34%,#f59e0b_62%,#d97706_100%)] p-5 text-amber-950 shadow-[0_40px_80px_-28px_rgba(217,119,6,0.75)] ring-1 ring-inset ring-white/50 sm:p-7"
+          className="relative flex aspect-[1.586] w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#fde68a_0%,#cb9574_34%,#a5613f_62%,#98573a_100%)] p-5 text-brand-950 shadow-[0_40px_80px_-28px_rgba(217,119,6,0.75)] ring-1 ring-inset ring-white/50 sm:p-7"
         >
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{background: shine}} />
-          <svg aria-hidden="true" viewBox="0 0 460 290" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-amber-900/[0.13]">
+          <svg aria-hidden="true" viewBox="0 0 460 290" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-brand-900/[0.13]">
             {[60, 100, 140, 180, 220, 260].map((radius) => (
               <circle key={radius} cx="410" cy="290" r={radius} fill="none" stroke="currentColor" strokeWidth="12" />
             ))}
@@ -70,13 +70,13 @@ export default function StudentPass({offer, claimed}) {
 
           <div className="relative flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-amber-950/75">{label}</p>
+              <p className="text-xs font-medium text-brand-950/75">{label}</p>
               <p className="truncate text-base font-semibold sm:text-lg">{holder}</p>
-              {claimed && <p className="text-xs font-medium text-amber-950/75">Valid until {formatDate(claimed.endDate)}</p>}
+              {claimed && <p className="text-xs font-medium text-brand-950/75">Valid until {formatDate(claimed.endDate)}</p>}
             </div>
             {!over && (
               <div className="shrink-0 text-right">
-                <p className="text-xs font-medium text-amber-950/75">{claimed ? "Seat" : "Next seat"}</p>
+                <p className="text-xs font-medium text-brand-950/75">{claimed ? "Seat" : "Next seat"}</p>
                 <p className="text-3xl font-semibold leading-none tabular-nums sm:text-4xl">{seatNumber(seat, offer.seats)}</p>
               </div>
             )}

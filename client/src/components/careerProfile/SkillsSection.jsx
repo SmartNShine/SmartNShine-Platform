@@ -32,15 +32,15 @@ export default function SkillsSection({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 dark:border-white/[0.08] gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-stone-100 dark:border-white/[0.08] gap-3">
         <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h3 className="text-xl font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <span>Categorized Skills Bank</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
               {skills.length} Total
             </span>
           </h3>
-          <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
             Add technical and professional skills, industry methods, and tools. Copy all skills as a comma-separated list into job applications with 1 click.
           </p>
         </div>
@@ -51,8 +51,8 @@ export default function SkillsSection({
             disabled={skills.length === 0}
             className={`text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold transition-all shadow-xs cursor-pointer ${
               copiedKey === "all-skills"
-                ? "bg-emerald-600 text-black"
-                : "bg-amber-500 hover:bg-amber-400 text-black shadow-amber-500/20"
+                ? "bg-emerald-600 text-white"
+                : "bg-brand-500 hover:bg-brand-600 text-white shadow-brand-500/20"
             }`}
             title="Copy all skills as comma-separated string for job applications"
           >
@@ -71,7 +71,7 @@ export default function SkillsSection({
 
           <button
             onClick={() => onOpenAIModal("skills")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-semibold transition-all hover:bg-brand-100 dark:hover:bg-brand-900/50 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Categorize</span>
@@ -80,8 +80,8 @@ export default function SkillsSection({
       </div>
 
       {/* Quick Add Form */}
-      <div className="p-5 rounded-3xl bg-gray-50 dark:bg-zinc-900/60 border border-gray-200/80 dark:border-white/[0.08] space-y-3 shadow-xs">
-        <div className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+      <div className="p-5 rounded-3xl bg-brand-50 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/[0.08] space-y-3 shadow-xs">
+        <div className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
           Quick Add New Skill
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -91,12 +91,12 @@ export default function SkillsSection({
             value={newSkillName}
             onChange={(e) => setNewSkillName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && onAddSkill()}
-            className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white shadow-xs"
+            className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-stone-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-stone-900 dark:text-white shadow-xs"
           />
           <select
             value={newSkillCategory}
             onChange={(e) => setNewSkillCategory(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white shadow-xs"
+            className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-stone-200 dark:border-white/10 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 text-stone-900 dark:text-white shadow-xs"
           >
             {skillCategories.map((cat) => (
               <option key={cat} value={cat}>
@@ -106,7 +106,7 @@ export default function SkillsSection({
           </select>
           <button
             onClick={onAddSkill}
-            className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Skill</span>
@@ -122,13 +122,13 @@ export default function SkillsSection({
           const categoryString = categorySkills.map((s) => s.name).join(", ");
 
           return (
-            <div key={cat} className="space-y-2.5 p-4 rounded-2xl bg-gray-50/50 dark:bg-zinc-900/40 border border-gray-100 dark:border-white/5">
+            <div key={cat} className="space-y-2.5 p-4 rounded-2xl bg-brand-50/50 dark:bg-zinc-900/40 border border-stone-100 dark:border-white/5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-stone-700 dark:text-zinc-300 uppercase tracking-wider">
                     {cat}
                   </span>
-                  <span className="text-[10px] bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 px-2 py-0.5 rounded-full font-bold">
+                  <span className="text-[10px] bg-stone-200 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 px-2 py-0.5 rounded-full font-bold">
                     {categorySkills.length}
                   </span>
                 </div>
@@ -136,7 +136,7 @@ export default function SkillsSection({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(categoryString, `${cat} Skills`, `cat-${cat}`)}
-                  className="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-brand-700 dark:text-brand-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   {copiedKey === `cat-${cat}` ? (
                     <>
@@ -156,18 +156,18 @@ export default function SkillsSection({
                 {categorySkills.map((s, idx) => (
                   <div
                     key={idx}
-                    className="group flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-xs shadow-xs hover:border-amber-400 dark:hover:border-amber-500/40 transition-all"
+                    className="group flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-zinc-950 border border-stone-200/80 dark:border-white/[0.08] rounded-xl text-xs shadow-xs hover:border-brand-400 dark:hover:border-brand-500/40 transition-all"
                   >
-                    <span className="font-semibold text-gray-900 dark:text-white">{s.name}</span>
+                    <span className="font-semibold text-stone-900 dark:text-white">{s.name}</span>
                     {s.proficiency && (
-                      <span className="text-[9px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[9px] font-bold text-brand-700 dark:text-brand-400 bg-brand-500/10 border border-brand-500/20 px-1.5 py-0.5 rounded-md">
                         {s.proficiency}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => copyToClipboard(s.name, s.name, `skill-single-${s.name}`)}
-                      className="text-gray-400 hover:text-amber-600 opacity-60 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer"
+                      className="text-stone-400 hover:text-brand-600 opacity-60 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer"
                       title="Copy skill"
                     >
                       {copiedKey === `skill-single-${s.name}` ? (
@@ -179,7 +179,7 @@ export default function SkillsSection({
                     <button
                       type="button"
                       onClick={() => onRemoveSkill(s.name)}
-                      className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer ml-0.5"
+                      className="text-stone-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer ml-0.5"
                       title="Remove skill"
                     >
                       <Trash2 className="w-3 h-3" />
