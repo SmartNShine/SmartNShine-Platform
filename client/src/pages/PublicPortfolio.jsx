@@ -19,6 +19,11 @@ const PublicPortfolio = () => {
   }, [slug]);
 
   const fetchPortfolio = async () => {
+    // Moving between portfolios reuses this page, so forget the previous one first.
+    setLoading(true);
+    setData(null);
+    setError("");
+    setMissing(false);
     try {
       const response = await portfolioAPI.getPublic(slug);
       setData(response.data);
