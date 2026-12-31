@@ -128,7 +128,7 @@ export default function CareersOpenings({ onSelectJob, onApplyJob }) {
                             {role.experience}
                           </span>
                           {isHot && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center gap-1">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center gap-1 dark:bg-white/[0.06] dark:border-white/10">
                               <Sparkles className="w-3 h-3" />
                               Key Founding Role
                             </span>

@@ -10,7 +10,7 @@ export default function PublishChecklist({ form }) {
       className={`rounded-2xl border p-4 space-y-3 ${
         ready
           ? "border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/30"
-          : "border-brand-500/30 bg-brand-50/70 dark:bg-brand-950/20"
+          : "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
       }`}
     >
       <div className="flex items-center gap-2">

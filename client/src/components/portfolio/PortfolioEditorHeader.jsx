@@ -50,13 +50,13 @@ export default function PortfolioEditorHeader({
             SmartNShine
           </span>
           <span className="text-stone-300 dark:text-zinc-700 text-xs hidden md:inline">/</span>
-          <span className="text-[10px] xs:text-[11px] sm:text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 border border-brand-200/60 dark:border-brand-800/60 px-1.5 xs:px-2 sm:px-2.5 py-0.5 rounded-lg truncate max-w-[90px] xs:max-w-none">
+          <span className="text-[10px] xs:text-[11px] sm:text-xs font-semibold text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 px-1.5 xs:px-2 sm:px-2.5 py-0.5 rounded-lg truncate max-w-[90px] xs:max-w-none">
             Editor
           </span>
         </Link>
 
         {hasUnsavedChanges && (
-          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 animate-pulse">
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 animate-pulse dark:bg-white/[0.06] dark:border-white/10">
             ● Unsaved
           </span>
         )}
@@ -72,7 +72,7 @@ export default function PortfolioEditorHeader({
             type="button"
             onClick={onSyncResume}
             disabled={syncingResume}
-            className="inline-flex items-center gap-1.5 px-2 xs:px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-brand-500/30 bg-brand-500/10 hover:bg-brand-500/20 text-brand-800 dark:text-brand-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2 xs:px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-stone-200 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50 dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
             title="Import/sync all data & projects from linked resume"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingResume ? "animate-spin" : ""}`} />

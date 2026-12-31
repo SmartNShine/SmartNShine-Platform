@@ -95,7 +95,7 @@ export default function LivePreviewPane({ form, resume, projects }) {
           {theme.name}
         </span>
       </div>
-      <div className="p-3 bg-brand-50/80 dark:bg-zinc-900/40">
+      <div className="p-3 bg-stone-100 dark:bg-zinc-900/40">
         <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-stone-200/80 dark:border-white/10 bg-white dark:bg-zinc-950">
           {!ThemeComponent || !previewData ? (
             fallbackUI

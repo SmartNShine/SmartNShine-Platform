@@ -8,7 +8,7 @@ const fieldClass =
   "mt-1.5 h-11 w-full rounded-xl border border-brand-300 bg-white px-3 text-base text-zinc-950 focus-visible:border-brand-500 focus-visible:outline-none " +
   "focus-visible:ring-4 focus-visible:ring-brand-500/25 dark:border-brand-800 dark:bg-zinc-950 dark:text-white dark:[color-scheme:dark]";
 const labelClass = "block text-sm font-medium text-zinc-800 dark:text-zinc-200";
-const mainButton = `rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60 ${focusRing}`;
+const mainButton = `rounded-xl bg-action px-5 py-2.5 text-sm font-semibold text-action-fg hover:bg-action-hover disabled:opacity-60 ${focusRing}`;
 const quietButton = `rounded-xl border border-brand-400 px-5 py-2.5 text-sm font-semibold text-brand-950 hover:bg-brand-100 disabled:opacity-60 dark:border-brand-700 dark:text-brand-100 dark:hover:bg-brand-900/30 ${focusRing}`;
 
 // Keep both lists true: they describe what the placement dashboard shows about one student.
@@ -103,7 +103,7 @@ export default function SharingCard({onlyWhenAsked = false, className = ""}) {
     <section aria-labelledby={`${id}-title`}
       className={`rounded-2xl border border-brand-300 bg-brand-50 p-5 text-left font-sans text-zinc-900 dark:border-brand-800/60 dark:bg-[#21180a] dark:text-white sm:p-6 ${className}`}>
       <div className="flex items-start gap-4">
-        <span className="rounded-xl bg-brand-500 p-3 text-white"><Users aria-hidden="true" className="h-6 w-6" /></span>
+        <span className="rounded-xl bg-action p-3 text-action-fg"><Users aria-hidden="true" className="h-6 w-6" /></span>
         <div className="min-w-0 flex-1" aria-live="polite">
           <h2 id={`${id}-title`} className="text-xl font-bold [overflow-wrap:anywhere]">
             {open ? `Share your progress with ${shortName}?` : titles[state]}

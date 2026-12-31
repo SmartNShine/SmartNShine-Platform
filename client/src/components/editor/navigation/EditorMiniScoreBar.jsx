@@ -55,7 +55,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
         {/* Right: CTA button */}
         <button
           onClick={onOpenAnalysis}
-          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 bg-brand-50 dark:bg-brand-900/20 hover:bg-brand-100 dark:hover:bg-brand-900/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-stone-700 dark:text-zinc-200 hover:text-stone-700 dark:hover:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] hover:bg-stone-200 dark:hover:bg-white/[0.06] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
         >
           <span>Full Analysis</span>
           <ChevronRight className="w-3.5 h-3.5" />

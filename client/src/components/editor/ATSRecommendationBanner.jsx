@@ -79,16 +79,13 @@ export default function ATSRecommendationBanner({
   if (!recommendation) return null;
 
   return (
-    <div className="mb-4 sm:mb-6 rounded-2xl bg-gradient-to-r from-brand-900/90 via-brand-900/90 to-brand-900/90 text-white p-4 sm:p-5 shadow-xl border border-brand-400/30 relative overflow-hidden backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300">
-      {/* Ambient background decoration */}
-      <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 -mb-8 w-40 h-40 bg-brand-500/20 rounded-full blur-2xl pointer-events-none" />
+    <div className="mb-4 sm:mb-6 rounded-2xl bg-stone-900 text-white p-4 sm:p-5 shadow-xl border border-white/10 relative overflow-hidden backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300">
 
       <div className="relative z-10 flex flex-col gap-3.5">
         {/* Top bar: Badge, target section info, dismiss button */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-500/30 border border-brand-300/40 text-[11px] font-extrabold uppercase tracking-wider text-brand-200 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] font-extrabold uppercase tracking-wider text-stone-100 shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-brand-400 animate-pulse" />
               ATS Recommended Action
             </span>
@@ -125,7 +122,7 @@ export default function ATSRecommendationBanner({
                 {parsed.keywords.map((kw, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/30 text-[11px] font-semibold text-brand-100"
+                    className="inline-flex items-center px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-[11px] font-semibold text-stone-100"
                   >
                     {kw}
                   </span>
@@ -167,7 +164,7 @@ export default function ATSRecommendationBanner({
               <button
                 type="button"
                 onClick={onOpenAIAnalysis}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-500/60 hover:bg-brand-500/80 text-white text-xs font-semibold border border-brand-400/30 transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all cursor-pointer active:scale-95"
               >
                 <Bot className="w-4 h-4 text-brand-200" />
                 AI Enhancer

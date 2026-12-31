@@ -87,7 +87,7 @@ export default function PortfolioPreview() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] flex items-center justify-center">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="relative w-16 h-16 mx-auto">
             <div className="absolute inset-0 border-3 border-stone-200 dark:border-zinc-800 border-t-brand-500 dark:border-t-brand-500 rounded-full animate-spin"></div>
@@ -102,7 +102,7 @@ export default function PortfolioPreview() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title={`Preview: ${portfolio?.title || "Portfolio"} | SmartNShine`}
         description="Live preview of your interactive developer portfolio website."
@@ -143,7 +143,7 @@ export default function PortfolioPreview() {
 
             <Link
               to={`/portfolio/${id}/edit`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit Portfolio</span>

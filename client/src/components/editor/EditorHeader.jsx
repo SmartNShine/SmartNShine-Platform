@@ -70,19 +70,19 @@ export default function EditorHeader({
             SmartNShine
           </span>
           <span className="text-stone-300 dark:text-zinc-700 text-xs hidden md:inline">/</span>
-          <span className="text-[11px] sm:text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 border border-brand-200/60 dark:border-brand-800/60 px-2 sm:px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-semibold text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 px-2 sm:px-2.5 py-0.5 rounded-lg whitespace-nowrap">
             Resume Studio
           </span>
         </Link>
 
         {/* Unsaved / Auto-saving badge (Desktop only) */}
         {hasUnsavedChanges && !saving && !autoSaving && (
-          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             ● Unsaved Changes
           </span>
         )}
         {(saving || autoSaving) && (
-          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             <RefreshCw className="w-3 h-3 animate-spin" />
             <span>Saving...</span>
           </span>
@@ -152,7 +152,7 @@ export default function EditorHeader({
                         }}
                         className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
                           isSelected
-                            ? "bg-brand-50 dark:bg-brand-950/50 text-brand-800 dark:text-brand-300 font-semibold"
+                            ? "bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 font-semibold"
                             : "text-stone-700 dark:text-zinc-200 hover:bg-brand-50 dark:hover:bg-zinc-900"
                         }`}
                       >
@@ -178,7 +178,7 @@ export default function EditorHeader({
           onClick={onTogglePreview}
           className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-2xs ${
             showPreview
-              ? "border-brand-500/30 bg-brand-500/10 text-brand-800 dark:text-brand-300"
+              ? "border-stone-200 bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
               : "border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300"
           }`}
           title={showPreview ? "Hide Live Preview" : "Show Live Preview"}
@@ -205,7 +205,7 @@ export default function EditorHeader({
         <button
           onClick={onExport}
           disabled={isExportLocked}
-          className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-brand-500 bg-brand-500 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-brand-500 dark:bg-brand-500 dark:hover:bg-brand-600 dark:focus:ring-offset-zinc-950 sm:text-sm"
+          className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-action bg-action px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-action-fg shadow-sm transition-colors hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-zinc-950 sm:text-sm"
           title="Download PDF resume"
         >
           <Download className="w-3.5 h-3.5" />

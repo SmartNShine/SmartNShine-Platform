@@ -74,7 +74,7 @@ export default function PortfolioPanel({
       </div>
 
       {isOpen && (
-        <div className="border-t border-stone-100 dark:border-white/[0.08] p-3.5 xs:p-5 sm:p-7 md:p-8 space-y-5 sm:space-y-6 bg-brand-50/40 dark:bg-zinc-900/30">
+        <div className="border-t border-stone-100 dark:border-white/[0.08] p-3.5 xs:p-5 sm:p-7 md:p-8 space-y-5 sm:space-y-6 bg-stone-100 dark:bg-zinc-900/30">
           {children}
         </div>
       )}

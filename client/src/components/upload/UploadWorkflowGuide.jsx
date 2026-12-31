@@ -6,19 +6,19 @@ export function UploadWorkflowGuide() {
       title: "Text extraction",
       desc: "We read dates, job titles, companies and contact details.",
       icon: ScanText,
-      tint: "bg-brand-500/10 text-brand-700 dark:text-brand-400",
+      tint: "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]",
     },
     {
       title: "Sections and skills",
       desc: "Experience bullets and skills are organised into editable sections.",
       icon: LayoutList,
-      tint: "bg-brand-500/10 text-brand-700 dark:text-brand-400",
+      tint: "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]",
     },
     {
       title: "Enhance and tailor",
       desc: "Tighten phrasing, fix weak verbs and tailor to a job.",
       icon: WandSparkles,
-      tint: "bg-brand-500/10 text-brand-600 dark:text-brand-400",
+      tint: "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]",
     },
     {
       title: "Export PDF",
@@ -40,7 +40,7 @@ export function UploadWorkflowGuide() {
       {/* Step by Step Flow */}
       <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-brand-500/10 dark:bg-brand-500/20 border border-brand-500/20 flex items-center justify-center text-brand-700 dark:text-brand-400">
+          <div className="w-10 h-10 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 flex items-center justify-center text-stone-700 dark:text-zinc-200 dark:border-white/10">
             <ListOrdered className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
@@ -81,7 +81,7 @@ export function UploadWorkflowGuide() {
       {/* Why Upload Here */}
       <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-brand-500/10 dark:bg-brand-500/20 border border-brand-500/20 flex items-center justify-center text-brand-700 dark:text-brand-400">
+          <div className="w-10 h-10 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 flex items-center justify-center text-stone-700 dark:text-zinc-200 dark:border-white/10">
             <BadgeCheck className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>

@@ -80,7 +80,7 @@ export default function LandingNavbar() {
                   : "text-base sm:text-xl lg:text-2xl"
               }`}
             >
-              Smart<span className="font-semibold text-brand-600 dark:text-brand-400">N</span>Shine
+              SmartNShine
             </span>
           </Link>
 
@@ -156,7 +156,7 @@ export default function LandingNavbar() {
 
                   <Link
                     to="/register"
-                    className={`inline-flex items-center gap-1.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full bg-action hover:bg-action-hover text-action-fg font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
                       isScrolled
                         ? "px-3.5 xl:px-4 py-1.5 text-xs xl:text-sm"
                         : "px-5 sm:px-6 py-2.5 text-sm sm:text-base"
@@ -199,7 +199,7 @@ export default function LandingNavbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-500 text-white font-extrabold text-sm shadow-md active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-action text-action-fg font-extrabold text-sm shadow-md active:scale-95 transition-all"
                 >
                   <span>Go to Dashboard</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -216,7 +216,7 @@ export default function LandingNavbar() {
                   <Link
                     to="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center py-2.5 rounded-xl bg-brand-500 text-white text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+                    className="flex items-center justify-center py-2.5 rounded-xl bg-action text-action-fg text-xs font-extrabold shadow-sm active:scale-95 transition-all"
                   >
                     Start Free →
                   </Link>

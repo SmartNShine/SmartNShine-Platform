@@ -36,7 +36,7 @@ export default function SkillsSection({
         <div>
           <h3 className="text-xl font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <span>Categorized Skills Bank</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               {skills.length} Total
             </span>
           </h3>
@@ -52,7 +52,7 @@ export default function SkillsSection({
             className={`text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold transition-all shadow-xs cursor-pointer ${
               copiedKey === "all-skills"
                 ? "bg-emerald-600 text-white"
-                : "bg-brand-500 hover:bg-brand-600 text-white shadow-brand-500/20"
+                : "bg-action hover:bg-action-hover text-action-fg "
             }`}
             title="Copy all skills as comma-separated string for job applications"
           >
@@ -71,7 +71,7 @@ export default function SkillsSection({
 
           <button
             onClick={() => onOpenAIModal("skills")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-semibold transition-all hover:bg-brand-100 dark:hover:bg-brand-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 font-semibold transition-all hover:bg-stone-200 dark:hover:bg-white/[0.06] cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Categorize</span>
@@ -80,7 +80,7 @@ export default function SkillsSection({
       </div>
 
       {/* Quick Add Form */}
-      <div className="p-5 rounded-3xl bg-brand-50 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/[0.08] space-y-3 shadow-xs">
+      <div className="p-5 rounded-3xl bg-stone-100 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/[0.08] space-y-3 shadow-xs">
         <div className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
           Quick Add New Skill
         </div>
@@ -106,7 +106,7 @@ export default function SkillsSection({
           </select>
           <button
             onClick={onAddSkill}
-            className="px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-2.5 bg-action hover:bg-action-hover text-action-fg rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Skill</span>
@@ -122,7 +122,7 @@ export default function SkillsSection({
           const categoryString = categorySkills.map((s) => s.name).join(", ");
 
           return (
-            <div key={cat} className="space-y-2.5 p-4 rounded-2xl bg-brand-50/50 dark:bg-zinc-900/40 border border-stone-100 dark:border-white/5">
+            <div key={cat} className="space-y-2.5 p-4 rounded-2xl bg-stone-100 dark:bg-zinc-900/40 border border-stone-100 dark:border-white/5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-stone-700 dark:text-zinc-300 uppercase tracking-wider">
@@ -160,7 +160,7 @@ export default function SkillsSection({
                   >
                     <span className="font-semibold text-stone-900 dark:text-white">{s.name}</span>
                     {s.proficiency && (
-                      <span className="text-[9px] font-bold text-brand-700 dark:text-brand-400 bg-brand-500/10 border border-brand-500/20 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[9px] font-bold text-stone-700 dark:text-zinc-200 bg-stone-100 border border-stone-200 px-1.5 py-0.5 rounded-md dark:bg-white/[0.06] dark:border-white/10">
                         {s.proficiency}
                       </span>
                     )}

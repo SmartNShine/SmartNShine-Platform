@@ -96,7 +96,7 @@ export default function FeaturePage({ path }) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f7f1e8] font-scoutie text-stone-900 dark:bg-[#07080c] dark:text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-[#fafaf9] font-scoutie text-stone-900 dark:bg-[#0a0a0a] dark:text-zinc-100">
       <SEO title={page.title} description={page.description} url={`${SITE}${page.path}`} structuredData={featurePageSchema(page)} />
       <SaleBanner />
       <LandingNavbar />

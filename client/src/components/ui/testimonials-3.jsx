@@ -129,7 +129,7 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
           </p>
         </div>
 
-        <div className="w-9 h-9 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center font-bold text-sm">
+        <div className="w-9 h-9 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold text-sm dark:bg-white/[0.06]">
           {name.charAt(0)}
         </div>
       </figcaption>

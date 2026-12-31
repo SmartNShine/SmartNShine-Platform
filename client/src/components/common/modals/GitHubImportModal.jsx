@@ -276,7 +276,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
           {/* Step 1: Confirmation */}
           {step === "confirm" && (
             <div className="max-w-md mx-auto text-center space-y-6">
-              <div className="w-20 h-20 bg-brand-100 dark:bg-brand-900/30 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-20 h-20 bg-stone-100 dark:bg-white/[0.06] rounded-full flex items-center justify-center mx-auto">
                 <Github className="w-10 h-10 text-brand-700 dark:text-brand-400" />
               </div>
               <div>
@@ -303,7 +303,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                       e.key === "Enter" && handleFetchGithubData()
                     }
                     placeholder="e.g., octocat"
-                    className="w-full pl-11 pr-4 py-3 bg-brand-50 dark:bg-gray-900/50 border-2 border-stone-200 dark:border-gray-700 rounded-xl focus:border-brand-500 dark:focus:border-brand-400 focus:outline-none transition-colors text-stone-900 dark:text-white"
+                    className="w-full pl-11 pr-4 py-3 bg-stone-100 dark:bg-gray-900/50 border-2 border-stone-200 dark:border-gray-700 rounded-xl focus:border-stone-200 dark:focus:border-white/10 focus:outline-none transition-colors text-stone-900 dark:text-white"
                     disabled={loading}
                   />
                 </div>
@@ -328,7 +328,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                 <button
                   onClick={handleFetchGithubData}
                   disabled={loading || !username.trim()}
-                  className="flex-1 px-6 py-3 bg-brand-500 text-white font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-action text-action-fg font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
                 >
                   {loading ? (
                     <>
@@ -480,7 +480,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
 
                   {/* Merge Options */}
                   {currentResume?.projects?.length > 0 && (
-                    <div className="p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+                    <div className="p-4 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg">
                       <p className="text-sm font-semibold text-brand-800 dark:text-brand-300 mb-2">
                         You have {currentResume.projects.length} existing
                         project(s)
@@ -495,7 +495,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.projects === "add"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -510,7 +510,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.projects === "replace"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -582,7 +582,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
 
                   {/* Merge Options */}
                   {currentResume?.skills?.length > 0 && (
-                    <div className="p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+                    <div className="p-4 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg">
                       <p className="text-sm font-semibold text-brand-800 dark:text-brand-300 mb-2">
                         You have {currentResume.skills.length} existing skill(s)
                       </p>
@@ -596,7 +596,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.skills === "add"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -611,7 +611,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.skills === "replace"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -671,7 +671,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
 
                   {/* Merge Options */}
                   {currentResume?.experience?.length > 0 && (
-                    <div className="p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+                    <div className="p-4 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg">
                       <p className="text-sm font-semibold text-brand-800 dark:text-brand-300 mb-2">
                         You have {currentResume.experience.length} existing
                         experience(s)
@@ -686,7 +686,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.experience === "add"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -701,7 +701,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.experience === "replace"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -776,7 +776,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
 
                   {/* Merge Options */}
                   {currentResume?.certifications?.length > 0 && (
-                    <div className="p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+                    <div className="p-4 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg">
                       <p className="text-sm font-semibold text-brand-800 dark:text-brand-300 mb-2">
                         You have {currentResume.certifications.length} existing
                         certification(s)
@@ -791,7 +791,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.certifications === "add"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -806,7 +806,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                           }
                           className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
                             mergeOptions.certifications === "replace"
-                              ? "bg-brand-500 text-white"
+                              ? "bg-action text-action-fg"
                               : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-600"
                           }`}
                         >
@@ -919,7 +919,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
 
         {/* Footer */}
         {step === "select" && (
-          <div className="p-6 border-t border-stone-200 dark:border-gray-700 bg-brand-50 dark:bg-gray-900/50">
+          <div className="p-6 border-t border-stone-200 dark:border-gray-700 bg-stone-100 dark:bg-gray-900/50">
             <div className="flex items-center justify-between">
               <div className="text-sm text-stone-600 dark:text-gray-400">
                 {hasSelections() ? (
@@ -951,7 +951,7 @@ const GitHubImportModal = ({isOpen, onClose, onImport, currentResume}) => {
                 <button
                   onClick={handleImport}
                   disabled={!hasSelections()}
-                  className="px-6 py-3 bg-brand-500 text-white font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
+                  className="px-6 py-3 bg-action text-action-fg font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" />
                   Add to Resume

@@ -53,7 +53,7 @@ export default function AdditionalInfoSection({profile, setProfile}) {
             value={languagesValue}
             onChange={(e) => updateLanguages(e.target.value)}
             placeholder="English, Spanish, German, Hindi"
-            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/70 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -66,7 +66,7 @@ export default function AdditionalInfoSection({profile, setProfile}) {
             value={hobbiesValue}
             onChange={(e) => updateHobbies(e.target.value)}
             placeholder="Research, design, reading, community work, chess, hiking"
-            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/70 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
       </div>

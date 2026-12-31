@@ -47,7 +47,7 @@ const PrivacyPolicy = () => {
           {/* 1. Information We Collect */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <FileText className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -107,7 +107,7 @@ const PrivacyPolicy = () => {
           {/* 2. How We Use Your Information */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900/40 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <Eye className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -139,7 +139,7 @@ const PrivacyPolicy = () => {
           {/* 3. Data Storage and Security */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <Lock className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -192,7 +192,7 @@ const PrivacyPolicy = () => {
           {/* 4. Third-Party Services */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <UserCheck className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -269,7 +269,7 @@ const PrivacyPolicy = () => {
           {/* 5. Your Rights */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <Shield className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -320,7 +320,7 @@ const PrivacyPolicy = () => {
           {/* 6. Cookies */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <Eye className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -378,7 +378,7 @@ const PrivacyPolicy = () => {
           {/* 9. Contact Us */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg">
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                 <Mail className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -390,7 +390,7 @@ const PrivacyPolicy = () => {
                 If you have questions or concerns about this Privacy Policy or
                 our data practices, please contact us:
               </p>
-              <div className="bg-brand-50 dark:bg-white/[0.03] p-5 rounded-xl border border-stone-200 dark:border-white/10 space-y-2">
+              <div className="bg-stone-100 dark:bg-white/[0.03] p-5 rounded-xl border border-stone-200 dark:border-white/10 space-y-2">
                 <p className="font-semibold text-stone-900 dark:text-white">
                   SmartNShine Privacy Team
                 </p>

@@ -3,7 +3,7 @@ import {motion} from "framer-motion";
 
 const buttonVariants = {
   primary:
-    "bg-primary-500 text-white hover:bg-primary-600 shadow-sm hover:shadow-md border border-primary-600/20",
+    "bg-action text-action-fg hover:bg-action-hover shadow-sm hover:shadow-md border border-action",
   secondary:
     "bg-stone-100 text-stone-900 hover:bg-stone-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 border border-stone-200 dark:border-gray-700",
   outline:

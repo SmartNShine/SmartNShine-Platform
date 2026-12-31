@@ -255,7 +255,7 @@ export const TierIndicator = ({showUpgrade = true}) => {
         {showUpgrade && tier === "free" && (
           <Link
             to="/pricing"
-            className="bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all"
+            className="bg-action hover:bg-action-hover text-action-fg px-4 py-2 rounded-lg text-sm font-semibold transition-all"
           >
             Upgrade
           </Link>

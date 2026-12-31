@@ -86,7 +86,7 @@ const AuthCallback = () => {
           <button
             type="button"
             onClick={() => navigate(takeSavedPath(), {replace: true})}
-            className="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold transition-colors"
+            className="px-6 py-3 rounded-xl bg-action hover:bg-action-hover text-action-fg font-semibold transition-colors"
           >
             Continue
           </button>

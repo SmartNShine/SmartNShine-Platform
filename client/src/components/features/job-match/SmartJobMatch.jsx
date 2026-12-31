@@ -188,7 +188,7 @@ const SmartJobMatch = ({resumeData}) => {
     if (percentage >= 60)
       return "text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400";
     if (percentage >= 40)
-      return "text-brand-600 bg-brand-100 dark:bg-brand-900/30 dark:text-brand-400";
+      return "text-stone-700 bg-stone-100 dark:bg-white/[0.06] dark:text-zinc-200";
     return "text-orange-600 bg-orange-100 dark:bg-orange-900/30 dark:text-orange-400";
   };
 
@@ -341,7 +341,7 @@ const SmartJobMatch = ({resumeData}) => {
               {searchKeywords.map((keyword, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 bg-brand-100 dark:bg-brand-900/30 text-brand-800 dark:text-brand-300 rounded-full text-sm font-medium"
+                  className="px-3 py-1 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 rounded-full text-sm font-medium"
                 >
                   {keyword}
                 </span>
@@ -358,7 +358,7 @@ const SmartJobMatch = ({resumeData}) => {
                 onClick={() => setViewMode("matches")}
                 className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all ${
                   viewMode === "matches"
-                    ? "bg-brand-500 text-white"
+                    ? "bg-action text-action-fg"
                     : "text-stone-600 dark:text-gray-400 hover:bg-stone-100 dark:hover:bg-gray-700"
                 }`}
               >
@@ -369,7 +369,7 @@ const SmartJobMatch = ({resumeData}) => {
                 onClick={() => setViewMode("saved")}
                 className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all ${
                   viewMode === "saved"
-                    ? "bg-brand-500 text-white"
+                    ? "bg-action text-action-fg"
                     : "text-stone-600 dark:text-gray-400 hover:bg-stone-100 dark:hover:bg-gray-700"
                 }`}
               >
@@ -398,7 +398,7 @@ const SmartJobMatch = ({resumeData}) => {
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition-all ${
                     jobTypeFilter === "all"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -413,7 +413,7 @@ const SmartJobMatch = ({resumeData}) => {
                   }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     jobTypeFilter === "jobs"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -427,7 +427,7 @@ const SmartJobMatch = ({resumeData}) => {
                   }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     jobTypeFilter === "internships"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -447,7 +447,7 @@ const SmartJobMatch = ({resumeData}) => {
                   onClick={() => setWorkModeFilter("all")}
                   className={`px-4 py-2 rounded-lg font-medium transition-all ${
                     workModeFilter === "all"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -457,7 +457,7 @@ const SmartJobMatch = ({resumeData}) => {
                   onClick={() => setWorkModeFilter("remote")}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     workModeFilter === "remote"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -468,7 +468,7 @@ const SmartJobMatch = ({resumeData}) => {
                   onClick={() => setWorkModeFilter("hybrid")}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     workModeFilter === "hybrid"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -479,7 +479,7 @@ const SmartJobMatch = ({resumeData}) => {
                   onClick={() => setWorkModeFilter("onsite")}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     workModeFilter === "onsite"
-                      ? "bg-brand-500 text-white"
+                      ? "bg-action text-action-fg"
                       : "bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600"
                   }`}
                 >
@@ -497,7 +497,7 @@ const SmartJobMatch = ({resumeData}) => {
             <button
               onClick={() => fetchSmartMatches()}
               disabled={loading}
-              className="bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 px-8 rounded-lg transition-all duration-200 flex items-center gap-3 mx-auto shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-action hover:bg-action-hover text-action-fg font-bold py-4 px-8 rounded-lg transition-all duration-200 flex items-center gap-3 mx-auto shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -529,7 +529,7 @@ const SmartJobMatch = ({resumeData}) => {
         {!loading && matchedJobs.length > 0 && (
           <div className="w-full">
             {/* Stats */}
-            <div className="mb-6 bg-brand-500 text-white rounded-lg shadow-lg p-6">
+            <div className="mb-6 bg-action text-action-fg rounded-lg shadow-lg p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold mb-1">
@@ -567,7 +567,7 @@ const SmartJobMatch = ({resumeData}) => {
                 </p>
                 <button
                   onClick={() => setViewMode("matches")}
-                  className="bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold transition-all"
+                  className="bg-action hover:bg-action-hover text-action-fg px-6 py-3 rounded-lg font-semibold transition-all"
                 >
                   Browse All Matches
                 </button>
@@ -590,7 +590,7 @@ const SmartJobMatch = ({resumeData}) => {
                       setJobTypeFilter("all");
                       setWorkModeFilter("all");
                     }}
-                    className="bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold transition-all"
+                    className="bg-action hover:bg-action-hover text-action-fg px-6 py-3 rounded-lg font-semibold transition-all"
                   >
                     Clear All Filters
                   </button>
@@ -650,7 +650,7 @@ const SmartJobMatch = ({resumeData}) => {
                           </div>
 
                           {/* Why This Fits */}
-                          <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 mb-3">
+                          <div className="bg-stone-100 dark:bg-white/[0.06] rounded-lg p-4 mb-3">
                             <h4 className="text-sm font-semibold text-brand-800 dark:text-brand-300 mb-2 flex items-center gap-2">
                               <CheckCircle className="w-4 h-4" />
                               Why this job fits you:
@@ -692,7 +692,7 @@ const SmartJobMatch = ({resumeData}) => {
 
                           {/* Category Badge */}
                           {job.category?.label && (
-                            <span className="inline-block px-3 py-1 bg-brand-100 dark:bg-brand-900/30 text-brand-800 dark:text-brand-300 text-xs font-medium rounded-full">
+                            <span className="inline-block px-3 py-1 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 text-xs font-medium rounded-full">
                               {job.category.label}
                             </span>
                           )}
@@ -719,7 +719,7 @@ const SmartJobMatch = ({resumeData}) => {
                             {/* View Details */}
                             <button
                               onClick={() => openJobModal(job)}
-                              className="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
+                              className="bg-action hover:bg-action-hover text-action-fg font-semibold py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
                             >
                               <Eye className="w-4 h-4" />
                               View Details
@@ -747,7 +747,7 @@ const SmartJobMatch = ({resumeData}) => {
                               href={job.redirect_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="bg-brand-500 hover:bg-brand-600 text-white font-bold py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
+                              className="bg-action hover:bg-action-hover text-action-fg font-bold py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
                             >
                               Apply Now
                               <ExternalLink className="w-4 h-4" />
@@ -788,7 +788,7 @@ const SmartJobMatch = ({resumeData}) => {
                               onClick={() => setCurrentPage(pageNum)}
                               className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                                 currentPage === pageNum
-                                  ? "bg-brand-500 text-white"
+                                  ? "bg-action text-action-fg"
                                   : "bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 border border-stone-300 dark:border-gray-700 hover:bg-brand-50 dark:hover:bg-gray-700"
                               }`}
                             >
@@ -840,7 +840,7 @@ const SmartJobMatch = ({resumeData}) => {
             </p>
             <button
               onClick={() => fetchSmartMatches()}
-              className="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2 px-6 rounded-lg transition-all"
+              className="bg-action hover:bg-action-hover text-action-fg font-semibold py-2 px-6 rounded-lg transition-all"
             >
               Try Again
             </button>
@@ -858,7 +858,7 @@ const SmartJobMatch = ({resumeData}) => {
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="bg-brand-500 text-white p-6 flex justify-between items-start flex-shrink-0">
+              <div className="bg-action text-action-fg p-6 flex justify-between items-start flex-shrink-0">
                 <div className="flex-1 pr-4">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-bold">
@@ -901,7 +901,7 @@ const SmartJobMatch = ({resumeData}) => {
                     <Sparkles className="w-5 h-5 text-brand-700" />
                     Why This Job Is Perfect For You
                   </h3>
-                  <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4">
+                  <div className="bg-stone-100 dark:bg-white/[0.06] rounded-lg p-4">
                     <ul className="space-y-2">
                       {selectedJob.matchInsights.map((insight, idx) => (
                         <li
@@ -930,7 +930,7 @@ const SmartJobMatch = ({resumeData}) => {
                       )}
                     </p>
                   </div>
-                  <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4">
+                  <div className="bg-stone-100 dark:bg-white/[0.06] rounded-lg p-4">
                     <div className="flex items-center gap-2 text-brand-700 dark:text-brand-400 mb-1">
                       <Calendar className="w-5 h-5" />
                       <span className="font-semibold">Posted</span>
@@ -947,7 +947,7 @@ const SmartJobMatch = ({resumeData}) => {
                     Job Description Preview
                   </h3>
                   <div
-                    className="text-stone-700 dark:text-gray-300 leading-relaxed bg-brand-50 dark:bg-gray-900/50 rounded-lg p-6 border-2 border-stone-200 dark:border-gray-700"
+                    className="text-stone-700 dark:text-gray-300 leading-relaxed bg-stone-100 dark:bg-gray-900/50 rounded-lg p-6 border-2 border-stone-200 dark:border-gray-700"
                     dangerouslySetInnerHTML={{
                       __html:
                         selectedJob.description || "No description available",
@@ -971,7 +971,7 @@ const SmartJobMatch = ({resumeData}) => {
                     href={selectedJob.redirect_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 px-6 rounded-lg transition-all duration-200 flex items-center justify-center text-lg shadow-lg hover:shadow-xl"
+                    className="w-full bg-action hover:bg-action-hover text-action-fg font-bold py-4 px-6 rounded-lg transition-all duration-200 flex items-center justify-center text-lg shadow-lg hover:shadow-xl"
                   >
                     <ExternalLink className="w-6 h-6 mr-3" />
                     View Complete Details & Apply on Adzuna

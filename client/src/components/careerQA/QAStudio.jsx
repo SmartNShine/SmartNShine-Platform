@@ -96,7 +96,7 @@ export default function QAStudio({
             <button
               onClick={() => copyVariation("full")}
               disabled={!editedAnswer}
-              className="flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-zinc-200 hover:text-stone-900 dark:hover:text-white px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-brand-50 dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all disabled:opacity-40 cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-zinc-200 hover:text-stone-900 dark:hover:text-white px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all disabled:opacity-40 cursor-pointer shadow-2xs"
             >
               {copiedType === "full" || copied ? (
                 <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[3]" />
@@ -124,7 +124,7 @@ export default function QAStudio({
 
         {/* Interviewer Tip */}
         {selectedItem.hint && (
-          <div className="p-3.5 rounded-2xl bg-brand-50 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/[0.06] text-xs text-stone-700 dark:text-zinc-300 flex items-start gap-3">
+          <div className="p-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-900/60 border border-stone-200/80 dark:border-white/[0.06] text-xs text-stone-700 dark:text-zinc-300 flex items-start gap-3">
             <Lightbulb className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
               <span className="font-bold text-stone-900 dark:text-white">Interviewer Tip:</span> {selectedItem.hint}
@@ -148,7 +148,7 @@ export default function QAStudio({
       </div>
 
       {/* Length & Tone Segmented Controls */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-brand-50 dark:bg-zinc-900/50 border border-stone-200/80 dark:border-white/[0.06] space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-stone-100 dark:bg-zinc-900/50 border border-stone-200/80 dark:border-white/[0.06] space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Duration Option */}
           <div className="space-y-1.5">
@@ -205,7 +205,7 @@ export default function QAStudio({
         <button
           onClick={onGenerateAnswer}
           disabled={generating}
-          className="w-full py-3.5 px-4 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-brand-500/20 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+          className="w-full py-3.5 px-4 bg-action hover:bg-action-hover text-action-fg font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
         >
           {generating ? (
             <RefreshCw className="w-4 h-4 animate-spin" />
@@ -232,7 +232,7 @@ export default function QAStudio({
 
       {/* Missing Info Feedback / Coach Tip */}
       {missingInfoTip && (
-        <div className="p-4 bg-brand-500/10 border border-brand-500/20 rounded-2xl text-xs text-brand-800 dark:text-brand-300 flex items-start gap-3">
+        <div className="p-4 bg-stone-100 border border-stone-200 rounded-2xl text-xs text-stone-700 dark:text-zinc-200 flex items-start gap-3 dark:bg-white/[0.06] dark:border-white/10">
           <HelpCircle className="w-4 h-4 text-brand-600 dark:text-brand-400 flex-shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-bold">Coach Feedback:</span> {missingInfoTip}
@@ -242,7 +242,7 @@ export default function QAStudio({
 
       {/* Key Strategy & Talking Points */}
       {talkingPoints && talkingPoints.length > 0 && (
-        <div className="p-4 bg-brand-50 dark:bg-zinc-900/50 border border-stone-200/80 dark:border-white/[0.06] rounded-2xl space-y-2 text-xs">
+        <div className="p-4 bg-stone-100 dark:bg-zinc-900/50 border border-stone-200/80 dark:border-white/[0.06] rounded-2xl space-y-2 text-xs">
           <div className="font-bold flex items-center gap-2 text-stone-900 dark:text-white">
             <Target className="w-4 h-4 text-brand-600" />
             <span>Key Strategy & Talking Points:</span>

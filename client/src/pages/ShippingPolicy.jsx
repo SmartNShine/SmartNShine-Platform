@@ -30,7 +30,7 @@ const ShippingPolicy = () => {
         {/* Content */}
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 space-y-8 border border-stone-200 dark:border-white/10">
           {/* Section 1 */}
-          <section className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+          <section className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-4">
               <Zap className="w-8 h-8 text-brand-700 dark:text-brand-400" />
               <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -85,7 +85,7 @@ const ShippingPolicy = () => {
               access to:
             </p>
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
                 <h3 className="font-bold text-stone-900 dark:text-white mb-2 flex items-center gap-2">
                   <Download className="w-5 h-5 text-brand-700 dark:text-brand-400" />
                   Digital Features
@@ -99,7 +99,7 @@ const ShippingPolicy = () => {
                   <li>Cover letter generator</li>
                 </ul>
               </div>
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
                 <h3 className="font-bold text-stone-900 dark:text-white mb-2 flex items-center gap-2">
                   <Clock className="w-5 h-5 text-brand-700 dark:text-brand-400" />
                   Instant Access
@@ -122,7 +122,7 @@ const ShippingPolicy = () => {
             </h2>
             <div className="space-y-4">
               <div className="flex items-start gap-4">
-                <div className="bg-brand-100 dark:bg-brand-900 rounded-full p-2">
+                <div className="bg-stone-100 dark:bg-white/[0.06] rounded-full p-2">
                   <Zap className="w-6 h-6 text-brand-700 dark:text-brand-400" />
                 </div>
                 <div>
@@ -138,7 +138,7 @@ const ShippingPolicy = () => {
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="bg-brand-100 dark:bg-brand-900 rounded-full p-2">
+                <div className="bg-stone-100 dark:bg-white/[0.06] rounded-full p-2">
                   <Mail className="w-6 h-6 text-brand-700 dark:text-brand-400" />
                 </div>
                 <div>
@@ -185,7 +185,7 @@ const ShippingPolicy = () => {
               </div>
 
               {/* One-Time Plan */}
-              <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-brand-50 dark:bg-white/[0.03]">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-stone-100 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-3">
                   One-Time Plan (₹49 for 21 days)
                 </h3>
@@ -209,7 +209,7 @@ const ShippingPolicy = () => {
               </div>
 
               {/* Pro Monthly */}
-              <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-brand-50 dark:bg-white/[0.03]">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-stone-100 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-3">
                   Pro Monthly Plan (₹199/month)
                 </h3>
@@ -238,10 +238,10 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               4. What Happens After Purchase?
             </h2>
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-lg p-6">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-lg p-6">
               <ol className="space-y-3 text-stone-700 dark:text-gray-300">
                 <li className="flex items-start gap-3">
-                  <span className="bg-brand-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-action text-action-fg rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     1
                   </span>
                   <div>
@@ -250,7 +250,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-brand-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-action text-action-fg rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     2
                   </span>
                   <div>
@@ -259,7 +259,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-brand-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-action text-action-fg rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     3
                   </span>
                   <div>
@@ -268,7 +268,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-brand-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-action text-action-fg rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     4
                   </span>
                   <div>
@@ -277,7 +277,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-brand-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-action text-action-fg rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     5
                   </span>
                   <div>
@@ -294,7 +294,7 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               5. No Physical Shipping
             </h2>
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
               <p className="text-stone-700 dark:text-gray-300 mb-3">
                 Since SmartNShine is a digital service:
               </p>
@@ -355,7 +355,7 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               7. Geographic Availability
             </h2>
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
               <p className="text-stone-700 dark:text-gray-300 mb-3">
                 <strong className="text-stone-900 dark:text-white">
                   Available Worldwide:
@@ -387,7 +387,7 @@ const ShippingPolicy = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+          <section className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
               <Mail className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               <h3 className="text-xl font-bold text-stone-900 dark:text-white">

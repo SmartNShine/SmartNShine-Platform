@@ -34,15 +34,14 @@ function MobileCardsView({ isDarkMode }) {
   return (
     <section
       className={`relative py-16 px-4 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Background glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-[140px] bg-brand-500/10 pointer-events-none" />
 
       <div className="max-w-md mx-auto text-center space-y-3 relative z-10">
         <div className="flex items-center justify-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(165,97,63,0.8)]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(189,87,48,0.8)]" />
           <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-stone-500 dark:text-zinc-400">
             3 ATS Resume Perspectives
           </span>
@@ -54,9 +53,7 @@ function MobileCardsView({ isDarkMode }) {
           }`}
         >
           From 1 Live Web Portfolio,{" "}
-          <span className="font-semibold text-brand-600 dark:text-brand-400">
-            3 ATS Resumes.
-          </span>
+          3 ATS Resumes.
         </h2>
 
         <p className={`text-xs xs:text-sm font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -71,7 +68,7 @@ function MobileCardsView({ isDarkMode }) {
               onClick={() => setActiveMobileCard(idx)}
               className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all ${
                 activeMobileCard === idx
-                  ? "bg-brand-500 text-white font-semibold shadow-md shadow-brand-500/20"
+                  ? "bg-action text-action-fg font-semibold shadow-md "
                   : isDarkMode
                   ? "bg-zinc-800/80 text-zinc-400 hover:text-zinc-200"
                   : "bg-stone-200 text-stone-600 hover:text-stone-900"
@@ -194,14 +191,13 @@ function DesktopCardsView({ isDarkMode }) {
     <section
       ref={containerRef}
       className={`relative h-[280vh] transition-colors duration-500 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Ambient background glows */}
       <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-10 md:pt-12 lg:pt-14 pb-5 md:pb-6 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden z-10 pointer-events-none">
         <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
           <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[170px] bg-gradient-to-r from-brand-500/10 via-brand-500/10 to-emerald-500/10 dark:from-brand-500/15 dark:via-brand-500/15 dark:to-emerald-500/15 transition-all duration-700" />
-          <div className="absolute bottom-10 right-10 w-[550px] h-[550px] rounded-full blur-[150px] bg-brand-500/5 dark:bg-brand-500/10" />
         </div>
 
         {/* ─── Top Header ─── */}
@@ -211,7 +207,7 @@ function DesktopCardsView({ isDarkMode }) {
         >
           {/* Phase Status Indicator */}
           <div className="flex items-center justify-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(165,97,63,0.8)]" />
+            <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse shadow-[0_0_8px_rgba(189,87,48,0.8)]" />
             <motion.span className="text-xs font-mono font-medium tracking-wider uppercase text-stone-500 dark:text-zinc-400">
               {phaseText}
             </motion.span>
@@ -223,9 +219,7 @@ function DesktopCardsView({ isDarkMode }) {
             }`}
           >
             From 1 Live Web Portfolio,{" "}
-            <span className="font-semibold text-brand-600 dark:text-brand-400">
-              3 ATS-Engineered Resumes.
-            </span>
+            3 ATS-Engineered Resumes.
           </h2>
 
           <p

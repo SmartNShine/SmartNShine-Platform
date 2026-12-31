@@ -146,7 +146,7 @@ const SmartJobMatchPage = () => {
             <div className="flex gap-4 justify-center">
               <button
                 onClick={() => navigate("/my-resumes")}
-                className="bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
+                className="bg-action hover:bg-action-hover text-action-fg font-bold py-3 px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
               >
                 <Plus className="w-5 h-5" />
                 Create Resume
@@ -215,7 +215,7 @@ const SmartJobMatchPage = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => navigate("/my-resumes")}
-                className="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2 px-6 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+                className="bg-action hover:bg-action-hover text-action-fg font-semibold py-2 px-6 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2"
               >
                 {resumes.length === 1 ? (
                   <>

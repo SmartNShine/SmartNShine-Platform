@@ -20,7 +20,7 @@ export default function UnsavedChangesModal({
         {/* Modal */}
         <div className="inline-block align-bottom bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl max-w-md w-full p-6 text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle border border-stone-200 dark:border-zinc-800">
           {/* Icon */}
-          <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 rounded-2xl">
+          <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 rounded-2xl">
             <AlertTriangle className="w-6 h-6" />
           </div>
 
@@ -39,7 +39,7 @@ export default function UnsavedChangesModal({
             <button
               onClick={onSaveAndNavigate}
               disabled={saving}
-              className="w-full px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-brand-500/20"
+              className="w-full px-4 py-2.5 bg-action hover:bg-action-hover text-action-fg rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm "
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>

@@ -265,7 +265,7 @@ const TermsAndConditions = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+          <section className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
               <Mail className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               <h3 className="text-xl font-bold text-stone-900 dark:text-white">

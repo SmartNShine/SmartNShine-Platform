@@ -852,7 +852,7 @@ export default function CareerApplyPage() {
                       <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                         Step 04
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                         {formConfig?.badge || "Tailored Role Deep Dive"}
                       </span>
                     </div>
@@ -985,7 +985,7 @@ export default function CareerApplyPage() {
                     {formData.resumeName ? (
                       <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center shrink-0 border border-brand-500/20">
+                          <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                             <FileText className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">

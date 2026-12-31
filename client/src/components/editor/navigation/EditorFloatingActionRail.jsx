@@ -19,7 +19,7 @@ export default function EditorFloatingActionRail({
           onClick={togglePreview}
           className={`group relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
             showPreview
-              ? "bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-400"
+              ? "bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200"
               : "text-stone-500 dark:text-gray-400 hover:bg-stone-100 dark:hover:bg-zinc-800"
           }`}
           title={showPreview ? "Hide preview" : "Show preview"}

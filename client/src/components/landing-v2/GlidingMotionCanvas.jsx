@@ -766,12 +766,12 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   const isInCycle = targetIndex !== -1;
   const isFocused = distance === 0;
 
-  let animOpacity = 0.24;
+  let animOpacity = 0.7;
   let animScale = 0.96;
   let animY = 0;
 
   if (shouldReduceMotion) {
-    animOpacity = isFocused ? 1 : 0.4;
+    animOpacity = isFocused ? 1 : 0.85;
     animScale = 1;
     animY = 0;
   } else if (isFocused) {
@@ -779,11 +779,11 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
     animScale = 1.02;
     animY = -4;
   } else if (distance === 1) {
-    animOpacity = 0.44;
+    animOpacity = 0.9;
     animScale = 0.98;
     animY = 0;
   } else if (distance === 2) {
-    animOpacity = 0.28;
+    animOpacity = 0.8;
     animScale = 0.96;
     animY = 0;
   }
@@ -909,12 +909,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
   const isInCycle = targetIndex !== -1;
   const isFocused = distance === 0;
 
-  let animOpacity = 0.28;
+  let animOpacity = 0.7;
   let animScale = 0.96;
   let animY = 0;
 
   if (shouldReduceMotion) {
-    animOpacity = isFocused ? 1 : 0.45;
+    animOpacity = isFocused ? 1 : 0.85;
     animScale = 1;
     animY = 0;
   } else if (isFocused) {
@@ -922,11 +922,11 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
     animScale = 1.02;
     animY = -4;
   } else if (distance === 1) {
-    animOpacity = 0.48;
+    animOpacity = 0.9;
     animScale = 0.98;
     animY = 0;
   } else if (distance === 2) {
-    animOpacity = 0.32;
+    animOpacity = 0.8;
     animScale = 0.96;
     animY = 0;
   }
@@ -2136,13 +2136,13 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
     >
       {/* Top & Bottom Soft Fading Masks */}
       <div
-        className={`absolute top-0 inset-x-0 h-14 z-20 pointer-events-none transition-colors duration-300 ${
-          isDarkMode ? "bg-gradient-to-b from-[#07080c] to-transparent" : "bg-gradient-to-b from-[#fbfbfa] to-transparent"
+        className={`absolute top-0 inset-x-0 h-14 z-20 lg:hidden pointer-events-none transition-colors duration-300 ${
+          isDarkMode ? "bg-gradient-to-b from-black to-transparent" : "bg-gradient-to-b from-white to-transparent"
         }`}
       />
       <div
         className={`absolute bottom-0 inset-x-0 h-14 lg:h-24 z-20 pointer-events-none transition-colors duration-300 ${
-          isDarkMode ? "bg-gradient-to-t from-[#07080c] to-transparent" : "bg-gradient-to-t from-[#fbfbfa] to-transparent"
+          isDarkMode ? "bg-gradient-to-t from-black to-transparent" : "bg-gradient-to-t from-white to-transparent"
         }`}
       />
 

@@ -173,7 +173,7 @@ export default function TemplateCard({
       style={{ contentVisibility: "auto" }}
     >
       {/* Thumbnail view — renders the actual live inner template */}
-      <div className="relative h-[380px] bg-brand-50 dark:bg-zinc-950 overflow-hidden">
+      <div className="relative h-[380px] bg-stone-100 dark:bg-zinc-950 overflow-hidden">
         {TemplateComponent ? (
           <UniformTemplateThumbnail
             TemplateComponent={TemplateComponent}
@@ -315,7 +315,7 @@ export default function TemplateCard({
               e.stopPropagation();
               onUseTemplate(template.id, selectedThemeId);
             }}
-            className="w-full py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-brand-500 hover:text-white dark:hover:bg-brand-500 dark:hover:text-white text-stone-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+            className="w-full py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-action hover:text-action-fg dark:hover:bg-action dark:hover:text-action-fg text-stone-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <span>Use Template</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -45,7 +45,7 @@ export default function StudentPass({offer, claimed}) {
       >
         <motion.div
           style={reduce ? undefined : {rotateX, rotateY}}
-          className="relative flex aspect-[1.586] w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#fde68a_0%,#cb9574_34%,#a5613f_62%,#98573a_100%)] p-5 text-brand-950 shadow-[0_40px_80px_-28px_rgba(217,119,6,0.75)] ring-1 ring-inset ring-white/50 sm:p-7"
+          className="relative flex aspect-[1.586] w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#f3cfba_0%,#de8a5f_34%,#bd5730_62%,#a94b28_100%)] p-5 text-brand-950 shadow-[0_40px_80px_-28px_rgba(135,59,32,0.6)] ring-1 ring-inset ring-white/50 sm:p-7"
         >
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{background: shine}} />
           <svg aria-hidden="true" viewBox="0 0 460 290" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-brand-900/[0.13]">

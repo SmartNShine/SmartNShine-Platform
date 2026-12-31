@@ -153,7 +153,7 @@ export default function AIBulletPolishModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Strip */}
-        <div className="px-5 py-4 border-b border-stone-100 dark:border-zinc-800 flex items-center justify-between bg-brand-50/70 dark:bg-zinc-950/70">
+        <div className="px-5 py-4 border-b border-stone-100 dark:border-zinc-800 flex items-center justify-between bg-stone-100 dark:bg-zinc-950/70">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 shadow-sm">
               <Zap className="w-4 h-4 text-brand-400 fill-brand-400" />
@@ -181,7 +181,7 @@ export default function AIBulletPolishModal({
         {/* Scrollable Content Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Original Text Preview */}
-          <div className="bg-brand-50 dark:bg-zinc-950/70 border border-stone-200/80 dark:border-zinc-800 rounded-xl p-3">
+          <div className="bg-stone-100 dark:bg-zinc-950/70 border border-stone-200/80 dark:border-zinc-800 rounded-xl p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold tracking-wider uppercase text-stone-400 dark:text-gray-500">
                 Original Draft
@@ -267,12 +267,12 @@ export default function AIBulletPolishModal({
                 className={`group relative rounded-xl border transition-all duration-200 p-4 ${
                   appliedKey === "concise"
                     ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/20 ring-2 ring-brand-500/20"
-                    : "border-brand-200/80 dark:border-brand-900/40 bg-brand-50/30 dark:bg-brand-950/10 hover:border-brand-400 dark:hover:border-brand-700"
+                    : "border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/[0.06] hover:border-stone-200 dark:hover:border-white/10"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-300 border border-brand-300 dark:border-brand-800">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10">
                       <Award className="w-3 h-3" />
                       Executive & Concise
                     </span>
@@ -291,7 +291,7 @@ export default function AIBulletPolishModal({
                     </button>
                     <button
                       onClick={() => handleApply("concise", variations.concise)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-sm hover:shadow transition-all"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-action hover:bg-action-hover text-action-fg shadow-sm hover:shadow transition-all"
                     >
                       {appliedKey === "concise" ? (
                         <>
@@ -318,12 +318,12 @@ export default function AIBulletPolishModal({
                 className={`group relative rounded-xl border transition-all duration-200 p-4 ${
                   appliedKey === "keywordEnriched"
                     ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/20 ring-2 ring-brand-500/20"
-                    : "border-brand-200/80 dark:border-brand-900/40 bg-brand-50/30 dark:bg-brand-950/10 hover:border-brand-400 dark:hover:border-brand-700"
+                    : "border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/[0.06] hover:border-stone-200 dark:hover:border-white/10"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-300 border border-brand-300 dark:border-brand-800">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10">
                       <Target className="w-3 h-3" />
                       ATS Keyword-Enriched
                     </span>
@@ -342,7 +342,7 @@ export default function AIBulletPolishModal({
                     </button>
                     <button
                       onClick={() => handleApply("keywordEnriched", variations.keywordEnriched)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-sm hover:shadow transition-all"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-action hover:bg-action-hover text-action-fg shadow-sm hover:shadow transition-all"
                     >
                       {appliedKey === "keywordEnriched" ? (
                         <>
@@ -368,7 +368,7 @@ export default function AIBulletPolishModal({
         </div>
 
         {/* Footer Custom Prompt Toolbar */}
-        <div className="px-5 py-3 border-t border-stone-100 dark:border-zinc-800 bg-brand-50/50 dark:bg-zinc-950/50 flex flex-col sm:flex-row items-center gap-2">
+        <div className="px-5 py-3 border-t border-stone-100 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950/50 flex flex-col sm:flex-row items-center gap-2">
           <form onSubmit={handleCustomSubmit} className="w-full flex items-center gap-2">
             <div className="relative flex-1">
               <input

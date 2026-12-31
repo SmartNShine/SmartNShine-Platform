@@ -430,7 +430,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200 dark:border-zinc-800 bg-brand-50/70 dark:bg-zinc-900/40 p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-900/40 p-4 sm:p-5 space-y-4">
       {/* Header Bar with Top 4 Natural Voice Selector & Speed */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-stone-200/80 dark:border-zinc-800">
         <div className="flex items-center gap-2.5">
@@ -527,7 +527,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
             ) : (
               <button
                 onClick={handlePauseTTS}
-                className="flex-1 py-2 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                className="flex-1 py-2 px-3 rounded-xl bg-action hover:bg-action-hover text-action-fg font-semibold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
               >
                 <Pause className="w-3.5 h-3.5 fill-current" />
                 <span>Pause Audio</span>
@@ -652,7 +652,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
             {/* 3 Metrics Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               {/* Metric 1: Pacing & WPM */}
-              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
+              <div className="p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-bold text-stone-500">
                   <span>Pacing & Speed</span>
                   <Activity className="w-3 h-3 text-zinc-400" />
@@ -666,7 +666,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
               </div>
 
               {/* Metric 2: Filler Words */}
-              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
+              <div className="p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-bold text-stone-500">
                   <span>Filler Words</span>
                   <AlertCircle className="w-3 h-3 text-brand-500" />
@@ -688,7 +688,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
               </div>
 
               {/* Metric 3: Content Match */}
-              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
+              <div className="p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-bold text-stone-500">
                   <span>Key Points Match</span>
                   <CheckCircle2 className="w-3 h-3 text-emerald-500" />
@@ -704,7 +704,7 @@ export default function QAVoicePractice({ answerText = "", questionText = "" }) 
 
             {/* Transcript Quote */}
             {transcript && (
-              <div className="p-2.5 rounded-lg bg-brand-50 dark:bg-zinc-950 text-[11px] text-stone-600 dark:text-zinc-400 leading-relaxed italic border border-stone-100 dark:border-zinc-800">
+              <div className="p-2.5 rounded-lg bg-stone-100 dark:bg-zinc-950 text-[11px] text-stone-600 dark:text-zinc-400 leading-relaxed italic border border-stone-100 dark:border-zinc-800">
                 <span className="font-bold not-italic text-stone-700 dark:text-zinc-300">
                   Your spoken transcript:
                 </span>{" "}

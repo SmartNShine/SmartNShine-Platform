@@ -9,12 +9,6 @@ const NotFound = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-black relative overflow-hidden">
       <SEO title="Page not found | SmartNShine" description="This page does not exist." url={null} noindex />
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-40 left-20 w-[500px] h-[500px] bg-brand-500/5 dark:bg-brand-500/5 rounded-full blur-[150px]"></div>
-        <div className="absolute bottom-40 right-20 w-[400px] h-[400px] bg-brand-500/5 dark:bg-brand-500/5 rounded-full blur-[120px]"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-brand-500/3 dark:bg-brand-500/3 rounded-full blur-[100px]"></div>
-      </div>
 
       <div className="relative min-h-screen flex items-center justify-center px-4 py-8">
         <div className="max-w-4xl w-full">
@@ -121,7 +115,7 @@ const NotFound = () => {
             >
               <div className="bg-white dark:bg-black backdrop-blur-xl rounded-3xl shadow-2xl border border-stone-200 dark:border-zinc-800 p-8 md:p-12">
                 {/* Alert Icon */}
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/30 mb-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 mb-6">
                   <AlertTriangle className="w-8 h-8 text-brand-700 dark:text-brand-400" />
                 </div>
 
@@ -143,21 +137,18 @@ const NotFound = () => {
                       title: "Homepage",
                       desc: "Start fresh",
                       path: "/",
-                      gradient: "",
                     },
                     {
                       icon: FileText,
                       title: "My Resumes",
                       desc: "Your resumes",
                       path: "/my-resumes",
-                      gradient: "",
                     },
                     {
                       icon: Sparkles,
                       title: "Create Resume",
                       desc: "Build new",
                       path: "/upload",
-                      gradient: "",
                     },
                   ].map((link, index) => (
                     <motion.button
@@ -169,9 +160,9 @@ const NotFound = () => {
                       className="group relative p-4 bg-white dark:bg-zinc-900 hover:bg-brand-50 dark:hover:bg-zinc-800 rounded-xl border border-stone-200 dark:border-zinc-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
                     >
                       <div
-                        className={`w-10 h-10 rounded-lg bg-gradient-to-br ${link.gradient} flex items-center justify-center mb-3 mx-auto group-hover:scale-110 transition-transform`}
+                        className="w-10 h-10 rounded-lg bg-stone-100 dark:bg-white/[0.08] flex items-center justify-center mb-3 mx-auto group-hover:scale-110 transition-transform"
                       >
-                        <link.icon className="w-5 h-5 text-white" />
+                        <link.icon className="w-5 h-5 text-stone-700 dark:text-zinc-200" />
                       </div>
                       <h3 className="font-semibold text-stone-900 dark:text-gray-100 mb-1">
                         {link.title}
@@ -201,7 +192,7 @@ const NotFound = () => {
                     animate={{opacity: 1, scale: 1}}
                     transition={{delay: 0.8}}
                     onClick={() => navigate("/")}
-                    className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40 transition-all duration-300 hover:scale-105"
+                    className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-action hover:bg-action-hover text-action-fg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                   >
                     <Home className="w-5 h-5" />
                     Go to Homepage

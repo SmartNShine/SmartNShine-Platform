@@ -43,7 +43,7 @@ function SectionPlaceholder({ minHeight = 500, isDarkMode }) {
     <div
       style={{ minHeight: `${minHeight}px` }}
       className={`w-full flex items-center justify-center py-20 px-4 transition-colors duration-300 ${
-        isDarkMode ? "bg-[#07080c]" : "bg-[#f7f1e8]"
+        isDarkMode ? "bg-[#0a0a0a]" : "bg-[#fafaf9]"
       }`}
     >
       <div className="w-full max-w-6xl mx-auto space-y-8 animate-pulse opacity-25 pointer-events-none">

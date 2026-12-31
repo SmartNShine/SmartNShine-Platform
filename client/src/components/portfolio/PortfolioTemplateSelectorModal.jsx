@@ -125,7 +125,7 @@ export default function PortfolioTemplateSelectorModal({
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 xs:gap-2.5 min-w-0">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-brand-500/10 dark:bg-brand-500/15 flex items-center justify-center text-brand-700 dark:text-brand-400 shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center text-stone-700 dark:text-zinc-200 shrink-0">
                   <LayoutTemplate className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0">
@@ -157,7 +157,7 @@ export default function PortfolioTemplateSelectorModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search themes by name, role, style..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-brand-50 dark:bg-zinc-900/80 text-xs sm:text-sm text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-zinc-900"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-900/80 text-xs sm:text-sm text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-zinc-900"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export default function PortfolioTemplateSelectorModal({
                 <span className="text-xs text-stone-500 dark:text-zinc-400">
                   Current:
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-[11px] sm:text-xs font-bold text-brand-800 dark:text-brand-300">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-[11px] sm:text-xs font-bold text-stone-700 dark:text-zinc-200">
                   <Check className="w-3.5 h-3.5" />
                   {portfolioThemeList.find((t) => t.id === selectedThemeId)?.name || "SmartNShine Editorial"}
                 </span>
@@ -244,7 +244,7 @@ export default function PortfolioTemplateSelectorModal({
         </div>
 
         {/* Template Cards Grid */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 bg-brand-50/50 dark:bg-zinc-950/50">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 bg-stone-100 dark:bg-zinc-950/50">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <p className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500">
               {filteredThemes.length} {filteredThemes.length === 1 ? "Template Available" : "Templates Available"}
@@ -281,8 +281,8 @@ export default function PortfolioTemplateSelectorModal({
                   <div className="h-8 bg-stone-100 dark:bg-zinc-950 border-b border-stone-200 dark:border-zinc-800/80 px-3 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-brand-400/80" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-brand-400/80" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
                     </div>
 
                     {/* Mode Tag + Quick Switcher */}
@@ -291,7 +291,7 @@ export default function PortfolioTemplateSelectorModal({
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           cardIsDark
                             ? "bg-zinc-800 text-zinc-300 border border-zinc-700"
-                            : "bg-brand-100/80 text-brand-800 border border-brand-300/60"
+                            : "bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                         }`}
                       >
                         {cardIsDark ? "🌙 Dark" : "☀️ Light"}
@@ -317,12 +317,12 @@ export default function PortfolioTemplateSelectorModal({
 
                     <div className="flex items-center gap-1">
                       {isCurrent && (
-                        <span className="bg-brand-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-action text-action-fg text-[10px] font-bold px-2 py-0.5 rounded-full">
                           Active
                         </span>
                       )}
                       {!allowed && (
-                        <span className="inline-flex items-center gap-1 bg-brand-500/15 text-brand-600 dark:text-brand-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-brand-500/20">
+                        <span className="inline-flex items-center gap-1 bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                           <Crown className="w-3 h-3" /> Pro
                         </span>
                       )}
@@ -355,7 +355,7 @@ export default function PortfolioTemplateSelectorModal({
 
                     {/* Selected Checkmark Badge */}
                     {isDraft && (
-                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
+                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-action text-action-fg flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
                         <Check className="w-4 h-4 stroke-[3]" />
                       </div>
                     )}
@@ -432,7 +432,7 @@ export default function PortfolioTemplateSelectorModal({
               type="button"
               onClick={handleApply}
               disabled={!draftSelection}
-              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               Apply "{selectedThemeObj?.name || "Template"}"
             </button>

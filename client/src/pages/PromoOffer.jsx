@@ -29,10 +29,10 @@ const NO_INVITE = {
 function Shell({children}) {
   const {isDarkMode, toggleDarkMode} = useDarkMode();
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#faf6ef] font-scoutie text-zinc-900 selection:bg-brand-500 selection:text-white dark:bg-black dark:text-zinc-100">
+    <div className="relative min-h-screen overflow-x-clip bg-[#ffffff] font-scoutie text-zinc-900 selection:bg-brand-500 selection:text-white dark:bg-black dark:text-zinc-100">
       <SEO title="Exclusive student offer" description="A private SmartNShine offer for college students." url="https://smartnshine.in/offer" noindex />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full bg-brand-400/20 blur-[120px] dark:bg-brand-500/15" />
+        <div className="absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full bg-brand-300/40 blur-[120px] dark:bg-brand-500/30" />
         <div className="absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-brand-300/25 blur-[130px] dark:bg-brand-500/15" />
       </div>
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
@@ -99,7 +99,7 @@ function SeatsLeft({offer, reduce}) {
 function Closed({offer}) {
   const full = offer.state === "seats_full";
   return (
-    <div role="status" className="max-w-xl space-y-6 rounded-3xl border border-brand-300 bg-brand-50 p-6 dark:border-brand-800/70 dark:bg-[#21180a] sm:p-8">
+    <div role="status" className="max-w-xl space-y-6 rounded-3xl border border-stone-200 bg-stone-100 p-6 dark:border-white/10 dark:bg-[#21180a] sm:p-8">
       <p className="text-lg leading-relaxed">
         {offer.message}
         {offer.state === "campaign_not_started" && offer.startsAt && ` It opens on ${formatDate(offer.startsAt)}.`}
@@ -266,7 +266,7 @@ function Offer({slug}) {
           className="min-w-0 space-y-7"
         >
           {offer && (
-            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-brand-500 py-1.5 pl-3 pr-4 text-sm font-medium text-white">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-action py-1.5 pl-3 pr-4 text-sm font-medium text-action-fg">
               <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="truncate">Exclusive student offer for {offer.institutionName}</span>
             </p>

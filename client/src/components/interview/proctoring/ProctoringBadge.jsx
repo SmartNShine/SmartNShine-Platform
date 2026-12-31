@@ -29,7 +29,7 @@ export const ProctoringBadge = ({ proctoringState, activeAlert }) => {
           : isVerified
           ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
           : isWarning
-          ? "bg-brand-500/10 border-brand-500/30 text-brand-300"
+          ? "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
           : "bg-neutral-800/80 border-white/[0.08] text-neutral-300"
       }`}
     >

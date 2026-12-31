@@ -276,7 +276,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
         title="Contact Us & Feedback - Help Desk | SmartNShine"
         description="Get in touch with the SmartNShine support team. Submit technical inquiries, bug reports, and product feedback directly to our developers."

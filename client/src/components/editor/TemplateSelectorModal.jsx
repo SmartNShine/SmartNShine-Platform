@@ -133,7 +133,7 @@ const TemplateSelectorModal = ({
                   Change Resume Template
                 </h2>
                 {isScratchMode && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 dark:bg-brand-950/80 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10">
                     <Sparkles className="w-3 h-3" /> Live Demo Preview
                   </span>
                 )}
@@ -232,7 +232,7 @@ const TemplateSelectorModal = ({
                 >
                   <div className="absolute top-2 left-2 z-10 flex items-center gap-2">
                     {isLocked(template.id) && (
-                      <span className="bg-brand-100 text-brand-900 dark:bg-brand-900/60 dark:text-brand-100 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-brand-300 dark:border-brand-700">
+                      <span className="bg-stone-100 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-stone-200 dark:border-white/10">
                         Premium
                       </span>
                     )}
@@ -290,7 +290,7 @@ const TemplateSelectorModal = ({
           </div>
         </div>
 
-        <div className="hidden sm:flex p-3 sm:p-4 bg-brand-50 dark:bg-zinc-900 border-t border-stone-200 dark:border-zinc-800 flex-col sm:flex-row justify-between items-center gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+        <div className="hidden sm:flex p-3 sm:p-4 bg-stone-100 dark:bg-zinc-900 border-t border-stone-200 dark:border-zinc-800 flex-col sm:flex-row justify-between items-center gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
           <div className="text-xs sm:text-sm text-stone-600 dark:text-gray-400 text-center sm:text-left">
             {isLocked(templateDraftSelection)
               ? "Premium template: you can preview and edit with it, but downloading needs a paid plan."

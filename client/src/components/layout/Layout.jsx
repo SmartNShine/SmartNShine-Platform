@@ -69,7 +69,7 @@ const Layout = () => {
 
   return (
     <div
-      className={`flex flex-col bg-[#f8f3eb] dark:bg-[#09090b] ${
+      className={`flex flex-col bg-[#fafaf9] dark:bg-[#09090b] ${
         isFocusMode ? "h-dvh overflow-hidden" : "min-h-screen"
       }`}
     >
@@ -98,7 +98,7 @@ const Layout = () => {
 
         {/* Page Content: Starts below Navbar unless in full-screen Focus Mode */}
         <main
-          className={`flex-1 w-full bg-[#f8f3eb] dark:bg-[#09090b] ${
+          className={`flex-1 w-full bg-[#fafaf9] dark:bg-[#09090b] ${
             isFocusMode ? "min-h-0 overflow-hidden pt-0" : "pt-14 lg:pt-16"
           }`}
         >

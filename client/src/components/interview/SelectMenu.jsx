@@ -197,10 +197,10 @@ export const SelectMenu = ({
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                       studio
                         ? isSelected
-                          ? "bg-brand-400/15 text-brand-400"
+                          ? "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]"
                           : "bg-white/[0.05] text-neutral-400"
                         : isSelected
-                          ? "bg-brand-500 text-white dark:bg-brand-500 dark:text-zinc-950"
+                          ? "bg-action text-action-fg dark:text-zinc-950"
                           : "bg-zinc-100 text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300"
                     } ${studio ? "" : "mt-0.5"}`}
                   >

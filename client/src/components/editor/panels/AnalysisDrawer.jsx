@@ -38,7 +38,7 @@ export default function AnalysisDrawer({
         </div>
 
         {/* Drawer scrollable content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-brand-50 dark:bg-zinc-900/50">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-stone-100 dark:bg-zinc-900/50">
           {/* ATS Score + Job Match side by side */}
           <div className="grid grid-cols-1 gap-4">
             <div className="bg-white dark:bg-zinc-950 rounded-xl border border-stone-200 dark:border-zinc-800 overflow-hidden shadow-xs">

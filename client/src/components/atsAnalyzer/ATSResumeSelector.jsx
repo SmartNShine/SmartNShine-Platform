@@ -28,7 +28,7 @@ export default function ATSResumeSelector({
   return (
     <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-5">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400">
+        <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-stone-100 border border-stone-200 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200 dark:border-white/10">
           <FileUser className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
@@ -48,7 +48,7 @@ export default function ATSResumeSelector({
           Saved resumes
         </label>
         {loadingResumes ? (
-          <div className="flex items-center gap-3 p-3.5 bg-brand-50 dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-white/5">
+          <div className="flex items-center gap-3 p-3.5 bg-stone-100 dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-white/5">
             <RefreshCw className="w-4 h-4 text-brand-600 animate-spin" />
             <p className="text-xs text-stone-500 dark:text-zinc-400">
               Loading your saved resumes...
@@ -74,7 +74,7 @@ export default function ATSResumeSelector({
             }))}
           />
         ) : (
-          <div className="p-3 bg-brand-500/10 border border-brand-500/20 rounded-2xl text-brand-700 dark:text-brand-400 text-xs font-medium flex items-center gap-2">
+          <div className="p-3 bg-stone-100 border border-stone-200 rounded-2xl text-stone-700 dark:text-zinc-200 text-xs font-medium flex items-center gap-2 dark:bg-white/[0.06] dark:border-white/10">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>No saved resumes yet. You can upload a PDF below.</span>
           </div>
@@ -148,7 +148,7 @@ export default function ATSResumeSelector({
       <button
         onClick={handleAnalyze}
         disabled={analyzing || retryBlocked || !canAnalyze}
-        className="w-full py-4 px-6 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
+        className="w-full py-4 px-6 bg-action hover:bg-action-hover text-action-fg font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
       >
         {analyzing ? (
           <>

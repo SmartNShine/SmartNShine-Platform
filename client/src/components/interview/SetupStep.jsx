@@ -525,7 +525,7 @@ export const SetupStep = ({
               type="button"
               onClick={onStart}
               disabled={isSubmitting || !isReadyToStart}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 px-6 text-sm font-semibold text-white shadow-md shadow-brand-500/20 transition-[background-color,transform] duration-150 hover:bg-brand-600 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-500"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-action px-6 text-sm font-semibold text-action-fg shadow-md transition-[background-color,transform] duration-150 hover:bg-action-hover active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-500"
             >
               {isSubmitting ? (
                 <>

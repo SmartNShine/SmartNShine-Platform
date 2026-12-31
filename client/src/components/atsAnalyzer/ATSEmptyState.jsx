@@ -42,7 +42,7 @@ export function ATSLoadingState() {
     <div className="relative overflow-hidden bg-white dark:bg-zinc-950 rounded-3xl p-10 sm:p-14 text-center min-h-[420px] flex flex-col justify-center border border-zinc-200/90 dark:border-white/10 shadow-xs">
 
       <div role="status" aria-live="polite" className="relative z-10 space-y-5 max-w-sm mx-auto">
-        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-brand-500/10 border border-brand-500/25 text-brand-700 dark:text-brand-400 animate-pulse">
+        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 animate-pulse dark:bg-white/[0.06] dark:border-white/10">
           <ScanSearch className="w-8 h-8" aria-hidden="true" />
         </div>
 

@@ -45,7 +45,7 @@ const CollapsibleSection = ({
 
           {/* Item count badge (if applicable) */}
           {children && children.props && children.props.items && (
-            <span className="text-[10px] bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 px-1.5 py-0.5 rounded-full font-medium shrink-0">
+            <span className="text-[10px] bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 px-1.5 py-0.5 rounded-full font-medium shrink-0">
               {children.props.items.length} items
             </span>
           )}

@@ -49,13 +49,13 @@ const TYPE_CONFIG = {
     label: "Resume-Based",
     icon: FileText,
     accent: "text-brand-600",
-    bg: "bg-brand-500/10 border-brand-500/20",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   "job-description": {
     label: "Job Description",
     icon: Briefcase,
     accent: "text-brand-600",
-    bg: "bg-brand-500/10 border-brand-500/20",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   technical: {
     label: "Technical",
@@ -67,13 +67,13 @@ const TYPE_CONFIG = {
     label: "STAR Behavioral",
     icon: Users,
     accent: "text-brand-500",
-    bg: "bg-brand-500/10 border-brand-500/20",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   mixed: {
     label: "Mixed Hybrid",
     icon: Sparkles,
     accent: "text-brand-600",
-    bg: "bg-brand-500/10 border-brand-500/20",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
 };
 
@@ -86,7 +86,7 @@ const STATUS_CONFIG = {
   },
   "in-progress": {
     label: "In Progress",
-    className: "bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400",
+    className: "bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
     dotClass: "bg-brand-500 animate-pulse",
     icon: Clock,
   },
@@ -472,8 +472,8 @@ const InterviewHistory = () => {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="scoreAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#a5613f" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#a5613f" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#bd5730" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#bd5730" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-stone-200 dark:text-white/5" vertical={false} />
@@ -524,12 +524,12 @@ const InterviewHistory = () => {
                   <Area
                     type="monotone"
                     dataKey="score"
-                    stroke="#a5613f"
+                    stroke="#bd5730"
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#scoreAreaGradient)"
-                    dot={{ r: 4, fill: "#a5613f", strokeWidth: 2, stroke: "#ffffff" }}
-                    activeDot={{ r: 6, fill: "#98573a", stroke: "#ffffff", strokeWidth: 2 }}
+                    dot={{ r: 4, fill: "#bd5730", strokeWidth: 2, stroke: "#ffffff" }}
+                    activeDot={{ r: 6, fill: "#a94b28", stroke: "#ffffff", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -596,7 +596,7 @@ const InterviewHistory = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by role or type..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-white/5 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
+                className="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
               />
               {searchQuery && (
                 <button

@@ -30,15 +30,15 @@ const VARIANTS = {
   },
   warm: {
     face:
-      "bg-brand-500 hover:bg-brand-600 text-white border border-brand-600/40 dark:border-brand-400/30",
+      "bg-action hover:bg-action-hover text-action-fg border border-action ",
     shadow: { light: "#78350f", dark: "#451a03" },
     offsetX: -6,
     offsetY: 6,
   },
   amber: {
     face:
-      "bg-brand-500 hover:bg-brand-600 text-white border border-brand-600 dark:border-brand-500/80",
-    shadow: { light: "#7a442c", dark: "#92400e" },
+      "bg-action hover:bg-action-hover text-action-fg border border-action ",
+    shadow: { light: "#873b20", dark: "#92400e" },
     offsetX: -5,
     offsetY: 5,
   },

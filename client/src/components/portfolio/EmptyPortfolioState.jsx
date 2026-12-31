@@ -4,11 +4,11 @@ import { Globe2, Plus, Sparkles, Rocket } from "lucide-react";
 export default function EmptyPortfolioState() {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-dashed border-stone-300 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/50 p-12 text-center shadow-xs">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 mb-5">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 mb-5 dark:bg-white/[0.06] dark:border-white/10">
         <Globe2 className="h-8 w-8" />
       </div>
 
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-bold mb-3">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-bold mb-3 dark:bg-white/[0.06] dark:border-white/10">
         <Sparkles className="w-3.5 h-3.5" />
         <span>Theme → Source → Publish</span>
       </div>

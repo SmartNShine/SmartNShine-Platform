@@ -39,7 +39,7 @@ const ConfirmationModal = ({
       Icon: CustomIcon || Trash2,
     },
     warning: {
-      bgColor: "bg-brand-100 dark:bg-brand-900/20",
+      bgColor: "bg-stone-100 dark:bg-white/[0.06]",
       iconColor: "text-brand-600 dark:text-brand-400",
       buttonBg: "bg-brand-600 hover:bg-brand-700",
       buttonDisabledBg: "bg-brand-400",

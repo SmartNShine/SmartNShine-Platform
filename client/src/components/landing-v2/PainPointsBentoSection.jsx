@@ -71,7 +71,7 @@ function StepCard({ step, index, total, progress, stacking }) {
       >
         <div className="relative flex flex-col lg:col-span-5">
           <h3 className="text-2xl font-normal leading-snug tracking-tight sm:text-3xl" style={{ overflowWrap: "break-word", minWidth: 0 }}>
-            <span className={`block ${palette.accent}`}>{lead}</span>
+            <span className={`block`}>{lead}</span>
             <span className="text-stone-900 dark:text-white">{title}</span>
           </h3>
           <p className="mt-3 text-sm font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-[15px]">{body}</p>
@@ -104,7 +104,7 @@ export default function PainPointsBentoSection() {
     <section
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="relative overflow-x-clip bg-[#f7f1e8] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-6 sm:py-32 lg:px-8"
+      className="relative overflow-x-clip bg-[#fafaf9] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#0a0a0a] dark:text-zinc-100 sm:px-6 sm:py-32 lg:px-8"
     >
       <div className="relative mx-auto max-w-6xl">
         <motion.div
@@ -115,7 +115,7 @@ export default function PainPointsBentoSection() {
           className="mx-auto max-w-3xl space-y-4 text-center"
         >
           <h2 id="workflow-heading" className="text-3xl font-normal leading-tight tracking-tight text-stone-900 dark:text-white sm:text-4xl lg:text-5xl">
-            From blank page to interview, <span className="font-light text-stone-400 dark:text-zinc-500">in one place.</span>
+            From blank page to interview, in one place.
           </h2>
           <p className="text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-lg">
             Write your experience once. Every step after it builds on the last.

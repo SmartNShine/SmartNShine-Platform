@@ -14,15 +14,15 @@ export const focusRing =
 
 export const palette = {
   card: "bg-white border-stone-200/80 shadow-xl shadow-stone-200/50 dark:bg-[#111217] dark:border-white/10 dark:shadow-black/30",
-  panel: "bg-[#f7f1e8] border border-stone-200/70 dark:bg-white/[0.03] dark:border-white/10",
+  panel: "bg-[#f4f3f1] border border-stone-200/70 dark:bg-white/[0.03] dark:border-white/10",
   tile: "bg-white border border-stone-200 dark:bg-zinc-900 dark:border-white/10",
   accent: "text-brand-600 dark:text-brand-400",
   label: "text-brand-700 dark:text-brand-400",
-  pill: "bg-brand-500",
-  pillText: "text-white",
-  button: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
+  pill: "bg-action",
+  pillText: "text-action-fg",
+  button: "bg-action text-action-fg hover:bg-action-hover active:bg-action-hover",
   link: "decoration-brand-500",
-  mark: "bg-brand-100 text-brand-900 dark:bg-brand-500/20 dark:text-brand-100",
+  mark: "bg-brand-100 text-brand-900 dark:bg-brand-500/25 dark:text-brand-100",
   scan: "",
   bar: "bg-brand-500",
 };

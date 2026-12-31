@@ -208,8 +208,8 @@ export const HolographicCareerHub = () => {
           <svg className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block overflow-visible opacity-80">
             <defs>
               <linearGradient id="laserBeamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#cb9574" stopOpacity="0.85" />
-                <stop offset="50%" stopColor="#a5613f" stopOpacity="1" />
+                <stop offset="0%" stopColor="#de8a5f" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#bd5730" stopOpacity="1" />
                 <stop offset="100%" stopColor="#dcb89c" stopOpacity="0.85" />
               </linearGradient>
               <filter id="neonLaserGlow" x="-30%" y="-30%" width="160%" height="160%">
@@ -268,19 +268,18 @@ export const HolographicCareerHub = () => {
               whileHover={{ scale: 1.03, y: -4 }}
               className="relative p-5 sm:p-6 rounded-2xl bg-zinc-950/85 dark:bg-black/85 border border-brand-500/30 shadow-[0_0_30px_rgba(6,182,212,0.12)] backdrop-blur-2xl group hover:border-brand-400 transition-all text-left space-y-3.5"
             >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/15 rounded-full blur-xl pointer-events-none" />
               
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold tracking-wider text-brand-500 uppercase">
                   1. Vector ATS Resume Optimizer
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-400/40 text-[10px] font-black tracking-tight">
+                <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[10px] font-black tracking-tight dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   98% ATS MATCH
                 </span>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -295,7 +294,7 @@ export const HolographicCareerHub = () => {
 
               <Link
                 to="/ats-analyzer"
-                className="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>Analyze Now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -307,19 +306,18 @@ export const HolographicCareerHub = () => {
               whileHover={{ scale: 1.03, y: -4 }}
               className="relative p-5 sm:p-6 rounded-2xl bg-zinc-950/85 dark:bg-black/85 border border-brand-500/30 shadow-[0_0_30px_rgba(59,130,246,0.12)] backdrop-blur-2xl group hover:border-brand-400 transition-all text-left space-y-3.5"
             >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/15 rounded-full blur-xl pointer-events-none" />
 
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold tracking-wider text-brand-500 uppercase">
                   2. Live Hosted Web Portfolio
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-400/40 text-[10px] font-mono font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[10px] font-mono font-bold dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   yourname.com custom domain
                 </span>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   <Globe className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -334,7 +332,7 @@ export const HolographicCareerHub = () => {
 
               <Link
                 to="/portfolio"
-                className="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>Publish Live</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -346,7 +344,6 @@ export const HolographicCareerHub = () => {
               whileHover={{ scale: 1.03, y: -4 }}
               className="relative p-5 sm:p-6 rounded-2xl bg-zinc-950/85 dark:bg-black/85 border border-brand-500/30 shadow-[0_0_30px_rgba(99,102,241,0.12)] backdrop-blur-2xl group hover:border-brand-400 transition-all text-left space-y-3.5"
             >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/15 rounded-full blur-xl pointer-events-none" />
 
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold tracking-wider text-brand-500 uppercase">
@@ -358,7 +355,7 @@ export const HolographicCareerHub = () => {
               </div>
 
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   <Mic className="w-5 h-5" />
                 </div>
                 <div className="space-y-1 flex-1">
@@ -381,7 +378,7 @@ export const HolographicCareerHub = () => {
 
               <Link
                 to="/career-qa"
-                className="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>Practice Session</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -393,19 +390,18 @@ export const HolographicCareerHub = () => {
               whileHover={{ scale: 1.03, y: -4 }}
               className="relative p-5 sm:p-6 rounded-2xl bg-zinc-950/85 dark:bg-black/85 border border-brand-500/30 shadow-[0_0_30px_rgba(6,182,212,0.12)] backdrop-blur-2xl group hover:border-brand-400 transition-all text-left space-y-3.5"
             >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/15 rounded-full blur-xl pointer-events-none" />
 
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold tracking-wider text-brand-500 uppercase">
                   4. 1-Click Master Profile
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-400/40 text-[10px] font-black tracking-tight">
+                <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[10px] font-black tracking-tight dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   CAREER HUB
                 </span>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                   <Database className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -420,7 +416,7 @@ export const HolographicCareerHub = () => {
 
               <Link
                 to="/career-profile"
-                className="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>Sync Career Data</span>
                 <ArrowRight className="w-3.5 h-3.5" />

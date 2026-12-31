@@ -31,7 +31,7 @@ export default function CertificationsPanel({
         <button
           type="button"
           onClick={() => onAdd({ ...blankCertification })}
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action text-action-fg text-xs sm:text-sm font-bold cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add Cert</span>
@@ -58,7 +58,7 @@ export default function CertificationsPanel({
                     value={item.name || ""}
                     onChange={(e) => onUpdate(index, { name: e.target.value })}
                     placeholder="e.g. AWS Solutions Architect"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm font-medium"
                   />
                 </div>
                 <div>
@@ -69,7 +69,7 @@ export default function CertificationsPanel({
                     value={item.issuer || ""}
                     onChange={(e) => onUpdate(index, { issuer: e.target.value })}
                     placeholder="e.g. Amazon Web Services"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm font-medium"
                   />
                 </div>
                 <div>
@@ -80,7 +80,7 @@ export default function CertificationsPanel({
                     value={item.date || ""}
                     onChange={(e) => onUpdate(index, { date: e.target.value })}
                     placeholder="e.g. Mar 2025"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm font-medium"
                   />
                 </div>
                 <div>
@@ -93,7 +93,7 @@ export default function CertificationsPanel({
                       onUpdate(index, { credentialId: e.target.value })
                     }
                     placeholder="Optional ID"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm font-medium"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -104,7 +104,7 @@ export default function CertificationsPanel({
                     value={item.link || ""}
                     onChange={(e) => onUpdate(index, { link: e.target.value })}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm font-medium"
                   />
                 </div>
               </div>

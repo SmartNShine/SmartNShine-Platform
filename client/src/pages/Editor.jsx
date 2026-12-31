@@ -927,7 +927,7 @@ const Editor = () => {
   }
 
   return (
-    <div className="min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title={`Editing: ${resumeData.resumeTitle || resumeData.name || "Resume"} | SmartNShine`}
         description="Craft, tailor, and design your ATS-optimized resume with AI assistance and live preview."
@@ -1036,7 +1036,7 @@ const Editor = () => {
         )}
 
         {isPaidActionLocked && (
-          <div className="mb-3 shrink-0 rounded-xl border border-brand-200 bg-brand-50 p-4 text-brand-900 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-100">
+          <div className="mb-3 shrink-0 rounded-xl border border-stone-200 bg-stone-100 p-4 text-stone-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <Lock className="mt-0.5 h-5 w-5 shrink-0" />
@@ -1047,7 +1047,7 @@ const Editor = () => {
               </div>
               <button
                 onClick={() => navigate("/pricing")}
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
+                className="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-action-fg transition-colors hover:bg-action-hover"
               >
                 Unlock Access
               </button>
@@ -1182,7 +1182,7 @@ const Editor = () => {
               {/* Mobile preview top bar */}
               <div className="lg:hidden mb-3 p-3.5 bg-white dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-2xl flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-950/60 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center text-brand-700 dark:text-brand-400 shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 flex items-center justify-center text-stone-700 dark:text-zinc-200 shrink-0">
                     <Eye className="w-4 h-4 text-brand-600" />
                   </div>
                   <div>
@@ -1199,7 +1199,7 @@ const Editor = () => {
                 </div>
                 <button
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-brand-50 dark:bg-zinc-800 text-[11px] font-semibold text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-800 text-[11px] font-semibold text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer active:scale-95"
                 >
                   <span>↑ Top</span>
                 </button>

@@ -23,7 +23,7 @@ export default function ResumeCard({
     <article
       className={`group rounded-3xl border p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl bg-white dark:bg-zinc-950 ${
         isLocked
-          ? "border-brand-500/30 bg-brand-500/[0.02]"
+          ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
           : "border-stone-200/90 dark:border-white/[0.1] hover:border-stone-300 dark:hover:border-white/20"
       }`}
     >
@@ -34,8 +34,8 @@ export default function ResumeCard({
             <div
               className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-2xs ${
                 isLocked
-                  ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 border-brand-500/20"
-                  : "bg-brand-500/10 text-brand-700 dark:text-brand-400 border-brand-500/20"
+                  ? "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
+                  : "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
               }`}
             >
               {isLocked ? <Lock className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
@@ -100,7 +100,7 @@ export default function ResumeCard({
           <button
             type="button"
             onClick={() => onUnlockOneTime(resume)}
-            className="p-3 border border-brand-500/20 bg-brand-500/10 text-brand-700 dark:text-brand-300 hover:bg-brand-500/20 rounded-2xl transition-all cursor-pointer"
+            className="p-3 border border-stone-200 bg-stone-100 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 rounded-2xl transition-all cursor-pointer dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
             title="Unlock AI & Export with One-Time Access"
           >
             <CreditCard className="w-4 h-4" />

@@ -22,7 +22,7 @@ const UpgradeRequiredModal = ({isOpen, onClose, message, title, feature}) => {
         <div className="border-b border-stone-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-950 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-primary-300">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-100 text-stone-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
                 <Crown className="h-7 w-7" />
               </div>
               <div className="min-w-0">
@@ -47,7 +47,7 @@ const UpgradeRequiredModal = ({isOpen, onClose, message, title, feature}) => {
         </div>
 
         <div className="space-y-6 p-5 sm:p-6">
-          <div className="rounded-xl border border-stone-200 bg-brand-50 p-5 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="rounded-xl border border-stone-200 bg-stone-100 p-5 dark:border-white/10 dark:bg-white/[0.04]">
             <p className="text-base leading-relaxed text-stone-700 dark:text-gray-200">
               {message ||
                 "This feature requires a Pro subscription to continue."}
@@ -82,7 +82,7 @@ const UpgradeRequiredModal = ({isOpen, onClose, message, title, feature}) => {
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
               onClick={handleUpgrade}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-3 font-semibold text-white shadow-lg shadow-primary-600/20 transition-colors hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-950"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-action px-6 py-3 font-semibold text-action-fg shadow-lg transition-colors hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-950"
             >
               <Crown className="h-5 w-5" />
               Upgrade Now

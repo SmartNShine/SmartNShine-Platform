@@ -22,7 +22,7 @@ const DarkModeToggle = ({ className = "" }) => {
       <span
         className={`absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
           isDarkMode
-            ? "bg-brand-400/15 blur-xs"
+            ? "bg-stone-100 blur-xs dark:bg-white/[0.06]"
             : "bg-indigo-500/10 blur-xs"
         }`}
       />

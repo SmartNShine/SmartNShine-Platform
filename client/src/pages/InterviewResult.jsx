@@ -263,7 +263,7 @@ ${result.overallFeedback}
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-brand-50 dark:bg-[#09090b] flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex flex-col items-center justify-center gap-4">
         <Loader2 className="w-10 h-10 animate-spin text-brand-600" />
         <p className="text-stone-500 dark:text-gray-400 text-sm animate-pulse">
           Loading interview results and analytical breakdown...
@@ -274,7 +274,7 @@ ${result.overallFeedback}
 
   if (!result || !session) {
     return (
-      <div className="min-h-screen bg-brand-50 dark:bg-[#09090b] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex flex-col items-center justify-center p-4">
         <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-xl p-6 max-w-md text-center">
           <AlertCircle className="w-16 h-16 text-rose-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-stone-900 dark:text-white mb-2">
@@ -285,7 +285,7 @@ ${result.overallFeedback}
           </p>
           <Link
             to="/interview/history"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-500 text-white font-medium hover:bg-brand-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-action text-action-fg font-medium hover:bg-action-hover transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to History
@@ -309,7 +309,7 @@ ${result.overallFeedback}
   const reportAudit = getReportAudit(result, session);
 
   return (
-    <div className="min-h-screen bg-brand-50 dark:bg-[#09090b] py-5 sm:py-6 transition-colors">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] py-5 sm:py-6 transition-colors">
       <div className="workspace-container !max-w-[1280px] space-y-5">
         {/* Top Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -352,7 +352,7 @@ ${result.overallFeedback}
                     {session.role} Interview Report
                   </h1>
                   {isPartialSession && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/10 border border-brand-500/20 text-brand-400 capitalize">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 border border-stone-200 text-stone-700 capitalize dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                       {session.status} Report
                     </span>
                   )}
@@ -497,7 +497,7 @@ ${result.overallFeedback}
           </div>
 
           {result.performanceNotes?.hasConductIssue && (
-            <div className="mt-6 rounded-xl border border-brand-500/25 bg-brand-500/10 px-4 py-3 text-sm text-brand-900 dark:text-brand-100">
+            <div className="mt-6 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
               <p className="font-semibold">Policy / conduct note</p>
               <p className="mt-1 text-xs leading-relaxed text-brand-800/90 dark:text-brand-100/80">
                 One or more answers triggered a conduct or empty-answer score cap.
@@ -607,7 +607,7 @@ ${result.overallFeedback}
                               : entry.score >= 80
                                 ? "#10B981"
                                 : entry.score >= 60
-                                  ? "#a5613f"
+                                  ? "#bd5730"
                                   : "#6366F1"
                           }
                         />
@@ -650,8 +650,8 @@ ${result.overallFeedback}
                   <Radar
                     name="Candidate Score"
                     dataKey="score"
-                    stroke="#a5613f"
-                    fill="#a5613f"
+                    stroke="#bd5730"
+                    fill="#bd5730"
                     fillOpacity={0.4}
                   />
                   <Tooltip
@@ -757,9 +757,9 @@ ${result.overallFeedback}
                       ? score >= 75
                         ? "border-emerald-500/30 bg-emerald-500/5"
                         : score >= 50
-                          ? "border-brand-500/30 bg-brand-500/5"
+                          ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
                           : "border-indigo-500/20 bg-indigo-500/5"
-                      : "border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-white/[0.025] opacity-80"
+                      : "border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/[0.025] opacity-80"
                   }`}
                 >
                   <button
@@ -807,7 +807,7 @@ ${result.overallFeedback}
                   {isExpanded && (
                     <div className="p-5 pt-2 border-t border-stone-100 dark:border-white/5 space-y-4 text-sm">
                       {/* Full Question Text */}
-                      <div className="bg-brand-500/10 border border-brand-500/20 p-3.5 rounded-xl">
+                      <div className="bg-stone-100 border border-stone-200 p-3.5 rounded-xl dark:bg-white/[0.06] dark:border-white/10">
                         <h4 className="text-xs font-semibold text-brand-400 uppercase tracking-wider mb-1">
                           Interview Question
                         </h4>
@@ -834,7 +834,7 @@ ${result.overallFeedback}
 
                       {/* Per-Question Multi-Dimension Score Meters */}
                       {hasAnswered && typeof score === "number" && (
-                        <div className="p-4 rounded-xl bg-brand-50 dark:bg-white/[0.025] border border-stone-100 dark:border-white/5">
+                        <div className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-100 dark:border-white/5">
                           <h4 className="text-xs font-semibold text-stone-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <Activity className="w-3.5 h-3.5 text-brand-500" />
                             Question Scoring Breakdown
@@ -899,7 +899,7 @@ ${result.overallFeedback}
                               {expectedKeywords.map((kw, kIdx) => (
                                 <span
                                   key={kIdx}
-                                  className="px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-400 border border-brand-500/20"
+                                  className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                                 >
                                   {kw}
                                 </span>
@@ -929,7 +929,7 @@ ${result.overallFeedback}
                             <Sparkles className="w-3.5 h-3.5" />
                             AI Evaluation & Feedback
                           </h4>
-                          <p className="text-stone-700 dark:text-gray-300 bg-brand-50 dark:bg-white/[0.025] p-3.5 rounded-xl border border-stone-100 dark:border-white/5 leading-relaxed">
+                          <p className="text-stone-700 dark:text-gray-300 bg-stone-100 dark:bg-white/[0.025] p-3.5 rounded-xl border border-stone-100 dark:border-white/5 leading-relaxed">
                             {feedback}
                           </p>
                         </div>
@@ -956,7 +956,7 @@ ${result.overallFeedback}
                           )}
 
                           {improvements.length > 0 && (
-                            <div className="p-3.5 rounded-xl bg-brand-500/5 border border-brand-500/20">
+                            <div className="p-3.5 rounded-xl bg-stone-100 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                               <h5 className="text-xs font-bold text-brand-400 flex items-center gap-1.5 mb-2">
                                 <AlertCircle className="w-4 h-4" />
                                 Growth & Improvement Tips

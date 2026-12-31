@@ -142,7 +142,7 @@ const Register = () => {
 
           {/* Context Intent Message (if redirected from a feature) */}
           {stateMessage && (
-            <div className="mb-6 p-3.5 bg-brand-500/10 border border-brand-500/20 rounded-xl flex items-center gap-2.5">
+            <div className="mb-6 p-3.5 bg-stone-100 border border-stone-200 rounded-xl flex items-center gap-2.5 dark:bg-white/[0.06] dark:border-white/10">
               <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
               <p className="text-xs text-brand-800 dark:text-brand-300 font-medium leading-relaxed">
                 {stateMessage}
@@ -172,7 +172,7 @@ const Register = () => {
             <button
               type="button"
               onClick={() => handleOAuth("github")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-brand-50 dark:bg-black border border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-stone-700 dark:text-gray-300 text-sm active:scale-98"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-stone-100 dark:bg-black border border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-stone-700 dark:text-gray-300 text-sm active:scale-98"
             >
               <Github className="w-4 h-4 shrink-0" />
               <span>Continue with GitHub</span>
@@ -288,7 +288,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-brand-500 hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-action hover:bg-action-hover disabled:opacity-50 disabled:cursor-not-allowed text-action-fg font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
             >
               {loading ? (
                 <>

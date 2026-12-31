@@ -5,7 +5,7 @@ export default function ATSAnalyzerBanner({ actions }) {
     <div className="relative flex flex-col gap-4 overflow-hidden rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-6 lg:px-8 shadow-xs mb-6">
 
       <div className="relative z-10 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-bold w-fit">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-bold w-fit dark:bg-white/[0.06] dark:border-white/10">
           <ScanSearch className="w-3.5 h-3.5" aria-hidden="true" />
           <span>AI ATS Diagnostic Suite</span>
         </div>

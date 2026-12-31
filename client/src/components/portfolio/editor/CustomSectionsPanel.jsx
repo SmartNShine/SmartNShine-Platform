@@ -106,7 +106,7 @@ export default function CustomSectionsPanel({
               items: [blankItem()],
             })
           }
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action text-action-fg text-xs sm:text-sm font-bold cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add Section</span>
@@ -140,7 +140,7 @@ export default function CustomSectionsPanel({
                         onUpdateSection(sectionIndex, { title: e.target.value })
                       }
                       placeholder="e.g. Certifications, Publications, Hackathons"
-                      className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-bold"
+                      className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-bold"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -156,7 +156,7 @@ export default function CustomSectionsPanel({
                       }
                       rows={2}
                       placeholder="Short intro for this section..."
-                      className="w-full p-3.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm leading-relaxed"
+                      className="w-full p-3.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm leading-relaxed"
                     />
                   </div>
                 </div>
@@ -169,7 +169,7 @@ export default function CustomSectionsPanel({
                     <button
                       type="button"
                       onClick={() => addItem(sectionIndex)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-500 text-white text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-action text-action-fg text-xs font-bold cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add entry
@@ -179,7 +179,7 @@ export default function CustomSectionsPanel({
                   {items.map((item, itemIndex) => (
                     <div
                       key={item.id || `item-${sectionIndex}-${itemIndex}`}
-                      className="rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/80 dark:bg-zinc-900/50 p-3.5 sm:p-4 space-y-3"
+                      className="rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/50 p-3.5 sm:p-4 space-y-3"
                     >
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div>

@@ -21,7 +21,7 @@ const WORKFLOW_STEPS = [
     icon: Copy,
     accentColor: "",
     borderClass: "border-brand-500/30",
-    bgClass: "bg-brand-500/10 text-brand-700 dark:text-brand-400",
+    bgClass: "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]",
     description:
       "Keep this Master Profile tab open while applying for jobs. Instead of re-typing your experience, bio, dates, and skill bullets for every company portal, copy your verified data directly into application form textboxes in seconds.",
     actionText: "Keep Profile Updated",
@@ -39,7 +39,7 @@ const WORKFLOW_STEPS = [
     icon: MessageSquareQuote,
     accentColor: "",
     borderClass: "border-brand-500/30",
-    bgClass: "bg-brand-500/10 text-brand-700 dark:text-brand-400",
+    bgClass: "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]",
     description:
       "When job application forms ask open-ended questions like 'Describe a complex project you built' or 'Why are you a fit for this role?', open Career Q&A to copy tailored, AI-crafted answers based on your actual verified achievements.",
     actionText: "Open Career Q&A Hub",
@@ -62,14 +62,12 @@ export default function CareerProfileExplainer() {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-zinc-950/90 backdrop-blur-xl shadow-xs transition-all">
       {/* Decorative ambient gradients */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/10 dark:bg-brand-500/15 blur-3xl" />
-      <div className="pointer-events-none absolute -left-24 -bottom-24 h-72 w-72 rounded-full bg-brand-500/10 dark:bg-brand-500/15 blur-3xl" />
 
       {/* Header Banner & Collapse Toggle */}
       <div className="p-5 sm:p-7 border-b border-stone-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-xs font-black uppercase tracking-wider border border-brand-500/20">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-black uppercase tracking-wider border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               <ClipboardCheck className="w-3.5 h-3.5" />
               Job Application Copilot
             </span>
@@ -88,7 +86,7 @@ export default function CareerProfileExplainer() {
         <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
           <Link
             to="/career-qa"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 text-brand-800 dark:text-brand-300 border border-brand-500/30 text-xs font-black transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-zinc-200 border border-stone-200 text-xs font-black transition-all dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
           >
             <MessageSquareQuote className="w-3.5 h-3.5" />
             <span>Go to Career Q&A</span>
@@ -126,7 +124,7 @@ export default function CareerProfileExplainer() {
                     className={`relative p-5 rounded-2xl border text-left transition-all cursor-pointer ${
                       isSelected
                         ? "bg-white dark:bg-zinc-800/90 shadow-lg border-brand-500/40 ring-2 ring-brand-500/20 scale-[1.01]"
-                        : "bg-brand-50/70 dark:bg-zinc-900/40 border-stone-200/60 dark:border-white/5 hover:bg-white dark:hover:bg-zinc-800/60"
+                        : "bg-stone-100 dark:bg-zinc-900/40 border-stone-200/60 dark:border-white/5 hover:bg-white dark:hover:bg-zinc-800/60"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -202,7 +200,7 @@ export default function CareerProfileExplainer() {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 ) : (
-                  <div className="p-3.5 rounded-xl bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-500/20 text-xs font-bold text-brand-800 dark:text-brand-300 flex items-center gap-2">
+                  <div className="p-3.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-xs font-bold text-stone-700 dark:text-zinc-200 flex items-center gap-2">
                     <Lightbulb className="w-4 h-4 text-brand-700 dark:text-brand-400 shrink-0" />
                     <span>Fill your profile below and copy directly into job portals anytime!</span>
                   </div>

@@ -98,49 +98,49 @@ const CAMPUS_PLAN_DATA = {
       desc: "11 ATS-certified templates & instant PDF export",
       icon: Sparkles,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "AI Mock Interview Simulator",
       desc: "Voice & tech mock interview practice with AI feedback",
       icon: Mic2,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "Live Web Portfolio Builder",
       desc: "Public student portfolio websites with custom slugs",
       icon: Globe,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "Deep ATS Diagnostic Analyzer",
       desc: "Comprehensive ATS compatibility scan & scoring engine",
       icon: ScanSearch,
       tint:
-        "text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "Job Description (JD) Analysis",
       desc: "Role-matching, missing keywords & skill gap detection",
       icon: Target,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "Career Q&A Studio Bank",
       desc: "Targeted interview question bank & verified answers",
       icon: MessageSquareQuote,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
     {
       title: "Institutional TPO Dashboard",
       desc: "Batch & branch analytics, placement tracking & bulk student import",
       icon: LayoutDashboard,
       tint:
-        "text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800/50",
+        "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",
     },
   ],
   contacts: [
@@ -280,7 +280,7 @@ export default function Pricing() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f7f1e8] dark:bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-[#fafaf9] dark:bg-black flex items-center justify-center">
         <div className="text-center space-y-3">
           <RefreshCw className="w-7 h-7 text-neutral-400 animate-spin mx-auto" />
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -305,7 +305,7 @@ export default function Pricing() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f7f1e8] dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">
+    <div className="min-h-screen bg-[#fafaf9] dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">
       <SEO
         title="Pricing & Plans - Upgrade Your Resume | SmartNShine"
         description="Choose from Starter Free, One-Time Pass (₹49), Pro Unlimited (₹199), or SmartNShine Campus Plan. Build ATS-optimized resumes with AI rewriting or empower your university placement cell."
@@ -368,12 +368,12 @@ export default function Pricing() {
                 </div>
 
                 {/* Highlighted Custom Campus Pricing Box */}
-                <div className="p-4 rounded-xl bg-brand-500/[0.04] dark:bg-brand-500/[0.06] border border-brand-500/30 dark:border-brand-500/25 space-y-2.5 shadow-xs">
+                <div className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 space-y-2.5 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-bold text-neutral-900 dark:text-white">
                       Custom Campus Pricing
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/15 text-brand-800 dark:text-brand-300 border border-brand-500/35 shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 shadow-xs dark:bg-white/[0.06] dark:border-white/10">
                       <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>

@@ -105,7 +105,7 @@ export default function Dashboard() {
         label: "Paid actions locked",
         icon: Lock,
         className:
-          "bg-brand-100 text-brand-800 dark:bg-brand-400/10 dark:text-brand-300 border border-brand-500/20",
+          "bg-stone-100 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200 border border-stone-200 dark:border-white/10",
       };
     }
 
@@ -123,7 +123,7 @@ export default function Dashboard() {
         label: "One-time access",
         icon: CheckCircle2,
         className:
-          "bg-brand-100 text-brand-800 dark:bg-brand-400/10 dark:text-brand-300 border border-brand-500/20",
+          "bg-stone-100 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200 border border-stone-200 dark:border-white/10",
       };
     }
 

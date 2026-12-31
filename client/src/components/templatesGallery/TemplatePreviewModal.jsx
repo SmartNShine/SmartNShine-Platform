@@ -136,12 +136,12 @@ export default function TemplatePreviewModal({
             <button
               onClick={onClose}
               aria-label="Back to templates"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shrink-0 cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shrink-0 cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
-            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] sm:text-xs font-bold border border-brand-500/20 uppercase tracking-wide">
+            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] sm:text-xs font-bold border border-stone-200 uppercase tracking-wide dark:bg-white/[0.06] dark:border-white/10">
               {template.category}
             </span>
             <h2 className="text-sm lg:text-base font-black text-stone-900 dark:text-white truncate">
@@ -194,7 +194,7 @@ export default function TemplatePreviewModal({
         </div>
 
         {/* ── Mobile tab bar (hidden on lg+) ── */}
-        <div className="shrink-0 flex lg:hidden border-b border-stone-100 dark:border-white/10 bg-brand-50/80 dark:bg-zinc-900/60">
+        <div className="shrink-0 flex lg:hidden border-b border-stone-100 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60">
           <button
             onClick={() => setMobileTab("preview")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
@@ -316,7 +316,7 @@ export default function TemplatePreviewModal({
             {/* Scrollable details */}
             <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-4 sm:p-5 space-y-4">
               {/* ATS Score Rating Card */}
-              <div className="p-4 rounded-2xl bg-brand-50 dark:bg-zinc-900 border border-stone-200/80 dark:border-white/5 space-y-2">
+              <div className="p-4 rounded-2xl bg-stone-100 dark:bg-zinc-900 border border-stone-200/80 dark:border-white/5 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-brand-600 shrink-0" />
@@ -335,7 +335,7 @@ export default function TemplatePreviewModal({
 
               {/* Color Palette Picker */}
               {colorThemes && colorThemes.length > 0 && (
-                <div className="space-y-3 p-4 rounded-2xl bg-brand-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-white/6">
+                <div className="space-y-3 p-4 rounded-2xl bg-stone-100 dark:bg-zinc-900 border border-stone-200/60 dark:border-white/6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Palette className="w-4 h-4 text-brand-600 shrink-0" />
@@ -396,7 +396,7 @@ export default function TemplatePreviewModal({
               <button
                 type="button"
                 onClick={() => onApply(template.id)}
-                className="w-full py-3.5 px-5 bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl shadow-xl shadow-brand-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-5 bg-action hover:bg-action-hover active:scale-[0.98] text-action-fg font-extrabold text-sm rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Use This Template</span>
                 <ArrowRight className="w-4 h-4" />

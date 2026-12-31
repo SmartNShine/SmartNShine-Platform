@@ -14,7 +14,7 @@ export default function TestimonialsHomeSection() {
         className="mx-auto max-w-2xl text-center space-y-4"
       >
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-900 dark:text-white tracking-tight leading-tight">
-          Loved by Engineers & Leaders <span className="font-semibold text-brand-600 dark:text-brand-400">Worldwide</span>
+          Loved by Engineers & Leaders Worldwide
         </h2>
         <p className="text-base sm:text-lg text-stone-500 dark:text-zinc-400 leading-relaxed font-light">
           Real reviews from developers and job seekers who unlocked dream interviews and accelerated offers with SmartNShine.

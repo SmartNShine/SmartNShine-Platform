@@ -101,7 +101,7 @@ export function ContactForm({
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
               />
               <Phone className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
@@ -118,7 +118,7 @@ export function ContactForm({
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Google / Stanford"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
               />
               <Building className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
@@ -134,7 +134,7 @@ export function ContactForm({
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
+            className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
           >
             {categories.map((cat) => (
               <option key={cat.value} value={cat.value}>
@@ -234,9 +234,9 @@ export function ContactInfoSidebar() {
             return (
               <div
                 key={idx}
-                className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-brand-50/70 dark:bg-zinc-950/60 border border-stone-200/70 dark:border-white/5"
+                className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-950/60 border border-stone-200/70 dark:border-white/5"
               >
-                <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0 dark:bg-white/[0.06]">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">

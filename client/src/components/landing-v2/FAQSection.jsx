@@ -20,7 +20,7 @@ function FAQCard({ item, isDarkMode }) {
         {/* Category Tag & Dot */}
         <div className="flex items-center justify-between">
           <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-medium tracking-wider uppercase text-brand-700 dark:text-brand-400 bg-brand-500/10 border-brand-500/20`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-medium tracking-wider uppercase text-stone-700 dark:text-zinc-200 bg-stone-100 border-stone-200 dark:bg-white/[0.06]`}
           >
             <span className="opacity-80 font-mono">{id}</span>
             <span className="opacity-40 font-mono">/</span>
@@ -48,7 +48,7 @@ function FAQCard({ item, isDarkMode }) {
         >
           {a}
         </p>
-        <div className="text-xs sm:text-sm font-mono font-medium text-brand-700 dark:text-brand-400 pt-0.5">
+        <div className="text-xs sm:text-sm font-mono font-medium text-stone-600 dark:text-zinc-400 pt-0.5">
           {takeaway}
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function FAQSection() {
     <section
       id="faq"
       className={`relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-[#07080c] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Scoped CSS for hardware-accelerated, lightweight, glitch-free keyframes */}
@@ -109,11 +109,6 @@ export default function FAQSection() {
         }
       `}</style>
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] rounded-full blur-[140px] bg-brand-500/5 dark:bg-brand-500/10" />
-      </div>
-
       <div className="max-w-7xl mx-auto relative z-10 space-y-12">
         {/* Section Header */}
         <motion.div
@@ -128,7 +123,7 @@ export default function FAQSection() {
               isDarkMode ? "text-white" : "text-stone-900"
             }`}
           >
-            Everything you need to <span className="font-semibold text-brand-600 dark:text-brand-400">know</span>.
+            Everything you need to know.
           </h2>
 
           <p
@@ -145,7 +140,7 @@ export default function FAQSection() {
               onClick={() => setIsPaused((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-medium backdrop-blur-md transition-all active:scale-95 cursor-pointer ${
                 isPaused
-                  ? "bg-brand-500 text-white border-brand-500 shadow-sm"
+                  ? "bg-action text-action-fg border-action shadow-sm"
                   : isDarkMode
                   ? "bg-zinc-800/80 hover:bg-zinc-700 border-white/10 text-zinc-300"
                   : "bg-white hover:bg-brand-50 border-stone-200 text-stone-700 shadow-xs"
@@ -178,8 +173,8 @@ export default function FAQSection() {
           <div
             className={`pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 z-20 bg-gradient-to-r ${
               isDarkMode
-                ? "from-[#07080c] via-[#07080c]/80 to-transparent"
-                : "from-[#f7f1e8] via-[#f7f1e8]/80 to-transparent"
+                ? "from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent"
+                : "from-[#fafaf9] via-[#fafaf9]/80 to-transparent"
             }`}
           />
 
@@ -187,8 +182,8 @@ export default function FAQSection() {
           <div
             className={`pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 z-20 bg-gradient-to-l ${
               isDarkMode
-                ? "from-[#07080c] via-[#07080c]/80 to-transparent"
-                : "from-[#f7f1e8] via-[#f7f1e8]/80 to-transparent"
+                ? "from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent"
+                : "from-[#fafaf9] via-[#fafaf9]/80 to-transparent"
             }`}
           />
 

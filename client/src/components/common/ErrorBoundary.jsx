@@ -74,10 +74,9 @@ function ErrorFallback({ error, errorInfo, resetError }) {
   );
 
   return (
-    <div className="min-h-screen bg-brand-50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
       {/* Background ambient lighting */}
       <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-rose-500/10 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-brand-500/10 blur-3xl" />
 
       <div className="relative z-10 max-w-2xl w-full">
         {/* Main Error Card */}
@@ -109,7 +108,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
 
             {/* Collapsible Technical Stack */}
             {import.meta.env.DEV && errorInfo && (
-              <details className="group rounded-2xl border border-stone-200 dark:border-white/5 bg-brand-50/60 dark:bg-zinc-950/60 p-4">
+              <details className="group rounded-2xl border border-stone-200 dark:border-white/5 bg-stone-100 dark:bg-zinc-950/60 p-4">
                 <summary className="cursor-pointer text-xs sm:text-sm font-bold text-stone-700 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Terminal className="w-4 h-4 text-brand-600" />
@@ -126,7 +125,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
             )}
 
             {/* Quick Solutions */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-brand-50/60 dark:bg-brand-950/30 border border-brand-200/70 dark:border-brand-800/50 space-y-2.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 space-y-2.5">
               <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-brand-900 dark:text-brand-200">
                 <LifeBuoy className="w-4 h-4 text-brand-600 shrink-0" />
                 <span>Recommended Recovery Steps:</span>
@@ -142,7 +141,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 onClick={handleReload}
-                className="flex-1 min-w-[140px] px-5 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md shadow-brand-500/20 active:scale-95 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 min-w-[140px] px-5 py-3.5 bg-action hover:bg-action-hover text-action-fg font-bold rounded-2xl shadow-md active:scale-95 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Refresh Page</span>
@@ -167,7 +166,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
           </div>
 
           {/* Footer Metadata */}
-          <div className="bg-brand-50/70 dark:bg-zinc-950/70 px-6 sm:px-8 py-4 border-t border-stone-100 dark:border-white/5 text-center">
+          <div className="bg-stone-100 dark:bg-zinc-950/70 px-6 sm:px-8 py-4 border-t border-stone-100 dark:border-white/5 text-center">
             <p className="text-xs text-stone-500 dark:text-zinc-400">
               Error ID: <span className="font-mono font-bold text-stone-700 dark:text-zinc-300">{errorId}</span> • Need assistance?{" "}
               <a

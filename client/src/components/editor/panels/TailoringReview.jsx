@@ -127,7 +127,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
         className="no-print fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-stone-200 bg-white p-0 text-stone-900 shadow-2xl backdrop:bg-zinc-950/25 open:flex lg:left-auto lg:right-4 lg:top-20 lg:bottom-auto lg:max-h-[calc(100dvh-6rem)] lg:w-[34rem] lg:rounded-2xl dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
       >
         <div className="flex shrink-0 items-start gap-3 border-b border-stone-200 p-3.5 dark:border-zinc-800 sm:px-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-300">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200">
             <FileDiff className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                   dialogRef.current?.close();
                   onBackToScan();
                 }}
-                className="mt-2 rounded-lg bg-brand-500 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                className="mt-2 rounded-lg bg-action px-3 py-2 text-xs font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
               >
                 Back to ATS scan
               </button>
@@ -206,7 +206,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
           ) : (
             <div className="space-y-3">
               {(summaryExcerpt || reordered > 0 || surfacedSkills.length > 0) && (
-                <ul className="space-y-1.5 rounded-xl bg-brand-50 px-3 py-2.5 text-xs leading-relaxed text-stone-700 dark:bg-zinc-900 dark:text-zinc-300">
+                <ul className="space-y-1.5 rounded-xl bg-stone-100 px-3 py-2.5 text-xs leading-relaxed text-stone-700 dark:bg-zinc-900 dark:text-zinc-300">
                   {summaryExcerpt && <li><strong>Added to Summary</strong> · {summaryExcerpt}</li>}
                   {reordered > 0 && reorderedLists.length === 0 && (
                     <li>Moved job-relevant items higher in {reordered === 1 ? "one list" : `${reordered} lists`}.</li>
@@ -245,7 +245,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
               )}
               {[...groups.entries()].map(([key, { sectionLabel, label, changes }]) => (
                 <section key={key} className="overflow-hidden rounded-xl border border-stone-200 dark:border-zinc-800">
-                  <h3 className="break-words border-b border-stone-200 bg-brand-50 px-3 py-2 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900">
+                  <h3 className="break-words border-b border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900">
                     {sectionLabel}{label && label !== sectionLabel && <span className="font-medium text-stone-600 dark:text-zinc-400"> · {label}</span>}
                   </h3>
                   <div className="divide-y divide-stone-200 dark:divide-zinc-800">
@@ -258,7 +258,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                               <dd className="whitespace-pre-wrap">{before}</dd>
                             </div>
                           )}
-                          <div className={`min-w-0 break-words px-3 py-2 text-stone-900 dark:text-zinc-100 ${isIncluded(id) ? "bg-emerald-50/75 dark:bg-emerald-500/10" : "bg-brand-50/75 dark:bg-brand-500/10"}`}>
+                          <div className={`min-w-0 break-words px-3 py-2 text-stone-900 dark:text-zinc-100 ${isIncluded(id) ? "bg-emerald-50/75 dark:bg-emerald-500/10" : "bg-stone-100 dark:bg-white/[0.06]"}`}>
                             <dt className="text-[11px] font-bold">{isIncluded(id) ? before ? "After" : "Added" : "Suggested"}</dt>
                             <dd className="whitespace-pre-wrap">{after}</dd>
                           </div>

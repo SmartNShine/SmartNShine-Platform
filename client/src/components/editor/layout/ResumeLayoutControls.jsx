@@ -44,7 +44,7 @@ const FONT_MAP = {
   techMono: '"JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 };
 
-const controlCardClass = "min-w-0 rounded-lg border border-stone-200/90 bg-brand-50/70 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/60";
+const controlCardClass = "min-w-0 rounded-lg border border-stone-200/90 bg-stone-100 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/60";
 
 function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
   const id = useId();
@@ -194,7 +194,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
       {/* Header */}
       <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 dark:border-zinc-800">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="rounded-md border border-stone-200 bg-brand-50 p-1.5 text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-gray-200 shrink-0">
+          <div className="rounded-md border border-stone-200 bg-stone-100 p-1.5 text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-gray-200 shrink-0">
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0">

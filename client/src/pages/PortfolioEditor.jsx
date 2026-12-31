@@ -1034,7 +1034,7 @@ export default function PortfolioEditor() {
 
   if (loading || !form) {
     return (
-      <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex items-center justify-center p-4">
         <div className="text-center space-y-4">
           <div className="relative w-14 h-14 sm:w-16 sm:h-16 mx-auto">
             <div className="absolute inset-0 border-3 border-stone-200 dark:border-zinc-800 border-t-brand-500 dark:border-t-brand-500 rounded-full animate-spin"></div>
@@ -1051,7 +1051,7 @@ export default function PortfolioEditor() {
   const isPublished = portfolio.status === "published";
 
   return (
-    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200 overflow-x-hidden">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200 overflow-x-hidden">
       <SEO
         title={`Editing: ${form.title || "Portfolio"} | SmartNShine`}
         description="Edit, design, and configure your live developer portfolio website."
@@ -1078,7 +1078,7 @@ export default function PortfolioEditor() {
       {/* Main Workspace Body */}
       <main className="flex-1 px-3 xs:px-4 sm:px-6 lg:px-10 py-4 sm:py-8 max-w-[1600px] w-full mx-auto space-y-5 sm:space-y-8">
         {/* Stepped section navigation */}
-        <div className="sticky top-[49px] xs:top-[53px] sm:top-[57px] z-30 -mx-3 xs:-mx-4 sm:mx-0 px-3 xs:px-4 sm:px-0 py-2 bg-brand-50/90 dark:bg-[#09090b]/90 backdrop-blur-md overflow-x-auto scrollbar-none flex items-center gap-1.5 sm:gap-2 border-b sm:border-b-0 border-stone-200/80 dark:border-white/[0.06]">
+        <div className="sticky top-[49px] xs:top-[53px] sm:top-[57px] z-30 -mx-3 xs:-mx-4 sm:mx-0 px-3 xs:px-4 sm:px-0 py-2 bg-stone-100 dark:bg-[#09090b]/90 backdrop-blur-md overflow-x-auto scrollbar-none flex items-center gap-1.5 sm:gap-2 border-b sm:border-b-0 border-stone-200/80 dark:border-white/[0.06]">
           {EDITOR_STEPS.map((item) => {
             const Icon = item.icon;
             const isActive = activeStep === item.id;
@@ -1089,7 +1089,7 @@ export default function PortfolioEditor() {
                 onClick={() => goToStep(item.id)}
                 className={`inline-flex items-center gap-1.5 px-2.5 xs:px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0 ${
                   isActive
-                    ? "border-brand-500/40 bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-200"
+                    ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 dark:border-white/10"
                     : "border-stone-200/80 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-700 dark:text-zinc-200"
                 }`}
               >
@@ -1102,7 +1102,6 @@ export default function PortfolioEditor() {
 
         {/* Hero Section Banner */}
         <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-stone-200/90 dark:border-white/[0.1] bg-white dark:bg-gradient-to-b dark:from-zinc-900/95 dark:to-zinc-950/95 p-4 xs:p-5 sm:p-7 md:p-8 shadow-sm dark:shadow-2xl">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-500/10 blur-3xl" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
             <div className="space-y-2 sm:space-y-2.5 min-w-0">
@@ -1110,8 +1109,8 @@ export default function PortfolioEditor() {
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold ${
                     isPublished
-                      ? "bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20"
-                      : "bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20"
+                      ? "bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
+                      : "bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
                   }`}
                 >
                   <span className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${isPublished ? "bg-brand-500 animate-pulse" : "bg-brand-500"}`} />
@@ -1134,7 +1133,7 @@ export default function PortfolioEditor() {
 
             {/* Public Link Pill Card */}
             {isPublished && (
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl bg-brand-50/90 dark:bg-brand-950/40 border border-brand-500/30 shadow-xs max-w-full">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 shadow-xs max-w-full dark:border-white/10">
                 <div className="flex items-center gap-2.5 text-sm font-medium text-brand-950 dark:text-brand-200 min-w-0">
                   <Globe2 className="w-4 h-4 sm:w-5 sm:h-5 text-brand-700 dark:text-brand-400 shrink-0" />
                   <span className="font-mono text-xs sm:text-sm truncate max-w-[200px] xs:max-w-[280px] sm:max-w-md">{publicUrl}</span>
@@ -1152,7 +1151,7 @@ export default function PortfolioEditor() {
                     href={publicUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-1.5 sm:p-2 rounded-xl bg-brand-500 text-white hover:bg-brand-600 transition-all cursor-pointer shadow-2xs"
+                    className="p-1.5 sm:p-2 rounded-xl bg-action text-action-fg hover:bg-action-hover transition-all cursor-pointer shadow-2xs"
                     title="Open live website in new tab"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -1182,7 +1181,7 @@ export default function PortfolioEditor() {
                   type="button"
                   onClick={() => goToAdjacentStep(-1)}
                   disabled={activeStepIndex <= 0}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all cursor-pointer disabled:opacity-40"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all cursor-pointer disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>Previous</span>
@@ -1191,7 +1190,7 @@ export default function PortfolioEditor() {
                   type="button"
                   onClick={() => goToAdjacentStep(1)}
                   disabled={activeStepIndex >= EDITOR_STEPS.length - 1}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all cursor-pointer disabled:opacity-40"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-800 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-all cursor-pointer disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -1253,13 +1252,13 @@ export default function PortfolioEditor() {
                 </div>
 
                 {/* Profile Photo (Visual Preview Box) */}
-                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-brand-50/50 dark:bg-zinc-900/40 p-3.5 sm:p-5">
+                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-stone-100 dark:bg-zinc-900/40 p-3.5 sm:p-5">
                   <div className="flex items-center justify-between mb-2.5 sm:mb-3">
                     <div>
                       <label className="text-xs sm:text-sm font-bold text-stone-900 dark:text-zinc-100 flex items-center gap-1.5 sm:gap-2">
                         <span>Profile Photo / Headshot</span>
                         {form.profileImage && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                             ✓ Active
                           </span>
                         )}
@@ -1296,7 +1295,7 @@ export default function PortfolioEditor() {
                       {/* Control Actions & Info */}
                       <div className="flex-1 space-y-2 text-center sm:text-left w-full sm:w-auto">
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm shadow-brand-500/20 active:scale-95">
+                          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
                             {uploadingProfile ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
@@ -1329,7 +1328,7 @@ export default function PortfolioEditor() {
                   ) : (
                     /* Upload Dropzone Box */
                     <div className="relative rounded-2xl border-2 border-dashed border-stone-300 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500/70 transition-all p-4 sm:p-5 text-center flex flex-col items-center justify-center gap-2">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/10 dark:bg-brand-500/10 flex items-center justify-center text-brand-700 dark:text-brand-400">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center text-stone-700 dark:text-zinc-200">
                         <Camera className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       <div>
@@ -1340,7 +1339,7 @@ export default function PortfolioEditor() {
                           PNG cutouts, JPG, WEBP up to 8MB
                         </span>
                       </div>
-                      <label className="mt-1 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold cursor-pointer transition-all shadow-md shadow-brand-500/20 active:scale-95">
+                      <label className="mt-1 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold cursor-pointer transition-all shadow-md active:scale-95">
                         {uploadingProfile ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
@@ -1375,13 +1374,13 @@ export default function PortfolioEditor() {
                 </div>
 
                 {/* Hero Banner / Cutout Image (Visual Preview Box) */}
-                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-brand-50/50 dark:bg-zinc-900/40 p-3.5 sm:p-5">
+                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-stone-100 dark:bg-zinc-900/40 p-3.5 sm:p-5">
                   <div className="flex items-center justify-between mb-2.5 sm:mb-3">
                     <div>
                       <label className="text-xs sm:text-sm font-bold text-stone-900 dark:text-zinc-100 flex items-center gap-1.5 sm:gap-2">
                         <span>Hero Cutout / Banner Image</span>
                         {form.heroImage && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                             ✓ Active
                           </span>
                         )}
@@ -1418,7 +1417,7 @@ export default function PortfolioEditor() {
                       {/* Control Actions & Info */}
                       <div className="flex-1 space-y-2 text-center sm:text-left w-full sm:w-auto">
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm shadow-brand-500/20 active:scale-95">
+                          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
                             {uploadingHero ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
@@ -1454,7 +1453,7 @@ export default function PortfolioEditor() {
                   ) : (
                     /* Upload Dropzone Box */
                     <div className="relative rounded-2xl border-2 border-dashed border-stone-300 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500/70 transition-all p-4 sm:p-5 text-center flex flex-col items-center justify-center gap-2">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/10 dark:bg-brand-500/10 flex items-center justify-center text-brand-700 dark:text-brand-400">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center text-stone-700 dark:text-zinc-200">
                         <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       <div>
@@ -1465,7 +1464,7 @@ export default function PortfolioEditor() {
                           Upload transparent PNG cutout or landscape banner
                         </span>
                       </div>
-                      <label className="mt-1 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold cursor-pointer transition-all shadow-md shadow-brand-500/20 active:scale-95">
+                      <label className="mt-1 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold cursor-pointer transition-all shadow-md active:scale-95">
                         {uploadingHero ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
@@ -1521,7 +1520,7 @@ export default function PortfolioEditor() {
                     type="button"
                     onClick={handleGenerateAbout}
                     disabled={Boolean(aiAction)}
-                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 text-xs sm:text-sm font-bold hover:bg-brand-100 transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-bold hover:bg-stone-200 transition-all cursor-pointer disabled:opacity-50 dark:hover:bg-white/10"
                   >
                     <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>{aiAction === "about" ? "Generating..." : "Generate with AI"}</span>
@@ -1599,7 +1598,7 @@ export default function PortfolioEditor() {
                   <button
                     type="button"
                     onClick={addSocialLink}
-                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add Link</span>
@@ -1615,7 +1614,7 @@ export default function PortfolioEditor() {
                       <select
                         value={link.type || "other"}
                         onChange={(e) => updateSocialLink(index, "type", e.target.value)}
-                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-semibold capitalize"
+                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-semibold capitalize"
                       >
                         {socialLinkTypes.map((type) => (
                           <option key={type} value={type}>
@@ -1627,13 +1626,13 @@ export default function PortfolioEditor() {
                         value={link.label || ""}
                         onChange={(e) => updateSocialLink(index, "label", e.target.value)}
                         placeholder="Label (e.g. GitHub)"
-                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-medium"
+                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-medium"
                       />
                       <input
                         value={link.url || ""}
                         onChange={(e) => updateSocialLink(index, "url", e.target.value)}
                         placeholder="https://..."
-                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-mono sm:col-span-2 md:col-span-1"
+                        className="rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3 py-2.5 sm:px-3.5 sm:py-3 text-xs sm:text-sm font-mono sm:col-span-2 md:col-span-1"
                       />
                       <button
                         type="button"
@@ -1671,7 +1670,7 @@ export default function PortfolioEditor() {
                       <input
                         value={project.title || ""}
                         onChange={(e) => updateProjectDraft(project._id, { title: e.target.value })}
-                        className="w-full sm:flex-1 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-stone-900 dark:text-white"
+                        className="w-full sm:flex-1 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-stone-900 dark:text-white"
                         placeholder="Project title"
                       />
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 justify-end">
@@ -1679,7 +1678,7 @@ export default function PortfolioEditor() {
                           type="button"
                           onClick={() => handleImproveProject(project)}
                           disabled={Boolean(aiAction)}
-                          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 text-xs sm:text-sm font-bold hover:bg-brand-100 transition-all cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-bold hover:bg-stone-200 transition-all cursor-pointer disabled:opacity-50 dark:hover:bg-white/10"
                         >
                           <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           <span>{aiAction === `project:${project._id}` ? "Improving..." : "AI Improve"}</span>
@@ -1711,7 +1710,7 @@ export default function PortfolioEditor() {
                           value={project.shortDescription || ""}
                           onChange={(e) => updateProjectDraft(project._id, { shortDescription: e.target.value })}
                           rows={2}
-                          className="w-full p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                          className="w-full p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none"
                         />
                       </div>
 
@@ -1723,7 +1722,7 @@ export default function PortfolioEditor() {
                           value={project.longDescription || ""}
                           onChange={(e) => updateProjectDraft(project._id, { longDescription: e.target.value })}
                           rows={4}
-                          className="w-full p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                          className="w-full p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none"
                         />
                       </div>
 
@@ -1735,7 +1734,7 @@ export default function PortfolioEditor() {
                           value={project.role || ""}
                           onChange={(e) => updateProjectDraft(project._id, { role: e.target.value })}
                           placeholder="e.g. Lead Architect"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
 
@@ -1747,7 +1746,7 @@ export default function PortfolioEditor() {
                           value={project.duration || ""}
                           onChange={(e) => updateProjectDraft(project._id, { duration: e.target.value })}
                           placeholder="e.g. Jan 2026 - Mar 2026"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
 
@@ -1759,7 +1758,7 @@ export default function PortfolioEditor() {
                           value={getProjectTechnologiesText(project)}
                           onChange={(e) => updateProjectDraft(project._id, { technologiesText: e.target.value })}
                           placeholder="e.g. STM32, KiCad, React"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
 
@@ -1776,7 +1775,7 @@ export default function PortfolioEditor() {
                             }))
                           }
                           placeholder="Optional project demonstration link"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
                         />
                       </div>
 
@@ -1791,7 +1790,7 @@ export default function PortfolioEditor() {
                               links: { ...(cur.links || {}), github: e.target.value },
                             }))
                           }
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
                         />
                       </div>
 
@@ -1806,7 +1805,7 @@ export default function PortfolioEditor() {
                               links: { ...(cur.links || {}), caseStudy: e.target.value },
                             }))
                           }
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-mono"
                         />
                       </div>
 
@@ -1853,7 +1852,7 @@ export default function PortfolioEditor() {
               </div>
 
               {/* Add New Project Box */}
-              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-brand-50/90 dark:bg-zinc-900/60 border border-stone-200/90 dark:border-white/[0.1] space-y-3.5 sm:space-y-4">
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-stone-100 dark:bg-zinc-900/60 border border-stone-200/90 dark:border-white/[0.1] space-y-3.5 sm:space-y-4">
                 <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-zinc-300">
                   Add New Project
                 </h3>
@@ -1904,7 +1903,7 @@ export default function PortfolioEditor() {
                 <button
                   type="button"
                   onClick={handleCreateProject}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-brand-500/20 transition-all active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-action hover:bg-action-hover text-action-fg rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Project</span>
@@ -1937,7 +1936,7 @@ export default function PortfolioEditor() {
                       bullets: [],
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action text-action-fg text-xs sm:text-sm font-bold cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Role</span>
@@ -1959,7 +1958,7 @@ export default function PortfolioEditor() {
                           value={item.title || ""}
                           onChange={(e) => updatePortfolioArrayItem("experience", index, { title: e.target.value })}
                           placeholder="e.g. Full Stack Intern"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-bold text-stone-900 dark:text-white"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-bold text-stone-900 dark:text-white"
                         />
                       </div>
                       <div>
@@ -1970,7 +1969,7 @@ export default function PortfolioEditor() {
                           value={item.company || ""}
                           onChange={(e) => updatePortfolioArrayItem("experience", index, { company: e.target.value })}
                           placeholder="e.g. Acme Technologies"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium text-stone-900 dark:text-white"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium text-stone-900 dark:text-white"
                         />
                       </div>
                       <div>
@@ -1981,7 +1980,7 @@ export default function PortfolioEditor() {
                           value={item.location || ""}
                           onChange={(e) => updatePortfolioArrayItem("experience", index, { location: e.target.value })}
                           placeholder="e.g. Remote / San Francisco, CA"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1993,7 +1992,7 @@ export default function PortfolioEditor() {
                             value={item.startDate || ""}
                             onChange={(e) => updatePortfolioArrayItem("experience", index, { startDate: e.target.value })}
                             placeholder="e.g. Apr 2025"
-                            className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
+                            className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
                           />
                         </div>
                         <div>
@@ -2004,7 +2003,7 @@ export default function PortfolioEditor() {
                             value={item.endDate || ""}
                             onChange={(e) => updatePortfolioArrayItem("experience", index, { endDate: e.target.value })}
                             placeholder="e.g. Jun 2025"
-                            className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
+                            className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
                           />
                         </div>
                       </div>
@@ -2017,7 +2016,7 @@ export default function PortfolioEditor() {
                         value={(item.bullets || []).join("\n")}
                         onChange={(e) => updatePortfolioArrayItem("experience", index, { bullets: linesToArray(e.target.value) })}
                         rows={4}
-                        className="w-full p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed text-stone-900 dark:text-zinc-100 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                        className="w-full p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base leading-relaxed text-stone-900 dark:text-zinc-100 focus:ring-2 focus:ring-brand-500 focus:outline-none"
                       />
                     </div>
                     <button
@@ -2059,7 +2058,7 @@ export default function PortfolioEditor() {
                       bullets: [],
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action text-action-fg text-xs sm:text-sm font-bold cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Education</span>
@@ -2081,7 +2080,7 @@ export default function PortfolioEditor() {
                           value={item.institution || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { institution: e.target.value })}
                           placeholder="e.g. Stanford University"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-bold"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-bold"
                         />
                       </div>
                       <div>
@@ -2092,7 +2091,7 @@ export default function PortfolioEditor() {
                           value={item.degree || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { degree: e.target.value })}
                           placeholder="e.g. B.Tech in Computer Science"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
                       <div>
@@ -2103,7 +2102,7 @@ export default function PortfolioEditor() {
                           value={item.gpa || item.cgpa || item.grade || item.percentage || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { gpa: e.target.value, grade: e.target.value, cgpa: e.target.value })}
                           placeholder="e.g. 8.85 CGPA or 3.9/4.0 or 85%"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
                       <div>
@@ -2114,7 +2113,7 @@ export default function PortfolioEditor() {
                           value={item.location || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { location: e.target.value })}
                           placeholder="e.g. Nanded, India / Cambridge, MA"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                         />
                       </div>
                     </div>
@@ -2127,7 +2126,7 @@ export default function PortfolioEditor() {
                           value={item.startDate || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { startDate: e.target.value })}
                           placeholder="e.g. 2021"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
                         />
                       </div>
                       <div>
@@ -2138,7 +2137,7 @@ export default function PortfolioEditor() {
                           value={item.endDate || ""}
                           onChange={(e) => updatePortfolioArrayItem("education", index, { endDate: e.target.value })}
                           placeholder="e.g. 2025"
-                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
+                          className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-xs sm:text-sm font-medium"
                         />
                       </div>
                     </div>
@@ -2170,7 +2169,7 @@ export default function PortfolioEditor() {
                 <button
                   type="button"
                   onClick={() => addPortfolioArrayItem("skills", { category: "", items: [] })}
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-action text-action-fg text-xs sm:text-sm font-bold cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Group</span>
@@ -2187,13 +2186,13 @@ export default function PortfolioEditor() {
                       value={group.category || ""}
                       onChange={(e) => updatePortfolioArrayItem("skills", index, { category: e.target.value })}
                       placeholder="Category (e.g. Embedded Systems, Frontend)"
-                      className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-bold"
+                      className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-bold"
                     />
                     <input
                       value={(group.items || []).join(", ")}
                       onChange={(e) => updatePortfolioArrayItem("skills", index, { items: commaToArray(e.target.value) })}
                       placeholder="React, TypeScript, Next.js, Tailwind CSS"
-                      className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-stone-200 dark:border-white/10 bg-brand-50 dark:bg-zinc-900 text-sm sm:text-base font-medium"
+                      className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900 text-sm sm:text-base font-medium"
                     />
                     <button
                       type="button"
@@ -2284,12 +2283,12 @@ export default function PortfolioEditor() {
                 return (
                   <div className="space-y-3.5 sm:space-y-4">
                     {/* Active Selected Theme Card */}
-                    <div className="rounded-2xl border border-brand-500/30 bg-brand-500/5 dark:bg-brand-500/10 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3">
+                    <div className="rounded-2xl border border-stone-200 bg-stone-100 dark:bg-white/[0.06] p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 dark:border-white/10">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">
                           Active Template
                         </span>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-800 dark:text-brand-300 border border-brand-500/20">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                           {activeTheme.category}
                         </span>
                       </div>
@@ -2465,7 +2464,7 @@ export default function PortfolioEditor() {
                   type="button"
                   onClick={handleGenerateSeo}
                   disabled={Boolean(aiAction)}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 text-xs sm:text-sm font-bold hover:bg-brand-100 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-bold hover:bg-stone-200 transition-all cursor-pointer disabled:opacity-50 shrink-0 dark:hover:bg-white/10"
                 >
                   <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>{aiAction === "seo" ? "Generating..." : "AI SEO"}</span>
@@ -2521,11 +2520,11 @@ export default function PortfolioEditor() {
                         Social Sharing Card Image (OG / Twitter Preview)
                       </label>
                       {form.seo?.ogImage ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                           Custom Banner
                         </span>
                       ) : form.profileImage ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                           ✓ Default: Profile Photo
                         </span>
                       ) : null}
@@ -2576,7 +2575,7 @@ export default function PortfolioEditor() {
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
                       {/* Upload Custom OG Button */}
-                      <label className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-brand-500 text-white hover:bg-brand-600 text-xs font-bold transition-all shadow-sm cursor-pointer">
+                      <label className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-action text-action-fg hover:bg-action-hover text-xs font-bold transition-all shadow-sm cursor-pointer">
                         {uploadingOgImage ? (
                           <>
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -2635,13 +2634,13 @@ export default function PortfolioEditor() {
                 </div>
 
                 {/* Favicon Upload & Browser Tab Preview Card */}
-                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-brand-50/50 dark:bg-zinc-900/40 p-3.5 sm:p-5">
+                <div className="rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-stone-100 dark:bg-zinc-900/40 p-3.5 sm:p-5">
                   <div className="flex items-center justify-between mb-2.5 sm:mb-3">
                     <div>
                       <label className="text-xs sm:text-sm font-bold text-stone-900 dark:text-zinc-100 flex items-center gap-1.5 sm:gap-2">
                         <span>Browser Tab Favicon</span>
                         {form.seo?.favicon ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                             ✓ Custom 64×64 Favicon
                           </span>
                         ) : (
@@ -2692,7 +2691,7 @@ export default function PortfolioEditor() {
 
                   {/* Action Buttons */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm shadow-brand-500/20 active:scale-95">
+                    <label className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
                       {uploadingFavicon ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (

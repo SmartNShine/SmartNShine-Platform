@@ -77,25 +77,25 @@ const RecommendationsPanel = ({
   const getCategoryColor = (category) => {
     const colors = {
       Experience:
-        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
+        "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]",
       Summary:
-        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
+        "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]",
       Skills:
         "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20",
       Contact:
-        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
+        "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]",
       Education:
         "border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-900/20",
       Extras:
-        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
+        "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]",
       Formatting:
-        "border-stone-200 bg-brand-50 dark:border-gray-700 dark:bg-gray-800",
+        "border-stone-200 bg-stone-100 dark:border-gray-700 dark:bg-gray-800",
       Keywords:
-        "border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-900/20",
+        "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]",
     };
     return (
       colors[category] ||
-      "border-stone-200 bg-brand-50 dark:border-gray-700 dark:bg-gray-800"
+      "border-stone-200 bg-stone-100 dark:border-gray-700 dark:bg-gray-800"
     );
   };
 
@@ -426,7 +426,7 @@ const RecommendationsPanel = ({
             <span className="font-semibold text-stone-900 dark:text-gray-100">
               Improvement Recommendations
             </span>
-            <span className="text-xs bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 px-2 py-1 rounded-full font-medium">
+            <span className="text-xs bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 px-2 py-1 rounded-full font-medium">
               {recommendations.length} tips
             </span>
           </div>
@@ -468,7 +468,7 @@ const RecommendationsPanel = ({
             {prioritizedCategories.slice(0, 3).map((item) => (
               <span
                 key={item.category}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-brand-50 dark:bg-zinc-900 text-stone-700 dark:text-gray-300"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-stone-100 dark:bg-zinc-900 text-stone-700 dark:text-gray-300"
               >
                 {(() => {
                   const Icon = getPriorityIcon(item.category);
@@ -523,7 +523,7 @@ const RecommendationsPanel = ({
               These explain your score. Generate AI suggestions below for addable content.
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-primary-100 dark:bg-primary-900/30 px-2 py-1 text-[11px] font-semibold text-primary-700 dark:text-primary-300">
+          <span className="shrink-0 rounded-full bg-stone-100 dark:bg-white/[0.06] px-2 py-1 text-[11px] font-semibold text-stone-700 dark:text-zinc-200">
             {recommendations.length} checks
           </span>
         </div>
@@ -646,7 +646,7 @@ const RecommendationsPanel = ({
 
           <button
             type="button"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-white bg-primary-500 hover:bg-primary-600 shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-action-fg bg-action hover:bg-action-hover shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
             onClick={scanForSuggestions}
             disabled={enhancing}
           >
@@ -692,7 +692,7 @@ const RecommendationsPanel = ({
                     className={`rounded-xl border p-3 transition-all duration-500 ${
                       added
                         ? "border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/30 animate-scale-in"
-                        : "border-primary-200 bg-primary-50/50 dark:border-primary-800 dark:bg-primary-950/20"
+                        : "border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-white/[0.06]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -712,7 +712,7 @@ const RecommendationsPanel = ({
                         className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all disabled:cursor-default ${
                           added
                             ? "bg-emerald-600 text-white"
-                            : "bg-primary-500 text-white hover:bg-primary-600 disabled:opacity-60"
+                            : "bg-action text-action-fg hover:bg-action-hover disabled:opacity-60"
                         }`}
                       >
                         {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : added ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}

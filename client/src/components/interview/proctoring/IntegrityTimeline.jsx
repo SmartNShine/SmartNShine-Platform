@@ -77,7 +77,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
               isClean
                 ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
                 : isReview
-                ? "bg-brand-500/10 text-brand-500 border border-brand-500/20"
+                ? "bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                 : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
             }`}
           >
@@ -105,7 +105,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
               isClean
                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                 : isReview
-                ? "bg-brand-500/10 text-brand-400 border border-brand-500/20"
+                ? "bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                 : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
             }`}
           >
@@ -184,7 +184,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
 
       {/* Recorded Video Player preview if videoRecordingUrl exists */}
       {videoRecordingUrl && (
-        <div className="my-4 p-4 rounded-xl bg-brand-50 dark:bg-black/40 border border-stone-200 dark:border-white/[0.06]">
+        <div className="my-4 p-4 rounded-xl bg-stone-100 dark:bg-black/40 border border-stone-200 dark:border-white/[0.06]">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-stone-700 dark:text-neutral-300">
               Session Video Recording (Replay & Audit)
@@ -245,7 +245,7 @@ export const IntegrityTimeline = ({ proctoringAudit, videoRecordingUrl, onSeekVi
                   {ev.meta?.screenFrameId && sessionId && (
                     <button
                       onClick={() => setSelectedScreenFrame({ frameId: ev.meta.screenFrameId, timestampSeconds: ev.timestampSeconds })}
-                      className="px-2 py-1 rounded-md bg-brand-500/10 hover:bg-brand-500/20 text-brand-500 dark:text-brand-300 text-[10px] font-medium border border-brand-500/20 transition-colors"
+                      className="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-zinc-200 text-[10px] font-medium border border-stone-200 transition-colors dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
                     >
                       View screen
                     </button>

@@ -25,7 +25,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/1.png",
     category: "Editorial Monograph",
     badge: "Signature",
-    bgAccent: "bg-brand-500/10 border-brand-500/20 text-brand-600 dark:text-brand-400",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
     description: "12-column editorial grid inspired by high-fashion architectural print publications.",
     tags: ["Asymmetric Grid", "Serif Monograph", "Case Studies", "Custom Subdomain"],
   },
@@ -39,7 +39,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/2.png",
     category: "Developer Matrix",
     badge: "Popular Dark",
-    bgAccent: "bg-brand-500/10 border-brand-500/20 text-brand-700 dark:text-brand-400",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
     description: "High-contrast developer terminal with live GitHub star sync and repo metrics.",
     tags: ["Terminal HUD", "GitHub Stars Sync", "System Logs", "Architecture"],
   },
@@ -53,7 +53,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/3.png",
     category: "Minimalist II",
     badge: "Minimalist",
-    bgAccent: "bg-brand-500/10 border-brand-500/25 text-brand-700 dark:text-brand-400",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
     description: "Monochrome paper-and-ink grid with rigid typographic index and warm accent highlights.",
     tags: ["Condensed Swiss", "Warm Accent", "Blueprint Rows", "High Signal"],
   },
@@ -67,7 +67,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/4.png",
     category: "Spatial 3D",
     badge: "Spatial 3D",
-    bgAccent: "bg-brand-500/10 border-brand-500/20 text-brand-700 dark:text-brand-400",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
     description: "Layered translucent glass surfaces floating over ambient aurora fluid lights.",
     tags: ["Translucent Glass", "Ambient Aurora", "Spatial UI", "Refraction"],
   },
@@ -80,7 +80,7 @@ export default function ScrollablePortfoliosSection() {
     <section
       id="portfolios-showcase"
       className={`relative py-20 sm:py-28 lg:py-36 px-4 sm:px-6 lg:px-8 overflow-visible transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Background Soft Glows */}
@@ -93,7 +93,7 @@ export default function ScrollablePortfoliosSection() {
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6 sm:space-y-8">
             <div className="space-y-3 sm:space-y-4">
               <h2 className={`text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${isDarkMode ? "text-white" : "text-stone-900"}`}>
-                From ATS resume <span className="font-light text-stone-400 dark:text-zinc-500">to live web portfolio.</span>
+                From ATS resume to live web portfolio.
               </h2>
 
               <p className={`text-sm sm:text-base lg:text-lg font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -132,7 +132,7 @@ export default function ScrollablePortfoliosSection() {
                 <span className="text-xs font-mono font-medium uppercase tracking-wider text-stone-500 dark:text-zinc-400">
                   Ready in 60 Seconds
                 </span>
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                   Free Tier Included
                 </span>
               </div>
@@ -171,12 +171,12 @@ export default function ScrollablePortfoliosSection() {
                 {/* Browser Mockup Chrome Bar */}
                 <div
                   className={`px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 ${
-                    isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-brand-50 border-stone-200"
+                    isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-400/90" />
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-brand-400/90" />
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
                     <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400/90" />
                     <span className="ml-1 sm:ml-2 font-mono text-[11px] sm:text-xs font-medium text-stone-400 dark:text-zinc-500">
                       /{portfolio.num}
@@ -252,7 +252,7 @@ export default function ScrollablePortfoliosSection() {
                           className={`text-[9px] sm:text-[10px] font-mono px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border ${
                             isDarkMode
                               ? "bg-zinc-900 text-zinc-400 border-zinc-800"
-                              : "bg-brand-50 text-stone-600 border-stone-200"
+                              : "bg-stone-100 text-stone-600 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
                           }`}
                         >
                           {tag}

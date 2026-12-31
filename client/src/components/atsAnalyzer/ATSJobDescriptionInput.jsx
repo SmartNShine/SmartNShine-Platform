@@ -14,7 +14,7 @@ export default function ATSJobDescriptionInput({
     <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-4">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400">
+          <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-stone-100 border border-stone-200 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200 dark:border-white/10">
             <FileText className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>

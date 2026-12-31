@@ -26,7 +26,7 @@ const SectionOutlineList = memo(
             key={sectionId}
             className={`group w-full px-2 py-1.5 rounded-lg transition-colors flex items-center gap-2 ${
               isActive
-                ? "bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800/80"
+                ? "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10"
                 : "hover:bg-brand-50 dark:hover:bg-zinc-900 border border-transparent"
             }`}
           >

@@ -71,7 +71,7 @@ export default function QASidebar({
           placeholder="Search questions or keywords..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/70 dark:bg-zinc-900/60 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500"
+          className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500"
         />
       </div>
 
@@ -95,7 +95,7 @@ export default function QASidebar({
             const hasAnyAnswer = hasSaved || hasDraft;
             const categoryStyle =
               categoryBadgeStyles[item.category] ||
-              "bg-brand-500/10 text-brand-700 dark:text-brand-400 border-brand-500/20";
+              "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10";
             const itemKey = item._id || item.question;
 
             return (
@@ -105,7 +105,7 @@ export default function QASidebar({
                 className={`p-4 sm:p-4.5 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-3.5 text-left relative overflow-hidden group ${
                   isSelected
                     ? "bg-brand-50/90 dark:bg-brand-950/35 border-brand-400 dark:border-brand-600/70 shadow-sm"
-                    : "bg-brand-50/70 dark:bg-zinc-900/40 border-stone-200/70 dark:border-white/[0.05] hover:bg-stone-100/90 dark:hover:bg-zinc-900/90"
+                    : "bg-stone-100 dark:bg-zinc-900/40 border-stone-200/70 dark:border-white/[0.05] hover:bg-stone-100/90 dark:hover:bg-zinc-900/90"
                 }`}
               >
                 {/* Active Indicator Bar on Left */}
@@ -123,7 +123,7 @@ export default function QASidebar({
                         <Check className="w-3 h-3" /> Saved
                       </span>
                     ) : hasDraft ? (
-                      <span className="text-[11px] font-semibold text-brand-700 dark:text-brand-400 bg-brand-500/10 border border-brand-500/20 px-2.5 py-0.5 rounded-lg">
+                      <span className="text-[11px] font-semibold text-stone-700 dark:text-zinc-200 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-lg dark:bg-white/[0.06] dark:border-white/10">
                         Draft Ready
                       </span>
                     ) : null}

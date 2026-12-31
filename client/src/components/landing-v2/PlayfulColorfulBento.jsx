@@ -69,7 +69,7 @@ export default function PlayfulColorfulBento() {
 
   return (
     <section className={`relative py-24 px-4 sm:px-8 lg:px-14 overflow-hidden transition-colors duration-300 ${
-      isDarkMode ? "bg-[#07080c] text-zinc-100" : "bg-[#f7f1e8] text-stone-900"
+      isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
     }`}>
       {/* Scoped CSS Keyframe Line & Particle Animations */}
       <style>{`
@@ -112,8 +112,6 @@ export default function PlayfulColorfulBento() {
       `}</style>
 
       {/* Background Soft Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full blur-[160px] bg-brand-500/10 pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[600px] h-[600px] rounded-full blur-[160px] bg-brand-500/10 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto space-y-12 relative z-10">
         {/* Section Header */}
@@ -125,7 +123,7 @@ export default function PlayfulColorfulBento() {
           className="text-center max-w-3xl mx-auto space-y-4"
         >
           <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${isDarkMode ? "text-white" : "text-stone-900"}`}>
-            Designed for clarity, <span className="font-light text-stone-400 dark:text-zinc-500">engineered for offers.</span>
+            Designed for clarity, engineered for offers.
           </h2>
           <p className={`text-base sm:text-lg font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
             Every step of landing top-tier engineering offers made visual, intelligent, and seamless.
@@ -160,7 +158,7 @@ export default function PlayfulColorfulBento() {
                     <defs>
                       <linearGradient id="purpleMascotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#dcb89c" />
-                        <stop offset="100%" stopColor="#a5613f" />
+                        <stop offset="100%" stopColor="#bd5730" />
                       </linearGradient>
                     </defs>
                     <ellipse cx="50" cy="55" rx="33" ry="29" fill="url(#purpleMascotGrad)" />
@@ -170,8 +168,8 @@ export default function PlayfulColorfulBento() {
                     <circle cx="42.5" cy="50" r="1.3" fill="white" />
                     <circle cx="60.5" cy="50" r="1.3" fill="white" />
 
-                    <ellipse cx="34" cy="58" rx="3.5" ry="2.2" fill="#98573a" opacity="0.6" />
-                    <ellipse cx="66" cy="58" rx="3.5" ry="2.2" fill="#98573a" opacity="0.6" />
+                    <ellipse cx="34" cy="58" rx="3.5" ry="2.2" fill="#a94b28" opacity="0.6" />
+                    <ellipse cx="66" cy="58" rx="3.5" ry="2.2" fill="#a94b28" opacity="0.6" />
 
                     <path d="M45 58 Q50 63 55 58" stroke="#292524" strokeWidth="2.5" strokeLinecap="round" fill="none" />
 
@@ -227,7 +225,7 @@ export default function PlayfulColorfulBento() {
                       />
                     </picture>
                     <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white/95 dark:from-[#111217]/95 to-transparent pointer-events-none flex items-end justify-center pb-1.5">
-                      <span className="text-[10px] font-mono font-medium text-brand-800 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/80 px-2 py-0.5 rounded-md border border-brand-200/60 dark:border-brand-800/60 shadow-xs">
+                      <span className="text-[10px] font-mono font-medium text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] px-2 py-0.5 rounded-md border border-stone-200 dark:border-white/10 shadow-xs">
                         STAR Formatted
                       </span>
                     </div>
@@ -238,7 +236,7 @@ export default function PlayfulColorfulBento() {
               {/* Bottom Headline & Copy */}
               <div className="space-y-2.5 mt-5">
                 <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">Turn raw experience</span>
+                  <span className="block">Turn raw experience</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>into high-impact bullets.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -266,14 +264,14 @@ export default function PlayfulColorfulBento() {
                 <div className="absolute top-2 left-6 opacity-30 pointer-events-none">
                   <svg width="120" height="40" viewBox="0 0 120 40" fill="none">
                     {[...Array(24)].map((_, i) => (
-                      <circle key={i} cx={(i % 8) * 14 + 6} cy={Math.floor(i / 8) * 14 + 6} r="1.5" fill="#a5613f" />
+                      <circle key={i} cx={(i % 8) * 14 + 6} cy={Math.floor(i / 8) * 14 + 6} r="1.5" fill="#bd5730" />
                     ))}
                   </svg>
                 </div>
 
                 {/* LEFT: Stylized Job Description Document */}
                 <div className="relative w-[44%] rounded-2xl bg-white dark:bg-[#111217] border border-stone-200 dark:border-white/10 p-3.5 shadow-lg space-y-2 z-10 overflow-hidden">
-                  <div className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand-500 to-transparent shadow-[0_0_8px_#a5613f] anim-scan-laser pointer-events-none" />
+                  <div className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand-500 to-transparent shadow-[0_0_8px_#bd5730] anim-scan-laser pointer-events-none" />
 
                   <div className="flex items-center justify-between pb-1.5 border-b border-brand-100 dark:border-brand-900/50">
                     <div className="flex items-center gap-1.5">
@@ -284,7 +282,7 @@ export default function PlayfulColorfulBento() {
                       </svg>
                       <span className="text-[11px] font-medium text-brand-700 dark:text-brand-400">Job Description</span>
                     </div>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/90 text-brand-700 dark:text-brand-300 font-mono font-medium">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 font-mono font-medium">
                       LinkedIn
                     </span>
                   </div>
@@ -294,13 +292,13 @@ export default function PlayfulColorfulBento() {
                   </div>
 
                   <div className="flex flex-wrap gap-1 pt-1">
-                    <span className="px-2 py-0.5 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] font-mono font-light border border-brand-500/20 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] font-mono font-light border border-stone-200 flex items-center gap-1 dark:bg-white/[0.06] dark:border-white/10">
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-500" /> PostgreSQL
                     </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] font-mono font-light border border-brand-500/20 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] font-mono font-light border border-stone-200 flex items-center gap-1 dark:bg-white/[0.06] dark:border-white/10">
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-500" /> Kubernetes
                     </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] font-mono font-light border border-brand-500/20 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] font-mono font-light border border-stone-200 flex items-center gap-1 dark:bg-white/[0.06] dark:border-white/10">
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-500" /> Go
                     </span>
                   </div>
@@ -323,9 +321,9 @@ export default function PlayfulColorfulBento() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
-                    <path d="M 88 16 L 93 9" stroke="#a5613f" strokeWidth="2.5" strokeLinecap="round" />
-                    <path d="M 94 22 L 104 18" stroke="#a5613f" strokeWidth="2.5" strokeLinecap="round" />
-                    <path d="M 96 30 L 106 32" stroke="#a5613f" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M 88 16 L 93 9" stroke="#bd5730" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M 94 22 L 104 18" stroke="#bd5730" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M 96 30 L 106 32" stroke="#bd5730" strokeWidth="2.5" strokeLinecap="round" />
                   </svg>
                 </div>
 
@@ -370,7 +368,7 @@ export default function PlayfulColorfulBento() {
               {/* Bottom Headline & Copy */}
               <div className="space-y-2.5 mt-5">
                 <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">Zero keyword gaps,</span>
+                  <span className="block">Zero keyword gaps,</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>tailored for each job post.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -400,7 +398,7 @@ export default function PlayfulColorfulBento() {
             }`}>
               <div className="space-y-2.5">
                 <h3 className="text-2xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">Career Q&A Studio,</span>
+                  <span className="block">Career Q&A Studio,</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>rehearse tough questions.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -463,7 +461,7 @@ export default function PlayfulColorfulBento() {
             }`}>
               <div className="space-y-2.5">
                 <h3 className="text-2xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">Tested against Workday,</span>
+                  <span className="block">Tested against Workday,</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>built to reach human eyes.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -475,13 +473,13 @@ export default function PlayfulColorfulBento() {
               <div className="relative w-full h-48 flex items-end justify-between px-2 pt-4 mt-6">
                 <div className="relative anim-float">
                   <svg className="w-18 h-18" viewBox="0 0 100 100" fill="none">
-                    <path d="M35 30 L30 14" stroke="#a5613f" strokeWidth="3" strokeLinecap="round" />
-                    <circle cx="28" cy="12" r="4" fill="#98573a" />
-                    <path d="M65 30 L70 14" stroke="#a5613f" strokeWidth="3" strokeLinecap="round" />
-                    <circle cx="72" cy="12" r="4" fill="#98573a" />
+                    <path d="M35 30 L30 14" stroke="#bd5730" strokeWidth="3" strokeLinecap="round" />
+                    <circle cx="28" cy="12" r="4" fill="#a94b28" />
+                    <path d="M65 30 L70 14" stroke="#bd5730" strokeWidth="3" strokeLinecap="round" />
+                    <circle cx="72" cy="12" r="4" fill="#a94b28" />
 
-                    <ellipse cx="50" cy="60" rx="35" ry="32" fill="#a5613f" />
-                    <ellipse cx="50" cy="60" rx="30" ry="28" fill="#cb9574" />
+                    <ellipse cx="50" cy="60" rx="35" ry="32" fill="#bd5730" />
+                    <ellipse cx="50" cy="60" rx="30" ry="28" fill="#de8a5f" />
 
                     <circle cx="40" cy="54" r="5.5" fill="#292524" />
                     <circle cx="60" cy="54" r="5.5" fill="#292524" />
@@ -500,7 +498,7 @@ export default function PlayfulColorfulBento() {
                 <div className="w-44 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/10 p-3.5 shadow-md space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-light text-zinc-400">Response Rate</span>
-                    <span className="text-xs font-medium text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 px-2 py-0.5 rounded-full border border-brand-300/40">
+                    <span className="text-xs font-medium text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] px-2 py-0.5 rounded-full border border-stone-200 dark:border-white/10">
                       ↗ +42%
                     </span>
                   </div>
@@ -531,7 +529,7 @@ export default function PlayfulColorfulBento() {
             }`}>
               <div className="space-y-2.5">
                 <h3 className="text-2xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">One master profile,</span>
+                  <span className="block">One master profile,</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>unlimited job targets.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -551,7 +549,7 @@ export default function PlayfulColorfulBento() {
                   <div className="text-xs font-medium text-stone-800 dark:text-zinc-200 truncate">
                     Alex Morgan
                   </div>
-                  <div className="h-1.5 w-full bg-brand-100 dark:bg-brand-950 rounded" />
+                  <div className="h-1.5 w-full bg-stone-100 dark:bg-white/[0.06] rounded" />
                   <div className="text-[9px] font-mono font-medium text-emerald-500 flex items-center gap-1 pt-1">
                     <span>● Single Source of Truth</span>
                   </div>
@@ -601,7 +599,7 @@ export default function PlayfulColorfulBento() {
             }`}>
               <div className="space-y-3 max-w-sm">
                 <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug">
-                  <span className="text-brand-600 dark:text-brand-400 block">Deploy web portfolios</span>
+                  <span className="block">Deploy web portfolios</span>
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>& vector PDF resumes.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
@@ -645,10 +643,10 @@ export default function PlayfulColorfulBento() {
                   <path d="M 0 46 L 52 46" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="anim-dash-flow" />
                   <path d="M 0 72 C 26 72, 38 46, 52 46" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="anim-dash-flow" />
 
-                  <circle cx="52" cy="46" r="4.5" fill="none" stroke="#a5613f" strokeWidth="1.5" />
-                  <circle cx="52" cy="46" r="2.5" fill="#a5613f" />
+                  <circle cx="52" cy="46" r="4.5" fill="none" stroke="#bd5730" strokeWidth="1.5" />
+                  <circle cx="52" cy="46" r="2.5" fill="#bd5730" />
 
-                  <line x1="56" y1="46" x2="86" y2="46" stroke="#a5613f" strokeWidth="2.5" strokeDasharray="3 3" className="anim-dash-flow" strokeLinecap="round" />
+                  <line x1="56" y1="46" x2="86" y2="46" stroke="#bd5730" strokeWidth="2.5" strokeDasharray="3 3" className="anim-dash-flow" strokeLinecap="round" />
 
                   <g>
                     <line x1="72" y1="58" x2="102" y2="58" stroke="#dcb89c" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
@@ -666,7 +664,7 @@ export default function PlayfulColorfulBento() {
 
                     <polygon
                       points="104,54 154,26 126,78"
-                      fill="#a5613f"
+                      fill="#bd5730"
                       stroke={isDarkMode ? "#e2e8f0" : "#0f172a"}
                       strokeWidth="2.4"
                       strokeLinejoin="round"
@@ -675,7 +673,7 @@ export default function PlayfulColorfulBento() {
 
                     <polygon
                       points="126,78 154,26 138,52"
-                      fill={isDarkMode ? "#334155" : "#f8f3eb"}
+                      fill={isDarkMode ? "#334155" : "#fafaf9"}
                       stroke={isDarkMode ? "#e2e8f0" : "#0f172a"}
                       strokeWidth="2.4"
                       strokeLinejoin="round"
@@ -693,13 +691,13 @@ export default function PlayfulColorfulBento() {
 
                     <path
                       d="M 170 12 L 173 17 L 178 20 L 173 23 L 170 28 L 167 23 L 162 20 L 167 17 Z"
-                      fill="#cb9574"
+                      fill="#de8a5f"
                     />
-                    <circle cx="182" cy="40" r="4.5" fill="#a5613f" />
+                    <circle cx="182" cy="40" r="4.5" fill="#bd5730" />
                     <polygon
                       points="168,64 179,70 169,78"
                       fill="none"
-                      stroke="#a5613f"
+                      stroke="#bd5730"
                       strokeWidth="2.4"
                       strokeLinejoin="round"
                       strokeLinecap="round"
@@ -724,7 +722,7 @@ export default function PlayfulColorfulBento() {
                 : "bg-white border-stone-200/80 shadow-stone-200/50 backdrop-blur-xl"
             }`}>
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/20 text-brand-800 dark:text-brand-300 text-xs font-mono font-medium">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-mono font-medium dark:bg-white/[0.06]">
                   10X FASTER WORKFLOW
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug text-brand-900 dark:text-brand-200">
@@ -738,7 +736,7 @@ export default function PlayfulColorfulBento() {
               <div className="pt-6">
                 <Link
                   to="/templates"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-medium text-xs tracking-wide shadow-md shadow-brand-500/20 transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-action hover:bg-action-hover text-action-fg font-medium text-xs tracking-wide shadow-md transition-all active:scale-95"
                 >
                   <span>Explore All Templates</span>
                   <ArrowRight className="w-4 h-4" />

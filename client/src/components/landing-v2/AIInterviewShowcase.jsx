@@ -89,7 +89,7 @@ function SetupVisual({ reduce }) {
               {...reveal(reduce, 0.3 + n * 0.06)}
               className={`rounded-full border px-3 py-1.5 text-sm ${
                 n === 0
-                  ? "border-brand-500 bg-brand-500 font-medium text-white"
+                  ? "border-action bg-action font-medium text-action-fg"
                   : "border-stone-200 text-stone-700 dark:border-zinc-700 dark:text-zinc-300"
               }`}
             >
@@ -168,7 +168,7 @@ function AskAnswerVisual({ reduce }) {
               ))}
             </div>
             <p className="text-xs font-medium text-brand-800 dark:text-brand-300">
-              <span className="rounded-full bg-brand-500/15 px-2.5 py-1">Hindi and English detected</span>
+              <span className="rounded-full bg-stone-100 px-2.5 py-1 dark:bg-white/[0.06]">Hindi and English detected</span>
             </p>
             <p className={`text-[15px] leading-relaxed ${strong}`}>
               <Words text={ANSWER} reduce={reduce} start={0.1} step={0.06} />
@@ -243,7 +243,7 @@ function FeedbackVisual({ reduce }) {
         <p className={`text-sm ${muted}`}>Missed keywords</p>
         <div className="mt-2 flex flex-wrap gap-2 text-sm">
           {["retry budget", "dead-letter queue", "reconciliation job"].map((k) => (
-            <span key={k} className="rounded-full bg-brand-500/15 px-3 py-1 text-brand-900 dark:text-brand-200">
+            <span key={k} className="rounded-full bg-stone-100 px-3 py-1 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
               {k}
             </span>
           ))}
@@ -345,7 +345,7 @@ function ProctorVisual({ reduce }) {
               {...reveal(reduce, 0.2 + n * 0.15, { opacity: 0, x: -6 })}
               className="flex items-center gap-2.5 text-sm text-stone-700 dark:text-zinc-300"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500 text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-action text-action-fg">
                 <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
               </span>
               {c}
@@ -431,7 +431,7 @@ export default function AIInterviewShowcase() {
     <section
       id="ai-interview"
       aria-labelledby="ai-interview-heading"
-      className="relative overflow-x-clip bg-[#f7f1e8] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-8 sm:py-28 lg:px-14"
+      className="relative overflow-x-clip bg-[#fafaf9] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#0a0a0a] dark:text-zinc-100 sm:px-8 sm:py-28 lg:px-14"
     >
       <div className="mx-auto max-w-6xl space-y-12">
         <motion.div
@@ -442,7 +442,7 @@ export default function AIInterviewShowcase() {
           className="mx-auto max-w-3xl space-y-4 text-center"
         >
           <h2 id="ai-interview-heading" className="text-3xl font-normal leading-tight tracking-tight text-stone-900 dark:text-white sm:text-4xl lg:text-5xl">
-            Rehearse the interview <span className="font-light text-stone-400 dark:text-zinc-500">before the one that counts.</span>
+            Rehearse the interview before the one that counts.
           </h2>
           <p className="text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-lg">
             An AI interviewer that asks, listens, follows up and scores every answer.
@@ -510,7 +510,7 @@ export default function AIInterviewShowcase() {
                 <p className="mt-4 text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400">{current.body}</p>
               </motion.div>
             </AnimatePresence>
-            <div className="flex items-center rounded-3xl bg-brand-50 p-4 dark:bg-zinc-900/50 sm:p-5 lg:col-span-7 lg:min-h-[470px]">
+            <div className="flex items-center rounded-3xl bg-stone-100 p-4 dark:bg-zinc-900/50 sm:p-5 lg:col-span-7 lg:min-h-[470px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`visual-${current.key}`}
@@ -530,7 +530,7 @@ export default function AIInterviewShowcase() {
         <div className="flex justify-center">
           <Link
             to="/interview"
-            className={`inline-flex items-center justify-center rounded-2xl bg-brand-500 hover:bg-brand-600 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-brand-500/25 transition-colors ${focusRing}`}
+            className={`inline-flex items-center justify-center rounded-2xl bg-action hover:bg-action-hover px-6 py-3.5 text-sm font-extrabold text-action-fg shadow-lg transition-colors ${focusRing}`}
           >
             Start a mock interview
           </Link>

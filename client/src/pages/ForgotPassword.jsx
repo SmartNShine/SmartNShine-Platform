@@ -133,7 +133,7 @@ const ForgotPassword = () => {
                 <button
                   type="submit"
                   disabled={loading || !email}
-                  className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 bg-action hover:bg-action-hover text-action-fg font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <>
@@ -166,7 +166,7 @@ const ForgotPassword = () => {
         </div>
 
         {/* Info Box */}
-        <div className="mt-6 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg p-4">
+        <div className="mt-6 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg p-4">
           <h3 className="font-semibold text-brand-900 dark:text-brand-100 mb-2 text-sm">
             💡 What happens next?
           </h3>

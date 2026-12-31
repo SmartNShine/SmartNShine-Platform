@@ -335,7 +335,7 @@ function ATSScanner({ user, owner }) {
                     type="button"
                     onClick={handleAnalyze}
                     disabled={analyzing || tailoring || scanRetryBlocked || (!selectedResume && !uploadedFile)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-action hover:bg-action-hover text-action-fg transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
                   </button>
@@ -345,16 +345,16 @@ function ATSScanner({ user, owner }) {
           )}
         />
         {missingAttachment && (
-          <p role="status" className="rounded-xl bg-brand-500/10 p-3 text-sm text-brand-800 dark:text-brand-200">
+          <p role="status" className="rounded-xl bg-stone-100 p-3 text-sm text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
             Reattach {state.attachment.name} to scan it again.
           </p>
         )}
 
         {/* Guest Conversion Card */}
         {!user && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-brand-500/[0.06] border border-brand-500/30 dark:border-brand-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+          <div className="p-4 sm:p-5 rounded-2xl bg-stone-100 border border-stone-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs dark:bg-white/[0.06]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-brand-500/10 border border-brand-500/20 text-brand-500 shrink-0">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-stone-100 border border-stone-200 text-stone-700 shrink-0 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                 <Sparkles className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
@@ -365,7 +365,7 @@ function ATSScanner({ user, owner }) {
             <button
               type="button"
               onClick={() => navigate("/register", { state: { from: { pathname: "/ats-analyzer" }, message: "Create your free account to run your AI ATS analysis." } })}
-              className="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
             >
               Sign Up Free (Instant) →
             </button>
@@ -373,7 +373,7 @@ function ATSScanner({ user, owner }) {
         )}
 
         {scanError && scanErrorApplies && (
-          <div role="alert" className="rounded-xl border border-brand-300 bg-brand-50 p-3 text-sm text-brand-950 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100">
+          <div role="alert" className="rounded-xl border border-stone-200 bg-stone-100 p-3 text-sm text-stone-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
             <p>{scanError.message}</p>
             {scanRetryBlocked && (
               <p className="mt-1">Retry available at {new Date(retryAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}.</p>
@@ -437,7 +437,7 @@ function ATSScanner({ user, owner }) {
                 type="button"
                 onClick={handleCreateTailoredResume}
                 disabled={tailoring || analyzing || scanExpired || !analysisResult.scanId}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-bold text-white hover:bg-brand-600 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-xs font-bold text-action-fg hover:bg-action-hover disabled:opacity-50"
               >
                 {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   : <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -498,7 +498,7 @@ function ATSScanner({ user, owner }) {
 
               {/* Right Column: Resume Improvements & Actionable Recommendations & Missing Keywords */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center justify-between rounded-2xl border border-brand-500/20 bg-brand-500/5 px-4 py-3">
+                <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-stone-100 px-4 py-3 dark:bg-white/[0.06] dark:border-white/10">
                   <div>
                     <h2 className="text-sm font-extrabold text-stone-900 dark:text-white">
                       Resume Improvements
@@ -507,7 +507,7 @@ function ATSScanner({ user, owner }) {
                       Choose a specific action to update your resume faster.
                     </p>
                   </div>
-                  <span className="rounded-full bg-brand-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-800 dark:text-brand-300">
+                  <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                     Next steps
                   </span>
                 </div>

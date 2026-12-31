@@ -14,7 +14,7 @@ export default function DashboardStats({ totalResumes, lastUpdated, proCount }) 
               {totalResumes}
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center justify-center dark:bg-white/[0.06] dark:border-white/10">
             <FileText className="w-6 h-6" />
           </div>
         </div>
@@ -31,7 +31,7 @@ export default function DashboardStats({ totalResumes, lastUpdated, proCount }) 
               {lastUpdated}
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center justify-center dark:bg-white/[0.06] dark:border-white/10">
             <Calendar className="w-6 h-6" />
           </div>
         </div>
@@ -48,7 +48,7 @@ export default function DashboardStats({ totalResumes, lastUpdated, proCount }) 
               {totalResumes}
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center justify-center dark:bg-white/[0.06] dark:border-white/10">
             <Sparkles className="w-6 h-6" />
           </div>
         </div>

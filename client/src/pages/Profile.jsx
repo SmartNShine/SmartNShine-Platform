@@ -37,7 +37,7 @@ export default function Profile() {
   ];
 
   return (
-    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
         title="My Profile - Account & Subscription | SmartNShine"
         description="Manage your SmartNShine profile, subscription plan, AI quota usage, and security credentials."
@@ -64,7 +64,7 @@ export default function Profile() {
         {/* Tab Navigation & Card Body */}
         <div className="bg-white dark:bg-zinc-900/90 rounded-3xl border border-stone-200/90 dark:border-white/[0.08] shadow-sm overflow-hidden">
           {/* Tab Headers */}
-          <div className="border-b border-stone-100 dark:border-white/5 px-4 sm:px-6 py-3 bg-brand-50/50 dark:bg-zinc-950/40">
+          <div className="border-b border-stone-100 dark:border-white/5 px-4 sm:px-6 py-3 bg-stone-100 dark:bg-zinc-950/40">
             <nav className="flex gap-2 overflow-x-auto">
               {tabs.map((tab) => {
                 const Icon = tab.icon;

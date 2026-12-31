@@ -29,11 +29,11 @@ export default function UploadDropzone({
           {/* Icon */}
           <div className="flex justify-center">
             {uploading ? (
-              <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-700 dark:text-brand-400" role="status" aria-label="Parsing resume">
+              <div className="w-16 h-16 rounded-2xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10" role="status" aria-label="Parsing resume">
                 <RefreshCw className="w-8 h-8 animate-spin" aria-hidden="true" />
               </div>
             ) : isDragActive ? (
-              <div className="w-16 h-16 rounded-2xl bg-brand-500 text-white flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-action text-action-fg flex items-center justify-center">
                 <UploadIcon className="w-8 h-8" aria-hidden="true" />
               </div>
             ) : (
@@ -76,7 +76,7 @@ export default function UploadDropzone({
               <div>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-2xl transition-colors text-xs sm:text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-action hover:bg-action-hover text-action-fg font-semibold rounded-2xl transition-colors text-xs sm:text-sm cursor-pointer"
                 >
                   <UploadIcon className="w-4 h-4" aria-hidden="true" />
                   <span>Choose file</span>

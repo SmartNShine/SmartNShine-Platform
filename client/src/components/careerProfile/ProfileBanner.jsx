@@ -15,7 +15,7 @@ export default function ProfileBanner({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-semibold dark:bg-white/[0.06] dark:border-white/10">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Single Source of Truth</span>
               </div>
@@ -37,7 +37,7 @@ export default function ProfileBanner({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={onOpenAIModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-brand-500/30 bg-brand-50 dark:bg-brand-950/30 text-brand-800 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-900/40 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-white/[0.06] text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer dark:border-white/10"
               title="Paste raw notes and let AI structure it"
             >
               <Sparkles className="w-3.5 h-3.5 text-brand-600" />
@@ -54,7 +54,7 @@ export default function ProfileBanner({
 
             <a
               href="/career-qa"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-brand-500/30 bg-brand-500/10 text-brand-800 dark:text-brand-300 hover:bg-brand-500/20 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
             >
               <MessageSquare className="w-3.5 h-3.5 text-brand-600" />
               <span>Application Q&A</span>
@@ -89,7 +89,7 @@ export default function ProfileBanner({
               return (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-brand-50 dark:bg-zinc-900/60 border border-stone-100 dark:border-white/[0.06] text-xs"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-900/60 border border-stone-100 dark:border-white/[0.06] text-xs"
                 >
                   <span className="text-stone-600 dark:text-zinc-400 truncate font-medium">
                     {s.label}

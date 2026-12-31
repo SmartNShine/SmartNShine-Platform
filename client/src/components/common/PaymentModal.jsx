@@ -141,7 +141,7 @@ const PaymentModal = ({
           userId: user._id || user.id,
         },
         theme: {
-          color: "#a5613f",
+          color: "#bd5730",
         },
         modal: {
           ondismiss: () => {
@@ -409,7 +409,7 @@ const PaymentModal = ({
           {/* Security Info */}
           <div className="bg-gradient-to-br from-brand-50 to-brand-50/50 dark:from-brand-900/20 dark:to-brand-900/10 dark:backdrop-blur-xl border border-brand-200 dark:border-brand-700/50 rounded-lg p-3 mb-4 shadow-sm">
             <div className="flex items-center text-brand-800 dark:text-brand-300">
-              <div className="w-7 h-7 bg-brand-100 dark:bg-brand-800/50 rounded-lg flex items-center justify-center mr-2">
+              <div className="w-7 h-7 bg-stone-100 dark:bg-white/[0.06] rounded-lg flex items-center justify-center mr-2">
                 <FaShieldAlt size={14} />
               </div>
               <div>
@@ -459,7 +459,7 @@ const PaymentModal = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-brand-50 dark:bg-zinc-800/50 dark:backdrop-blur-xl px-5 py-3 border-t border-stone-200 dark:border-white/10">
+        <div className="bg-stone-100 dark:bg-zinc-800/50 dark:backdrop-blur-xl px-5 py-3 border-t border-stone-200 dark:border-white/10">
           <p className="text-[10px] text-stone-500 dark:text-gray-400 text-center leading-relaxed">
             By completing this payment, you agree to our{" "}
             <a

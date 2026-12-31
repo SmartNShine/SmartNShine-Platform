@@ -43,7 +43,7 @@ const RefundPolicy = () => {
             <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               1. Refund Policy Overview
             </h2>
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-stone-200 dark:border-white/10">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-stone-200 dark:border-white/10">
               <p className="text-stone-700 dark:text-gray-300 leading-relaxed font-semibold flex items-start gap-2">
                 <TriangleAlert className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 flex-shrink-0" />
                 <span>
@@ -73,7 +73,7 @@ const RefundPolicy = () => {
 
             <div className="space-y-4">
               {/* One-Time Plan */}
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-6 h-6 text-brand-700 dark:text-brand-400 flex-shrink-0 mt-1" />
                   <div>
@@ -103,7 +103,7 @@ const RefundPolicy = () => {
               </div>
 
               {/* Pro Monthly */}
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-6 h-6 text-brand-700 dark:text-brand-400 flex-shrink-0 mt-1" />
                   <div>
@@ -144,7 +144,7 @@ const RefundPolicy = () => {
               </div>
 
               {/* Payment Failures - ALWAYS REFUNDED */}
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" />
                   <div>
@@ -278,7 +278,7 @@ const RefundPolicy = () => {
                 </p>
               </div>
 
-              <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 mt-4 border border-stone-200 dark:border-white/10">
+              <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 mt-4 border border-stone-200 dark:border-white/10">
                 <p className="text-stone-700 dark:text-gray-300">
                   <strong className="text-brand-800 dark:text-brand-400 inline-flex items-center gap-1.5">
                     <TriangleAlert className="w-4 h-4" /> Important:
@@ -297,7 +297,7 @@ const RefundPolicy = () => {
               5. Refund Process & Timeline
             </h2>
 
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-stone-200 dark:border-white/10">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-stone-200 dark:border-white/10">
               <h3 className="font-semibold text-stone-900 dark:text-white mb-3 inline-flex items-center gap-2">
                 <ClipboardList className="w-4 h-4 text-brand-700 dark:text-brand-400" />
                 Information Needed for Refund Request:
@@ -412,7 +412,7 @@ const RefundPolicy = () => {
             <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               7. Subscription Renewal
             </h2>
-            <div className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+            <div className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
               <p className="text-stone-700 dark:text-gray-300 mb-3">
                 <strong className="text-stone-900 dark:text-white">
                   Important:
@@ -486,7 +486,7 @@ const RefundPolicy = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-brand-50 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
+          <section className="bg-stone-100 dark:bg-white/[0.03] rounded-xl p-5 border border-stone-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
               <Mail className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               <h3 className="text-xl font-bold text-stone-900 dark:text-white">

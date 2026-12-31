@@ -76,8 +76,8 @@ export default function ATSScoreHero({ analysisResult }) {
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor={scoreMeta.ringStart || "#a5613f"} />
-                <stop offset="100%" stopColor={scoreMeta.ringEnd || "#cb9574"} />
+                <stop offset="0%" stopColor={scoreMeta.ringStart || "#bd5730"} />
+                <stop offset="100%" stopColor={scoreMeta.ringEnd || "#de8a5f"} />
               </linearGradient>
             </defs>
           </svg>

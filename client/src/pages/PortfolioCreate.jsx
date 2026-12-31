@@ -145,9 +145,8 @@ export default function PortfolioCreate() {
         </div>
 
         <div className="relative overflow-hidden rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-gradient-to-b dark:from-zinc-900/90 dark:to-zinc-950/90 p-6 sm:p-8 shadow-sm dark:shadow-2xl">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-500/10 blur-3xl" />
           <div className="relative z-10 space-y-4">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-bold w-fit">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-bold w-fit dark:bg-white/[0.06] dark:border-white/10">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
                 Step {stepIndex + 1} of {STEPS.length}:{" "}
@@ -171,7 +170,7 @@ export default function PortfolioCreate() {
                     key={item.id}
                     className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold border ${
                       active
-                        ? "bg-brand-500/10 border-brand-500/30 text-brand-800 dark:text-brand-300"
+                        ? "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                         : done
                           ? "bg-stone-100 dark:bg-zinc-800 border-stone-200 dark:border-white/10 text-stone-700 dark:text-zinc-300"
                           : "bg-white dark:bg-zinc-950 border-stone-200 dark:border-white/10 text-stone-400"
@@ -213,7 +212,7 @@ export default function PortfolioCreate() {
                     key={theme.id}
                     className={`group relative overflow-hidden text-left rounded-3xl border transition-all focus-within:ring-2 focus-within:ring-brand-500 ${
                       selected
-                        ? "border-brand-500/50 bg-brand-50/70 dark:bg-brand-950/30 shadow-md"
+                        ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] shadow-md dark:border-white/10"
                         : "border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-stone-300 dark:hover:border-white/20"
                     }`}
                   >
@@ -231,7 +230,7 @@ export default function PortfolioCreate() {
                         form={selected ? { themeAccent: selectedAccent } : undefined}
                       />
                       {selected && (
-                        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-xs font-semibold text-white shadow">
+                        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-action px-2.5 py-1 text-xs font-semibold text-action-fg shadow">
                           <Check className="h-3.5 w-3.5" /> Selected
                         </span>
                       )}
@@ -239,7 +238,7 @@ export default function PortfolioCreate() {
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
-                          <div className="p-2 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400">
+                          <div className="p-2 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                             <Palette className="w-4 h-4" />
                           </div>
                           <div>
@@ -311,7 +310,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={!canContinueFromTheme}
                 onClick={() => setStep("source")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-bold text-xs shadow-md disabled:opacity-60"
               >
                 Continue
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -336,12 +335,12 @@ export default function PortfolioCreate() {
                 onClick={() => setSourceMode("resume")}
                 className={`rounded-3xl border p-5 text-left transition-all ${
                   sourceMode === "resume"
-                    ? "border-brand-500/50 bg-brand-50/70 dark:bg-brand-950/30"
+                    ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
                     : "border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-stone-300"
                 }`}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2.5 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400">
+                  <div className="p-2.5 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                     <FileText className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-bold text-stone-900 dark:text-white">
@@ -362,12 +361,12 @@ export default function PortfolioCreate() {
                 }}
                 className={`rounded-3xl border p-5 text-left transition-all ${
                   sourceMode === "blank"
-                    ? "border-brand-500/50 bg-brand-50/70 dark:bg-brand-950/30"
+                    ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
                     : "border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-stone-300"
                 }`}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2.5 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400">
+                  <div className="p-2.5 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                     <FilePlus2 className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-bold text-stone-900 dark:text-white">
@@ -402,7 +401,7 @@ export default function PortfolioCreate() {
                     <Link
                       to="/editor"
                       state={{ resumeData: { name: "" } }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold"
                     >
                       Go to Resume Builder
                     </Link>
@@ -418,12 +417,12 @@ export default function PortfolioCreate() {
                           onClick={() => setSelectedResumeId(resume._id)}
                           className={`rounded-3xl border p-4 text-left flex items-center justify-between gap-4 transition-all ${
                             selected
-                              ? "border-brand-500/50 bg-brand-50/70 dark:bg-brand-950/30"
+                              ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
                               : "border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-stone-300"
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="p-3 rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-400">
+                            <div className="p-3 rounded-2xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                               <FileText className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
@@ -467,7 +466,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={!canContinueFromSource}
                 onClick={() => setStep("confirm")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-bold text-xs shadow-md disabled:opacity-60"
               >
                 Continue
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -483,7 +482,7 @@ export default function PortfolioCreate() {
                 Ready to create your draft
               </h2>
               <dl className="grid gap-3 sm:grid-cols-2 text-sm">
-                <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-4">
+                <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-4">
                   <dt className="text-xs text-stone-500 dark:text-zinc-400 mb-1">
                     Theme
                   </dt>
@@ -491,7 +490,7 @@ export default function PortfolioCreate() {
                     {selectedTheme?.name || selectedThemeId}
                   </dd>
                 </div>
-                <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-4">
+                <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-4">
                   <dt className="text-xs text-stone-500 dark:text-zinc-400 mb-1">
                     Accent
                   </dt>
@@ -503,7 +502,7 @@ export default function PortfolioCreate() {
                     {selectedAccent || "Default"}
                   </dd>
                 </div>
-                <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-4 sm:col-span-2">
+                <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-4 sm:col-span-2">
                   <dt className="text-xs text-stone-500 dark:text-zinc-400 mb-1">
                     Source
                   </dt>
@@ -537,7 +536,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={creating}
                 onClick={handleCreate}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg font-bold text-xs shadow-md disabled:opacity-60"
               >
                 {creating ? (
                   <>

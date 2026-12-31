@@ -148,7 +148,7 @@ export const ResultStep = ({
               <Sparkles className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               Role-Relevant Competency Review
             </h3>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-500/20 text-brand-800 dark:text-brand-300 font-bold border border-brand-200 dark:border-brand-500/30">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 font-bold border border-stone-200 dark:border-white/10">
               Bloom Cognitive Evaluation
             </span>
           </div>
@@ -166,7 +166,7 @@ export const ResultStep = ({
               return (
                 <div
                   key={key}
-                  className="p-4 rounded-xl bg-brand-50 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between"
+                  className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
@@ -307,7 +307,7 @@ export const ResultStep = ({
             {result.studyRoadmap.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl bg-brand-50 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10"
+                className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10"
               >
                 <span className="text-[11px] font-mono font-bold uppercase text-brand-700 dark:text-brand-400">
                   {item.day}
@@ -336,7 +336,7 @@ export const ResultStep = ({
             {result.resumeImprovements.map((tip, idx) => (
               <li
                 key={idx}
-                className="p-3 rounded-xl bg-brand-50 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 text-xs text-stone-700 dark:text-gray-300 flex items-start gap-2.5"
+                className="p-3 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 text-xs text-stone-700 dark:text-gray-300 flex items-start gap-2.5"
               >
                 <Lightbulb className="mt-px h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" aria-hidden="true" />
                 <span>{tip}</span>

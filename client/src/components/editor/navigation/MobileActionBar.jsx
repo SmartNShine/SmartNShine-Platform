@@ -45,7 +45,7 @@ const MobileActionBar = memo(
           onClick={onToggleSections}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             showFloatingNav
-              ? "bg-brand-50 dark:bg-brand-900/30 border-brand-200 dark:border-brand-800 text-brand-800 dark:text-brand-300"
+              ? "bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10 text-stone-700 dark:text-zinc-200"
               : "bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-800"
           }`}
         >
@@ -69,7 +69,7 @@ const MobileActionBar = memo(
             saving || autoSaving
               ? "bg-stone-100 dark:bg-zinc-800 border-stone-200 dark:border-zinc-700 text-stone-400 dark:text-gray-500 cursor-not-allowed"
               : hasUnsavedChanges
-                ? "bg-brand-50 dark:bg-brand-900/20 border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300"
+                ? "bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10 text-stone-700 dark:text-zinc-200"
                 : "bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-800"
           }`}
         >

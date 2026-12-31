@@ -11,10 +11,10 @@ const steps = [
     title: "Paste your experience",
     description: "Drop in rough draft bullets, your LinkedIn bio, or GitHub project notes. Zero complex formatting required.",
     details: ["Raw text or PDF upload", "GitHub repository import", "LinkedIn bio auto-detect"],
-    iconBg: "bg-brand-100 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/60",
-    iconColor: "text-brand-700 dark:text-brand-400",
-    glow: "hover:shadow-brand-500/15 hover:border-brand-500/30",
-    numberColor: "text-brand-400/40 dark:text-brand-900/40",
+    iconBg: "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10",
+    iconColor: "text-stone-700 dark:text-zinc-300",
+    glow: "hover:border-stone-300 dark:hover:border-white/20",
+    numberColor: "text-stone-300 dark:text-zinc-800",
   },
   {
     number: "02",
@@ -22,10 +22,10 @@ const steps = [
     title: "AI builds your resume",
     description: "SmartNShine rewrites every bullet into quantified STAR format, injects verified ATS keywords, and scores your target match.",
     details: ["Quantified STAR bullet rewrites", "ATS keyword gap injection", "15+ multi-template rendering"],
-    iconBg: "bg-brand-100 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/60",
-    iconColor: "text-brand-700 dark:text-brand-400",
-    glow: "hover:shadow-brand-500/15 hover:border-brand-500/30",
-    numberColor: "text-brand-400/40 dark:text-brand-900/40",
+    iconBg: "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10",
+    iconColor: "text-stone-700 dark:text-zinc-300",
+    glow: "hover:border-stone-300 dark:hover:border-white/20",
+    numberColor: "text-stone-300 dark:text-zinc-800",
   },
   {
     number: "03",
@@ -33,10 +33,10 @@ const steps = [
     title: "Apply & win interviews",
     description: "Export clean vector PDFs, publish your live professional portfolio, and walk into interviews prepared with calibrated AI mock prep.",
     details: ["High-DPI vector PDF export", "1-click live web portfolio deploy", "AI career Q&A interview studio"],
-    iconBg: "bg-brand-100 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/60",
-    iconColor: "text-brand-700 dark:text-brand-400",
-    glow: "hover:shadow-brand-500/15 hover:border-brand-500/30",
-    numberColor: "text-brand-400/40 dark:text-brand-900/40",
+    iconBg: "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10",
+    iconColor: "text-stone-700 dark:text-zinc-300",
+    glow: "hover:border-stone-300 dark:hover:border-white/20",
+    numberColor: "text-stone-300 dark:text-zinc-800",
   },
 ];
 
@@ -44,9 +44,6 @@ export default function HowItWorksSection() {
   const { isDarkMode } = useDarkMode();
   return (
     <section className={"relative py-28 px-6 sm:px-10 lg:px-16 overflow-hidden transition-colors duration-300 " + (isDarkMode ? "bg-[#09090f] text-zinc-100" : "bg-white text-stone-900")}>
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[400px] rounded-full blur-[140px] bg-brand-500/5 dark:bg-brand-500/10" />
-      </div>
       <div className="max-w-7xl mx-auto relative z-10 space-y-16">
         {/* Section Header */}
         <motion.div
@@ -57,7 +54,7 @@ export default function HowItWorksSection() {
           className="text-center max-w-3xl mx-auto space-y-4"
         >
           <h2 className={"text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight " + (isDarkMode ? "text-white" : "text-stone-900")}>
-            From rough draft to offer letter, <span className="font-light text-stone-400 dark:text-zinc-500">in minutes.</span>
+            From rough draft to offer letter, in minutes.
           </h2>
           <p className={"text-base sm:text-lg font-light leading-relaxed tracking-normal " + (isDarkMode ? "text-zinc-400" : "text-stone-600")}>
             Three streamlined steps. Zero resume-writing experience required.
@@ -77,7 +74,7 @@ export default function HowItWorksSection() {
                 viewport={{ once: true, margin: "0px 0px -40px 0px" }}
                 transition={{ duration: 0.65, delay: i * 0.14, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -8, transition: { duration: 0.25 } }}
-                className={"relative rounded-[32px] border p-8 sm:p-9 flex flex-col justify-between gap-8 shadow-xl transition-colors duration-300 hover:shadow-2xl " + step.glow + " " + (isDarkMode ? "bg-[#0f0f1a]/90 border-zinc-800/80 backdrop-blur-xl" : "bg-brand-50/70 border-stone-200/80 backdrop-blur-xl")}
+                className={"relative rounded-[32px] border p-8 sm:p-9 flex flex-col justify-between gap-8 shadow-xl transition-colors duration-300 hover:shadow-2xl " + step.glow + " " + (isDarkMode ? "bg-[#141414] border-zinc-800/80" : "bg-white border-stone-200/80")}
               >
                 {/* Number Watermark */}
                 <span className={"absolute top-4 right-6 text-8xl font-thin select-none pointer-events-none leading-none tracking-tighter " + step.numberColor}>{step.number}</span>

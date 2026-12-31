@@ -108,7 +108,7 @@ export default function DashboardOverview() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-200 bg-stone-100 px-2 py-0.5 rounded-md dark:bg-white/[0.06]">
                 <Sparkles className="w-3 h-3" />
                 Workspace
               </span>
@@ -156,7 +156,7 @@ export default function DashboardOverview() {
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Saved Resumes
               </span>
-              <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                 <FileText className="w-4 h-4" />
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function DashboardOverview() {
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Web Portfolio
               </span>
-              <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                 <Globe2 className="w-4 h-4" />
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function DashboardOverview() {
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Profile Readiness
               </span>
-              <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                 <UserCircle className="w-4 h-4" />
               </div>
             </div>
@@ -256,7 +256,7 @@ export default function DashboardOverview() {
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                   <FileText className="w-3.5 h-3.5" />
                 </div>
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-white">
@@ -345,7 +345,7 @@ export default function DashboardOverview() {
                         </button>
                         <Link
                           to="/ats-analyzer"
-                          className="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-400 border border-brand-200 dark:border-brand-800/60 hover:bg-brand-100 dark:hover:bg-brand-950/70 text-xs font-semibold transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 hover:bg-stone-200 dark:hover:bg-white/[0.06] text-xs font-semibold transition-colors"
                         >
                           Scan
                         </Link>
@@ -357,9 +357,9 @@ export default function DashboardOverview() {
             </div>
 
             {/* Quick Diagnostic Shortcut (Emerald Accent) */}
-            <div className="p-4 rounded-2xl border border-brand-500/20 bg-brand-500/[0.03] dark:bg-brand-950/10 flex items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl border border-stone-200 bg-stone-100 dark:bg-white/[0.06] flex items-center justify-between gap-4 dark:border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0 dark:bg-white/[0.06]">
                   <Target className="w-4 h-4" />
                 </div>
                 <div>
@@ -387,7 +387,7 @@ export default function DashboardOverview() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                     <Globe2 className="w-3.5 h-3.5" />
                   </div>
                   <h2 className="text-base font-semibold text-zinc-900 dark:text-white">
@@ -484,7 +484,7 @@ export default function DashboardOverview() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                     <MessageSquare className="w-3.5 h-3.5" />
                   </div>
                   <h2 className="text-base font-semibold text-zinc-900 dark:text-white">
@@ -506,7 +506,7 @@ export default function DashboardOverview() {
                     <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                       Personalized Answer Bank
                     </span>
-                    <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60">
+                    <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10">
                       AI Powered
                     </span>
                   </div>
@@ -529,16 +529,16 @@ export default function DashboardOverview() {
         </div>
 
         {/* 4. CAREER MASTER PROFILE FOOTER CARD (Amber Accent) */}
-        <div className="p-6 rounded-2xl border border-brand-500/20 bg-brand-500/[0.02] dark:bg-brand-950/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 rounded-2xl border border-stone-200 bg-stone-100 dark:bg-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:border-white/10">
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+              <div className="w-6 h-6 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center dark:bg-white/[0.06]">
                 <UserCircle className="w-3.5 h-3.5" />
               </div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
                 Career Master Profile
               </h3>
-              <span className="text-xs font-bold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-md font-mono">
+              <span className="text-xs font-bold text-stone-700 dark:text-zinc-200 bg-stone-100 px-2 py-0.5 rounded-md font-mono dark:bg-white/[0.06]">
                 {profileCompleteness}% ready
               </span>
             </div>
@@ -550,7 +550,7 @@ export default function DashboardOverview() {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               to="/career-profile"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-500 hover:bg-brand-600 text-white border border-brand-600/50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-action hover:bg-action-hover text-action-fg border border-action transition-colors"
             >
               Update Profile
             </Link>

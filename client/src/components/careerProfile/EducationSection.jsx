@@ -48,14 +48,14 @@ export default function EducationSection({ profile, setProfile, onOpenAIModal })
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => onOpenAIModal("education")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-semibold transition-all hover:bg-brand-100 dark:hover:bg-brand-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 font-semibold transition-all hover:bg-stone-200 dark:hover:bg-white/[0.06] cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Structure</span>
           </button>
           <button
             onClick={addEducation}
-            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Education</span>
@@ -67,7 +67,7 @@ export default function EducationSection({ profile, setProfile, onOpenAIModal })
         {(profile.education || []).map((edu, idx) => (
           <div
             key={idx}
-            className="p-6 rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-brand-50/70 dark:bg-zinc-900/40 space-y-4 shadow-xs"
+            className="p-6 rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-stone-100 dark:bg-zinc-900/40 space-y-4 shadow-xs"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500">

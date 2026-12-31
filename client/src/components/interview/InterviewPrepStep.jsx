@@ -16,7 +16,7 @@ import {
 const Section = ({ icon: Icon, title, children }) => (
   <section className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-inset ring-white/[0.06] sm:p-5">
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-400/10 text-brand-400">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <h2 className="text-[15px] font-semibold tracking-tight text-white">{title}</h2>

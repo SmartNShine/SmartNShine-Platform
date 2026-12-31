@@ -35,7 +35,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                 isPublished
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                  : "bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20"
+                  : "bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
               }`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${isPublished ? "bg-emerald-500 animate-pulse" : "bg-brand-500"}`} />
@@ -73,7 +73,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
 
         {/* Live Metrics Grid */}
         <div className="grid grid-cols-2 gap-2 mt-5">
-          <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
+          <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-[11px] font-medium">
               <span>Views</span>
               <Eye className="w-3.5 h-3.5 text-brand-600" />
@@ -83,7 +83,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
+          <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-[11px] font-medium">
               <span>Resume DLs</span>
               <Download className="w-3.5 h-3.5 text-brand-600" />
@@ -93,7 +93,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
+          <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-[11px] font-medium">
               <span>Project Clicks</span>
               <MousePointerClick className="w-3.5 h-3.5 text-brand-500" />
@@ -103,7 +103,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-brand-50 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
+          <div className="rounded-2xl bg-stone-100 dark:bg-zinc-900/60 p-3 border border-stone-100 dark:border-white/[0.04]">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-[11px] font-medium">
               <span>Contacts</span>
               <PhoneCall className="w-3.5 h-3.5 text-emerald-500" />
@@ -119,7 +119,7 @@ export default function PortfolioCard({ portfolio, onCopy, onDelete }) {
       <div className="flex items-center gap-2 mt-6 pt-4 border-t border-stone-100 dark:border-white/[0.08]">
         <Link
           to={`/portfolio/${portfolio._id}/edit`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
         >
           <Edit3 className="w-3.5 h-3.5" />
           <span>Edit</span>

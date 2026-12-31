@@ -56,7 +56,7 @@ export default function ATSResultsBreakdown({
           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-brand-500/10 dark:bg-brand-500/20 border border-brand-500/20 rounded-2xl flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
+            <div className="w-10 h-10 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 rounded-2xl flex items-center justify-center text-stone-700 dark:text-zinc-200 shrink-0 dark:border-white/10">
               <Lightbulb className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
@@ -83,7 +83,7 @@ export default function ATSResultsBreakdown({
                   key={index}
                   className="flex flex-col items-stretch gap-3 rounded-2xl border border-zinc-200 p-3.5 dark:border-white/10 sm:flex-row sm:items-start"
                 >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-brand-500/15 text-brand-700 dark:text-brand-400 text-xs font-bold shrink-0 tabular-nums">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-bold shrink-0 tabular-nums dark:bg-white/[0.06]">
                     {index + 1}
                   </span>
                   <p className="text-xs sm:text-sm font-medium text-stone-800 dark:text-zinc-200 leading-relaxed">
@@ -93,7 +93,7 @@ export default function ATSResultsBreakdown({
                     <button
                       type="button"
                       onClick={() => onEditResume(tip)}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-brand-500/25 bg-brand-500/10 px-2.5 py-2 text-[11px] font-bold text-brand-800 dark:text-brand-300 transition-colors hover:bg-brand-500/20 sm:ml-auto"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-stone-100 px-2.5 py-2 text-[11px] font-bold text-stone-700 dark:text-zinc-200 transition-colors hover:bg-stone-200 sm:ml-auto dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10"
                     >
                       <PencilLine className="h-3.5 w-3.5" />
                       Edit this improvement

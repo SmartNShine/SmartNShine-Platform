@@ -16,11 +16,11 @@ export default function PortfolioBanner({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-700 dark:text-brand-400 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-semibold dark:bg-white/[0.06] dark:border-white/10">
                 <Globe2 className="w-3.5 h-3.5" />
                 <span>Live Personal Websites</span>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 flex items-center gap-1.5 shadow-xs">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center gap-1.5 shadow-xs dark:bg-white/[0.06] dark:border-white/10">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{portfoliosCount} Active {portfoliosCount === 1 ? "Site" : "Sites"}</span>
               </span>

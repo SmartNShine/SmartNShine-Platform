@@ -9,7 +9,7 @@ export default function CareersTechStack() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-brand-500/20">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             <Terminal className="w-3.5 h-3.5" />
             <span>Engineering Craft</span>
           </div>

@@ -246,7 +246,7 @@ export const MonitoringCheckStep = ({
       actions: readiness.continuityReady ? (
         <button type="button" onClick={readiness.recheckFace}
           disabled={!isCameraActive || isSubmitting}
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-brand-400/30 bg-brand-400/10 px-3 text-sm font-semibold text-brand-200 transition-colors hover:bg-brand-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-300 disabled:opacity-40">
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-stone-200 bg-stone-100 px-3 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-300 disabled:opacity-40 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10 dark:hover:bg-white/10">
           <FaceScanIcon className="h-4 w-4" />
           Detect face again
         </button>
@@ -523,7 +523,7 @@ export const MonitoringCheckStep = ({
 
           <div className="shrink-0 space-y-2.5 border-t border-white/[0.06] pt-3">
             {blocked && !isSubmitting && (
-              <div className="rounded-xl border border-brand-400/30 bg-brand-400/10 px-4 py-3" role="status" aria-live="polite">
+              <div className="rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 dark:bg-white/[0.06] dark:border-white/10" role="status" aria-live="polite">
                 <div className="flex items-center gap-2 text-sm font-semibold text-brand-200">
                   <AlertIcon className="h-5 w-5 shrink-0" />
                   {primaryBlock ? `Waiting for: ${primaryBlock.label}` : "Device checks are still in progress"}

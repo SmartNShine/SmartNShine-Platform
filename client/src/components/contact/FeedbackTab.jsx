@@ -27,19 +27,19 @@ export function FeedbackTab({
     switch (status) {
       case "resolved":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[11px] font-bold border border-brand-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-[11px] font-bold border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             <CheckCircle className="w-3 h-3" /> Resolved
           </span>
         );
       case "in-progress":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[11px] font-bold border border-brand-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-[11px] font-bold border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             <AlertCircle className="w-3 h-3" /> In Progress
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[11px] font-bold border border-brand-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-[11px] font-bold border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
             <Clock className="w-3 h-3" /> Pending Review
           </span>
         );
@@ -79,7 +79,7 @@ export function FeedbackTab({
                     className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                       isSelected
                         ? "bg-brand-50 dark:bg-brand-950/40 border-brand-500 text-brand-900 dark:text-brand-200 font-bold shadow-xs"
-                        : "bg-brand-50/50 dark:bg-zinc-950 border-stone-200 dark:border-white/5 text-stone-600 dark:text-zinc-400 font-medium hover:bg-stone-100 dark:hover:bg-zinc-900"
+                        : "bg-stone-100 dark:bg-zinc-950 border-stone-200 dark:border-white/5 text-stone-600 dark:text-zinc-400 font-medium hover:bg-stone-100 dark:hover:bg-zinc-900"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -104,7 +104,7 @@ export function FeedbackTab({
                     category: e.target.value,
                   }))
                 }
-                className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none"
               >
                 {feedbackCategories.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -126,7 +126,7 @@ export function FeedbackTab({
                     priority: e.target.value,
                   }))
                 }
-                className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none"
               >
                 <option value="low">Low Priority</option>
                 <option value="medium">Medium Priority</option>
@@ -148,7 +148,7 @@ export function FeedbackTab({
                 setFeedbackForm((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="e.g. Add dark mode PDF preview"
-              className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
             />
           </div>
 
@@ -167,7 +167,7 @@ export function FeedbackTab({
                 }))
               }
               placeholder="Describe your suggestion or provide steps to reproduce the issue..."
-              className="w-full p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none resize-none"
+              className="w-full p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none resize-none"
             />
           </div>
 
@@ -210,7 +210,7 @@ export function FeedbackTab({
             {myFeedback.map((item) => (
               <div
                 key={item._id}
-                className="p-4 rounded-2xl bg-brand-50/70 dark:bg-zinc-950/60 border border-stone-200/70 dark:border-white/5 space-y-2"
+                className="p-4 rounded-2xl bg-stone-100 dark:bg-zinc-950/60 border border-stone-200/70 dark:border-white/5 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white line-clamp-1">

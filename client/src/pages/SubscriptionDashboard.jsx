@@ -202,11 +202,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
     const badges = {
       free: {bg: "bg-stone-100 dark:bg-zinc-800", text: "text-stone-800 dark:text-zinc-200", icon: <FaStar />},
       "one-time": {
-        bg: "bg-brand-100 dark:bg-brand-950/40",
+        bg: "bg-stone-100 dark:bg-white/[0.06]",
         text: "text-brand-800 dark:text-brand-300",
         icon: <FaRocket />,
       },
-      pro: {bg: "bg-brand-100 dark:bg-brand-950/40", text: "text-brand-800 dark:text-brand-300", icon: <FaCrown className="text-brand-500" />},
+      pro: {bg: "bg-stone-100 dark:bg-white/[0.06]", text: "text-brand-800 dark:text-brand-300", icon: <FaCrown className="text-brand-500" />},
     };
     return badges[tier] || badges.free;
   };
@@ -281,7 +281,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
         className={
           embedded
             ? "flex items-center justify-center py-12"
-            : "min-h-screen bg-brand-50 dark:bg-gray-900 flex items-center justify-center"
+            : "min-h-screen bg-stone-100 dark:bg-gray-900 flex items-center justify-center"
         }
       >
         <div className="text-center">
@@ -343,7 +343,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </div>
             <button
               onClick={() => navigate("/pricing")}
-              className="bg-brand-500 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-brand-600 transition-all shadow-md hover:shadow-lg text-sm"
+              className="bg-action text-action-fg px-5 py-2.5 rounded-xl font-semibold hover:bg-action-hover transition-all shadow-md hover:shadow-lg text-sm"
             >
               Upgrade Now
             </button>
@@ -356,7 +356,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
         <div className="bg-gradient-to-br from-brand-500/10 via-white/80 to-brand-500/10 dark:from-brand-500/10 dark:via-zinc-900/90 dark:to-brand-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-brand-500/30 p-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-3.5 rounded-2xl bg-brand-500/20 text-brand-500 border border-brand-500/30 shadow-inner">
+              <div className="p-3.5 rounded-2xl bg-stone-100 text-stone-700 border border-stone-200 shadow-inner dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                 <FaCrown className="text-2xl" />
               </div>
               <div>
@@ -428,7 +428,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     key={plan._id || index}
                     className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-stone-200/50 dark:border-white/10 overflow-hidden"
                   >
-                    <div className="bg-brand-50/50 dark:bg-brand-950/20 p-4 border-b border-brand-200/50 dark:border-brand-800/30">
+                    <div className="bg-stone-100 dark:bg-white/[0.06] p-4 border-b border-stone-200 dark:border-white/10">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <h3 className="text-base font-bold text-stone-900 dark:text-white">
@@ -510,12 +510,12 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     </div>
 
                     {/* Action Buttons for Pro Plan */}
-                    <div className="p-3 bg-brand-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
+                    <div className="p-3 bg-stone-100 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
                       {!isAdmin && (
                         <>
                           <button
                             onClick={() => navigate("/pricing")}
-                            className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
+                            className="flex-1 bg-action text-action-fg px-3 py-1.5 rounded-lg font-semibold hover:bg-action-hover transition-all text-xs"
                           >
                             Change Plan
                           </button>
@@ -581,7 +581,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     key={plan._id || index}
                     className="bg-white dark:bg-black rounded-xl shadow-sm dark:shadow-lg border border-stone-200 dark:border-zinc-800 overflow-hidden"
                   >
-                    <div className="bg-brand-50 dark:bg-brand-900/10 p-4 border-b border-brand-200 dark:border-brand-800/30">
+                    <div className="bg-stone-100 dark:bg-white/[0.06] p-4 border-b border-stone-200 dark:border-white/10">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <h3 className="text-base font-bold text-stone-900 dark:text-white">
@@ -656,16 +656,16 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                     {/* Action Buttons for One-Time Plan */}
                     {!isAdmin && (
-                      <div className="p-3 bg-brand-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
+                      <div className="p-3 bg-stone-100 dark:bg-white/5 flex flex-wrap gap-2 border-t border-stone-200/50 dark:border-white/10">
                         <button
                           onClick={() => navigate("/pricing")}
-                          className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
+                          className="flex-1 bg-action text-action-fg px-3 py-1.5 rounded-lg font-semibold hover:bg-action-hover transition-all text-xs"
                         >
                           Upgrade to Pro
                         </button>
                         <button
                           onClick={handleRenewSubscription}
-                          className="flex-1 bg-brand-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-600 transition-all text-xs"
+                          className="flex-1 bg-action text-action-fg px-3 py-1.5 rounded-lg font-semibold hover:bg-action-hover transition-all text-xs"
                         >
                           Buy Another
                         </button>
@@ -781,7 +781,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
               OpenAI GPT-5.4
             </span>
@@ -974,7 +974,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
             {/* Reset Date */}
             {usage.resetDate && (
-              <div className="bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700 rounded-lg p-3 mt-3">
+              <div className="bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-lg p-3 mt-3">
                 <p className="text-xs text-brand-800 dark:text-brand-200 font-semibold">
                   Usage resets on: {formatDate(usage.resetDate)}
                 </p>
@@ -999,7 +999,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
         {history && history.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-brand-50/50 dark:bg-white/5">
+              <thead className="bg-stone-100 dark:bg-white/5">
                 <tr>
                   <th className="px-3 py-2 text-left text-xs text-stone-700 dark:text-gray-200 font-semibold">
                     Date
@@ -1059,7 +1059,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                             ? "bg-green-100 text-green-800"
                             : payment.status === "expired"
                               ? "bg-stone-100 text-stone-800"
-                              : "bg-brand-100 text-brand-800"
+                              : "bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]"
                         }`}
                       >
                         {payment.status}

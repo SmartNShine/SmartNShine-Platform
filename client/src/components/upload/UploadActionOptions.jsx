@@ -12,7 +12,7 @@ export default function UploadActionOptions({
           <div className="w-full border-t border-zinc-200 dark:border-white/10" />
         </div>
         <div className="relative flex justify-center">
-          <span className="px-4 bg-[#f8f3eb] dark:bg-[#09090b] text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
+          <span className="px-4 bg-[#fafaf9] dark:bg-[#09090b] text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
             Or start another way
           </span>
         </div>
@@ -25,7 +25,7 @@ export default function UploadActionOptions({
           className="group text-left p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 hover:border-brand-500 dark:hover:border-brand-500/60 transition-colors duration-200 shadow-xs cursor-pointer disabled:opacity-50 flex flex-col justify-between gap-5"
         >
           <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 dark:bg-brand-500/20 border border-brand-500/20 flex items-center justify-center text-brand-700 dark:text-brand-400">
+            <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 flex items-center justify-center text-stone-700 dark:text-zinc-200 dark:border-white/10">
               <FilePlus2 className="w-6 h-6" aria-hidden="true" />
             </div>
             <ArrowRight className="w-5 h-5 shrink-0 text-stone-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-[color,transform]" />

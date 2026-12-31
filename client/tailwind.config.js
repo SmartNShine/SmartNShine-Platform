@@ -1,17 +1,17 @@
-// The one accent colour: muted clay brown, with beige at the light end. Change the site's colour here.
-// White text is readable on 500 and darker; use 600 or 700 for small text on a light background.
+// The one accent colour: warm terracotta. Use it sparingly: links, small icons, selected states, charts.
+// Buttons are black (white in dark mode): use bg-action with text-action-fg, set in src/index.css.
 const brand = {
-  50: "#faf5ee",
-  100: "#f3e9dc",
-  200: "#e6d5c1",
-  300: "#dcb89c",
-  400: "#cb9574",
-  500: "#a5613f",
-  600: "#98573a",
-  700: "#7a442c",
-  800: "#613725",
-  900: "#472a1d",
-  950: "#2a1810",
+  50: "#fdf6f1",
+  100: "#fae8dd",
+  200: "#f3cfba",
+  300: "#eaad8b",
+  400: "#de8a5f",
+  500: "#bd5730",
+  600: "#a94b28",
+  700: "#873b20",
+  800: "#6b311d",
+  900: "#4e2517",
+  950: "#2d140c",
 };
 
 /** @type {import('tailwindcss').Config} */
@@ -23,6 +23,11 @@ export default {
       colors: {
         brand,
         primary: brand,
+        action: {
+          DEFAULT: "var(--action)",
+          hover: "var(--action-hover)",
+          fg: "var(--action-fg)",
+        },
         accent: {
           purple: "#8B5CF6",
           blue: "#3B82F6",

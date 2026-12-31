@@ -613,7 +613,7 @@ export default function Templates() {
   ];
 
   return (
-    <div className="min-h-screen bg-brand-50/50 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       {/* Dynamic SEO Meta Tags */}
       <SEO
         title={dynamicMetaTitle}
@@ -673,7 +673,7 @@ export default function Templates() {
         <section className="mt-16 pt-12 border-t border-stone-200 dark:border-white/10 space-y-12">
           {/* Key Advantages Grid */}
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-xs font-bold border border-brand-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-bold border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               <Award className="w-3.5 h-3.5" />
               <span>Made to be read by hiring software</span>
             </div>
@@ -687,7 +687,7 @@ export default function Templates() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <FileCheck className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-stone-900 dark:text-white">
@@ -699,7 +699,7 @@ export default function Templates() {
             </div>
 
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-stone-900 dark:text-white">
@@ -711,7 +711,7 @@ export default function Templates() {
             </div>
 
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <Sparkles className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-stone-900 dark:text-white">

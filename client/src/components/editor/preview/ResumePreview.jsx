@@ -711,7 +711,7 @@ const ResumePreview = forwardRef(
                   value={activeFont}
                   onChange={(e) => handleFontChange(e.target.value)}
                   title="Font typography style"
-                  className="rounded-lg border border-stone-200/80 bg-brand-50/80 px-2 py-0.5 text-[10.5px] font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer"
+                  className="rounded-lg border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[10.5px] font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer"
                 >
                   {PREVIEW_FONTS.map((f) => (
                     <option key={f.id} value={f.id}>

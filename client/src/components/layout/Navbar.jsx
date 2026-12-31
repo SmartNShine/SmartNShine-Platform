@@ -160,7 +160,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
                 {user?.role === "tpo" && (
                   <BlockableLink
                     to="/tpo/dashboard"
-                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-900 dark:hover:text-white rounded-lg bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800/40 transition-colors"
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-stone-700 dark:text-zinc-200 hover:text-stone-700 dark:hover:text-white rounded-lg bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 transition-colors"
                     title="TPO Institutional Portal"
                   >
                     <GraduationCap className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
@@ -218,7 +218,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
                 {/* CTA: Build Resume */}
                 <BlockableLink
                   to="/upload"
-                  className="group inline-flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="group inline-flex items-center gap-2 px-4 py-2 bg-action hover:bg-action-hover text-action-fg text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
                   title="Build My Resume"
                 >
                   <Sparkles className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform duration-300" />

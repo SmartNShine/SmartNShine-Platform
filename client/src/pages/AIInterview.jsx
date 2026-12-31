@@ -104,7 +104,7 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   }
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4 dark:border-brand-900 dark:bg-brand-950/30">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-100 px-5 py-4 dark:border-white/10 dark:bg-white/[0.06]">
       <div role="status">
         <h2 className="text-sm font-semibold text-stone-900 dark:text-white">{title}</h2>
         {freeExhausted && (
@@ -117,7 +117,7 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
         )}
       </div>
       {freeExhausted && (
-        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600">
+        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-sm font-semibold text-action-fg hover:bg-action-hover">
           View subscription plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
@@ -754,7 +754,7 @@ const AIInterview = () => {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50 dark:bg-[#0A0A0B] text-stone-900 dark:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#0A0A0B] text-stone-900 dark:text-white transition-colors duration-300">
       {session.step === "interview" ? (
         <InterviewStep
           currentQuestion={session.currentQuestion}

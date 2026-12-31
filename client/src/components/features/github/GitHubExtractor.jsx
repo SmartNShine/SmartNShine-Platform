@@ -111,14 +111,14 @@ const GitHubExtractor = ({onDataExtracted}) => {
               onChange={(e) => setUsername(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="e.g., octocat"
-              className="w-full pl-12 pr-4 py-3 bg-brand-50 dark:bg-gray-900/50 border-2 border-stone-200 dark:border-gray-700 rounded-xl focus:border-brand-500 dark:focus:border-brand-400 focus:outline-none transition-colors text-stone-900 dark:text-white placeholder-stone-400"
+              className="w-full pl-12 pr-4 py-3 bg-stone-100 dark:bg-gray-900/50 border-2 border-stone-200 dark:border-gray-700 rounded-xl focus:border-stone-200 dark:focus:border-white/10 focus:outline-none transition-colors text-stone-900 dark:text-white placeholder-stone-400"
               disabled={loading}
             />
           </div>
           <button
             onClick={handleFetch}
             disabled={loading}
-            className="px-6 py-3 bg-brand-500 text-white font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
+            className="px-6 py-3 bg-action text-action-fg font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
           >
             {loading ? (
               <>
@@ -227,7 +227,7 @@ const GitHubExtractor = ({onDataExtracted}) => {
               {githubData.topRepositories.map((repo, idx) => (
                 <div
                   key={idx}
-                  className="group p-4 bg-brand-50 dark:bg-gray-900/50 rounded-xl hover:bg-stone-100 dark:hover:bg-gray-900/70 transition-all duration-200 border border-stone-200 dark:border-gray-700"
+                  className="group p-4 bg-stone-100 dark:bg-gray-900/50 rounded-xl hover:bg-stone-100 dark:hover:bg-gray-900/70 transition-all duration-200 border border-stone-200 dark:border-gray-700"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
@@ -304,7 +304,7 @@ const GitHubExtractor = ({onDataExtracted}) => {
                 {githubData.experience.map((exp, idx) => (
                   <div
                     key={idx}
-                    className="p-4 bg-brand-50 dark:bg-gray-900/50 rounded-xl border border-stone-200 dark:border-gray-700"
+                    className="p-4 bg-stone-100 dark:bg-gray-900/50 rounded-xl border border-stone-200 dark:border-gray-700"
                   >
                     <div className="flex items-start justify-between gap-4 mb-2">
                       <div className="flex-1">
@@ -395,7 +395,7 @@ const GitHubExtractor = ({onDataExtracted}) => {
           <div className="text-center">
             <button
               onClick={handleUseData}
-              className="group relative px-8 py-4 bg-brand-500 text-white text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 overflow-hidden"
+              className="group relative px-8 py-4 bg-action text-action-fg text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 overflow-hidden"
             >
               <span className="relative z-10 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5" />

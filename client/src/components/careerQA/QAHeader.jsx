@@ -27,7 +27,7 @@ export default function QAHeader({ onGoBack }) {
             SmartNShine
           </span>
           <span className="text-stone-300 dark:text-zinc-700 text-xs hidden md:inline">/</span>
-          <span className="text-[11px] sm:text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 border border-brand-200/60 dark:border-brand-800/60 px-2 sm:px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-semibold text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 px-2 sm:px-2.5 py-0.5 rounded-lg whitespace-nowrap">
             Career Q&A Bank
           </span>
         </Link>

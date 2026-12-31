@@ -481,7 +481,7 @@ const EditableSection = ({
               {bullets.map((bullet, bIdx) => (
                 <div
                   key={bIdx}
-                  className="group relative flex items-start gap-2 p-2 rounded-xl border border-stone-200/90 dark:border-zinc-800 bg-brand-50/40 dark:bg-zinc-950/40 hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all duration-200"
+                  className="group relative flex items-start gap-2 p-2 rounded-xl border border-stone-200/90 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950/40 hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-zinc-400 dark:focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-500/10 transition-all duration-200"
                 >
                   {/* Bullet Marker */}
                   <span className="text-zinc-500 font-extrabold text-sm select-none mt-1.5 pl-1">
@@ -557,7 +557,7 @@ const EditableSection = ({
           ) : (
             /* Fallback TipTap Rich Editor */
             <div className="border border-stone-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100">
-              <div className="bg-brand-50 dark:bg-zinc-800/80 border-b border-stone-200 dark:border-zinc-700 p-1.5 flex gap-1.5">
+              <div className="bg-stone-100 dark:bg-zinc-800/80 border-b border-stone-200 dark:border-zinc-700 p-1.5 flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => editor?.chain().focus().toggleBold().run()}

@@ -87,7 +87,7 @@ const PageLimitExceededModal = ({
           </div>
 
           {/* Section Breakdown */}
-          <div className="bg-brand-50 dark:bg-gray-900/50 rounded-xl p-5">
+          <div className="bg-stone-100 dark:bg-gray-900/50 rounded-xl p-5">
             <h3 className="font-semibold text-stone-900 dark:text-white mb-3 flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               Content Breakdown by Section
@@ -114,7 +114,7 @@ const PageLimitExceededModal = ({
 
           {/* Suggestions */}
           {suggestions.length > 0 && (
-            <div className="bg-brand-50 dark:bg-brand-900/20 rounded-xl p-5 border border-brand-200 dark:border-brand-700">
+            <div className="bg-stone-100 dark:bg-white/[0.06] rounded-xl p-5 border border-stone-200 dark:border-white/10">
               <h3 className="font-semibold text-stone-900 dark:text-white mb-3">
                 💡 Suggestions to Fit One Page
               </h3>
@@ -155,7 +155,7 @@ const PageLimitExceededModal = ({
           </div>
 
           {/* Important Note */}
-          <div className="bg-brand-50 dark:bg-brand-900/20 rounded-xl p-4 border border-brand-200 dark:border-brand-700">
+          <div className="bg-stone-100 dark:bg-white/[0.06] rounded-xl p-4 border border-stone-200 dark:border-white/10">
             <p className="text-sm text-stone-700 dark:text-gray-300">
               <strong className="text-brand-800 dark:text-brand-400">
                 📌 Best Practice:
@@ -168,11 +168,11 @@ const PageLimitExceededModal = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-stone-200 dark:border-gray-700 p-6 bg-brand-50 dark:bg-gray-900/50">
+        <div className="border-t border-stone-200 dark:border-gray-700 p-6 bg-stone-100 dark:bg-gray-900/50">
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={onContinueEditing}
-              className="flex-1 px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+              className="flex-1 px-6 py-3 bg-action hover:bg-action-hover text-action-fg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
             >
               ✏️ Continue Editing (Reduce Content)
             </button>
