@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useParams} from "react-router-dom";
 import {Helmet} from "react-helmet-async";
 import {portfolioAPI} from "@/api/portfolio.api";
+import SEO from "@/components/common/SEO";
 import PortfolioThemeRenderer from "@/components/portfolio/PortfolioThemeRenderer";
 import {resolveImageUrl} from "@/utils/imageUrlResolver";
 
@@ -11,6 +12,7 @@ const PublicPortfolio = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     fetchPortfolio();
@@ -22,7 +24,11 @@ const PublicPortfolio = () => {
       setData(response.data);
       portfolioAPI.trackView(slug).catch(() => {});
     } catch (err) {
-      setError(err.response?.data?.error || "Portfolio not found");
+      // Only a real 404 may hide the page from search. If the server is down for a moment,
+      // a published portfolio must not lose its place.
+      const notFound = err.response?.status === 404;
+      setMissing(notFound);
+      setError(notFound ? "Portfolio not found" : "We couldn't load this portfolio. Please refresh the page.");
     } finally {
       setLoading(false);
     }
@@ -200,6 +206,7 @@ const PublicPortfolio = () => {
   if (error || !data || !portfolio) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center px-4">
+        <SEO title="Portfolio unavailable | SmartNShine" description="This portfolio is not available." url={null} noindex={missing} />
         <div className="text-center max-w-md">
           <h1 className="text-3xl font-black text-gray-950">
             Portfolio unavailable
