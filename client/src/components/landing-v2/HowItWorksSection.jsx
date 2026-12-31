@@ -11,10 +11,10 @@ const steps = [
     title: "Paste your experience",
     description: "Drop in rough draft bullets, your LinkedIn bio, or GitHub project notes. Zero complex formatting required.",
     details: ["Raw text or PDF upload", "GitHub repository import", "LinkedIn bio auto-detect"],
-    iconBg: "bg-purple-100 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60",
-    iconColor: "text-purple-600 dark:text-purple-400",
-    glow: "hover:shadow-purple-500/15 hover:border-purple-500/30",
-    numberColor: "text-purple-300/40 dark:text-purple-900/40",
+    iconBg: "bg-amber-100 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60",
+    iconColor: "text-amber-700 dark:text-amber-400",
+    glow: "hover:shadow-amber-500/15 hover:border-amber-500/30",
+    numberColor: "text-amber-400/40 dark:text-amber-900/40",
   },
   {
     number: "02",
@@ -22,10 +22,10 @@ const steps = [
     title: "AI builds your resume",
     description: "SmartNShine rewrites every bullet into quantified STAR format, injects verified ATS keywords, and scores your target match.",
     details: ["Quantified STAR bullet rewrites", "ATS keyword gap injection", "15+ multi-template rendering"],
-    iconBg: "bg-blue-100 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60",
-    iconColor: "text-blue-600 dark:text-blue-400",
-    glow: "hover:shadow-blue-500/15 hover:border-blue-500/30",
-    numberColor: "text-blue-300/40 dark:text-blue-900/40",
+    iconBg: "bg-amber-100 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60",
+    iconColor: "text-amber-700 dark:text-amber-400",
+    glow: "hover:shadow-amber-500/15 hover:border-amber-500/30",
+    numberColor: "text-amber-400/40 dark:text-amber-900/40",
   },
   {
     number: "03",
@@ -33,10 +33,10 @@ const steps = [
     title: "Apply & win interviews",
     description: "Export clean vector PDFs, publish your live professional portfolio, and walk into interviews prepared with calibrated AI mock prep.",
     details: ["High-DPI vector PDF export", "1-click live web portfolio deploy", "AI career Q&A interview studio"],
-    iconBg: "bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60",
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-    glow: "hover:shadow-emerald-500/15 hover:border-emerald-500/30",
-    numberColor: "text-emerald-300/40 dark:text-emerald-900/40",
+    iconBg: "bg-amber-100 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60",
+    iconColor: "text-amber-700 dark:text-amber-400",
+    glow: "hover:shadow-amber-500/15 hover:border-amber-500/30",
+    numberColor: "text-amber-400/40 dark:text-amber-900/40",
   },
 ];
 
@@ -45,7 +45,7 @@ export default function HowItWorksSection() {
   return (
     <section className={"relative py-28 px-6 sm:px-10 lg:px-16 overflow-hidden transition-colors duration-300 " + (isDarkMode ? "bg-[#09090f] text-zinc-100" : "bg-white text-slate-900")}>
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[400px] rounded-full blur-[140px] bg-blue-500/5 dark:bg-blue-500/10" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[400px] rounded-full blur-[140px] bg-amber-500/5 dark:bg-amber-500/10" />
       </div>
       <div className="max-w-7xl mx-auto relative z-10 space-y-16">
         {/* Section Header */}

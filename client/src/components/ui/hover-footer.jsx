@@ -47,11 +47,11 @@ export const TextHoverEffect = ({
         >
           {hovered && (
             <>
-              <stop offset="0%" stopColor="#5d8ff0" />
-              <stop offset="25%" stopColor="#6f7fe4" />
-              <stop offset="50%" stopColor="#8b67df" />
-              <stop offset="75%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#60a5fa" />
+              <stop offset="0%" stopColor="#f59e0b" />
+              <stop offset="25%" stopColor="#fbbf24" />
+              <stop offset="50%" stopColor="#d97706" />
+              <stop offset="75%" stopColor="#fcd34d" />
+              <stop offset="100%" stopColor="#f59e0b" />
             </>
           )}
         </linearGradient>
@@ -103,18 +103,18 @@ export const TextHoverEffect = ({
         initial={{
           strokeDashoffset: 1000,
           strokeDasharray: 350,
-          stroke: "#5d8ff0",
+          stroke: "#f59e0b",
         }}
         animate={{
           strokeDashoffset: [1000, 0, -1000],
           strokeDasharray: [350, 650, 350],
           stroke: [
-            "#5d8ff0",
-            "#6f7fe4",
-            "#8b67df",
-            "#38bdf8",
-            "#60a5fa",
-            "#5d8ff0",
+            "#f59e0b",
+            "#fbbf24",
+            "#d97706",
+            "#fcd34d",
+            "#f59e0b",
+            "#f59e0b",
           ],
         }}
         transition={{
@@ -149,7 +149,7 @@ export const FooterBackgroundGradient = () => {
       className="absolute inset-0 z-0 pointer-events-none opacity-25 dark:opacity-50 overflow-hidden"
       style={{
         background:
-          "radial-gradient(100% 100% at 50% 0%, rgba(93, 143, 240, 0.12) 0%, rgba(15, 23, 42, 0) 100%)",
+          "radial-gradient(100% 100% at 50% 0%, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0) 100%)",
       }}
     />
   );

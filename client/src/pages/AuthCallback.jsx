@@ -86,14 +86,14 @@ const AuthCallback = () => {
           <button
             type="button"
             onClick={() => navigate(takeSavedPath(), {replace: true})}
-            className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors"
+            className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-semibold transition-colors"
           >
             Continue
           </button>
         </div>
       ) : (
         <div className="text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-indigo-600 dark:text-indigo-400 mx-auto mb-4" />
+          <Loader2 className="w-16 h-16 animate-spin text-amber-700 dark:text-amber-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             Completing Sign In...
           </h2>

@@ -44,14 +44,14 @@ export default function AchievementsSection({ profile, setProfile, onOpenAIModal
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => onOpenAIModal("achievements")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-semibold transition-all hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Structure</span>
           </button>
           <button
             onClick={addAchievement}
-            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Achievement</span>
@@ -88,7 +88,7 @@ export default function AchievementsSection({ profile, setProfile, onOpenAIModal
                   value={ach.title || ""}
                   onChange={(e) => updateAchievement(idx, "title", e.target.value)}
                   placeholder="e.g. Winner - Smart India Hackathon"
-                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                 />
               </div>
 
@@ -101,7 +101,7 @@ export default function AchievementsSection({ profile, setProfile, onOpenAIModal
                   value={ach.organization || ""}
                   onChange={(e) => updateAchievement(idx, "organization", e.target.value)}
                   placeholder="e.g. Ministry of Education"
-                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                 />
               </div>
 
@@ -114,7 +114,7 @@ export default function AchievementsSection({ profile, setProfile, onOpenAIModal
                   value={ach.description || ""}
                   onChange={(e) => updateAchievement(idx, "description", e.target.value)}
                   placeholder="Brief description of the accomplishment and outcome..."
-                  className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none font-sans"
+                  className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-amber-500 focus:outline-none font-sans"
                 />
               </div>
             </div>

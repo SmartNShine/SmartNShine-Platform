@@ -58,7 +58,7 @@ function LayoutSlider({ label, min, max, step, unit, value, onChange }) {
         <label htmlFor={id} className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
           {label}
         </label>
-        <div className="flex h-6 shrink-0 items-center rounded-md border border-slate-200 bg-white pl-1 pr-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-blue-400">
+        <div className="flex h-6 shrink-0 items-center rounded-md border border-slate-200 bg-white pl-1 pr-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-amber-400">
           <input
             type="number"
             min={min}
@@ -224,7 +224,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
               <Palette className="w-3.5 h-3.5 text-gray-400" />
               Color Theme &amp; Palette
             </label>
-            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
               {activeColorThemeObj?.name || ""}
             </span>
           </div>
@@ -240,7 +240,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
                   title={`${t.name} (${themeBg})`}
                   className={`relative flex items-center justify-center w-6 h-6 rounded-full transition-all cursor-pointer ${
                     isSelected
-                      ? "ring-2 ring-blue-500 ring-offset-2 scale-110 shadow-xs"
+                      ? "ring-2 ring-amber-500 ring-offset-2 scale-110 shadow-xs"
                       : "opacity-75 hover:opacity-100 hover:scale-105"
                   }`}
                   style={{ backgroundColor: themeBg }}
@@ -296,7 +296,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
         <select
           value={activeFont}
           onChange={(e) => handleFontChange(e.target.value)}
-          className="h-8 w-full rounded-md border border-gray-200 dark:border-zinc-700 bg-white px-2.5 text-xs font-medium text-gray-900 outline-none transition focus:border-blue-500 dark:bg-zinc-900 dark:text-gray-100 cursor-pointer"
+          className="h-8 w-full rounded-md border border-gray-200 dark:border-zinc-700 bg-white px-2.5 text-xs font-medium text-gray-900 outline-none transition focus:border-amber-500 dark:bg-zinc-900 dark:text-gray-100 cursor-pointer"
         >
           {PREVIEW_FONTS.map((font) => (
             <option key={font.id} value={font.id}>
@@ -313,7 +313,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
           onClick={() => setShowAdvanced(!showAdvanced)}
           aria-expanded={showAdvanced}
           aria-controls={showAdvanced ? advancedId : undefined}
-          className="flex w-full cursor-pointer items-center justify-between rounded-md py-1 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-gray-400 dark:hover:text-gray-200"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md py-1 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-gray-400 dark:hover:text-gray-200"
         >
           <span>Fine-tune margins & spacing</span>
           {showAdvanced ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
@@ -362,7 +362,7 @@ const ResumeLayoutControls = ({ resumeData = {}, template = "classic", updateFie
               <select
                 value={settings.contactLayout || "left-inline"}
                 onChange={(e) => update("contactLayout", e.target.value)}
-                className="mt-1 h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-blue-400"
+                className="mt-1 h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400"
               >
                 {contactOptions.map(([value, label]) => (
                   <option key={value} value={value}>

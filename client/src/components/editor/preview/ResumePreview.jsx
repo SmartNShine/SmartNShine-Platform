@@ -659,7 +659,7 @@ const ResumePreview = forwardRef(
                       type="button"
                       className={`relative flex h-4.5 w-4.5 items-center justify-center rounded-full transition-all duration-150 cursor-pointer ${
                         activeTheme === t.id
-                          ? "ring-2 ring-blue-500 ring-offset-1 scale-110 shadow-xs"
+                          ? "ring-2 ring-amber-500 ring-offset-1 scale-110 shadow-xs"
                           : "opacity-75 hover:opacity-100 hover:scale-105"
                       }`}
                       style={{ backgroundColor: t.color }}
@@ -711,7 +711,7 @@ const ResumePreview = forwardRef(
                   value={activeFont}
                   onChange={(e) => handleFontChange(e.target.value)}
                   title="Font typography style"
-                  className="rounded-lg border border-gray-200/80 bg-gray-50/80 px-2 py-0.5 text-[10.5px] font-medium text-gray-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="rounded-lg border border-gray-200/80 bg-gray-50/80 px-2 py-0.5 text-[10.5px] font-medium text-gray-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
                 >
                   {PREVIEW_FONTS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -772,7 +772,7 @@ const ResumePreview = forwardRef(
                     onClick={() => setZoomFactor(0.75)}
                     type="button"
                     title="Reset zoom (75%)"
-                    className="px-1.5 py-0.5 font-semibold text-[11px] text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                    className="px-1.5 py-0.5 font-semibold text-[11px] text-gray-700 dark:text-gray-300 hover:text-amber-700 dark:hover:text-amber-400 cursor-pointer transition-colors"
                   >
                     {Math.round(zoomFactor * 100)}%
                   </button>

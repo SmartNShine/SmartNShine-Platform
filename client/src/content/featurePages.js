@@ -15,7 +15,6 @@ export const FEATURE_PAGES = [
     title: "Resume Builder for Freshers & Professionals | SmartNShine",
     description:
       "Build an ATS-friendly resume online. Start from a template, import your old resume or GitHub, improve weak bullets with AI and download a PDF. Free to start.",
-    palette: "amber",
     preview: "BuildPreview",
     heading: ["AI resume builder", "that hiring software can read."],
     intro:
@@ -62,7 +61,6 @@ export const FEATURE_PAGES = [
     title: "ATS Resume Checker: Match a Job Post | SmartNShine",
     description:
       "Upload your resume, paste a job description and see how well they match: missing skills, experience gaps and what to fix first. One free check every month.",
-    palette: "blue",
     preview: "TailorPreview",
     heading: ["ATS resume checker", "for the job you actually want."],
     intro:
@@ -109,7 +107,6 @@ export const FEATURE_PAGES = [
     title: "Portfolio Website Builder from Your Resume | SmartNShine",
     description:
       "Turn your resume into a portfolio website without coding. Choose a theme, add projects and publish at your own smartnshine.in link. Free to design and preview.",
-    palette: "emerald",
     preview: "PublishPreview",
     heading: ["Portfolio website builder", "that starts from your resume."],
     intro:
@@ -156,7 +153,6 @@ export const FEATURE_PAGES = [
     title: "AI Mock Interview Practice by Voice | SmartNShine",
     description:
       "Practise job interviews by voice with an AI interviewer. Get follow-up questions, feedback on every answer and a full report. Includes 30 free minutes.",
-    palette: "purple",
     preview: "PracticePreview",
     heading: ["AI mock interview", "you practise out loud."],
     intro:

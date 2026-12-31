@@ -77,9 +77,9 @@ const RecommendationsPanel = ({
   const getCategoryColor = (category) => {
     const colors = {
       Experience:
-        "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20",
+        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
       Summary:
-        "border-cyan-200 bg-cyan-50 dark:border-cyan-800 dark:bg-cyan-900/20",
+        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
       Skills:
         "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20",
       Contact:
@@ -87,11 +87,11 @@ const RecommendationsPanel = ({
       Education:
         "border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-900/20",
       Extras:
-        "border-pink-200 bg-pink-50 dark:border-pink-800 dark:bg-pink-900/20",
+        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
       Formatting:
         "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800",
       Keywords:
-        "border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-900/20",
+        "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20",
     };
     return (
       colors[category] ||
@@ -633,7 +633,7 @@ const RecommendationsPanel = ({
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="e.g., Focus on technical skills, add more metrics, emphasize leadership experience, target software engineering roles..."
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none"
                 rows="3"
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 inline-flex items-center gap-1.5">
@@ -646,7 +646,7 @@ const RecommendationsPanel = ({
 
           <button
             type="button"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold text-black bg-primary-500 hover:bg-primary-400 shadow-sm hover:shadow transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
             onClick={scanForSuggestions}
             disabled={enhancing}
           >
@@ -711,8 +711,8 @@ const RecommendationsPanel = ({
                         disabled={adding || added}
                         className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all disabled:cursor-default ${
                           added
-                            ? "bg-emerald-600 text-white"
-                            : "bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60"
+                            ? "bg-emerald-600 text-black"
+                            : "bg-primary-500 text-black hover:bg-primary-400 disabled:opacity-60"
                         }`}
                       >
                         {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : added ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}

@@ -93,7 +93,7 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
       transition={{ duration: 0.65, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6, transition: { duration: 0.25 } }}
       className={cn(
-        "group relative flex flex-col justify-between gap-6 p-7 sm:p-8 shadow-xs bg-white dark:bg-zinc-900/80 rounded-3xl border border-gray-200/90 dark:border-white/10 transition-colors duration-300 hover:shadow-2xl hover:border-blue-500/40",
+        "group relative flex flex-col justify-between gap-6 p-7 sm:p-8 shadow-xs bg-white dark:bg-zinc-900/80 rounded-3xl border border-gray-200/90 dark:border-white/10 transition-colors duration-300 hover:shadow-2xl hover:border-amber-500/40",
         "md:translate-y-[calc(1.5rem*var(--t-card-index))]",
         className
       )}
@@ -111,7 +111,7 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
       <blockquote className="flex gap-4 items-start">
         <QuoteIcon
           aria-hidden="true"
-          className="size-5 shrink-0 stroke-1 text-blue-600 dark:text-blue-400 mt-1"
+          className="size-5 shrink-0 stroke-1 text-amber-700 dark:text-amber-400 mt-1"
         />
 
         <p className="flex-1 font-light text-base sm:text-[16px] text-gray-700 dark:text-zinc-300 leading-relaxed">
@@ -129,7 +129,7 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
           </p>
         </div>
 
-        <div className="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+        <div className="w-9 h-9 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
           {name.charAt(0)}
         </div>
       </figcaption>

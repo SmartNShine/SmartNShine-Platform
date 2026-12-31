@@ -266,13 +266,13 @@ export default function AIBulletPolishModal({
               <div
                 className={`group relative rounded-xl border transition-all duration-200 p-4 ${
                   appliedKey === "concise"
-                    ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 ring-2 ring-indigo-500/20"
-                    : "border-indigo-200/80 dark:border-indigo-900/40 bg-indigo-50/30 dark:bg-indigo-950/10 hover:border-indigo-400 dark:hover:border-indigo-700"
+                    ? "border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 ring-2 ring-amber-500/20"
+                    : "border-amber-200/80 dark:border-amber-900/40 bg-amber-50/30 dark:bg-amber-950/10 hover:border-amber-400 dark:hover:border-amber-700"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                       <Award className="w-3 h-3" />
                       Executive & Concise
                     </span>
@@ -280,18 +280,18 @@ export default function AIBulletPolishModal({
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleCopy("concise", variations.concise)}
-                      className="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-1.5 rounded-md hover:bg-indigo-100/50 dark:hover:bg-indigo-900/30 transition-colors"
+                      className="text-gray-400 hover:text-amber-700 dark:hover:text-amber-400 p-1.5 rounded-md hover:bg-amber-100/50 dark:hover:bg-amber-900/30 transition-colors"
                       title="Copy to clipboard"
                     >
                       {copiedKey === "concise" ? (
-                        <Check className="w-3.5 h-3.5 text-indigo-600" />
+                        <Check className="w-3.5 h-3.5 text-amber-700" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
                     </button>
                     <button
                       onClick={() => handleApply("concise", variations.concise)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm hover:shadow transition-all"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-black shadow-sm hover:shadow transition-all"
                     >
                       {appliedKey === "concise" ? (
                         <>
@@ -308,7 +308,7 @@ export default function AIBulletPolishModal({
                 <p className="text-xs sm:text-sm text-gray-800 dark:text-zinc-200 leading-relaxed font-medium">
                   {variations.concise}
                 </p>
-                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-2 flex items-center gap-1">
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-2 flex items-center gap-1">
                   <span>✦ Cuts passive fluff and leads with decisive action verbs</span>
                 </p>
               </div>
@@ -342,7 +342,7 @@ export default function AIBulletPolishModal({
                     </button>
                     <button
                       onClick={() => handleApply("keywordEnriched", variations.keywordEnriched)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm hover:shadow transition-all"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-black shadow-sm hover:shadow transition-all"
                     >
                       {appliedKey === "keywordEnriched" ? (
                         <>

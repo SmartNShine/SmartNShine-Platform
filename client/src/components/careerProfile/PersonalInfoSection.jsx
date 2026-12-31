@@ -32,7 +32,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
       disabled={!val}
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
         val
-          ? "bg-gray-100 dark:bg-zinc-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-cyan-400"
+          ? "bg-gray-100 dark:bg-zinc-800 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-gray-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-400"
           : "opacity-40 cursor-not-allowed text-gray-400"
       }`}
       title={`Copy ${label}`}
@@ -57,7 +57,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
         <div>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <span>Personal & Contact Information</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               1-Click Copy Ready
             </span>
           </h3>
@@ -67,7 +67,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
         </div>
         <button
           onClick={() => onOpenAIModal("personal")}
-          className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-semibold transition-all hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
+          className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Paste & Structure</span>
@@ -90,7 +90,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.fullName || ""}
             onChange={(e) => updateField("fullName", e.target.value)}
             placeholder="e.g. Atharva Kulkarni"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -106,7 +106,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.preferredName || ""}
             onChange={(e) => updateField("preferredName", e.target.value)}
             placeholder="e.g. Atharva"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -122,7 +122,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.headline || ""}
             onChange={(e) => updateField("headline", e.target.value)}
             placeholder="e.g. Graduate Engineer | Process Improvement & Quality"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.bio || ""}
             onChange={(e) => updateField("bio", e.target.value)}
             placeholder="Concise overview of your professional background, professional interests, and strengths..."
-            className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm leading-relaxed transition-all shadow-xs"
+            className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm leading-relaxed transition-all shadow-xs"
           />
         </div>
 
@@ -154,7 +154,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.careerObjective || ""}
             onChange={(e) => updateField("careerObjective", e.target.value)}
             placeholder="e.g. Seeking a role where I can apply my skills to practical industry challenges"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -170,7 +170,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.email || ""}
             onChange={(e) => updateField("email", e.target.value)}
             placeholder="you@example.com"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -186,7 +186,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.phone || ""}
             onChange={(e) => updateField("phone", e.target.value)}
             placeholder="+1 (555) 000-0000"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -202,7 +202,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.location || ""}
             onChange={(e) => updateField("location", e.target.value)}
             placeholder="e.g. San Francisco, CA"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -218,7 +218,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.linkedin || ""}
             onChange={(e) => updateField("linkedin", e.target.value)}
             placeholder="https://linkedin.com/in/username"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -234,7 +234,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.github || ""}
             onChange={(e) => updateField("github", e.target.value)}
             placeholder="https://github.com/username"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
@@ -250,7 +250,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.portfolio || ""}
             onChange={(e) => updateField("portfolio", e.target.value)}
             placeholder="https://yourportfolio.com"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
       </div>

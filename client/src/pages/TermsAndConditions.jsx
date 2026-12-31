@@ -9,7 +9,7 @@ const TermsAndConditions = () => {
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-gray-200 dark:border-white/10">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-gray-100 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-white/10">
-              <FileText className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <FileText className="w-8 h-8 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
@@ -136,7 +136,7 @@ const TermsAndConditions = () => {
               Please refer to our{" "}
               <Link
                 to="/refund-policy"
-                className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+                className="text-amber-700 dark:text-amber-400 hover:underline font-semibold"
               >
                 Refund & Cancellation Policy
               </Link>{" "}
@@ -202,7 +202,7 @@ const TermsAndConditions = () => {
               Your privacy is important to us. Please review our{" "}
               <Link
                 to="/privacy-policy"
-                className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+                className="text-amber-700 dark:text-amber-400 hover:underline font-semibold"
               >
                 Privacy Policy
               </Link>{" "}
@@ -265,9 +265,9 @@ const TermsAndConditions = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+          <section className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
-              <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Mail className="w-5 h-5 text-amber-700 dark:text-amber-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">
                 Contact Us
               </h3>
@@ -276,7 +276,7 @@ const TermsAndConditions = () => {
               If you have any questions about these Terms & Conditions, please
               contact us at:
             </p>
-            <p className="text-blue-600 dark:text-blue-400 font-semibold mt-2">
+            <p className="text-amber-700 dark:text-amber-400 font-semibold mt-2">
               contact@smartnshine.in
             </p>
           </section>

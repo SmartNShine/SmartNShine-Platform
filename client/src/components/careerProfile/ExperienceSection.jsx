@@ -56,7 +56,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
         <div>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <span>Work Experience</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               1-Click Copy Ready
             </span>
           </h3>
@@ -67,14 +67,14 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => onOpenAIModal("experience")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-semibold transition-all hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Structure</span>
           </button>
           <button
             onClick={addExperience}
-            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Role</span>
@@ -100,7 +100,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                   <button
                     type="button"
                     onClick={() => copyToClipboard(bulletsText, `${exp.company || "Role"} Bullets`, `bullets-${idx}`)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-cyan-400 border border-blue-200 dark:border-blue-500/20 text-[10px] font-bold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 text-[10px] font-bold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer"
                   >
                     {copiedKey === `bullets-${idx}` ? (
                       <>
@@ -153,7 +153,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.company || ""}
                     onChange={(e) => updateExperience(idx, "company", e.target.value)}
                     placeholder="e.g. Google"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
 
@@ -166,7 +166,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.position || ""}
                     onChange={(e) => updateExperience(idx, "position", e.target.value)}
                     placeholder="e.g. Process Engineer, Financial Analyst"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
 
@@ -177,7 +177,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                   <select
                     value={exp.employmentType || "Full-time"}
                     onChange={(e) => updateExperience(idx, "employmentType", e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   >
                     <option value="Full-time">Full-time</option>
                     <option value="Part-time">Part-time</option>
@@ -196,7 +196,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.startDate || ""}
                     onChange={(e) => updateExperience(idx, "startDate", e.target.value)}
                     placeholder="e.g. May 2023"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
 
@@ -209,7 +209,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.endDate || ""}
                     onChange={(e) => updateExperience(idx, "endDate", e.target.value)}
                     placeholder="e.g. Present"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
 
@@ -222,7 +222,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     value={exp.location || ""}
                     onChange={(e) => updateExperience(idx, "location", e.target.value)}
                     placeholder="e.g. Mountain View, CA"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -239,7 +239,7 @@ export default function ExperienceSection({ profile, setProfile, onOpenAIModal }
                     updateExperience(idx, "responsibilities", lines);
                   }}
                   placeholder="• Engineered high-throughput backend services reducing p99 latency by 35%&#10;• Collaborated with product design to deploy real-time analytics..."
-                  className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none font-sans"
+                  className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-xs leading-relaxed focus:ring-2 focus:ring-amber-500 focus:outline-none font-sans"
                 />
               </div>
             </div>

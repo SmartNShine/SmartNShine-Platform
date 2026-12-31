@@ -35,7 +35,7 @@ export default function ResumeCard({
               className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-2xs ${
                 isLocked
                   ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                  : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                  : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
               }`}
             >
               {isLocked ? <Lock className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
@@ -51,7 +51,7 @@ export default function ResumeCard({
 
           <button
             onClick={() => onEditInfo(resume)}
-            className="p-2 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-gray-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
             title="Edit resume name & notes"
           >
             <Edit3 className="w-4 h-4" />
@@ -60,7 +60,7 @@ export default function ResumeCard({
 
         {/* Resume Title & Target Name */}
         <div className="space-y-1.5 pt-1">
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white tracking-tight line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white tracking-tight line-clamp-1 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
             {resume.resumeTitle || resume.name || "Untitled Resume"}
           </h3>
 
@@ -100,7 +100,7 @@ export default function ResumeCard({
           <button
             type="button"
             onClick={() => onUnlockOneTime(resume)}
-            className="p-3 border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-300 hover:bg-blue-500/20 rounded-2xl transition-all cursor-pointer"
+            className="p-3 border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 rounded-2xl transition-all cursor-pointer"
             title="Unlock AI & Export with One-Time Access"
           >
             <CreditCard className="w-4 h-4" />

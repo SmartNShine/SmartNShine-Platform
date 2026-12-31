@@ -41,7 +41,7 @@ export default function EditResumeModal({
                 setEditForm({ ...editForm, name: e.target.value })
               }
               placeholder="e.g. Senior Full Stack Engineer - Google Target"
-              className="w-full px-4 py-3.5 border border-gray-200 dark:border-white/10 rounded-2xl bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm sm:text-base font-medium"
+              className="w-full px-4 py-3.5 border border-gray-200 dark:border-white/10 rounded-2xl bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm sm:text-base font-medium"
             />
             <p className="text-xs text-gray-500 dark:text-zinc-500 mt-1.5">
               Used in your dashboard for organizing versions.
@@ -59,7 +59,7 @@ export default function EditResumeModal({
               }
               placeholder="e.g. Tailored for leadership and system architecture roles..."
               rows={3}
-              className="w-full p-4 border border-gray-200 dark:border-white/10 rounded-2xl bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none text-sm sm:text-base leading-relaxed"
+              className="w-full p-4 border border-gray-200 dark:border-white/10 rounded-2xl bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none resize-none text-sm sm:text-base leading-relaxed"
             />
           </div>
         </div>

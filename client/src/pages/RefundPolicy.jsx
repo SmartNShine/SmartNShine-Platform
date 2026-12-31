@@ -18,7 +18,7 @@ const RefundPolicy = () => {
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-gray-200 dark:border-white/10">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-gray-100 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-white/10">
-              <RotateCcw className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <RotateCcw className="w-8 h-8 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
@@ -43,7 +43,7 @@ const RefundPolicy = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               1. Refund Policy Overview
             </h2>
-            <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-xl p-5 mb-4 border border-yellow-200 dark:border-yellow-900/40">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-gray-200 dark:border-white/10">
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed font-semibold flex items-start gap-2">
                 <TriangleAlert className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                 <span>
@@ -73,9 +73,9 @@ const RefundPolicy = () => {
 
             <div className="space-y-4">
               {/* One-Time Plan */}
-              <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
-                  <CheckCircle className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
+                  <CheckCircle className="w-6 h-6 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                       One-Time Plan (₹49 for 21 days)
@@ -103,9 +103,9 @@ const RefundPolicy = () => {
               </div>
 
               {/* Pro Monthly */}
-              <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
-                  <CheckCircle className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
+                  <CheckCircle className="w-6 h-6 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                       Pro Monthly Plan (₹199/month)
@@ -144,7 +144,7 @@ const RefundPolicy = () => {
               </div>
 
               {/* Payment Failures - ALWAYS REFUNDED */}
-              <div className="bg-green-50 dark:bg-green-950/20 rounded-xl p-5 border border-green-300 dark:border-green-800">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" />
                   <div>
@@ -278,7 +278,7 @@ const RefundPolicy = () => {
                 </p>
               </div>
 
-              <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-xl p-5 mt-4 border border-yellow-200 dark:border-yellow-900/40">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 mt-4 border border-gray-200 dark:border-white/10">
                 <p className="text-gray-700 dark:text-gray-300">
                   <strong className="text-yellow-800 dark:text-yellow-400 inline-flex items-center gap-1.5">
                     <TriangleAlert className="w-4 h-4" /> Important:
@@ -297,9 +297,9 @@ const RefundPolicy = () => {
               5. Refund Process & Timeline
             </h2>
 
-            <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 mb-4 border border-blue-200 dark:border-blue-900/40">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 mb-4 border border-gray-200 dark:border-white/10">
               <h3 className="font-semibold text-gray-900 dark:text-white mb-3 inline-flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <ClipboardList className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                 Information Needed for Refund Request:
               </h3>
               <ul className="list-disc list-inside space-y-2 text-gray-700 dark:text-gray-300 ml-4">
@@ -329,18 +329,18 @@ const RefundPolicy = () => {
 
             <div className="space-y-3 text-gray-700 dark:text-gray-300">
               <div className="flex items-start gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   Step 1:
                 </span>
                 <p>
                   Submit refund request via email to{" "}
-                  <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                  <span className="text-amber-700 dark:text-amber-400 font-semibold">
                     contact@smartnshine.in
                   </span>
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   Step 2:
                 </span>
                 <p>
@@ -349,13 +349,13 @@ const RefundPolicy = () => {
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   Step 3:
                 </span>
                 <p>Our team reviews your request within 2-3 business days</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   Step 4:
                 </span>
                 <p>
@@ -363,7 +363,7 @@ const RefundPolicy = () => {
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   Step 5:
                 </span>
                 <p>
@@ -412,7 +412,7 @@ const RefundPolicy = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               7. Subscription Renewal
             </h2>
-            <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-xl p-5 border border-yellow-200 dark:border-yellow-900/40">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
               <p className="text-gray-700 dark:text-gray-300 mb-3">
                 <strong className="text-gray-900 dark:text-white">
                   Important:
@@ -486,9 +486,9 @@ const RefundPolicy = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+          <section className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
-              <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Mail className="w-5 h-5 text-amber-700 dark:text-amber-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">
                 Contact Us
               </h3>
@@ -499,7 +499,7 @@ const RefundPolicy = () => {
             <div className="space-y-2">
               <p className="text-gray-700 dark:text-gray-300">
                 <strong>Email:</strong>{" "}
-                <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                <span className="text-amber-700 dark:text-amber-400 font-semibold">
                   contact@smartnshine.in
                 </span>
               </p>

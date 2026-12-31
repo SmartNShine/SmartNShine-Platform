@@ -4,7 +4,7 @@ import { FileText, Plus, Sparkles, Upload } from "lucide-react";
 export default function EmptyResumeState() {
   return (
     <div className="rounded-3xl border border-dashed border-gray-300 dark:border-zinc-800 p-12 sm:p-16 text-center bg-white/50 dark:bg-zinc-950/50 space-y-5">
-      <div className="w-20 h-20 mx-auto bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-3xl flex items-center justify-center shadow-xs">
+      <div className="w-20 h-20 mx-auto bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 rounded-3xl flex items-center justify-center shadow-xs">
         <FileText className="w-10 h-10" />
       </div>
 

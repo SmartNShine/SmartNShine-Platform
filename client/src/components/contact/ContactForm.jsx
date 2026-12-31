@@ -58,7 +58,7 @@ export function ContactForm({
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Atharva Joshi"
-                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
+                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all ${
                   errors.name ? "border-rose-500" : "border-gray-200 dark:border-white/10"
                 }`}
               />
@@ -78,7 +78,7 @@ export function ContactForm({
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="name@example.com"
-                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
+                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all ${
                   errors.email ? "border-rose-500" : "border-gray-200 dark:border-white/10"
                 }`}
               />
@@ -101,7 +101,7 @@ export function ContactForm({
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all"
               />
               <Phone className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
@@ -118,7 +118,7 @@ export function ContactForm({
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Google / Stanford"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all"
               />
               <Building className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
@@ -134,7 +134,7 @@ export function ContactForm({
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+            className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all"
           >
             {categories.map((cat) => (
               <option key={cat.value} value={cat.value}>
@@ -155,7 +155,7 @@ export function ContactForm({
             value={formData.subject}
             onChange={handleChange}
             placeholder="How can we help you?"
-            className={`w-full px-4 py-3.5 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
+            className={`w-full px-4 py-3.5 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all ${
               errors.subject ? "border-rose-500" : "border-gray-200 dark:border-white/10"
             }`}
           />
@@ -173,7 +173,7 @@ export function ContactForm({
             value={formData.message}
             onChange={handleChange}
             placeholder="Please describe your question or issue in detail..."
-            className={`w-full p-4 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all resize-none ${
+            className={`w-full p-4 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all resize-none ${
               errors.message ? "border-rose-500" : "border-gray-200 dark:border-white/10"
             }`}
           />
@@ -236,7 +236,7 @@ export function ContactInfoSidebar() {
                 key={idx}
                 className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-gray-50/70 dark:bg-zinc-950/60 border border-gray-200/70 dark:border-white/5"
               >
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -245,7 +245,7 @@ export function ContactInfoSidebar() {
                   </p>
                   <a
                     href={item.href}
-                    className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors block truncate mt-0.5"
+                    className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white hover:text-amber-700 dark:hover:text-amber-400 transition-colors block truncate mt-0.5"
                   >
                     {item.value}
                   </a>
@@ -260,13 +260,13 @@ export function ContactInfoSidebar() {
       </div>
 
       {/* Enterprise & Custom Inquiries */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-cyan-500/10 border border-blue-500/20 space-y-2">
+      <div className="p-6 rounded-3xl bg-gradient-to-br from-amber-500/10 via-amber-500/10 to-amber-500/10 border border-amber-500/20 space-y-2">
         <h4 className="text-sm font-black text-gray-900 dark:text-white">
           Enterprise & University Inquiries
         </h4>
         <p className="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed">
           Looking for bulk student licenses, campus career portals, or custom ATS testing integrations? Write to us directly at{" "}
-          <a href="mailto:contact@smartnshine.in" className="font-bold text-blue-600 dark:text-blue-400 underline">
+          <a href="mailto:contact@smartnshine.in" className="font-bold text-amber-700 dark:text-amber-400 underline">
             contact@smartnshine.in
           </a>
         </p>

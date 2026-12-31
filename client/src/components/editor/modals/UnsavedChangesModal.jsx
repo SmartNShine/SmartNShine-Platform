@@ -39,7 +39,7 @@ export default function UnsavedChangesModal({
             <button
               onClick={onSaveAndNavigate}
               disabled={saving}
-              className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-blue-500/20"
+              className="w-full px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-amber-500/20"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>

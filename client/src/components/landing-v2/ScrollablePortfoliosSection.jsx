@@ -39,7 +39,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/2.png",
     category: "Developer Matrix",
     badge: "Popular Dark",
-    bgAccent: "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
+    bgAccent: "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400",
     description: "High-contrast developer terminal with live GitHub star sync and repo metrics.",
     tags: ["Terminal HUD", "GitHub Stars Sync", "System Logs", "Architecture"],
   },
@@ -67,7 +67,7 @@ const PORTFOLIOS = [
     image: "/img/portfolios/4.png",
     category: "Spatial 3D",
     badge: "Spatial 3D",
-    bgAccent: "bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400",
+    bgAccent: "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400",
     description: "Layered translucent glass surfaces floating over ambient aurora fluid lights.",
     tags: ["Translucent Glass", "Ambient Aurora", "Spatial UI", "Refraction"],
   },
@@ -80,7 +80,7 @@ export default function ScrollablePortfoliosSection() {
     <section
       id="portfolios-showcase"
       className={`relative py-20 sm:py-28 lg:py-36 px-4 sm:px-6 lg:px-8 overflow-visible transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#fafbfe] text-slate-900"
+        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#faf9f6] text-slate-900"
       }`}
     >
       {/* Background Soft Glows */}
@@ -105,19 +105,19 @@ export default function ScrollablePortfoliosSection() {
             {/* Feature Checklist */}
             <div className="space-y-2.5 sm:space-y-3 font-light text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Instant public subdomain (<span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">smartnshine.in/p/you</span>)</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>One-click GitHub repository and star synchronization</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>100% mobile, tablet, and ultra-wide responsive</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Search engine (SEO) and OpenGraph social card ready</span>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function ScrollablePortfoliosSection() {
                 <span className="text-xs font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   Ready in 60 Seconds
                 </span>
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                   Free Tier Included
                 </span>
               </div>
@@ -171,7 +171,7 @@ export default function ScrollablePortfoliosSection() {
                 {/* Browser Mockup Chrome Bar */}
                 <div
                   className={`px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 ${
-                    isDarkMode ? "bg-[#161827] border-zinc-800" : "bg-slate-50 border-slate-200"
+                    isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-slate-50 border-slate-200"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

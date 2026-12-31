@@ -142,13 +142,13 @@ export const ResultStep = ({
 
       {/* 5D Executive Radar Competencies */}
       {competencies.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-indigo-200 dark:border-indigo-500/20 p-4 sm:p-5">
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-amber-200 dark:border-amber-500/20 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <Sparkles className="w-5 h-5 text-amber-700 dark:text-amber-400" />
               Role-Relevant Competency Review
             </h3>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold border border-amber-200 dark:border-amber-500/30">
               Bloom Cognitive Evaluation
             </span>
           </div>
@@ -214,7 +214,7 @@ export const ResultStep = ({
       {skills.length > 0 && (
         <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-5 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <BarChart3 className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             Skill Breakdown
           </h3>
           <div className="space-y-5">
@@ -237,7 +237,7 @@ export const ResultStep = ({
                         ? "bg-gradient-to-r from-green-500 to-emerald-500"
                         : data.score >= 50
                           ? "bg-gradient-to-r from-yellow-500 to-orange-500"
-                          : "bg-gradient-to-r from-red-500 to-pink-500"
+                          : "bg-gradient-to-r from-red-500 to-amber-500"
                     }`}
                     style={{ width: `${data.score}%` }}
                   />
@@ -298,9 +298,9 @@ export const ResultStep = ({
 
       {/* 14-Day Growth Roadmap */}
       {result.studyRoadmap?.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-blue-200 dark:border-blue-500/20 p-4 sm:p-5">
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-amber-200 dark:border-amber-500/20 p-4 sm:p-5">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <Calendar className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             Personalized 14-Day Growth Roadmap
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -309,7 +309,7 @@ export const ResultStep = ({
                 key={idx}
                 className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.025] border border-slate-200/80 dark:border-white/10"
               >
-                <span className="text-[11px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">
+                <span className="text-[11px] font-mono font-bold uppercase text-amber-700 dark:text-amber-400">
                   {item.day}
                 </span>
                 <h4 className="text-sm font-bold text-slate-800 dark:text-gray-200 mt-1 mb-2">
@@ -327,9 +327,9 @@ export const ResultStep = ({
 
       {/* Resume Optimization Recommendations */}
       {result.resumeImprovements?.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-indigo-200 dark:border-indigo-500/20 p-4 sm:p-5">
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-amber-200 dark:border-amber-500/20 p-4 sm:p-5">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <FileText className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             Resume Bullet Optimization Suggestions
           </h3>
           <ul className="space-y-2.5">
@@ -338,7 +338,7 @@ export const ResultStep = ({
                 key={idx}
                 className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.025] border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-gray-300 flex items-start gap-2.5"
               >
-                <Lightbulb className="mt-px h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <Lightbulb className="mt-px h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 <span>{tip}</span>
               </li>
             ))}
@@ -350,14 +350,14 @@ export const ResultStep = ({
       {result.practiceAreas?.length > 0 && (
         <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <BookOpen className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             Recommended Practice Areas
           </h3>
           <div className="flex flex-wrap gap-2">
             {result.practiceAreas.map((area, i) => (
               <span
                 key={i}
-                className="px-4 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium border border-blue-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-amber-500/10 to-amber-500/10 dark:from-amber-500/20 dark:to-amber-500/20 text-amber-700 dark:text-amber-400 rounded-full text-sm font-medium border border-amber-500/20"
               >
                 {area}
               </span>
@@ -379,7 +379,7 @@ export const ResultStep = ({
         )}
         <button
           onClick={onViewHistory || (() => { window.location.href = "/interview/history"; })}
-          className="flex-1 py-4 bg-gray-100/80 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:border-blue-500/50 font-semibold rounded-xl flex items-center justify-center gap-2 transition-all"
+          className="flex-1 py-4 bg-gray-100/80 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 border border-amber-500/30 text-amber-700 dark:text-amber-400 hover:border-amber-500/50 font-semibold rounded-xl flex items-center justify-center gap-2 transition-all"
         >
           <BarChart3 className="w-5 h-5" />
           View History

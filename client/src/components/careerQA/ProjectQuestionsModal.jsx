@@ -26,7 +26,7 @@ export default function ProjectQuestionsModal({
         {/* Modal Header */}
         <div className="shrink-0 px-6 py-4 border-b border-gray-100 dark:border-white/10 flex items-center justify-between bg-gray-50/70 dark:bg-zinc-900/50">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
@@ -63,7 +63,7 @@ export default function ProjectQuestionsModal({
                     onClick={() => setSelectedProjectId(p._id)}
                     className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 ${
                       isSelected
-                        ? "bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-500 dark:border-indigo-500 shadow-xs ring-1 ring-indigo-500"
+                        ? "bg-amber-50/80 dark:bg-amber-950/40 border-amber-500 dark:border-amber-500 shadow-xs ring-1 ring-amber-500"
                         : "bg-gray-50 dark:bg-zinc-900/60 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-zinc-800"
                     }`}
                   >
@@ -92,7 +92,7 @@ export default function ProjectQuestionsModal({
                     <div
                       className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? "bg-indigo-600 border-indigo-600 text-white"
+                          ? "bg-amber-500 border-amber-500 text-black"
                           : "border-gray-300 dark:border-zinc-700"
                       }`}
                     >
@@ -111,7 +111,7 @@ export default function ProjectQuestionsModal({
 
           {projectQuestionsResult && (
             <div className="mt-4 pt-4 border-t border-gray-100 dark:border-white/10 space-y-3">
-              <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+              <div className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                 Questions for: {projectQuestionsResult.projectName}
               </div>
               <div className="space-y-2.5">
@@ -126,12 +126,12 @@ export default function ProjectQuestionsModal({
                       </span>
                       <button
                         onClick={() => onAddProjectQuestionToBank(qObj)}
-                        className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-bold shrink-0 cursor-pointer"
+                        className="text-xs text-amber-700 dark:text-amber-400 hover:underline font-bold shrink-0 cursor-pointer"
                       >
                         + Add to Bank
                       </button>
                     </div>
-                    <span className="text-[10px] text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md font-semibold inline-block">
+                    <span className="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md font-semibold inline-block">
                       Focus: {qObj.focusArea}
                     </span>
                   </div>
@@ -152,7 +152,7 @@ export default function ProjectQuestionsModal({
           <button
             onClick={onGenerateProjectQuestions}
             disabled={generatingProjectQ || !selectedProjectId}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 disabled:opacity-50 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl text-xs font-bold shadow-md shadow-amber-500/20 disabled:opacity-50 transition-all active:scale-95 cursor-pointer"
           >
             {generatingProjectQ ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
             <span>{generatingProjectQ ? "Generating..." : "Generate Questions"}</span>

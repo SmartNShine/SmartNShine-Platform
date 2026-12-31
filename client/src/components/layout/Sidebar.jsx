@@ -281,7 +281,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       {!isOpen && link.badge && (
                         <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5 pointer-events-none">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gradient-to-r from-amber-500 to-orange-500 ring-2 ring-white dark:ring-zinc-950"></span>
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gradient-to-r from-amber-500 to-amber-500 ring-2 ring-white dark:ring-zinc-950"></span>
                         </span>
                       )}
                     </div>
@@ -289,7 +289,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       <div className="flex-1 flex items-center justify-between">
                         <span className="font-medium text-sm">{link.name}</span>
                         {link.badge && (
-                          <span className="relative inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500/15 via-rose-500/15 to-orange-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-xs">
+                          <span className="relative inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500/15 via-rose-500/15 to-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-xs">
                             <span className="relative flex h-1.5 w-1.5">
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-80"></span>
                               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>

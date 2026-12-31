@@ -9,7 +9,7 @@ import LandingNavbar from "@/components/landing-v2/LandingNavbar";
 import {
   EASE,
   focusRing,
-  palettes,
+  palette,
   BuildPreview,
   TailorPreview,
   PublishPreview,
@@ -19,13 +19,6 @@ import { FEATURE_PAGES, GUIDE_PAGES, SITE, featurePage, featurePageSchema } from
 import { useAuth } from "@/context/AuthContext";
 
 const PREVIEWS = { BuildPreview, TailorPreview, PublishPreview, PracticePreview };
-
-const HERO_WASH = {
-  amber: "from-amber-200/70 dark:from-amber-500/20",
-  blue: "from-blue-200/70 dark:from-blue-500/20",
-  emerald: "from-emerald-200/70 dark:from-emerald-500/20",
-  purple: "from-purple-200/70 dark:from-purple-500/20",
-};
 
 const heading = "text-3xl font-normal leading-tight tracking-tight sm:text-4xl";
 const copy = "font-light leading-relaxed text-slate-600 dark:text-zinc-400";
@@ -48,7 +41,7 @@ function Reveal({ delay = 0, className, children }) {
 Reveal.propTypes = { delay: PropTypes.number, className: PropTypes.string, children: PropTypes.node };
 
 /** A worked example, such as a whole resume or one answer, split into labelled parts. */
-function SamplePreview({ sample, palette }) {
+function SamplePreview({ sample }) {
   const reduce = useReducedMotion();
   return (
     <figure>
@@ -62,7 +55,7 @@ function SamplePreview({ sample, palette }) {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.35 + index * 0.12, ease: EASE }}
           >
-            <dt className={`text-sm font-semibold ${palette.accent}`}>{part.label}</dt>
+            <dt className={`text-sm font-semibold ${palette.label}`}>{part.label}</dt>
             <dd className="mt-1 space-y-1 text-[15px] leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-zinc-300 sm:mt-0">
               {part.lines.map((line) => <p key={line}>{line}</p>)}
             </dd>
@@ -75,7 +68,6 @@ function SamplePreview({ sample, palette }) {
 
 SamplePreview.propTypes = {
   sample: PropTypes.shape({ title: PropTypes.string, parts: PropTypes.array }).isRequired,
-  palette: PropTypes.object.isRequired,
 };
 
 /** Public page for one product or guide, so visitors and search engines can read it without signing in. */
@@ -83,7 +75,6 @@ export default function FeaturePage({ path }) {
   const { user } = useAuth();
   const reduce = useReducedMotion();
   const page = featurePage(path);
-  const palette = palettes[page.palette];
   const Preview = PREVIEWS[page.preview];
   const others = FEATURE_PAGES.filter((other) => other.path !== path);
   const guides = GUIDE_PAGES.filter((guide) => guide.path !== path);
@@ -112,7 +103,7 @@ export default function FeaturePage({ path }) {
 
       <main>
         <section className="relative px-4 pb-20 pt-28 sm:px-6 sm:pb-28 sm:pt-40 lg:px-8">
-          <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b to-transparent ${HERO_WASH[page.palette]}`} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-amber-100/60 to-transparent dark:from-amber-500/10" />
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <motion.div
               className="min-w-0 lg:col-span-6"
@@ -140,7 +131,7 @@ export default function FeaturePage({ path }) {
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             >
-              {page.sample ? <SamplePreview sample={page.sample} palette={palette} /> : <Preview palette={palette} />}
+              {page.sample ? <SamplePreview sample={page.sample} /> : <Preview />}
             </motion.div>
           </div>
         </section>
@@ -183,7 +174,7 @@ export default function FeaturePage({ path }) {
                   <dl className="mt-6 space-y-3">
                     {section.examples.map((example) => (
                       <div key={example.label} className={`rounded-2xl p-5 ${palette.tile}`}>
-                        <dt className={`font-semibold ${palette.accent}`}>{example.label}</dt>
+                        <dt className={`font-semibold ${palette.label}`}>{example.label}</dt>
                         <dd className="mt-1.5 text-base font-light leading-relaxed text-slate-700 dark:text-zinc-300">{example.text}</dd>
                       </div>
                     ))}
@@ -220,9 +211,9 @@ export default function FeaturePage({ path }) {
                 <Link
                   key={other.path}
                   to={other.path}
-                  className={`rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 ${palettes[other.palette].card} ${focusRing}`}
+                  className={`rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 ${palette.card} ${focusRing}`}
                 >
-                  <span className={`text-xl font-semibold ${palettes[other.palette].accent}`}>{other.name}</span>
+                  <span className="text-xl font-semibold">{other.name}</span>
                   <span className={`mt-2 block text-[15px] ${copy}`}>{other.summary}</span>
                 </Link>
               ))}
@@ -236,7 +227,7 @@ export default function FeaturePage({ path }) {
                       <span className="block text-lg font-semibold">{guide.name}</span>
                       <span className={`mt-1 block text-[15px] ${copy}`}>{guide.summary}</span>
                     </span>
-                    <ArrowRight className={`h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 ${palettes[guide.palette].accent}`} aria-hidden="true" />
+                    <ArrowRight className={`h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 ${palette.accent}`} aria-hidden="true" />
                   </Link>
                 </li>
               ))}

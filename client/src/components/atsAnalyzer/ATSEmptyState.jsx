@@ -5,7 +5,7 @@ export function ATSEmptyState() {
     <div className="relative overflow-hidden bg-white dark:bg-zinc-950 rounded-3xl p-8 sm:p-12 text-center min-h-[420px] flex flex-col justify-center border border-zinc-200/90 dark:border-white/10 shadow-xs">
 
       <div className="relative z-10 space-y-6 max-w-md mx-auto">
-        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-gradient-to-br from-blue-500/15 to-indigo-500/15 border border-blue-500/25 text-blue-600 dark:text-blue-400">
+        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-gradient-to-br from-amber-500/15 to-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-400">
           <ScanSearch className="w-8 h-8" aria-hidden="true" />
         </div>
 
@@ -24,7 +24,7 @@ export function ATSEmptyState() {
             <span>Instant keyword match percentage</span>
           </div>
           <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-gray-700 dark:text-zinc-300">
-            <Brain className="w-4 h-4 text-indigo-500 shrink-0" />
+            <Brain className="w-4 h-4 text-amber-600 shrink-0" />
             <span>Semantic skills & qualifications scoring</span>
           </div>
           <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-gray-700 dark:text-zinc-300">
@@ -42,7 +42,7 @@ export function ATSLoadingState() {
     <div className="relative overflow-hidden bg-white dark:bg-zinc-950 rounded-3xl p-10 sm:p-14 text-center min-h-[420px] flex flex-col justify-center border border-zinc-200/90 dark:border-white/10 shadow-xs">
 
       <div role="status" aria-live="polite" className="relative z-10 space-y-5 max-w-sm mx-auto">
-        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 animate-pulse">
+        <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 animate-pulse">
           <ScanSearch className="w-8 h-8" aria-hidden="true" />
         </div>
 

@@ -205,7 +205,7 @@ export default function QAStudio({
         <button
           onClick={onGenerateAnswer}
           disabled={generating}
-          className="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+          className="w-full py-3.5 px-4 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
         >
           {generating ? (
             <RefreshCw className="w-4 h-4 animate-spin" />
@@ -244,7 +244,7 @@ export default function QAStudio({
       {talkingPoints && talkingPoints.length > 0 && (
         <div className="p-4 bg-gray-50 dark:bg-zinc-900/50 border border-gray-200/80 dark:border-white/[0.06] rounded-2xl space-y-2 text-xs">
           <div className="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
-            <Target className="w-4 h-4 text-indigo-500" />
+            <Target className="w-4 h-4 text-amber-600" />
             <span>Key Strategy & Talking Points:</span>
           </div>
           <ul className="list-disc pl-5 space-y-1.5 text-gray-600 dark:text-zinc-300 leading-relaxed text-xs">
@@ -300,7 +300,7 @@ export default function QAStudio({
           )}
         </div>
 
-        <div className="relative rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500 transition-all shadow-2xs">
+        <div className="relative rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 overflow-hidden focus-within:ring-2 focus-within:ring-amber-500 transition-all shadow-2xs">
           <textarea
             rows={9}
             value={editedAnswer}

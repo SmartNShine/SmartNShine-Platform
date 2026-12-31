@@ -13,7 +13,7 @@ export default function QABanner({
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>AI-Grounded Studio</span>
             </div>
@@ -43,9 +43,9 @@ export default function QABanner({
 
           <button
             onClick={onOpenProjectModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
           >
-            <Briefcase className="w-3.5 h-3.5 text-indigo-500" />
+            <Briefcase className="w-3.5 h-3.5 text-amber-600" />
             <span>Project Architecture Q&A</span>
           </button>
 
@@ -53,7 +53,7 @@ export default function QABanner({
             onClick={onOpenCustomModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-800 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-blue-500" />
+            <Plus className="w-3.5 h-3.5 text-amber-600" />
             <span>Add Question</span>
           </button>
         </div>

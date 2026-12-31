@@ -400,7 +400,7 @@ export default function CareerApplyPage() {
               </div>
 
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-zinc-200 dark:border-zinc-700">
-                <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 <span>Application Received</span>
               </div>
 
@@ -690,7 +690,7 @@ export default function CareerApplyPage() {
                     {/* LinkedIn */}
                     <div>
                       <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
-                        <Linkedin className="w-3.5 h-3.5 text-blue-500" />
+                        <Linkedin className="w-3.5 h-3.5 text-amber-600" />
                         <span>LinkedIn Profile URL</span>
                       </label>
                       <input
@@ -852,7 +852,7 @@ export default function CareerApplyPage() {
                       <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                         Step 04
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                         {formConfig?.badge || "Tailored Role Deep Dive"}
                       </span>
                     </div>
@@ -985,7 +985,7 @@ export default function CareerApplyPage() {
                     {formData.resumeName ? (
                       <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20">
+                          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20">
                             <FileText className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
@@ -1020,7 +1020,7 @@ export default function CareerApplyPage() {
                         onClick={() => fileInputRef.current?.click()}
                         className={`p-8 rounded-2xl border-2 border-dashed transition-all text-center cursor-pointer ${
                           isDraggingFile
-                            ? "border-blue-500 bg-blue-500/5"
+                            ? "border-amber-500 bg-amber-500/5"
                             : "border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 bg-zinc-50/50 dark:bg-zinc-800/30"
                         }`}
                       >

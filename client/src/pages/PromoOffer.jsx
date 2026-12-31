@@ -33,7 +33,7 @@ function Shell({children}) {
       <SEO title="Exclusive student offer" description="A private SmartNShine offer for college students." url="https://smartnshine.in/offer" noindex />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden">
         <div className="absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full bg-amber-400/20 blur-[120px] dark:bg-amber-500/15" />
-        <div className="absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-orange-300/25 blur-[130px] dark:bg-orange-600/15" />
+        <div className="absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-amber-300/25 blur-[130px] dark:bg-amber-500/15" />
       </div>
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <header className="flex items-center justify-between py-6">
@@ -88,7 +88,7 @@ function SeatsLeft({offer, reduce}) {
       <div role="progressbar" aria-label="Seats claimed" aria-valuemin={0} aria-valuemax={offer.seats} aria-valuenow={taken}
         className="mt-2.5 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
         <motion.div
-          className="h-full origin-left rounded-full bg-gradient-to-r from-amber-400 to-orange-500"
+          className="h-full origin-left rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
           initial={reduce ? false : {scaleX: 0}} animate={{scaleX: taken / offer.seats}} transition={{duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1]}}
         />
       </div>
@@ -276,7 +276,7 @@ function Offer({slug}) {
               <>
                 <span className="block">Your Career.</span>{" "}
                 <span className="block">Your Future.</span>{" "}
-                <span className="block w-fit bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 bg-clip-text font-semibold text-transparent dark:from-amber-300 dark:via-yellow-400 dark:to-amber-500">Our Support.</span>
+                <span className="block w-fit bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 bg-clip-text font-semibold text-transparent dark:from-amber-300 dark:via-yellow-400 dark:to-amber-500">Our Support.</span>
               </>
             )}
           </h1>

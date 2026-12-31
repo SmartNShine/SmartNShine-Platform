@@ -7,8 +7,8 @@ export default function DashboardBanner({ userName, totalResumes }) {
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold w-fit">
-            <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold w-fit">
+            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             <span>AI Resume Management Hub</span>
           </div>
 
@@ -34,7 +34,7 @@ export default function DashboardBanner({ userName, totalResumes }) {
             to="/portfolio"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-zinc-950 hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-800 dark:text-zinc-200 font-bold rounded-xl border border-gray-200 dark:border-white/10 transition-all duration-200 shadow-xs active:scale-95 text-xs sm:text-sm cursor-pointer"
           >
-            <Globe2 className="w-4 h-4 text-emerald-500" />
+            <Globe2 className="w-4 h-4 text-amber-600" />
             <span>Portfolios Hub</span>
           </Link>
         </div>

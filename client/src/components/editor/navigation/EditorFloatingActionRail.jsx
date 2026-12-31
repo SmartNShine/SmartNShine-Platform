@@ -19,7 +19,7 @@ export default function EditorFloatingActionRail({
           onClick={togglePreview}
           className={`group relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
             showPreview
-              ? "bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400"
+              ? "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400"
               : "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
           title={showPreview ? "Hide preview" : "Show preview"}
@@ -40,12 +40,12 @@ export default function EditorFloatingActionRail({
             saving || autoSaving
               ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
               : hasUnsavedChanges
-                ? "text-orange-500 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20"
+                ? "text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
                 : "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
           {hasUnsavedChanges && !saving && !autoSaving && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full" />
           )}
           {saving || autoSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />

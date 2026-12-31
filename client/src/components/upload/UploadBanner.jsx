@@ -5,7 +5,7 @@ export default function UploadBanner() {
     <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:py-6 lg:px-8 shadow-xs mb-6">
 
       <div className="relative z-10 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold w-fit">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold w-fit">
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
           <span>AI resume import</span>
         </div>
@@ -25,7 +25,7 @@ export default function UploadBanner() {
             <span>Instant extraction</span>
           </div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-medium">
-            <ListChecks className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
+            <ListChecks className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
             <span>Auto-sorted sections</span>
           </div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-medium">

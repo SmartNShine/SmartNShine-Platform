@@ -45,9 +45,9 @@ export function ProfileSettingsTab({ user }) {
       </div>
 
       {/* Sync with Master Career Profile */}
-      <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 flex items-center justify-between gap-4">
+      <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
@@ -62,7 +62,7 @@ export function ProfileSettingsTab({ user }) {
 
         <a
           href="/career-profile"
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5"
+          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold rounded-xl shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5"
         >
           <span>Open Hub</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -87,7 +87,7 @@ export function SecuritySettingsTab() {
       <div className="space-y-4">
         <div className="p-4 rounded-2xl bg-gray-50/70 dark:bg-zinc-950/70 border border-gray-200/80 dark:border-white/5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Key className="w-5 h-5 text-blue-500 shrink-0" />
+            <Key className="w-5 h-5 text-amber-600 shrink-0" />
             <div>
               <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
                 Password Authentication

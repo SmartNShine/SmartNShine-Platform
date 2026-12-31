@@ -26,7 +26,7 @@ export default function AnalysisDrawer({
         {/* Drawer header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-zinc-800 shrink-0">
           <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-600" />
+            <BarChart3 className="w-5 h-5 text-amber-700" />
             Resume Analysis & Scoring
           </h2>
           <button
@@ -62,7 +62,7 @@ export default function AnalysisDrawer({
                       <Lightbulb className="w-4 h-4 text-amber-500" />
                       Improvement Recommendations
                     </span>
-                    <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                    <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
                       View
                     </span>
                   </div>

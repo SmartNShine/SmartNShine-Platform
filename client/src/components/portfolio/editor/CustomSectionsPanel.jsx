@@ -106,7 +106,7 @@ export default function CustomSectionsPanel({
               items: [blankItem()],
             })
           }
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-500 text-black text-xs sm:text-sm font-bold cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add Section</span>
@@ -169,7 +169,7 @@ export default function CustomSectionsPanel({
                     <button
                       type="button"
                       onClick={() => addItem(sectionIndex)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-black text-xs font-bold cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add entry

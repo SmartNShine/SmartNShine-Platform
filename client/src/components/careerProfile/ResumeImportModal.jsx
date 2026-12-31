@@ -26,7 +26,7 @@ export default function ResumeImportModal({
         {/* Modal Header */}
         <div className="shrink-0 px-6 py-4 border-b border-gray-100 dark:border-white/10 flex items-center justify-between bg-gray-50/70 dark:bg-zinc-900/50">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               <Upload className="w-5 h-5" />
             </div>
             <div>
@@ -55,7 +55,7 @@ export default function ResumeImportModal({
             <select
               value={selectedResumeId}
               onChange={(e) => setSelectedResumeId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2.5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               {userResumes.map((r) => (
                 <option key={r._id} value={r._id}>
@@ -82,7 +82,7 @@ export default function ResumeImportModal({
                     onChange={(e) =>
                       setImportSections({ ...importSections, [key]: e.target.checked })
                     }
-                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="w-4 h-4 rounded text-amber-700 focus:ring-amber-500 cursor-pointer"
                   />
                   <span>{key}</span>
                 </label>
@@ -102,7 +102,7 @@ export default function ResumeImportModal({
           <button
             onClick={onExecuteImport}
             disabled={importing || !selectedResumeId}
-            className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-black bg-amber-500 hover:bg-amber-400 disabled:opacity-50 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             {importing && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
             <span>{importing ? "Importing..." : "Import Selected"}</span>

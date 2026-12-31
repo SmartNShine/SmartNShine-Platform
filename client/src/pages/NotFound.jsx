@@ -11,9 +11,9 @@ const NotFound = () => {
       <SEO title="Page not found | SmartNShine" description="This page does not exist." url={null} noindex />
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-40 left-20 w-[500px] h-[500px] bg-blue-500/5 dark:bg-blue-500/5 rounded-full blur-[150px]"></div>
-        <div className="absolute bottom-40 right-20 w-[400px] h-[400px] bg-cyan-500/5 dark:bg-cyan-500/5 rounded-full blur-[120px]"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-indigo-500/3 dark:bg-indigo-500/3 rounded-full blur-[100px]"></div>
+        <div className="absolute top-40 left-20 w-[500px] h-[500px] bg-amber-500/5 dark:bg-amber-500/5 rounded-full blur-[150px]"></div>
+        <div className="absolute bottom-40 right-20 w-[400px] h-[400px] bg-amber-500/5 dark:bg-amber-500/5 rounded-full blur-[120px]"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-amber-500/3 dark:bg-amber-500/3 rounded-full blur-[100px]"></div>
       </div>
 
       <div className="relative min-h-screen flex items-center justify-center px-4 py-8">
@@ -51,7 +51,7 @@ const NotFound = () => {
 
                 {/* Glowing 404 */}
                 <h1 className="text-[8rem] md:text-[12rem] lg:text-[14rem] font-black leading-none mb-2">
-                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-amber-500 via-amber-500 to-amber-500 dark:from-amber-400 dark:via-amber-400 dark:to-amber-400 bg-clip-text text-transparent">
                     404
                   </span>
                 </h1>
@@ -75,7 +75,7 @@ const NotFound = () => {
                       left: `${i < 4 ? 5 + i * 10 : 65 + (i - 4) * 10}%`,
                     }}
                   >
-                    <Sparkles className="w-5 h-5 text-blue-400 dark:text-cyan-300" />
+                    <Sparkles className="w-5 h-5 text-amber-500 dark:text-amber-300" />
                   </motion.div>
                 ))}
 
@@ -121,8 +121,8 @@ const NotFound = () => {
             >
               <div className="bg-white dark:bg-black backdrop-blur-xl rounded-3xl shadow-2xl border border-gray-200 dark:border-zinc-800 p-8 md:p-12">
                 {/* Alert Icon */}
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 mb-6">
-                  <AlertTriangle className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 mb-6">
+                  <AlertTriangle className="w-8 h-8 text-amber-700 dark:text-amber-400" />
                 </div>
 
                 {/* Main Message */}
@@ -143,21 +143,21 @@ const NotFound = () => {
                       title: "Homepage",
                       desc: "Start fresh",
                       path: "/",
-                      gradient: "from-blue-600 to-indigo-600",
+                      gradient: "from-amber-500 to-amber-500",
                     },
                     {
                       icon: FileText,
                       title: "My Resumes",
                       desc: "Your resumes",
                       path: "/my-resumes",
-                      gradient: "from-blue-500 to-cyan-500",
+                      gradient: "from-amber-500 to-amber-500",
                     },
                     {
                       icon: Sparkles,
                       title: "Create Resume",
                       desc: "Build new",
                       path: "/upload",
-                      gradient: "from-cyan-500 to-indigo-600",
+                      gradient: "from-amber-500 to-amber-500",
                     },
                   ].map((link, index) => (
                     <motion.button
@@ -201,7 +201,7 @@ const NotFound = () => {
                     animate={{opacity: 1, scale: 1}}
                     transition={{delay: 0.8}}
                     onClick={() => navigate("/")}
-                    className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105"
+                    className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-semibold rounded-xl shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40 transition-all duration-300 hover:scale-105"
                   >
                     <Home className="w-5 h-5" />
                     Go to Homepage
@@ -231,7 +231,7 @@ const NotFound = () => {
                 Still can't find what you're looking for?{" "}
                 <a
                   href="/contact"
-                  className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+                  className="text-amber-700 dark:text-amber-400 hover:underline font-semibold"
                 >
                   Contact our support team
                 </a>

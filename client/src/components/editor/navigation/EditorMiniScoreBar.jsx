@@ -17,7 +17,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 hidden sm:block shrink-0">
             <span className="inline-flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4 text-blue-600" /> Resume Score
+              <BarChart3 className="w-4 h-4 text-amber-700" /> Resume Score
             </span>
           </span>
 
@@ -55,7 +55,7 @@ export default function EditorMiniScoreBar({ atsScore, onOpenAnalysis }) {
         {/* Right: CTA button */}
         <button
           onClick={onOpenAnalysis}
-          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+          className="shrink-0 flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
         >
           <span>Full Analysis</span>
           <ChevronRight className="w-3.5 h-3.5" />

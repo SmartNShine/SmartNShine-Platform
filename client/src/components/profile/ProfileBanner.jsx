@@ -22,9 +22,9 @@ export default function ProfileBanner({ user, currentTier = "free" }) {
             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider ${
               hasPremiumAccess
                 ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
             }`}>
-              {hasPremiumAccess ? <Crown className="w-3 h-3 text-amber-500" /> : <Sparkles className="w-3 h-3 text-blue-500" />}
+              {hasPremiumAccess ? <Crown className="w-3 h-3 text-amber-500" /> : <Sparkles className="w-3 h-3 text-amber-600" />}
               <span>{accessLabel}</span>
             </span>
           </div>
@@ -44,7 +44,7 @@ export default function ProfileBanner({ user, currentTier = "free" }) {
           </div>
 
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/80 dark:border-white/5">
-            <Shield className="w-3.5 h-3.5 text-blue-500" />
+            <Shield className="w-3.5 h-3.5 text-amber-600" />
             <span className="text-xs font-bold text-gray-700 dark:text-zinc-300">
               SSL Encrypted
             </span>

@@ -27,13 +27,13 @@ export function FeedbackTab({
     switch (status) {
       case "resolved":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px] font-bold border border-amber-500/20">
             <CheckCircle className="w-3 h-3" /> Resolved
           </span>
         );
       case "in-progress":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px] font-bold border border-amber-500/20">
             <AlertCircle className="w-3 h-3" /> In Progress
           </span>
         );
@@ -78,7 +78,7 @@ export function FeedbackTab({
                     }
                     className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                       isSelected
-                        ? "bg-blue-50 dark:bg-blue-950/40 border-blue-500 text-blue-900 dark:text-blue-200 font-bold shadow-xs"
+                        ? "bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200 font-bold shadow-xs"
                         : "bg-gray-50/50 dark:bg-zinc-950 border-gray-200 dark:border-white/5 text-gray-600 dark:text-zinc-400 font-medium hover:bg-gray-100 dark:hover:bg-zinc-900"
                     }`}
                   >
@@ -104,7 +104,7 @@ export function FeedbackTab({
                     category: e.target.value,
                   }))
                 }
-                className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"
               >
                 {feedbackCategories.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -126,7 +126,7 @@ export function FeedbackTab({
                     priority: e.target.value,
                   }))
                 }
-                className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"
               >
                 <option value="low">Low Priority</option>
                 <option value="medium">Medium Priority</option>
@@ -148,7 +148,7 @@ export function FeedbackTab({
                 setFeedbackForm((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="e.g. Add dark mode PDF preview"
-              className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none"
             />
           </div>
 
@@ -167,7 +167,7 @@ export function FeedbackTab({
                 }))
               }
               placeholder="Describe your suggestion or provide steps to reproduce the issue..."
-              className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
+              className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none resize-none"
             />
           </div>
 
@@ -229,7 +229,7 @@ export function FeedbackTab({
                     <button
                       type="button"
                       onClick={() => handleUpvote(item._id)}
-                      className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 font-bold"
+                      className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:text-amber-800 font-bold"
                     >
                       <ThumbsUp className="w-3.5 h-3.5" />
                       <span>{item.upvotes || 0}</span>

@@ -57,7 +57,7 @@ export const UsageBadge = ({compact = false}) => {
   const getTierColor = (tier) => {
     const colors = {
       free: "bg-gray-500",
-      "one-time": "bg-blue-500",
+      "one-time": "bg-amber-500",
       pro: "bg-amber-500",
       campus: "bg-emerald-600",
     };
@@ -207,7 +207,7 @@ export const UsageProgress = ({type, label}) => {
         ></div>
       </div>
       {percentage >= 80 && (
-        <div className="text-xs text-orange-600 mt-1">
+        <div className="text-xs text-amber-700 mt-1">
           {percentage >= 100
             ? "Limit reached!"
             : `${(100 - percentage).toFixed(0)}% remaining`}
@@ -255,7 +255,7 @@ export const TierIndicator = ({showUpgrade = true}) => {
         {showUpgrade && tier === "free" && (
           <Link
             to="/pricing"
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all"
+            className="bg-gradient-to-r from-amber-500 to-amber-500 text-black px-4 py-2 rounded-lg text-sm font-semibold hover:from-amber-400 hover:to-amber-400 transition-all"
           >
             Upgrade
           </Link>
@@ -330,7 +330,7 @@ export const UsageSummaryCard = () => {
       </div>
       <Link
         to="/subscription"
-        className="block mt-4 text-center text-blue-600 hover:text-blue-700 font-semibold text-sm"
+        className="block mt-4 text-center text-amber-700 hover:text-amber-800 font-semibold text-sm"
       >
         View Details →
       </Link>

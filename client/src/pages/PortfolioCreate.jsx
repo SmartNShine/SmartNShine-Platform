@@ -139,15 +139,15 @@ export default function PortfolioCreate() {
             <span>Portfolios Hub</span>
           </Link>
           <span>/</span>
-          <span className="text-emerald-600 dark:text-emerald-400">
+          <span className="text-amber-700 dark:text-amber-400">
             Create New Portfolio
           </span>
         </div>
 
         <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-gradient-to-b dark:from-zinc-900/90 dark:to-zinc-950/90 p-6 sm:p-8 shadow-sm dark:shadow-2xl">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl" />
           <div className="relative z-10 space-y-4">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold w-fit">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold w-fit">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
                 Step {stepIndex + 1} of {STEPS.length}:{" "}
@@ -171,7 +171,7 @@ export default function PortfolioCreate() {
                     key={item.id}
                     className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold border ${
                       active
-                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                        ? "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
                         : done
                           ? "bg-gray-100 dark:bg-zinc-800 border-gray-200 dark:border-white/10 text-gray-700 dark:text-zinc-300"
                           : "bg-white dark:bg-zinc-950 border-gray-200 dark:border-white/10 text-gray-400"
@@ -211,16 +211,16 @@ export default function PortfolioCreate() {
                 return (
                   <div
                     key={theme.id}
-                    className={`group relative overflow-hidden text-left rounded-3xl border transition-all focus-within:ring-2 focus-within:ring-emerald-500 ${
+                    className={`group relative overflow-hidden text-left rounded-3xl border transition-all focus-within:ring-2 focus-within:ring-amber-500 ${
                       selected
-                        ? "border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-md"
+                        ? "border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30 shadow-md"
                         : "border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-gray-300 dark:hover:border-white/20"
                     }`}
                   >
                     <div className="flex h-8 items-center gap-1.5 border-b border-gray-200/80 bg-gray-100 px-4 dark:border-white/[0.08] dark:bg-zinc-900">
                       <span className="h-2 w-2 rounded-full bg-red-400" />
                       <span className="h-2 w-2 rounded-full bg-amber-400" />
-                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      <span className="h-2 w-2 rounded-full bg-amber-400" />
                       <span className="ml-auto text-[10px] text-gray-500 dark:text-zinc-400">
                         {theme.defaultMode === "dark" ? "Dark" : "Light"} preview
                       </span>
@@ -231,7 +231,7 @@ export default function PortfolioCreate() {
                         form={selected ? { themeAccent: selectedAccent } : undefined}
                       />
                       {selected && (
-                        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow">
+                        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-semibold text-black shadow">
                           <Check className="h-3.5 w-3.5" /> Selected
                         </span>
                       )}
@@ -239,7 +239,7 @@ export default function PortfolioCreate() {
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
-                          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                             <Palette className="w-4 h-4" />
                           </div>
                           <div>
@@ -311,7 +311,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={!canContinueFromTheme}
                 onClick={() => setStep("source")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-bold text-xs shadow-md shadow-amber-500/20 disabled:opacity-60"
               >
                 Continue
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -327,7 +327,7 @@ export default function PortfolioCreate() {
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <button type="button" onClick={() => setSourceMode("profile")} className={`rounded-3xl border p-5 text-left ${sourceMode === "profile" ? "border-emerald-500 bg-emerald-500/10" : "border-gray-200 bg-white dark:border-white/10 dark:bg-zinc-950"}`}>
+              <button type="button" onClick={() => setSourceMode("profile")} className={`rounded-3xl border p-5 text-left ${sourceMode === "profile" ? "border-amber-500 bg-amber-500/10" : "border-gray-200 bg-white dark:border-white/10 dark:bg-zinc-950"}`}>
                 <h3 className="text-base font-bold">Use Master Career Profile</h3>
                 <p className="mt-2 text-xs text-gray-600 dark:text-zinc-400">Reuse your saved skills, projects, training, education and experience in any existing theme.</p>
               </button>
@@ -336,12 +336,12 @@ export default function PortfolioCreate() {
                 onClick={() => setSourceMode("resume")}
                 className={`rounded-3xl border p-5 text-left transition-all ${
                   sourceMode === "resume"
-                    ? "border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30"
+                    ? "border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30"
                     : "border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-gray-300"
                 }`}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2.5 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                     <FileText className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -362,12 +362,12 @@ export default function PortfolioCreate() {
                 }}
                 className={`rounded-3xl border p-5 text-left transition-all ${
                   sourceMode === "blank"
-                    ? "border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30"
+                    ? "border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30"
                     : "border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-gray-300"
                 }`}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2.5 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                  <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                     <FilePlus2 className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -402,7 +402,7 @@ export default function PortfolioCreate() {
                     <Link
                       to="/editor"
                       state={{ resumeData: { name: "" } }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold"
                     >
                       Go to Resume Builder
                     </Link>
@@ -418,12 +418,12 @@ export default function PortfolioCreate() {
                           onClick={() => setSelectedResumeId(resume._id)}
                           className={`rounded-3xl border p-4 text-left flex items-center justify-between gap-4 transition-all ${
                             selected
-                              ? "border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30"
+                              ? "border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30"
                               : "border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 hover:border-gray-300"
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                               <FileText className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
@@ -444,7 +444,7 @@ export default function PortfolioCreate() {
                             </div>
                           </div>
                           {selected && (
-                            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <Check className="w-4 h-4 text-amber-700 shrink-0" />
                           )}
                         </button>
                       );
@@ -467,7 +467,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={!canContinueFromSource}
                 onClick={() => setStep("confirm")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-bold text-xs shadow-md shadow-amber-500/20 disabled:opacity-60"
               >
                 Continue
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -537,7 +537,7 @@ export default function PortfolioCreate() {
                 type="button"
                 disabled={creating}
                 onClick={handleCreate}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-bold text-xs shadow-md shadow-amber-500/20 disabled:opacity-60"
               >
                 {creating ? (
                   <>

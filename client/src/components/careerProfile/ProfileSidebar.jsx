@@ -20,7 +20,7 @@ export default function ProfileSidebar({
             onClick={() => onSelectTab(sec.id)}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95 ${
               isActive
-                ? "bg-blue-600 text-white shadow-xs dark:bg-blue-600"
+                ? "bg-amber-500 text-black shadow-xs dark:bg-amber-500"
                 : "text-gray-700 dark:text-zinc-300 hover:bg-gray-100/80 dark:hover:bg-zinc-900"
             }`}
           >

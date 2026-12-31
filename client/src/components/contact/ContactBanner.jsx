@@ -7,8 +7,8 @@ export default function ContactBanner({ activeTab, setActiveTab }) {
       <div className="relative z-10 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold w-fit">
-              <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold w-fit">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>We're Here to Help</span>
             </div>
 
@@ -28,7 +28,7 @@ export default function ContactBanner({ activeTab, setActiveTab }) {
               <span>Average Response: &lt; 2 Hours</span>
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/80 dark:border-white/5 text-xs font-bold text-gray-700 dark:text-zinc-300">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
               <span>Direct Support & Encryption</span>
             </div>
           </div>

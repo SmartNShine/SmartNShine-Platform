@@ -26,7 +26,7 @@ const SectionOutlineList = memo(
             key={sectionId}
             className={`group w-full px-2 py-1.5 rounded-lg transition-colors flex items-center gap-2 ${
               isActive
-                ? "bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/80"
+                ? "bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80"
                 : "hover:bg-gray-50 dark:hover:bg-zinc-900 border border-transparent"
             }`}
           >
@@ -40,14 +40,14 @@ const SectionOutlineList = memo(
               <Icon
                 className={`w-3.5 h-3.5 shrink-0 ${
                   isActive
-                    ? "text-violet-600 dark:text-violet-400"
+                    ? "text-amber-700 dark:text-amber-400"
                     : "text-gray-400 dark:text-zinc-500 group-hover:text-gray-600 dark:group-hover:text-zinc-300"
                 }`}
               />
               <span
                 className={`text-xs truncate font-medium ${
                   isActive
-                    ? "text-violet-700 dark:text-violet-300 font-semibold"
+                    ? "text-amber-800 dark:text-amber-300 font-semibold"
                     : "text-gray-700 dark:text-zinc-300"
                 }`}
               >
@@ -65,7 +65,7 @@ const SectionOutlineList = memo(
                     e.stopPropagation();
                     onMoveSection(sectionId, "up");
                   }}
-                  className={`p-1 rounded text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
+                  className={`p-1 rounded text-gray-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
                     isFirst ? "opacity-20 cursor-not-allowed" : "cursor-pointer"
                   }`}
                   title="Move section up in resume"
@@ -79,7 +79,7 @@ const SectionOutlineList = memo(
                     e.stopPropagation();
                     onMoveSection(sectionId, "down");
                   }}
-                  className={`p-1 rounded text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
+                  className={`p-1 rounded text-gray-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
                     isLast ? "opacity-20 cursor-not-allowed" : "cursor-pointer"
                   }`}
                   title="Move section down in resume"

@@ -28,7 +28,7 @@ export default function ATSResumeSelector({
   return (
     <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-5">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+        <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
           <FileUser className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
@@ -41,7 +41,7 @@ export default function ATSResumeSelector({
         </div>
       </div>
 
-      <button type="button" aria-pressed={selectedResume === "career-profile"} onClick={() => setSelectedResume("career-profile")} className={`rounded-xl border px-4 py-2 text-sm ${selectedResume === "career-profile" ? "border-blue-500 bg-blue-500/10" : "border-gray-200 dark:border-white/10"}`}>Use Master Career Profile</button>
+      <button type="button" aria-pressed={selectedResume === "career-profile"} onClick={() => setSelectedResume("career-profile")} className={`rounded-xl border px-4 py-2 text-sm ${selectedResume === "career-profile" ? "border-amber-500 bg-amber-500/10" : "border-gray-200 dark:border-white/10"}`}>Use Master Career Profile</button>
       {/* Saved Resume Dropdown */}
       <div className="space-y-1.5">
         <label className="block text-xs font-bold text-gray-700 dark:text-zinc-300">
@@ -49,7 +49,7 @@ export default function ATSResumeSelector({
         </label>
         {loadingResumes ? (
           <div className="flex items-center gap-3 p-3.5 bg-gray-50 dark:bg-zinc-950 rounded-2xl border border-gray-200 dark:border-white/5">
-            <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />
+            <RefreshCw className="w-4 h-4 text-amber-600 animate-spin" />
             <p className="text-xs text-gray-500 dark:text-zinc-400">
               Loading your saved resumes...
             </p>
@@ -101,7 +101,7 @@ export default function ATSResumeSelector({
           onChange={handleFileUpload}
           className="hidden"
         />
-        <div className="border-2 border-dashed border-gray-200 dark:border-white/10 hover:border-blue-500 dark:hover:border-blue-500/60 hover:bg-blue-500/5 rounded-2xl p-6 text-center transition-colors">
+        <div className="border-2 border-dashed border-gray-200 dark:border-white/10 hover:border-amber-500 dark:hover:border-amber-500/60 hover:bg-amber-500/5 rounded-2xl p-6 text-center transition-colors">
           {uploadedFile ? (
             <div className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl">
               <div className="flex items-center gap-3 text-left">
@@ -148,7 +148,7 @@ export default function ATSResumeSelector({
       <button
         onClick={handleAnalyze}
         disabled={analyzing || retryBlocked || !canAnalyze}
-        className="w-full py-4 px-6 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
+        className="w-full py-4 px-6 bg-amber-500 hover:bg-amber-500 text-black font-semibold text-sm sm:text-base rounded-2xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 cursor-pointer"
       >
         {analyzing ? (
           <>

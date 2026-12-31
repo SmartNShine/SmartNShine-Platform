@@ -15,7 +15,7 @@ export default function ProfileBanner({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Single Source of Truth</span>
               </div>
@@ -37,10 +37,10 @@ export default function ProfileBanner({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={onOpenAIModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-blue-500/30 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
               title="Paste raw notes and let AI structure it"
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>AI Fast Import</span>
             </button>
 
@@ -48,15 +48,15 @@ export default function ProfileBanner({
               onClick={onOpenImportModal}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-gray-800 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5 text-blue-500" />
+              <Upload className="w-3.5 h-3.5 text-amber-600" />
               <span>Import from Resume</span>
             </button>
 
             <a
               href="/career-qa"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-semibold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-indigo-500" />
+              <MessageSquare className="w-3.5 h-3.5 text-amber-600" />
               <span>Application Q&A</span>
             </a>
           </div>
@@ -69,14 +69,14 @@ export default function ProfileBanner({
           <p className="text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
             Profile Completeness
           </p>
-          <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400">
+          <span className="text-xl font-extrabold text-amber-700 dark:text-amber-400">
             {completeness?.totalScore || 0}%
           </span>
         </div>
 
         <div className="w-full bg-gray-100 dark:bg-zinc-900 h-2.5 rounded-full overflow-hidden mb-5">
           <div
-            className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 transition-all duration-500 rounded-full"
+            className="h-full bg-gradient-to-r from-amber-500 via-amber-500 to-emerald-500 transition-all duration-500 rounded-full"
             style={{ width: `${completeness?.totalScore || 0}%` }}
           />
         </div>

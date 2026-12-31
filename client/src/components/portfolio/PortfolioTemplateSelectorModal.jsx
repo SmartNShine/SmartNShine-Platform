@@ -125,7 +125,7 @@ export default function PortfolioTemplateSelectorModal({
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 xs:gap-2.5 min-w-0">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
                   <LayoutTemplate className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0">
@@ -157,7 +157,7 @@ export default function PortfolioTemplateSelectorModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search themes by name, role, style..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/80 text-xs sm:text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-zinc-900"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/80 text-xs sm:text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-zinc-900"
                 />
               </div>
 
@@ -176,7 +176,7 @@ export default function PortfolioTemplateSelectorModal({
                   }`}
                   title="Show each theme's signature light or dark design"
                 >
-                  <Compass className="w-3.5 h-3.5 text-emerald-500" />
+                  <Compass className="w-3.5 h-3.5 text-amber-600" />
                   <span className="hidden xs:inline">Signature</span>
                 </button>
                 <button
@@ -203,12 +203,12 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     modeFilter === "dark"
-                      ? "bg-white dark:bg-zinc-800 text-sky-600 dark:text-sky-400 shadow-xs"
+                      ? "bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-400 shadow-xs"
                       : "text-gray-600 dark:text-zinc-400 hover:text-gray-950 dark:hover:text-white"
                   }`}
                   title="Force all themes to Dark Mode"
                 >
-                  <Moon className="w-3.5 h-3.5 text-sky-400" />
+                  <Moon className="w-3.5 h-3.5 text-amber-500" />
                   <span>Dark</span>
                 </button>
               </div>
@@ -217,7 +217,7 @@ export default function PortfolioTemplateSelectorModal({
                 <span className="text-xs text-gray-500 dark:text-zinc-400">
                   Current:
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-[11px] sm:text-xs font-bold text-amber-800 dark:text-amber-300">
                   <Check className="w-3.5 h-3.5" />
                   {portfolioThemeList.find((t) => t.id === selectedThemeId)?.name || "SmartNShine Editorial"}
                 </span>
@@ -271,9 +271,9 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`group relative rounded-2xl transition-all duration-200 overflow-hidden flex flex-col bg-white dark:bg-zinc-900 border-2 cursor-pointer shadow-sm hover:shadow-xl ${
                     isDraft
-                      ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-emerald-500/10"
+                      ? "border-amber-500 ring-2 ring-amber-500/20 shadow-amber-500/10"
                       : isCurrent
-                        ? "border-emerald-500/50 hover:border-emerald-500 dark:border-emerald-500/40"
+                        ? "border-amber-500/50 hover:border-amber-500 dark:border-amber-500/40"
                         : "border-gray-200/90 dark:border-zinc-800 hover:border-gray-400 dark:hover:border-zinc-600"
                   } ${!allowed ? "opacity-70 cursor-not-allowed" : ""}`}
                 >
@@ -282,7 +282,7 @@ export default function PortfolioTemplateSelectorModal({
                     <div className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
                       <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                     </div>
 
                     {/* Mode Tag + Quick Switcher */}
@@ -310,14 +310,14 @@ export default function PortfolioTemplateSelectorModal({
                         {cardIsDark ? (
                           <Sun className="w-3 h-3 text-amber-500" />
                         ) : (
-                          <Moon className="w-3 h-3 text-sky-500" />
+                          <Moon className="w-3 h-3 text-amber-600" />
                         )}
                       </button>
                     </div>
 
                     <div className="flex items-center gap-1">
                       {isCurrent && (
-                        <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">
                           Active
                         </span>
                       )}
@@ -355,7 +355,7 @@ export default function PortfolioTemplateSelectorModal({
 
                     {/* Selected Checkmark Badge */}
                     {isDraft && (
-                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
+                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
                         <Check className="w-4 h-4 stroke-[3]" />
                       </div>
                     )}
@@ -414,7 +414,7 @@ export default function PortfolioTemplateSelectorModal({
         {/* Modal Bottom Action Footer */}
         <div className="p-3.5 sm:p-5 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <div className="text-[11px] sm:text-xs text-gray-500 dark:text-zinc-400 text-center sm:text-left flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 hidden xs:inline-block" />
+            <Sparkles className="w-4 h-4 text-amber-600 shrink-0 hidden xs:inline-block" />
             <span>
               Applying a template updates your live preview immediately with zero data loss.
             </span>
@@ -432,7 +432,7 @@ export default function PortfolioTemplateSelectorModal({
               type="button"
               onClick={handleApply}
               disabled={!draftSelection}
-              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-500 hover:to-amber-500 text-black text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               Apply "{selectedThemeObj?.name || "Template"}"
             </button>

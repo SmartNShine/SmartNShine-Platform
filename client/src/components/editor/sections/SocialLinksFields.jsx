@@ -46,7 +46,7 @@ export default function SocialLinksFields({ contact, updateContact }) {
       })}
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
+        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40"
         onClick={() => updateContact("socialLinks", [...links, ""])}
       >
         <Plus className="h-4 w-4" aria-hidden="true" />

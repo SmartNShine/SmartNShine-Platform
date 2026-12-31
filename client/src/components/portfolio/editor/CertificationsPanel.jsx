@@ -31,7 +31,7 @@ export default function CertificationsPanel({
         <button
           type="button"
           onClick={() => onAdd({ ...blankCertification })}
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-500 text-black text-xs sm:text-sm font-bold cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add Cert</span>

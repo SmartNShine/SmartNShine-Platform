@@ -34,7 +34,7 @@ function MobileCardsView({ isDarkMode }) {
   return (
     <section
       className={`relative py-16 px-4 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f8f9fc] text-slate-900"
+        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#faf9f6] text-slate-900"
       }`}
     >
       {/* Background glow */}
@@ -194,14 +194,14 @@ function DesktopCardsView({ isDarkMode }) {
     <section
       ref={containerRef}
       className={`relative h-[280vh] transition-colors duration-500 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#f8f9fc] text-slate-900"
+        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#faf9f6] text-slate-900"
       }`}
     >
       {/* Ambient background glows */}
       <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-10 md:pt-12 lg:pt-14 pb-5 md:pb-6 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden z-10 pointer-events-none">
         <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[170px] bg-gradient-to-r from-blue-600/10 via-amber-500/10 to-emerald-500/10 dark:from-blue-600/15 dark:via-amber-500/15 dark:to-emerald-500/15 transition-all duration-700" />
-          <div className="absolute bottom-10 right-10 w-[550px] h-[550px] rounded-full blur-[150px] bg-purple-500/5 dark:bg-purple-500/10" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[170px] bg-gradient-to-r from-amber-500/10 via-amber-500/10 to-emerald-500/10 dark:from-amber-500/15 dark:via-amber-500/15 dark:to-emerald-500/15 transition-all duration-700" />
+          <div className="absolute bottom-10 right-10 w-[550px] h-[550px] rounded-full blur-[150px] bg-amber-500/5 dark:bg-amber-500/10" />
         </div>
 
         {/* ─── Top Header ─── */}

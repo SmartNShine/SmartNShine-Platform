@@ -363,7 +363,7 @@ const EditableSection = ({
               type="checkbox"
               checked={experienceData.current || false}
               onChange={(e) => onUpdateExperience("current", e.target.checked)}
-              className="rounded text-violet-600 focus:ring-violet-500"
+              className="rounded text-amber-700 focus:ring-amber-500"
             />
             <span className="text-xs text-gray-600 dark:text-gray-400">
               Current position

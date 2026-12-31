@@ -169,7 +169,7 @@ export default function TemplateCard({
   return (
     <div
       onClick={() => onOpenPreview(template, selectedThemeId)}
-      className="group relative flex flex-col justify-between bg-white dark:bg-zinc-900/90 rounded-3xl border border-gray-200/90 dark:border-white/[0.08] hover:border-blue-500/50 dark:hover:border-blue-500/50 transition-all duration-200 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer active:scale-[0.99]"
+      className="group relative flex flex-col justify-between bg-white dark:bg-zinc-900/90 rounded-3xl border border-gray-200/90 dark:border-white/[0.08] hover:border-amber-500/50 dark:hover:border-amber-500/50 transition-all duration-200 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer active:scale-[0.99]"
       style={{ contentVisibility: "auto" }}
     >
       {/* Thumbnail view — renders the actual live inner template */}
@@ -236,14 +236,14 @@ export default function TemplateCard({
 
         {/* ATS Score Badge */}
         <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md px-2.5 py-1 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-xs flex items-center gap-1.5">
-          <Target className="w-3.5 h-3.5 text-blue-500" />
+          <Target className="w-3.5 h-3.5 text-amber-600" />
           <span className="text-[11px] font-bold text-gray-500 dark:text-zinc-400">ATS</span>
           <span
             className={`text-xs font-extrabold ${
               template.atsScore >= 95
                 ? "text-emerald-600 dark:text-emerald-400"
                 : template.atsScore >= 90
-                ? "text-blue-600 dark:text-blue-400"
+                ? "text-amber-700 dark:text-amber-400"
                 : "text-amber-600 dark:text-amber-400"
             }`}
           >
@@ -255,7 +255,7 @@ export default function TemplateCard({
       {/* Card Details & Action Footer */}
       <div className="p-5 sm:p-6 space-y-3">
         <div>
-          <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
             {template.name}
           </h3>
           <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
@@ -280,7 +280,7 @@ export default function TemplateCard({
                 }}
                 className={`w-4 h-4 rounded-full border transition-all cursor-pointer ${
                   selectedThemeId === th.id
-                    ? "ring-2 ring-blue-500 ring-offset-1 border-white dark:border-zinc-900 scale-110 shadow-xs"
+                    ? "ring-2 ring-amber-500 ring-offset-1 border-white dark:border-zinc-900 scale-110 shadow-xs"
                     : "border-gray-300 dark:border-zinc-700 hover:scale-105"
                 }`}
                 style={{ backgroundColor: th.primary }}
@@ -315,7 +315,7 @@ export default function TemplateCard({
               e.stopPropagation();
               onUseTemplate(template.id, selectedThemeId);
             }}
-            className="w-full py-2.5 px-4 rounded-xl bg-gray-100 dark:bg-zinc-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-gray-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+            className="w-full py-2.5 px-4 rounded-xl bg-gray-100 dark:bg-zinc-800 hover:bg-amber-500 hover:text-black dark:hover:bg-amber-500 dark:hover:text-black text-gray-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <span>Use Template</span>
             <ArrowRight className="w-3.5 h-3.5" />

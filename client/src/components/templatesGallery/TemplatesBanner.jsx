@@ -12,8 +12,8 @@ export default function TemplatesBanner({
       <div className="relative z-10 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold w-fit">
-              <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold w-fit">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>{totalTemplates} ATS-Certified Templates</span>
             </div>
 

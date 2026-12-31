@@ -18,8 +18,8 @@ export default function UploadDropzone({
         {...getRootProps()}
         className={`relative overflow-hidden rounded-3xl p-10 sm:p-14 text-center cursor-pointer transition-colors duration-200 border-2 border-dashed ${
           isDragActive
-            ? "border-blue-500 bg-blue-50/50 dark:bg-blue-950/30"
-            : "border-zinc-300 dark:border-white/15 hover:border-blue-500 dark:hover:border-blue-500/60 hover:bg-blue-500/[0.03] bg-white dark:bg-zinc-950 shadow-xs"
+            ? "border-amber-500 bg-amber-50/50 dark:bg-amber-950/30"
+            : "border-zinc-300 dark:border-white/15 hover:border-amber-500 dark:hover:border-amber-500/60 hover:bg-amber-500/[0.03] bg-white dark:bg-zinc-950 shadow-xs"
         } ${uploading ? "opacity-60 pointer-events-none" : ""}`}
       >
         <input {...getInputProps()} />
@@ -29,15 +29,15 @@ export default function UploadDropzone({
           {/* Icon */}
           <div className="flex justify-center">
             {uploading ? (
-              <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400" role="status" aria-label="Parsing resume">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 dark:text-amber-400" role="status" aria-label="Parsing resume">
                 <RefreshCw className="w-8 h-8 animate-spin" aria-hidden="true" />
               </div>
             ) : isDragActive ? (
-              <div className="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500 text-black flex items-center justify-center">
                 <UploadIcon className="w-8 h-8" aria-hidden="true" />
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/15 to-indigo-500/15 border border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/15 to-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                 <FileUp className="w-8 h-8" aria-hidden="true" />
               </div>
             )}
@@ -55,7 +55,7 @@ export default function UploadDropzone({
             </div>
           ) : isDragActive ? (
             <div className="space-y-2">
-              <h3 className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">
+              <h3 className="text-xl sm:text-2xl font-black text-amber-700 dark:text-amber-400">
                 Drop to upload
               </h3>
               <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400">
@@ -76,7 +76,7 @@ export default function UploadDropzone({
               <div>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-2xl transition-colors text-xs sm:text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-500 text-black font-semibold rounded-2xl transition-colors text-xs sm:text-sm cursor-pointer"
                 >
                   <UploadIcon className="w-4 h-4" aria-hidden="true" />
                   <span>Choose file</span>

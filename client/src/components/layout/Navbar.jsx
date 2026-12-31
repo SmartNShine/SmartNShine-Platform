@@ -61,37 +61,37 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
   const activeWorkspace = useMemo(() => {
     const path = location.pathname;
     if (path.startsWith("/dashboard")) {
-      return { title: "Dashboard", icon: LayoutDashboard, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Dashboard", icon: LayoutDashboard, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/templates")) {
-      return { title: "Resume Templates", icon: Palette, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Resume Templates", icon: Palette, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/upload")) {
-      return { title: "AI Enhancer", icon: Wand2, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "AI Enhancer", icon: Wand2, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/ats-analyzer")) {
-      return { title: "ATS Diagnostics", icon: Target, color: "text-emerald-600 dark:text-emerald-400" };
+      return { title: "ATS Diagnostics", icon: Target, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/interview/history") || path.startsWith("/interview/result")) {
-      return { title: "Interview History & Reports", icon: History, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Interview History & Reports", icon: History, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/interview")) {
-      return { title: "AI Interview Studio", icon: Mic, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "AI Interview Studio", icon: Mic, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/my-resumes")) {
-      return { title: "My Resumes", icon: FileText, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "My Resumes", icon: FileText, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/career-profile")) {
       return { title: "Career Profile", icon: UserCircle, color: "text-amber-600 dark:text-amber-400" };
     }
     if (path.startsWith("/career-qa")) {
-      return { title: "Career Q&A", icon: Mic, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Career Q&A", icon: Mic, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/portfolio")) {
-      return { title: "Professional Portfolios", icon: Globe2, color: "text-cyan-600 dark:text-cyan-400" };
+      return { title: "Professional Portfolios", icon: Globe2, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/pricing")) {
-      return { title: "Pricing & Plans", icon: Tag, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Pricing & Plans", icon: Tag, color: "text-amber-700 dark:text-amber-400" };
     }
     if (path.startsWith("/admin")) {
       return { title: "Admin Console", icon: Shield, color: "text-zinc-600 dark:text-zinc-400" };
@@ -160,10 +160,10 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
                 {user?.role === "tpo" && (
                   <BlockableLink
                     to="/tpo/dashboard"
-                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-white rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 transition-colors"
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-white rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 transition-colors"
                     title="TPO Institutional Portal"
                   >
-                    <GraduationCap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <GraduationCap className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                     <span>TPO Portal</span>
                   </BlockableLink>
                 )}
@@ -218,7 +218,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
                 {/* CTA: Build Resume */}
                 <BlockableLink
                   to="/upload"
-                  className="group inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="group inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
                   title="Build My Resume"
                 >
                   <Sparkles className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform duration-300" />

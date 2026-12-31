@@ -123,7 +123,7 @@ export default function Dashboard() {
         label: "One-time access",
         icon: CheckCircle2,
         className:
-          "bg-blue-100 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300 border border-blue-500/20",
+          "bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300 border border-amber-500/20",
       };
     }
 

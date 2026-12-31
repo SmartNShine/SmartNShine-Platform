@@ -9,7 +9,7 @@ const ShippingPolicy = () => {
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-gray-200 dark:border-white/10">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-gray-100 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-white/10">
-              <Zap className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <Zap className="w-8 h-8 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
@@ -30,9 +30,9 @@ const ShippingPolicy = () => {
         {/* Content */}
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 space-y-8 border border-gray-200 dark:border-white/10">
           {/* Section 1 */}
-          <section className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+          <section className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-4">
-              <Zap className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <Zap className="w-8 h-8 text-amber-700 dark:text-amber-400" />
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Instant Digital Delivery
               </h2>
@@ -45,9 +45,9 @@ const ShippingPolicy = () => {
             </p>
 
             {/* Delivery Timeline Summary */}
-            <div className="bg-white dark:bg-black rounded-xl p-5 mt-4 border border-gray-200 dark:border-white/10 border-l-4 border-l-blue-600">
+            <div className="bg-white dark:bg-black rounded-xl p-5 mt-4 border border-gray-200 dark:border-white/10 border-l-4 border-l-amber-500">
               <h3 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-600" />
+                <Clock className="w-5 h-5 text-amber-700" />
                 Delivery Timeline Summary
               </h3>
               <div className="grid md:grid-cols-2 gap-4">
@@ -55,7 +55,7 @@ const ShippingPolicy = () => {
                   <p className="text-sm text-gray-600 dark:text-gray-400 font-semibold">
                     Minimum Time:
                   </p>
-                  <p className="text-lg font-bold text-green-600 dark:text-green-400">
+                  <p className="text-lg font-bold text-amber-700 dark:text-amber-400">
                     0 seconds (Instant)
                   </p>
                 </div>
@@ -63,7 +63,7 @@ const ShippingPolicy = () => {
                   <p className="text-sm text-gray-600 dark:text-gray-400 font-semibold">
                     Maximum Time:
                   </p>
-                  <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                  <p className="text-lg font-bold text-amber-700 dark:text-amber-400">
                     5 minutes
                   </p>
                 </div>
@@ -85,9 +85,9 @@ const ShippingPolicy = () => {
               access to:
             </p>
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Download className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <Download className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                   Digital Features
                 </h3>
                 <ul className="list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300 text-sm">
@@ -99,9 +99,9 @@ const ShippingPolicy = () => {
                   <li>Cover letter generator</li>
                 </ul>
               </div>
-              <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+              <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <Clock className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                   Instant Access
                 </h3>
                 <ul className="list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300 text-sm">
@@ -122,8 +122,8 @@ const ShippingPolicy = () => {
             </h2>
             <div className="space-y-4">
               <div className="flex items-start gap-4">
-                <div className="bg-green-100 dark:bg-green-900 rounded-full p-2">
-                  <Zap className="w-6 h-6 text-green-600 dark:text-green-400" />
+                <div className="bg-amber-100 dark:bg-amber-900 rounded-full p-2">
+                  <Zap className="w-6 h-6 text-amber-700 dark:text-amber-400" />
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-white mb-2">
@@ -138,8 +138,8 @@ const ShippingPolicy = () => {
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="bg-blue-100 dark:bg-blue-900 rounded-full p-2">
-                  <Mail className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div className="bg-amber-100 dark:bg-amber-900 rounded-full p-2">
+                  <Mail className="w-6 h-6 text-amber-700 dark:text-amber-400" />
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-white mb-2">
@@ -185,7 +185,7 @@ const ShippingPolicy = () => {
               </div>
 
               {/* One-Time Plan */}
-              <div className="border border-blue-200 dark:border-blue-900/40 rounded-xl p-5 bg-blue-50 dark:bg-blue-950/20">
+              <div className="border border-gray-200 dark:border-white/10 rounded-xl p-5 bg-gray-50 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
                   One-Time Plan (₹49 for 21 days)
                 </h3>
@@ -209,7 +209,7 @@ const ShippingPolicy = () => {
               </div>
 
               {/* Pro Monthly */}
-              <div className="border border-blue-200 dark:border-blue-900/40 rounded-xl p-5 bg-blue-50 dark:bg-blue-950/20">
+              <div className="border border-gray-200 dark:border-white/10 rounded-xl p-5 bg-gray-50 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
                   Pro Monthly Plan (₹199/month)
                 </h3>
@@ -238,10 +238,10 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               4. What Happens After Purchase?
             </h2>
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-lg p-6">
               <ol className="space-y-3 text-gray-700 dark:text-gray-300">
                 <li className="flex items-start gap-3">
-                  <span className="bg-blue-600 text-gray-900 dark:text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-amber-500 text-black rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     1
                   </span>
                   <div>
@@ -250,7 +250,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-blue-600 text-gray-900 dark:text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-amber-500 text-black rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     2
                   </span>
                   <div>
@@ -259,7 +259,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-green-600 text-gray-900 dark:text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-amber-500 text-black rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     3
                   </span>
                   <div>
@@ -268,7 +268,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-orange-600 text-gray-900 dark:text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-amber-500 text-black rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     4
                   </span>
                   <div>
@@ -277,7 +277,7 @@ const ShippingPolicy = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="bg-pink-600 text-gray-900 dark:text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                  <span className="bg-amber-500 text-black rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm font-bold">
                     5
                   </span>
                   <div>
@@ -294,7 +294,7 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               5. No Physical Shipping
             </h2>
-            <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-xl p-5 border border-yellow-200 dark:border-yellow-900/40">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
               <p className="text-gray-700 dark:text-gray-300 mb-3">
                 Since SmartNShine is a digital service:
               </p>
@@ -355,7 +355,7 @@ const ShippingPolicy = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               7. Geographic Availability
             </h2>
-            <div className="bg-green-50 dark:bg-green-950/20 rounded-xl p-5 border border-green-200 dark:border-green-900/40">
+            <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
               <p className="text-gray-700 dark:text-gray-300 mb-3">
                 <strong className="text-gray-900 dark:text-white">
                   Available Worldwide:
@@ -387,9 +387,9 @@ const ShippingPolicy = () => {
           </section>
 
           {/* Contact Section */}
-          <section className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200 dark:border-blue-900/40">
+          <section className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-5 border border-gray-200 dark:border-white/10">
             <div className="flex items-center gap-3 mb-3">
-              <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Mail className="w-5 h-5 text-amber-700 dark:text-amber-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">
                 Need Help with Activation?
               </h3>
@@ -400,7 +400,7 @@ const ShippingPolicy = () => {
             <div className="space-y-2">
               <p className="text-gray-700 dark:text-gray-300">
                 <strong>Email:</strong>{" "}
-                <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                <span className="text-amber-700 dark:text-amber-400 font-semibold">
                   contact@smartnshine.in
                 </span>
               </p>

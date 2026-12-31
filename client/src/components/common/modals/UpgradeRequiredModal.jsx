@@ -82,7 +82,7 @@ const UpgradeRequiredModal = ({isOpen, onClose, message, title, feature}) => {
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
               onClick={handleUpgrade}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-6 py-3 font-semibold text-white shadow-lg shadow-primary-600/20 transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-950"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-3 font-semibold text-black shadow-lg shadow-primary-600/20 transition-colors hover:bg-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-950"
             >
               <Crown className="h-5 w-5" />
               Upgrade Now

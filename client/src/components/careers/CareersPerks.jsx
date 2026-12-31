@@ -75,7 +75,7 @@ export default function CareersPerks() {
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-zinc-100 dark:border-white/5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
                   <span>Founding Team Experience</span>
                 </div>
               </motion.div>

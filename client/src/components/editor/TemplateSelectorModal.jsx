@@ -133,7 +133,7 @@ const TemplateSelectorModal = ({
                   Change Resume Template
                 </h2>
                 {isScratchMode && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                     <Sparkles className="w-3 h-3" /> Live Demo Preview
                   </span>
                 )}
@@ -249,8 +249,8 @@ const TemplateSelectorModal = ({
                         template.atsScore >= 95
                           ? "text-green-500"
                           : template.atsScore >= 90
-                            ? "text-blue-500"
-                            : "text-orange-500"
+                            ? "text-amber-600"
+                            : "text-amber-600"
                       }`}
                     >
                       ATS {template.atsScore}%

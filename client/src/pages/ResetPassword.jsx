@@ -50,9 +50,9 @@ const ResetPassword = () => {
 
     const strengths = [
       {label: "Very Weak", color: "bg-red-500"},
-      {label: "Weak", color: "bg-orange-500"},
+      {label: "Weak", color: "bg-amber-500"},
       {label: "Fair", color: "bg-yellow-500"},
-      {label: "Good", color: "bg-blue-500"},
+      {label: "Good", color: "bg-amber-500"},
       {label: "Strong", color: "bg-green-500"},
       {label: "Very Strong", color: "bg-green-600"},
     ];
@@ -125,7 +125,7 @@ const ResetPassword = () => {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-amber-500 rounded-full mb-4">
               <Key className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-2">
@@ -190,7 +190,7 @@ const ResetPassword = () => {
                       onChange={handleChange}
                       placeholder="Enter new password"
                       required
-                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
                     />
                     <button
                       type="button"
@@ -300,7 +300,7 @@ const ResetPassword = () => {
                       onChange={handleChange}
                       placeholder="Confirm new password"
                       required
-                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
                     />
                     <button
                       type="button"
@@ -331,7 +331,7 @@ const ResetPassword = () => {
                     formData.password !== formData.confirmPassword ||
                     !token
                   }
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <>
@@ -355,7 +355,7 @@ const ResetPassword = () => {
               Remember your password?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+                className="font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300"
               >
                 Sign in
               </Link>

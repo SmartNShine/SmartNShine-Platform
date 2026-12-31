@@ -225,7 +225,7 @@ export default function Contact() {
     try {
       await feedbackAPI.submitFeedback(feedbackForm);
       toast.success("Feedback submitted successfully! Thank you!", {
-        icon: <PartyPopper className="w-4 h-4 text-indigo-600" />,
+        icon: <PartyPopper className="w-4 h-4 text-amber-700" />,
         duration: 3000,
       });
 

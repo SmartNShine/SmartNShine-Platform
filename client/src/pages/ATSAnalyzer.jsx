@@ -335,7 +335,7 @@ function ATSScanner({ user, owner }) {
                     type="button"
                     onClick={handleAnalyze}
                     disabled={analyzing || tailoring || scanRetryBlocked || (!selectedResume && !uploadedFile)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-500 text-black transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
                   </button>
@@ -437,7 +437,7 @@ function ATSScanner({ user, owner }) {
                 type="button"
                 onClick={handleCreateTailoredResume}
                 disabled={tailoring || analyzing || scanExpired || !analysisResult.scanId}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-black hover:bg-amber-500 disabled:opacity-50"
               >
                 {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   : <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -498,7 +498,7 @@ function ATSScanner({ user, owner }) {
 
               {/* Right Column: Resume Improvements & Actionable Recommendations & Missing Keywords */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/5 px-4 py-3">
+                <div className="flex items-center justify-between rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
                   <div>
                     <h2 className="text-sm font-extrabold text-gray-900 dark:text-white">
                       Resume Improvements
@@ -507,7 +507,7 @@ function ATSScanner({ user, owner }) {
                       Choose a specific action to update your resume faster.
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                  <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
                     Next steps
                   </span>
                 </div>

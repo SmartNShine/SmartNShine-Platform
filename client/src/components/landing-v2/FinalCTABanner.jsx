@@ -11,7 +11,7 @@ export default function FinalCTABanner() {
     <section
       id="cta"
       className={`relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-black text-zinc-100" : "bg-[#f8f8f6] text-slate-900"
+        isDarkMode ? "bg-black text-zinc-100" : "bg-[#faf9f6] text-slate-900"
       }`}
     >
       {/* Ambient background radiant glows */}

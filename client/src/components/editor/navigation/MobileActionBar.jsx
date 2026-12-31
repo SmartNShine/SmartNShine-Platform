@@ -45,7 +45,7 @@ const MobileActionBar = memo(
           onClick={onToggleSections}
           className={`h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             showFloatingNav
-              ? "bg-violet-50 dark:bg-violet-900/30 border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300"
+              ? "bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300"
               : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800"
           }`}
         >
@@ -55,10 +55,10 @@ const MobileActionBar = memo(
 
         <button
           onClick={onTogglePreview}
-          className="h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-blue-50/50 dark:hover:bg-zinc-800 active:scale-95 shadow-2xs"
+          className="h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-300 hover:bg-amber-50/50 dark:hover:bg-zinc-800 active:scale-95 shadow-2xs"
           title="Jump to live preview"
         >
-          <Eye className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <Eye className="w-4 h-4 text-amber-700 dark:text-amber-400" />
           <span className="text-[10px] font-semibold">Preview</span>
         </button>
 

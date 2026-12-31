@@ -22,13 +22,13 @@ export default function UploadActionOptions({
         <button
           onClick={onCreateBlank}
           disabled={uploading}
-          className="group text-left p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 hover:border-blue-500 dark:hover:border-blue-500/60 transition-colors duration-200 shadow-xs cursor-pointer disabled:opacity-50 flex flex-col justify-between gap-5"
+          className="group text-left p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 hover:border-amber-500 dark:hover:border-amber-500/60 transition-colors duration-200 shadow-xs cursor-pointer disabled:opacity-50 flex flex-col justify-between gap-5"
         >
           <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/20 flex items-center justify-center text-amber-700 dark:text-amber-400">
               <FilePlus2 className="w-6 h-6" aria-hidden="true" />
             </div>
-            <ArrowRight className="w-5 h-5 shrink-0 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-[color,transform]" />
+            <ArrowRight className="w-5 h-5 shrink-0 text-gray-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-[color,transform]" />
           </div>
 
           <div>

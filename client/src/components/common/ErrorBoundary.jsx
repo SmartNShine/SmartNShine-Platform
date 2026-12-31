@@ -77,7 +77,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
     <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
       {/* Background ambient lighting */}
       <div className="pointer-events-none fixed -top-40 -left-40 h-96 w-96 rounded-full bg-rose-500/10 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-40 -right-40 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" />
 
       <div className="relative z-10 max-w-2xl w-full">
         {/* Main Error Card */}
@@ -112,7 +112,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
               <details className="group rounded-2xl border border-gray-200 dark:border-white/5 bg-gray-50/60 dark:bg-zinc-950/60 p-4">
                 <summary className="cursor-pointer text-xs sm:text-sm font-bold text-gray-700 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-blue-500" />
+                    <Terminal className="w-4 h-4 text-amber-600" />
                     <span>View Technical Stack Details</span>
                   </span>
                   <ChevronDown className="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" />
@@ -126,12 +126,12 @@ function ErrorFallback({ error, errorInfo, resetError }) {
             )}
 
             {/* Quick Solutions */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-blue-900 dark:text-blue-200">
-                <LifeBuoy className="w-4 h-4 text-blue-500 shrink-0" />
+            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
+                <LifeBuoy className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Recommended Recovery Steps:</span>
               </div>
-              <ul className="text-xs sm:text-sm text-blue-800/90 dark:text-blue-300/90 space-y-1.5 list-disc list-inside leading-relaxed pl-1">
+              <ul className="text-xs sm:text-sm text-amber-800/90 dark:text-amber-300/90 space-y-1.5 list-disc list-inside leading-relaxed pl-1">
                 <li>Refresh the page to reset active application state</li>
                 <li>Go back to the previous working page</li>
                 <li>Navigate to the homepage to restart your workflow</li>
@@ -142,7 +142,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 onClick={handleReload}
-                className="flex-1 min-w-[140px] px-5 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-blue-500/20 active:scale-95 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 min-w-[140px] px-5 py-3.5 bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-black font-bold rounded-2xl shadow-md shadow-amber-500/20 active:scale-95 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Refresh Page</span>
@@ -172,7 +172,7 @@ function ErrorFallback({ error, errorInfo, resetError }) {
               Error ID: <span className="font-mono font-bold text-gray-700 dark:text-zinc-300">{errorId}</span> • Need assistance?{" "}
               <a
                 href="/contact"
-                className="font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                className="font-bold text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center gap-1"
               >
                 Contact Support
               </a>

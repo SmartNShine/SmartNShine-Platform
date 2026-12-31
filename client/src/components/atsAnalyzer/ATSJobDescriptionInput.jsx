@@ -14,7 +14,7 @@ export default function ATSJobDescriptionInput({
     <div className="bg-white dark:bg-zinc-950 rounded-3xl p-6 sm:p-7 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-4">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+          <div className="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
             <FileText className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
@@ -37,7 +37,7 @@ export default function ATSJobDescriptionInput({
               key={idx}
               type="button"
               onClick={() => setJobDescription(sample.text)}
-              className="text-xs font-medium px-2.5 py-1 rounded-full border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+              className="text-xs font-medium px-2.5 py-1 rounded-full border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-400 transition-colors cursor-pointer"
             >
               {sample.role}
             </button>
@@ -52,7 +52,7 @@ export default function ATSJobDescriptionInput({
           onChange={(e) => setJobDescription(e.target.value)}
           placeholder="Paste the complete job description here...&#10;&#10;Include:&#10;• Required skills and technologies&#10;• Qualifications and years of experience&#10;• Core job responsibilities&#10;• Preferred / nice-to-have tools"
           rows={9}
-          className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-600 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all resize-y text-sm sm:text-base font-normal leading-relaxed"
+          className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-600 focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all resize-y text-sm sm:text-base font-normal leading-relaxed"
         />
       </div>
 

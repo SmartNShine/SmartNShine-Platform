@@ -35,13 +35,13 @@ const CheckRow = ({ icon: RowIcon, label, state, hint, actions }) => {
         <span className="flex items-center justify-between gap-3">
           <span className="text-sm font-semibold text-neutral-100">{label}</span>
           {state === "block" && <span className="ml-auto text-xs font-semibold text-rose-300">Action required</span>}
-          {state === "pending" && <span className="ml-auto text-xs font-medium text-sky-300">Checking</span>}
+          {state === "pending" && <span className="ml-auto text-xs font-medium text-amber-400">Checking</span>}
           {state === "ok" && <DoneIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
           {(state === "warn" || state === "block") && (
             <AlertIcon className={`h-3.5 w-3.5 shrink-0 ${state === "block" ? "text-rose-300" : "text-amber-300"}`} />
           )}
           {state === "pending" && (
-            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/15 border-t-sky-300 motion-safe:animate-spin" aria-label="Checking" />
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/15 border-t-amber-300 motion-safe:animate-spin" aria-label="Checking" />
           )}
         </span>
         {hint && <span className={`mt-1 block text-sm leading-snug ${state === "block" ? "text-rose-200" : "text-neutral-300"}`}>{hint}</span>}
@@ -246,7 +246,7 @@ export const MonitoringCheckStep = ({
       actions: readiness.continuityReady ? (
         <button type="button" onClick={readiness.recheckFace}
           disabled={!isCameraActive || isSubmitting}
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 text-sm font-semibold text-sky-200 transition-colors hover:bg-sky-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40">
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 disabled:opacity-40">
           <FaceScanIcon className="h-4 w-4" />
           Detect face again
         </button>
@@ -351,7 +351,7 @@ export const MonitoringCheckStep = ({
             <button
               type="button"
               onClick={onRecheckScreen}
-              className="rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-semibold text-neutral-100 transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+              className="rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-semibold text-neutral-100 transition-colors hover:bg-white/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
             >
               I've closed them, check again
             </button>
@@ -413,7 +413,7 @@ export const MonitoringCheckStep = ({
           type="button"
           onClick={onBack}
           disabled={isSubmitting}
-          className="group inline-flex w-fit items-center gap-2 rounded-full px-2 py-1.5 text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-50"
+          className="group inline-flex w-fit items-center gap-2 rounded-full px-2 py-1.5 text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 disabled:opacity-50"
         >
           <ArrowLeftIcon className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
           Back to setup
@@ -498,7 +498,7 @@ export const MonitoringCheckStep = ({
         {/* Readiness + consent — viewport-locked; checklist scrolls if needed */}
         <section aria-labelledby="monitoring-title" className="flex min-h-0 flex-col gap-3 max-lg:overflow-y-auto max-lg:scrollbar-dark lg:overflow-hidden">
           <div className="shrink-0">
-            <div className="flex items-center gap-2 text-sm text-sky-300">
+            <div className="flex items-center gap-2 text-sm text-amber-400">
               <ShieldIcon className="h-[18px] w-[18px]" />
               {isProctored ? "Proctored interview" : "Practice interview"}
             </div>
@@ -535,7 +535,7 @@ export const MonitoringCheckStep = ({
                 {continuityPending && (
                   <button type="button" onClick={readiness.recheckFace}
                     disabled={!isCameraActive || isSubmitting}
-                    className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-sky-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-sky-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40">
+                    className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-amber-400 px-4 text-sm font-semibold text-neutral-950 hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 disabled:opacity-40">
                     <FaceScanIcon className="h-4 w-4" />
                     Detect face
                   </button>
@@ -546,7 +546,7 @@ export const MonitoringCheckStep = ({
               type="button"
               onClick={() => { if (canBegin) onBegin?.(); }}
               disabled={!canBegin}
-              className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-2xl bg-sky-400 px-6 text-sm font-semibold text-neutral-950 transition-[background-color,transform] duration-150 hover:bg-sky-300 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
+              className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-2xl bg-amber-400 px-6 text-sm font-semibold text-neutral-950 transition-[background-color,transform] duration-150 hover:bg-amber-300 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
             >
               {isSubmitting || screenCheck.state === "checking" ? (
                 <>

@@ -11,7 +11,6 @@ export const GUIDE_PAGES = [
     title: "Resume Format for Freshers with No Experience | SmartNShine",
     description:
       "A simple one-page resume format for freshers with no experience: the right section order, a full sample, career objective examples and skills to list.",
-    palette: "amber",
     sample: {
       title: "Sample fresher resume",
       parts: [
@@ -92,7 +91,6 @@ export const GUIDE_PAGES = [
     title: "How to Make a Resume on Your Phone (PDF) | SmartNShine",
     description:
       "Make a resume on your mobile without a laptop: what to keep ready, four simple steps, how to save the PDF on Android or iPhone, and what to check first.",
-    palette: "blue",
     preview: "BuildPreview",
     heading: ["How to make a resume", "on your phone."],
     intro:
@@ -159,7 +157,6 @@ export const GUIDE_PAGES = [
     title: "Tell Me About Yourself: Fresher Sample Answers | SmartNShine",
     description:
       "How freshers can answer \"Tell me about yourself\" in an interview: a simple four-part structure, sample answers for different degrees and mistakes to avoid.",
-    palette: "purple",
     sample: {
       title: "A one-minute answer in four parts",
       parts: [
@@ -232,7 +229,6 @@ export const GUIDE_PAGES = [
     title: "How to Prepare for an Interview as a Fresher | SmartNShine",
     description:
       "A simple interview preparation plan for freshers and campus placements: what to study, common HR questions, how to answer them and what to do on the day.",
-    palette: "emerald",
     preview: "PracticePreview",
     heading: ["How to prepare for an interview", "as a fresher."],
     intro:

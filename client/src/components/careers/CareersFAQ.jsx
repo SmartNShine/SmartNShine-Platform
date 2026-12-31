@@ -15,13 +15,13 @@ export default function CareersFAQ() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16 sm:mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-blue-500/20">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-amber-500/20">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Candidate FAQs</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-zinc-950 dark:text-white">
             Frequently Asked{" "}
-            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">
+            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-amber-500">
               Questions
             </span>
           </h2>
@@ -47,7 +47,7 @@ export default function CareersFAQ() {
                   <span>{faq.q}</span>
                   <ChevronDown
                     className={`w-5 h-5 text-zinc-400 transition-transform duration-200 shrink-0 ${
-                      isOpen ? "rotate-180 text-blue-500" : ""
+                      isOpen ? "rotate-180 text-amber-600" : ""
                     }`}
                   />
                 </button>

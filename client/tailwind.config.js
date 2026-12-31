@@ -5,18 +5,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Linear-inspired color palette
+        // Brand gold. 600 and up are dark enough for small text on white.
         primary: {
-          50: "#f5f7ff",
-          100: "#ebf0ff",
-          200: "#d6e0ff",
-          300: "#b3c7ff",
-          400: "#8aa3ff",
-          500: "#5e7aff", // Main brand color (Linear purple-blue)
-          600: "#4d5fdb",
-          700: "#3d49b7",
-          800: "#2f3793",
-          900: "#232978",
+          50: "#fffbeb",
+          100: "#fef3c7",
+          200: "#fde68a",
+          300: "#fcd34d",
+          400: "#fbbf24",
+          500: "#f59e0b",
+          600: "#b45309",
+          700: "#92400e",
+          800: "#78350f",
+          900: "#451a03",
         },
         accent: {
           purple: "#8B5CF6",

@@ -50,7 +50,7 @@ export default function PortfolioEditorHeader({
             SmartNShine
           </span>
           <span className="text-gray-300 dark:text-zinc-700 text-xs hidden md:inline">/</span>
-          <span className="text-[10px] xs:text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 px-1.5 xs:px-2 sm:px-2.5 py-0.5 rounded-lg truncate max-w-[90px] xs:max-w-none">
+          <span className="text-[10px] xs:text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 px-1.5 xs:px-2 sm:px-2.5 py-0.5 rounded-lg truncate max-w-[90px] xs:max-w-none">
             Editor
           </span>
         </Link>
@@ -72,7 +72,7 @@ export default function PortfolioEditorHeader({
             type="button"
             onClick={onSyncResume}
             disabled={syncingResume}
-            className="inline-flex items-center gap-1.5 px-2 xs:px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2 xs:px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50"
             title="Import/sync all data & projects from linked resume"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingResume ? "animate-spin" : ""}`} />
@@ -87,7 +87,7 @@ export default function PortfolioEditorHeader({
           className="inline-flex items-center gap-1.5 px-2 xs:px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-gray-800 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs"
           title="Change portfolio template design"
         >
-          <LayoutTemplate className="w-3.5 h-3.5 text-emerald-500" />
+          <LayoutTemplate className="w-3.5 h-3.5 text-amber-600" />
           <span className="hidden md:inline">Templates</span>
         </button>
 
@@ -128,10 +128,10 @@ export default function PortfolioEditorHeader({
           type="button"
           onClick={onPublishToggle}
           disabled={!isPublished && !canPublish}
-          className={`inline-flex items-center gap-1.5 px-2.5 xs:px-3 sm:px-4 py-1.5 sm:py-2 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`inline-flex items-center gap-1.5 px-2.5 xs:px-3 sm:px-4 py-1.5 sm:py-2 text-black text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${
             isPublished
               ? "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-red-500/20"
-              : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-500/20"
+              : "bg-gradient-to-r from-amber-500 to-amber-500 hover:from-amber-400 hover:to-amber-400 shadow-amber-500/20"
           }`}
           title={
             isPublished

@@ -662,7 +662,7 @@ const ContactMessages = () => {
                       handleStatusUpdate(selectedMessage._id, "replied")
                     }
                     disabled={updating}
-                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 font-medium shadow-sm"
+                    className="px-4 py-2 bg-primary-500 hover:bg-primary-400 dark:bg-primary-500 dark:hover:bg-primary-400 text-black rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 font-medium shadow-sm"
                   >
                     {updating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

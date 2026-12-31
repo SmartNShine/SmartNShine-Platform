@@ -48,14 +48,14 @@ const TYPE_CONFIG = {
   "resume-based": {
     label: "Resume-Based",
     icon: FileText,
-    accent: "text-blue-500",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    accent: "text-amber-600",
+    bg: "bg-amber-500/10 border-amber-500/20",
   },
   "job-description": {
     label: "Job Description",
     icon: Briefcase,
-    accent: "text-indigo-500",
-    bg: "bg-indigo-500/10 border-indigo-500/20",
+    accent: "text-amber-600",
+    bg: "bg-amber-500/10 border-amber-500/20",
   },
   technical: {
     label: "Technical",
@@ -72,8 +72,8 @@ const TYPE_CONFIG = {
   mixed: {
     label: "Mixed Hybrid",
     icon: Sparkles,
-    accent: "text-purple-500",
-    bg: "bg-purple-500/10 border-purple-500/20",
+    accent: "text-amber-600",
+    bg: "bg-amber-500/10 border-amber-500/20",
   },
 };
 
@@ -472,8 +472,8 @@ const InterviewHistory = () => {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="scoreAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-gray-200 dark:text-white/5" vertical={false} />
@@ -501,7 +501,7 @@ const InterviewHistory = () => {
                         const d = payload[0].payload;
                         return (
                           <div className="p-3 rounded-2xl bg-gray-900/95 dark:bg-zinc-900 text-white border border-white/10 shadow-2xl text-xs space-y-1">
-                            <div className="font-bold text-blue-400">{d.role}</div>
+                            <div className="font-bold text-amber-500">{d.role}</div>
                             <div className="text-gray-400 text-[10px] capitalize">
                               {d.interviewType} • {d.fullDate}
                             </div>
@@ -524,12 +524,12 @@ const InterviewHistory = () => {
                   <Area
                     type="monotone"
                     dataKey="score"
-                    stroke="#3B82F6"
+                    stroke="#f59e0b"
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#scoreAreaGradient)"
-                    dot={{ r: 4, fill: "#3B82F6", strokeWidth: 2, stroke: "#ffffff" }}
-                    activeDot={{ r: 6, fill: "#2563EB", stroke: "#ffffff", strokeWidth: 2 }}
+                    dot={{ r: 4, fill: "#f59e0b", strokeWidth: 2, stroke: "#ffffff" }}
+                    activeDot={{ r: 6, fill: "#d97706", stroke: "#ffffff", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>

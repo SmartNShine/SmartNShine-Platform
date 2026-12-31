@@ -128,7 +128,7 @@ const FullPreviewModal = ({
             <button
               type="button"
               onClick={onDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-500 text-black text-xs font-semibold shadow-md shadow-amber-500/20 transition-all active:scale-95"
               title="Download PDF"
             >
               <Download size={13} />

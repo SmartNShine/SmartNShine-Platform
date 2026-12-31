@@ -673,7 +673,7 @@ export default function Templates() {
         <section className="mt-16 pt-12 border-t border-gray-200 dark:border-white/10 space-y-12">
           {/* Key Advantages Grid */}
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-cyan-400 text-xs font-bold border border-blue-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold border border-amber-500/20">
               <Award className="w-3.5 h-3.5" />
               <span>Made to be read by hiring software</span>
             </div>
@@ -687,7 +687,7 @@ export default function Templates() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-cyan-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold">
                 <FileCheck className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-gray-900 dark:text-white">
@@ -699,7 +699,7 @@ export default function Templates() {
             </div>
 
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold">
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-gray-900 dark:text-white">
@@ -711,7 +711,7 @@ export default function Templates() {
             </div>
 
             <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold">
                 <Sparkles className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-gray-900 dark:text-white">
@@ -745,15 +745,15 @@ export default function Templates() {
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-4 sm:p-5 flex items-center justify-between text-left font-bold text-xs sm:text-sm text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                      className="w-full p-4 sm:p-5 flex items-center justify-between text-left font-bold text-xs sm:text-sm text-gray-900 dark:text-white hover:text-amber-700 dark:hover:text-amber-400 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
                         {faq.question}
                       </span>
                       <ChevronDown
                         className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
-                          isOpen ? "rotate-180 text-blue-600 dark:text-cyan-400" : ""
+                          isOpen ? "rotate-180 text-amber-700 dark:text-amber-400" : ""
                         }`}
                       />
                     </button>

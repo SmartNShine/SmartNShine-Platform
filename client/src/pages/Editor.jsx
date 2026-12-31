@@ -1047,7 +1047,7 @@ const Editor = () => {
               </div>
               <button
                 onClick={() => navigate("/pricing")}
-                className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700"
+                className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
               >
                 Unlock Access
               </button>
@@ -1081,7 +1081,7 @@ const Editor = () => {
                 }}
                 className={`relative scroll-mt-28 transition-all duration-500 ${
                   highlightedSection === sectionId
-                    ? "ring-4 ring-blue-500/80 dark:ring-blue-400/80 rounded-2xl shadow-xl scale-[1.01] bg-blue-50/10 dark:bg-blue-950/20"
+                    ? "ring-4 ring-amber-500/80 dark:ring-amber-400/80 rounded-2xl shadow-xl scale-[1.01] bg-amber-50/10 dark:bg-amber-950/20"
                     : ""
                 } ${
                   aiUpdatedSection === sectionId ? "animate-ai-section-added" : ""
@@ -1133,15 +1133,15 @@ const Editor = () => {
               <div
                 className={`w-[2px] h-full absolute left-1/2 -translate-x-1/2 transition-colors duration-150 ${
                   isDraggingSplitter
-                    ? "bg-blue-500 dark:bg-blue-400"
-                    : "bg-gray-200/80 dark:bg-zinc-700/80 group-hover:bg-blue-400/70 dark:group-hover:bg-blue-500/70"
+                    ? "bg-amber-500 dark:bg-amber-400"
+                    : "bg-gray-200/80 dark:bg-zinc-700/80 group-hover:bg-amber-400/70 dark:group-hover:bg-amber-500/70"
                 }`}
               />
               <div
                 className={`relative z-10 flex flex-col items-center justify-center gap-[3px] px-1 py-2.5 rounded-lg transition-all duration-150 ${
                   isDraggingSplitter
-                    ? "bg-blue-500 shadow-md shadow-blue-500/30 scale-105"
-                    : "bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-600 shadow-sm group-hover:border-blue-400 dark:group-hover:border-blue-500 group-hover:shadow-md group-hover:scale-105"
+                    ? "bg-amber-500 shadow-md shadow-amber-500/30 scale-105"
+                    : "bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-600 shadow-sm group-hover:border-amber-400 dark:group-hover:border-amber-500 group-hover:shadow-md group-hover:scale-105"
                 }`}
               >
                 {[0, 1, 2].map((row) => (
@@ -1152,7 +1152,7 @@ const Editor = () => {
                         className={`w-[3px] h-[3px] rounded-full transition-colors ${
                           isDraggingSplitter
                             ? "bg-white"
-                            : "bg-gray-400 dark:bg-zinc-400 group-hover:bg-blue-500 dark:group-hover:bg-blue-400"
+                            : "bg-gray-400 dark:bg-zinc-400 group-hover:bg-amber-500 dark:group-hover:bg-amber-400"
                         }`}
                       />
                     ))}
@@ -1182,8 +1182,8 @@ const Editor = () => {
               {/* Mobile preview top bar */}
               <div className="lg:hidden mb-3 p-3.5 bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                    <Eye className="w-4 h-4 text-blue-500" />
+                  <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+                    <Eye className="w-4 h-4 text-amber-600" />
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1.5">

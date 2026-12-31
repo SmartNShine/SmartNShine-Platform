@@ -141,7 +141,7 @@ export default function TemplatePreviewModal({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
-            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-cyan-400 text-[10px] sm:text-xs font-bold border border-blue-500/20 uppercase tracking-wide">
+            <span className="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] sm:text-xs font-bold border border-amber-500/20 uppercase tracking-wide">
               {template.category}
             </span>
             <h2 className="text-sm lg:text-base font-black text-gray-900 dark:text-white truncate">
@@ -199,7 +199,7 @@ export default function TemplatePreviewModal({
             onClick={() => setMobileTab("preview")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
               mobileTab === "preview"
-                ? "border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-white dark:bg-zinc-950"
+                ? "border-amber-500 dark:border-amber-400 text-amber-700 dark:text-amber-400 bg-white dark:bg-zinc-950"
                 : "border-transparent text-gray-500 dark:text-zinc-500"
             }`}
           >
@@ -210,7 +210,7 @@ export default function TemplatePreviewModal({
             onClick={() => setMobileTab("info")}
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
               mobileTab === "info"
-                ? "border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-white dark:bg-zinc-950"
+                ? "border-amber-500 dark:border-amber-400 text-amber-700 dark:text-amber-400 bg-white dark:bg-zinc-950"
                 : "border-transparent text-gray-500 dark:text-zinc-500"
             }`}
           >
@@ -319,7 +319,7 @@ export default function TemplatePreviewModal({
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-gray-200/80 dark:border-white/5 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-blue-500 shrink-0" />
+                    <Target className="w-4 h-4 text-amber-600 shrink-0" />
                     <span className="text-[11px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-widest">
                       ATS Compliance Score
                     </span>
@@ -338,7 +338,7 @@ export default function TemplatePreviewModal({
                 <div className="space-y-3 p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200/60 dark:border-white/6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Palette className="w-4 h-4 text-blue-500 shrink-0" />
+                      <Palette className="w-4 h-4 text-amber-600 shrink-0" />
                       <span className="text-xs font-bold text-gray-800 dark:text-zinc-200">
                         Color Palettes
                       </span>
@@ -355,7 +355,7 @@ export default function TemplatePreviewModal({
                         onClick={() => setSelectedColorTheme(theme.id)}
                         className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                           selectedColorTheme === theme.id
-                            ? "bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-900 dark:text-blue-200 font-bold ring-1 ring-blue-500/30 shadow-xs"
+                            ? "bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-900 dark:text-amber-200 font-bold ring-1 ring-amber-500/30 shadow-xs"
                             : "bg-white dark:bg-zinc-950 border-gray-200 dark:border-white/5 text-gray-700 dark:text-zinc-300 font-medium hover:border-gray-300 dark:hover:border-white/15"
                         }`}
                       >
@@ -396,7 +396,7 @@ export default function TemplatePreviewModal({
               <button
                 type="button"
                 onClick={() => onApply(template.id)}
-                className="w-full py-3.5 px-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl shadow-xl shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-5 bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Use This Template</span>
                 <ArrowRight className="w-4 h-4" />

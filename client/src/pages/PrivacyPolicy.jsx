@@ -9,7 +9,7 @@ const PrivacyPolicy = () => {
         <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-gray-200 dark:border-white/10">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-gray-100 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-white/10">
-              <Shield className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <Shield className="w-8 h-8 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
@@ -47,8 +47,8 @@ const PrivacyPolicy = () => {
           {/* 1. Information We Collect */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <FileText className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 1. Information We Collect
@@ -107,8 +107,8 @@ const PrivacyPolicy = () => {
           {/* 2. How We Use Your Information */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-                <Eye className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900/40 rounded-lg">
+                <Eye className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 2. How We Use Your Information
@@ -139,8 +139,8 @@ const PrivacyPolicy = () => {
           {/* 3. Data Storage and Security */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                <Lock className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <Lock className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 3. Data Storage and Security
@@ -192,8 +192,8 @@ const PrivacyPolicy = () => {
           {/* 4. Third-Party Services */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded-lg">
-                <UserCheck className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <UserCheck className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 4. Third-Party Services
@@ -215,7 +215,7 @@ const PrivacyPolicy = () => {
                       href="https://openai.com/policies/privacy-policy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-amber-700 dark:text-amber-400 hover:underline"
                     >
                       OpenAI's Privacy Policy
                     </a>
@@ -232,7 +232,7 @@ const PrivacyPolicy = () => {
                       href="https://razorpay.com/privacy/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-amber-700 dark:text-amber-400 hover:underline"
                     >
                       Razorpay's Privacy Policy
                     </a>
@@ -269,8 +269,8 @@ const PrivacyPolicy = () => {
           {/* 5. Your Rights */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-pink-100 dark:bg-pink-900 rounded-lg">
-                <Shield className="w-6 h-6 text-pink-600 dark:text-pink-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <Shield className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 5. Your Privacy Rights
@@ -308,7 +308,7 @@ const PrivacyPolicy = () => {
                 To exercise these rights, please contact us at{" "}
                 <a
                   href="mailto:contact@smartnshine.in"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-amber-700 dark:text-amber-400 hover:underline"
                 >
                   contact@smartnshine.in
                 </a>
@@ -320,8 +320,8 @@ const PrivacyPolicy = () => {
           {/* 6. Cookies */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                <Eye className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <Eye className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 6. Cookies and Tracking
@@ -378,8 +378,8 @@ const PrivacyPolicy = () => {
           {/* 9. Contact Us */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Mail className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                <Mail className="w-6 h-6 text-amber-700 dark:text-amber-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 9. Contact Us
@@ -390,7 +390,7 @@ const PrivacyPolicy = () => {
                 If you have questions or concerns about this Privacy Policy or
                 our data practices, please contact us:
               </p>
-              <div className="bg-blue-50 dark:bg-blue-950/20 p-5 rounded-xl border border-blue-200 dark:border-blue-900/40 space-y-2">
+              <div className="bg-gray-50 dark:bg-white/[0.03] p-5 rounded-xl border border-gray-200 dark:border-white/10 space-y-2">
                 <p className="font-semibold text-gray-900 dark:text-white">
                   SmartNShine Privacy Team
                 </p>
@@ -398,7 +398,7 @@ const PrivacyPolicy = () => {
                   <strong>Email:</strong>{" "}
                   <a
                     href="mailto:contact@smartnshine.in"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-amber-700 dark:text-amber-400 hover:underline"
                   >
                     contact@smartnshine.in
                   </a>
@@ -407,7 +407,7 @@ const PrivacyPolicy = () => {
                   <strong>Support:</strong>{" "}
                   <Link
                     to="/contact"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-amber-700 dark:text-amber-400 hover:underline"
                   >
                     Contact Form
                   </Link>

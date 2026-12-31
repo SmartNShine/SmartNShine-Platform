@@ -192,7 +192,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
   const getTierColor = (tier) => {
     const colors = {
       free: "text-gray-600 dark:text-gray-300",
-      "one-time": "text-blue-600",
+      "one-time": "text-amber-700",
       pro: "text-amber-500 dark:text-amber-400",
     };
     return colors[tier] || "text-gray-600 dark:text-gray-300";
@@ -202,8 +202,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
     const badges = {
       free: {bg: "bg-gray-100 dark:bg-zinc-800", text: "text-gray-800 dark:text-zinc-200", icon: <FaStar />},
       "one-time": {
-        bg: "bg-blue-100 dark:bg-blue-950/40",
-        text: "text-blue-800 dark:text-blue-300",
+        bg: "bg-amber-100 dark:bg-amber-950/40",
+        text: "text-amber-800 dark:text-amber-300",
         icon: <FaRocket />,
       },
       pro: {bg: "bg-amber-100 dark:bg-amber-950/40", text: "text-amber-800 dark:text-amber-300", icon: <FaCrown className="text-amber-500" />},
@@ -285,7 +285,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
         }
       >
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-amber-500 mx-auto"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-300">
             Loading dashboard...
           </p>
@@ -343,7 +343,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </div>
             <button
               onClick={() => navigate("/pricing")}
-              className="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-blue-700 transition-all shadow-md hover:shadow-lg text-sm"
+              className="bg-amber-500 text-black px-5 py-2.5 rounded-xl font-semibold hover:bg-amber-400 transition-all shadow-md hover:shadow-lg text-sm"
             >
               Upgrade Now
             </button>
@@ -353,7 +353,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
       {/* Admin / Direct Pro Plan Card */}
       {(isAdmin || (subscription?.tier === "pro" && !subscription?.promotion?.inUse && getActiveProPlans().length === 0)) && (
-        <div className="bg-gradient-to-br from-amber-500/10 via-white/80 to-blue-500/10 dark:from-amber-500/10 dark:via-zinc-900/90 dark:to-blue-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-amber-500/30 p-6 mb-6">
+        <div className="bg-gradient-to-br from-amber-500/10 via-white/80 to-amber-500/10 dark:from-amber-500/10 dark:via-zinc-900/90 dark:to-amber-500/10 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-amber-500/30 p-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center gap-4">
               <div className="p-3.5 rounded-2xl bg-amber-500/20 text-amber-500 border border-amber-500/30 shadow-inner">
@@ -428,7 +428,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     key={plan._id || index}
                     className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10 overflow-hidden"
                   >
-                    <div className="bg-blue-50/50 dark:bg-blue-950/20 p-4 border-b border-blue-200/50 dark:border-blue-800/30">
+                    <div className="bg-amber-50/50 dark:bg-amber-950/20 p-4 border-b border-amber-200/50 dark:border-amber-800/30">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -460,7 +460,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                           <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
                             Days Until Renewal
                           </p>
-                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                          <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">
                             {daysRemaining}
                           </p>
                         </div>
@@ -474,7 +474,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         </div>
                         <div className="w-full bg-gray-200/50 dark:bg-white/10 rounded-full h-2">
                           <div
-                            className="h-2 rounded-full bg-blue-600 transition-all"
+                            className="h-2 rounded-full bg-amber-500 transition-all"
                             style={{width: `${progressPercentage}%`}}
                           ></div>
                         </div>
@@ -515,7 +515,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         <>
                           <button
                             onClick={() => navigate("/pricing")}
-                            className="flex-1 bg-blue-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-700 transition-all text-xs"
+                            className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
                           >
                             Change Plan
                           </button>
@@ -550,7 +550,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
         return (
           <div className="mb-6">
             <div className="flex items-center mb-4">
-              <FaRocket className="text-2xl text-blue-600 mr-2" />
+              <FaRocket className="text-2xl text-amber-700 mr-2" />
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Active One-Time Plans
@@ -581,7 +581,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                     key={plan._id || index}
                     className="bg-white dark:bg-black rounded-xl shadow-sm dark:shadow-lg border border-gray-200 dark:border-zinc-800 overflow-hidden"
                   >
-                    <div className="bg-blue-50 dark:bg-blue-900/10 p-4 border-b border-blue-200 dark:border-blue-800/30">
+                    <div className="bg-amber-50 dark:bg-amber-900/10 p-4 border-b border-amber-200 dark:border-amber-800/30">
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -609,7 +609,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                           <p className="text-xs text-gray-600 dark:text-gray-400 mb-0.5">
                             Days Left
                           </p>
-                          <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                          <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
                             {daysRemaining}
                           </p>
                         </div>
@@ -659,13 +659,13 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       <div className="p-3 bg-gray-50/50 dark:bg-white/5 flex flex-wrap gap-2 border-t border-gray-200/50 dark:border-white/10">
                         <button
                           onClick={() => navigate("/pricing")}
-                          className="flex-1 bg-blue-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-700 transition-all text-xs"
+                          className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
                         >
                           Upgrade to Pro
                         </button>
                         <button
                           onClick={handleRenewSubscription}
-                          className="flex-1 bg-blue-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-700 transition-all text-xs"
+                          className="flex-1 bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400 transition-all text-xs"
                         >
                           Buy Another
                         </button>
@@ -677,8 +677,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </div>
 
             {!isAdmin && (
-              <div className="mt-4 bg-blue-50 dark:bg-blue-900/10 border-l-4 border-blue-600 p-3 rounded-r-lg">
-                <p className="text-xs text-blue-800 dark:text-blue-300">
+              <div className="mt-4 bg-amber-50 dark:bg-amber-900/10 border-l-4 border-amber-500 p-3 rounded-r-lg">
+                <p className="text-xs text-amber-800 dark:text-amber-300">
                   💡 <strong>Tip:</strong> Each one-time plan gives you 21 days of
                   access from its purchase date. You can buy multiple plans to
                   extend your access period!
@@ -695,9 +695,9 @@ const SubscriptionDashboard = ({embedded = false}) => {
         if (!stats || stats.total === 0) return null;
 
         return (
-          <div className="bg-gradient-to-br from-blue-50/50 to-indigo-50/30 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-lg p-6 mb-6">
+          <div className="bg-gradient-to-br from-amber-50/50 to-amber-50/30 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-lg p-6 mb-6">
             <div className="flex items-center mb-4">
-              <FaChartLine className="text-2xl text-blue-600 mr-3" />
+              <FaChartLine className="text-2xl text-amber-700 mr-3" />
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                 Purchase Statistics
               </h2>
@@ -707,7 +707,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
               {/* Total Purchases */}
               <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10">
                 <div className="flex items-center justify-between mb-1.5">
-                  <FaShoppingCart className="text-xl text-blue-600" />
+                  <FaShoppingCart className="text-xl text-amber-700" />
                   <span className="text-2xl font-bold text-gray-900 dark:text-white">
                     {stats.total}
                   </span>
@@ -721,8 +721,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
               {stats.oneTimePlans > 0 && (
                 <div className="bg-white/80 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-3 shadow-lg dark:shadow-2xl border border-gray-200/50 dark:border-white/10">
                   <div className="flex items-center justify-between mb-1.5">
-                    <FaRocket className="text-xl text-blue-500" />
-                    <span className="text-2xl font-bold text-blue-600">
+                    <FaRocket className="text-xl text-amber-600" />
+                    <span className="text-2xl font-bold text-amber-700">
                       {stats.oneTimePlans}
                     </span>
                   </div>
@@ -781,8 +781,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
               OpenAI GPT-5.4
             </span>
           </div>
@@ -974,8 +974,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
             {/* Reset Date */}
             {usage.resetDate && (
-              <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-3 mt-3">
-                <p className="text-xs text-blue-800 dark:text-blue-200 font-semibold">
+              <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg p-3 mt-3">
+                <p className="text-xs text-amber-800 dark:text-amber-200 font-semibold">
                   Usage resets on: {formatDate(usage.resetDate)}
                 </p>
               </div>
@@ -1031,7 +1031,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       {formatDate(payment.createdAt || payment.date)}
                     </td>
                     <td className="px-3 py-2">
-                      <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
+                      <span className="font-mono text-xs text-amber-700 dark:text-amber-400">
                         {payment.receiptId || "LEGACY"}
                       </span>
                     </td>
@@ -1080,7 +1080,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
             {!isAdmin && (
               <button
                 onClick={() => navigate("/pricing")}
-                className="text-sm text-blue-600 hover:text-blue-700 font-semibold mt-2"
+                className="text-sm text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold mt-2"
               >
                 View Plans →
               </button>
@@ -1104,7 +1104,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
               placeholder="Tell us why you're cancelling (optional)"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-900 dark:text-white rounded-lg p-2.5 mb-3 focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm"
+              className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-900 dark:text-white rounded-lg p-2.5 mb-3 focus:ring-2 focus:ring-amber-500 focus:border-transparent text-sm"
               rows="3"
             />
             <div className="flex gap-3">

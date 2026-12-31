@@ -109,14 +109,14 @@ export const SelectMenu = ({
           studio
             ? `flex h-9 w-full items-center gap-2 rounded-xl bg-white/[0.04] px-2.5 text-left text-xs ring-1 ring-inset transition-[background-color,box-shadow] duration-150 ${
                 open
-                  ? "bg-white/[0.07] ring-sky-400/50"
+                  ? "bg-white/[0.07] ring-amber-400/50"
                   : "ring-white/10 hover:bg-white/[0.07] hover:ring-white/20"
-              } focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:opacity-50`
+              } focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-50`
             : `flex h-11 w-full items-center gap-2.5 rounded-xl border bg-white px-3 text-left text-sm transition-[border-color,box-shadow] duration-150 dark:bg-white/[0.03] ${
                 open
-                  ? "border-blue-500 ring-4 ring-blue-500/10 dark:border-sky-400/60 dark:ring-sky-400/10"
+                  ? "border-amber-500 ring-4 ring-amber-500/10 dark:border-amber-400/60 dark:ring-amber-400/10"
                   : "border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20"
-              } focus-visible:outline-none focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-50`
+              } focus-visible:outline-none focus-visible:border-amber-500 focus-visible:ring-4 focus-visible:ring-amber-500/10 disabled:cursor-not-allowed disabled:opacity-50`
         }
       >
         {SelectedIcon && (
@@ -186,7 +186,7 @@ export const SelectMenu = ({
                   studio
                     ? `flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors ${
                         isActive ? "bg-white/[0.06]" : ""
-                      } ${isSelected ? "text-sky-300" : "text-neutral-200"} ${option.disabled ? "cursor-not-allowed opacity-50" : ""}`
+                      } ${isSelected ? "text-amber-400" : "text-neutral-200"} ${option.disabled ? "cursor-not-allowed opacity-50" : ""}`
                     : `flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${
                         isActive ? "bg-zinc-100 dark:bg-white/[0.06]" : ""
                       } ${option.disabled ? "cursor-not-allowed opacity-50" : ""}`
@@ -197,10 +197,10 @@ export const SelectMenu = ({
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                       studio
                         ? isSelected
-                          ? "bg-sky-400/15 text-sky-300"
+                          ? "bg-amber-400/15 text-amber-400"
                           : "bg-white/[0.05] text-neutral-400"
                         : isSelected
-                          ? "bg-blue-600 text-white dark:bg-sky-400 dark:text-zinc-950"
+                          ? "bg-amber-500 text-black dark:bg-amber-400 dark:text-zinc-950"
                           : "bg-zinc-100 text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300"
                     } ${studio ? "" : "mt-0.5"}`}
                   >
@@ -234,7 +234,7 @@ export const SelectMenu = ({
                 </span>
                 {isSelected && (
                   <Check
-                    className={`h-3.5 w-3.5 shrink-0 ${studio ? "text-sky-400" : "mt-1 h-4 w-4 text-blue-600 dark:text-sky-400"}`}
+                    className={`h-3.5 w-3.5 shrink-0 ${studio ? "text-amber-500" : "mt-1 h-4 w-4 text-amber-700 dark:text-amber-400"}`}
                     aria-hidden="true"
                   />
                 )}

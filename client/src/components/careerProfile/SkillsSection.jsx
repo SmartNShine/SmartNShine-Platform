@@ -36,7 +36,7 @@ export default function SkillsSection({
         <div>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <span>Categorized Skills Bank</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               {skills.length} Total
             </span>
           </h3>
@@ -51,8 +51,8 @@ export default function SkillsSection({
             disabled={skills.length === 0}
             className={`text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold transition-all shadow-xs cursor-pointer ${
               copiedKey === "all-skills"
-                ? "bg-emerald-600 text-white"
-                : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20"
+                ? "bg-emerald-600 text-black"
+                : "bg-amber-500 hover:bg-amber-400 text-black shadow-amber-500/20"
             }`}
             title="Copy all skills as comma-separated string for job applications"
           >
@@ -71,7 +71,7 @@ export default function SkillsSection({
 
           <button
             onClick={() => onOpenAIModal("skills")}
-            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-semibold transition-all hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
+            className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold transition-all hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Paste & Categorize</span>
@@ -91,12 +91,12 @@ export default function SkillsSection({
             value={newSkillName}
             onChange={(e) => setNewSkillName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && onAddSkill()}
-            className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white shadow-xs"
+            className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white shadow-xs"
           />
           <select
             value={newSkillCategory}
             onChange={(e) => setNewSkillCategory(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white shadow-xs"
+            className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white shadow-xs"
           >
             {skillCategories.map((cat) => (
               <option key={cat} value={cat}>
@@ -106,7 +106,7 @@ export default function SkillsSection({
           </select>
           <button
             onClick={onAddSkill}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Skill</span>
@@ -136,7 +136,7 @@ export default function SkillsSection({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(categoryString, `${cat} Skills`, `cat-${cat}`)}
-                  className="text-[11px] font-bold text-blue-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   {copiedKey === `cat-${cat}` ? (
                     <>
@@ -156,18 +156,18 @@ export default function SkillsSection({
                 {categorySkills.map((s, idx) => (
                   <div
                     key={idx}
-                    className="group flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-xs shadow-xs hover:border-blue-400 dark:hover:border-blue-500/40 transition-all"
+                    className="group flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-xs shadow-xs hover:border-amber-400 dark:hover:border-amber-500/40 transition-all"
                   >
                     <span className="font-semibold text-gray-900 dark:text-white">{s.name}</span>
                     {s.proficiency && (
-                      <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[9px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-md">
                         {s.proficiency}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => copyToClipboard(s.name, s.name, `skill-single-${s.name}`)}
-                      className="text-gray-400 hover:text-blue-500 opacity-60 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer"
+                      className="text-gray-400 hover:text-amber-600 opacity-60 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer"
                       title="Copy skill"
                     >
                       {copiedKey === `skill-single-${s.name}` ? (

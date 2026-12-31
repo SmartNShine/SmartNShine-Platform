@@ -104,7 +104,7 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   }
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 dark:border-blue-900 dark:bg-blue-950/30">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 dark:border-amber-900 dark:bg-amber-950/30">
       <div role="status">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
         {freeExhausted && (
@@ -117,12 +117,12 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
         )}
       </div>
       {freeExhausted && (
-        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
+        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-500">
           View subscription plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
       {hasUnfinished && onEndUnfinished && (
-        <button type="button" onClick={onEndUnfinished} className="rounded-xl border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:text-blue-200 dark:hover:bg-blue-950">
+        <button type="button" onClick={onEndUnfinished} className="rounded-xl border border-amber-300 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-950">
           End unfinished interview
         </button>
       )}
@@ -746,7 +746,7 @@ const AIInterview = () => {
     return (
       <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#121212] text-gray-900 dark:text-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-amber-500/20 border-t-amber-500 rounded-full animate-spin" />
           <p className="text-gray-500 dark:text-gray-400">Loading AI Interview...</p>
         </div>
       </div>
@@ -839,7 +839,7 @@ const AIInterview = () => {
           {session.step === "setup" && (
             <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="space-y-2">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-blue-600 dark:text-sky-300">
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-300">
                   <AudioLines className="h-4 w-4" aria-hidden="true" />
                   AI Interview Studio
                 </p>
@@ -855,7 +855,7 @@ const AIInterview = () => {
               <Link
                 to="/interview/history"
                 id="btn-view-interview-history"
-                className="group inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="group inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <History className="h-4 w-4" aria-hidden="true" />
                 Past interviews

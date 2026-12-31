@@ -28,7 +28,7 @@
 
 @layer components {
   .btn-primary {
-    @apply px-4 py-2 bg-primary-600 dark:bg-primary-500 text-white rounded-lg hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-4 py-2 bg-primary-500 dark:bg-primary-500 text-black rounded-lg hover:bg-primary-400 dark:hover:bg-primary-400 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
@@ -61,7 +61,7 @@
   }
 
   .studio-card-selected {
-    @apply border-blue-600 bg-blue-50/70 dark:bg-blue-950/30 dark:border-blue-500 ring-1 ring-blue-500/25 shadow-xs;
+    @apply border-amber-500 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-500 ring-1 ring-amber-500/25 shadow-xs;
   }
 
   .studio-card-unselected {
@@ -869,7 +869,7 @@
   top: 0;
   height: 100%;
   width: 3px;
-  background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+  background: linear-gradient(to bottom, #fbbf24, #f59e0b);
   transform: scaleY(0);
   transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
 }

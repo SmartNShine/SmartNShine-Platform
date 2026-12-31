@@ -5,14 +5,14 @@ import Dashboard3DButton from "@/components/dashboard/Dashboard3DButton";
 import {
   EASE,
   focusRing,
-  palettes,
+  palette,
   BuildPreview,
   TailorPreview,
   PublishPreview,
   PracticePreview,
 } from "./workflowPreviews";
 
-// One workflow, told as four stacked colour cards: build → tailor → publish → practise.
+// One workflow, told as four stacked cards: build → tailor → publish → practise.
 // Each card leads with what SmartNShine does and runs a live demo once it scrolls into view.
 
 /* ---------- Section ---------- */
@@ -22,28 +22,24 @@ const steps = [
     lead: "Build a resume", title: "every ATS can read.",
     body: "Pick a template, write or import your experience, and export a clean PDF that parsers and people both understand.",
     link: { to: "/templates", label: "Browse templates" },
-    palette: palettes.amber,
     Preview: BuildPreview,
   },
   {
     lead: "Tailor it to the job", title: "in one pass.",
     body: "Paste a job description. SmartNShine rewrites your bullets around what that team is hiring for, and shows you every edit.",
     link: { to: "/ats-resume-checker", label: "Check a resume against a job" },
-    palette: palettes.blue,
     Preview: TailorPreview,
   },
   {
     lead: "Publish it", title: "as a live portfolio.",
     body: "Turn the same resume and your GitHub into a hosted portfolio with its own link, ready for applications and your bio.",
     link: { to: "/portfolio-builder", label: "Create your portfolio" },
-    palette: palettes.emerald,
     Preview: PublishPreview,
   },
   {
     lead: "Practise the interview", title: "out loud.",
     body: "Run a mock interview by voice for the role you applied to, and see where each answer was strong and where to tighten it.",
     link: { to: "/ai-mock-interview", label: "Try a mock interview" },
-    palette: palettes.purple,
     Preview: PracticePreview,
   },
 ];
@@ -61,7 +57,7 @@ function useIsDesktop() {
 }
 
 function StepCard({ step, index, total, progress, stacking }) {
-  const { lead, title, body, link, palette, Preview } = step;
+  const { lead, title, body, link, Preview } = step;
   // Cards underneath shrink back and dim as the next one slides over them.
   const start = index / total;
   const scale = useTransform(progress, [start, 1], [1, 1 - (total - 1 - index) * 0.045]);
@@ -87,7 +83,7 @@ function StepCard({ step, index, total, progress, stacking }) {
           </Link>
         </div>
         <div className={`relative rounded-2xl p-5 sm:p-6 lg:col-span-7 ${palette.panel}`}>
-          <Preview palette={palette} />
+          <Preview />
         </div>
         {stacking && (
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[32px] bg-black" style={{ opacity: dim }} />
