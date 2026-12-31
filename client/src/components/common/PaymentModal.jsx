@@ -15,6 +15,7 @@ import {
 } from "@/api/subscription.api";
 import toast from "react-hot-toast";
 import {useToggle} from "@/hooks";
+import {formatRupees, planPrice} from "@/utils/planPrice";
 
 /**
  * Payment Modal Component
@@ -36,6 +37,7 @@ const PaymentModal = ({
 
   const [loading, , setLoadingTrue, setLoadingFalse] = useToggle(false);
   const [pricing, setPricing] = useState(null);
+  const [priceFailed, setPriceFailed] = useState(false);
 
   useEffect(() => {
     if (!tier || !plan) {
@@ -52,13 +54,16 @@ const PaymentModal = ({
   }, [tier, plan]);
 
   const fetchPricingDetails = async () => {
+    setPriceFailed(false);
     try {
       const data = await getPricing();
       // Backend returns {success: true, pricing: {...}}
       const pricingData = data.pricing || data;
+      if (!pricingData?.[tier]) throw new Error(`No price for ${tier}`);
       setPricing(pricingData[tier]);
-      console.log("Payment modal pricing:", pricingData[tier]);
     } catch (error) {
+      setPricing(null); // Don't leave an old price on the button.
+      setPriceFailed(true);
       toast.error("Failed to load pricing details");
       console.error("Pricing fetch error:", error);
     }
@@ -76,12 +81,21 @@ const PaymentModal = ({
       newScript.id = "razorpay-checkout-js";
       newScript.src = "https://checkout.razorpay.com/v1/checkout.js";
       newScript.onload = () => resolve(true);
-      newScript.onerror = () => resolve(false);
+      newScript.onerror = () => {
+        newScript.remove(); // Otherwise the next try would count it as loaded.
+        resolve(false);
+      };
       document.body.appendChild(newScript);
     });
   };
 
   const handlePayment = async () => {
+    // Never open checkout before the customer has seen the price.
+    if (!pricing) {
+      fetchPricingDetails();
+      return;
+    }
+
     try {
       setLoadingTrue();
 
@@ -89,11 +103,20 @@ const PaymentModal = ({
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded) {
         toast.error("Failed to load payment gateway. Please try again.");
+        setLoadingFalse();
         return;
       }
 
       // Create order
       const orderData = await createPaymentOrder(tier, plan, resumeId);
+
+      // The sale may have started or ended since this window opened. Show the new price first.
+      if (orderData.order.amount !== price.amount) {
+        await fetchPricingDetails();
+        toast(`The price is now ${formatRupees(orderData.order.amount)}. Press pay again to continue.`);
+        setLoadingFalse();
+        return;
+      }
 
       // Get user details
       const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -256,34 +279,8 @@ const PaymentModal = ({
     }
   };
 
-  const formatPrice = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const getAmount = () => {
-    if (!pricing) return 0;
-
-    // For tiers with simple amount field
-    if (tier === "one-time") {
-      return pricing.amount || 0;
-    }
-
-    // For pro tier with monthly/yearly options
-    if (tier === "pro") {
-      if (plan === "yearly" && pricing.yearly) {
-        return pricing.yearly.amount || pricing.yearly || 0;
-      }
-      if (plan === "monthly" && pricing.monthly) {
-        return pricing.monthly.amount || pricing.monthly || 0;
-      }
-    }
-
-    return pricing.amount || 0;
-  };
+  const price = planPrice(pricing, plan);
+  const payDisabled = loading || (!pricing && !priceFailed);
 
   const getPlanName = () => {
     if (tier === "one-time") return "One-Time";
@@ -351,15 +348,15 @@ const PaymentModal = ({
               )}
               {pricing && (
                 <>
-                  {tier === "one-time" && (pricing.isPromo || pricing.amount < 49) && (
-                    <div className="space-y-1.5 pt-2 border-t border-gray-200 dark:border-white/10">
-                      <div className="flex justify-between items-center text-xs text-gray-500 dark:text-zinc-400">
-                        <span>Standard Price:</span>
-                        <span className="line-through">{formatPrice(pricing.originalAmount || 49)}</span>
+                  {price.onSale && (
+                    <div className="space-y-1.5 border-t border-gray-200 pt-2 text-sm dark:border-white/10">
+                      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                        <span>Regular price:</span>
+                        <s>{formatRupees(price.regular)}</s>
                       </div>
-                      <div className="flex justify-between items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                        <span>Festive Special Discount:</span>
-                        <span>-{formatPrice((pricing.originalAmount || 49) - (pricing.amount || 9))}</span>
+                      <div className="flex justify-between font-medium text-emerald-700 dark:text-emerald-400">
+                        <span>Offer:</span>
+                        <span>-{formatRupees(price.regular - price.amount)}</span>
                       </div>
                     </div>
                   )}
@@ -369,16 +366,9 @@ const PaymentModal = ({
                       Total Amount:
                     </span>
                     <span className="font-bold text-2xl bg-gradient-to-r from-orange-600 via-amber-600 to-rose-600 dark:from-orange-400 dark:via-amber-400 dark:to-rose-400 bg-clip-text text-transparent">
-                      {formatPrice(getAmount())}
+                      {formatRupees(price.amount)}
                     </span>
                   </div>
-
-                  {tier === "one-time" && (pricing.isPromo || pricing.amount < 49) && (
-                    <div className="text-xs text-orange-600 dark:text-orange-400 font-semibold bg-orange-50 dark:bg-orange-950/30 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-orange-200 dark:border-orange-800">
-                      <Sparkles size={14} className="animate-spin-slow text-orange-500" />
-                      Raksha Bandhan Special Deal Applied (₹9 Only)!
-                    </div>
-                  )}
 
                   {plan === "yearly" && (
                     <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-green-200 dark:border-green-700">
@@ -436,9 +426,9 @@ const PaymentModal = ({
           {/* Payment Button */}
           <button
             onClick={handlePayment}
-            disabled={loading}
+            disabled={payDisabled}
             className={`w-full py-3 rounded-xl font-semibold text-white transition-all transform shadow-lg text-sm ${
-              loading
+              payDisabled
                 ? "bg-gray-400 dark:bg-gray-600 cursor-not-allowed"
                 : "bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 dark:from-blue-500 dark:via-indigo-500 dark:to-blue-500 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-700 dark:hover:from-blue-600 dark:hover:via-indigo-600 dark:hover:to-blue-600 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl dark:hover:shadow-blue-500/30"
             }`}
@@ -448,10 +438,12 @@ const PaymentModal = ({
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                 Processing...
               </div>
+            ) : !pricing ? (
+              <span>{priceFailed ? "Load the price again" : "Loading the price..."}</span>
             ) : (
               <div className="flex items-center justify-center gap-2">
                 <FaLock className="text-xs" />
-                <span>Pay {formatPrice(getAmount())}</span>
+                <span>Pay {formatRupees(price.amount)}</span>
               </div>
             )}
           </button>

@@ -8,7 +8,8 @@ import Settings from "../models/Settings.model.js";
 import {sendPaymentConfirmationEmail} from "./email.service.js";
 import {notifyPaymentFailure, notifyPaymentWithoutPlan} from "./adminNotification.service.js";
 import {FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH} from "./interview-access.service.js";
-import {PROMO_SOURCE} from "../config/plans.js";
+import {PROMO_SOURCE, REGULAR_PRICES} from "../config/plans.js";
+import {publicSale, saleOffers} from "../utils/sale.js";
 
 /**
  * Payment Service (Razorpay Integration)
@@ -52,7 +53,7 @@ export const PRICING = {
     ],
   },
   "one-time": {
-    amount: 49,
+    amount: REGULAR_PRICES.oneTime,
     plan: "one-time",
     features: [
       "1 Dedicated resume (21-day pass)",
@@ -67,10 +68,10 @@ export const PRICING = {
   },
   pro: {
     monthly: {
-      amount: 199,
+      amount: REGULAR_PRICES.proMonthly,
     },
     yearly: {
-      amount: 1990, // ~17% discount (2 months free)
+      amount: REGULAR_PRICES.proYearly, // ~17% discount (2 months free)
     },
     plan: "monthly",
     features: [
@@ -99,20 +100,6 @@ export const PRICING = {
       "Campus-wide assignments & tracking",
       "NAAC / NBA Accreditation & Placement reports",
     ],
-    contacts: [
-      {
-        name: "Rameshwar Sonwane",
-        role: "Institutional Partnerships Lead",
-        email: "rameshwar@smartnshine.app",
-        phone: "+91 98765 43210",
-      },
-      {
-        name: "Campus Onboarding Desk",
-        role: "TPO Support & Operations",
-        email: "campus@smartnshine.app",
-        phone: "+91 91234 56789",
-      },
-    ],
   },
 };
 
@@ -129,37 +116,24 @@ export function normalizeTier(tier) {
 }
 
 /**
- * Fetch dynamic pricing merged with active festive/promotional settings
+ * Prices as they are right now, with the sale applied while it runs. `originalAmount` is always
+ * the regular price. `promotion` describes the running sale, or is null.
  */
 export async function getDynamicPricing() {
   try {
-    const settings = await Settings.getSettings();
-    const promo = settings?.promotion;
+    const {promotion: sale} = await Settings.getSettings();
+    const now = Date.now();
+    const pricing = structuredClone(PRICING);
+    const prices = {"one-time": pricing["one-time"], pro: pricing.pro.monthly};
 
-    // Deep clone base pricing
-    const pricing = JSON.parse(JSON.stringify(PRICING));
-
-    pricing["one-time"].amount = 49;
-    pricing["one-time"].originalAmount = 49;
-
-    if (promo && promo.enabled) {
-      if (typeof promo.oneTimePrice === "number" && promo.oneTimePrice >= 49) {
-        pricing["one-time"].amount = promo.oneTimePrice;
-        pricing["one-time"].originalAmount = promo.originalOneTimePrice || 49;
-        pricing["one-time"].isPromo = promo.oneTimePrice < (promo.originalOneTimePrice || 49);
-        pricing["one-time"].promoBadge = promo.badgeText || "SALE";
-      }
-      if (typeof promo.proMonthlyPrice === "number" && promo.proMonthlyPrice > 0) {
-        pricing.pro.monthly.amount = promo.proMonthlyPrice;
-        pricing.pro.monthly.originalAmount = promo.originalProMonthlyPrice || 199;
-        pricing.pro.monthly.isPromo = promo.proMonthlyPrice < (promo.originalProMonthlyPrice || 199);
-      }
-      if (typeof promo.proYearlyPrice === "number" && promo.proYearlyPrice > 0) {
-        pricing.pro.yearly.amount = promo.proYearlyPrice;
-      }
+    for (const price of Object.values(prices)) {
+      price.originalAmount = price.amount;
+    }
+    for (const {tier, price} of saleOffers(sale, now)) {
+      prices[tier].amount = price;
     }
 
-    return {pricing, promotion: promo};
+    return {pricing, promotion: publicSale(sale, now)};
   } catch (err) {
     logger.error("Error getting dynamic pricing from settings", err, {}, "PAYMENT");
     return {pricing: PRICING, promotion: null};

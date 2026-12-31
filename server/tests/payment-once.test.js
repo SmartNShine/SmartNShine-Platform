@@ -27,6 +27,7 @@ const { default: User } = await import("../models/User.model.js");
 const { default: adminRoutes } = await import("../routes/admin.routes.js");
 const { default: subscriptionRoutes } = await import("../routes/subscription.routes.js");
 const { handleWebhook } = await import("../controllers/subscription.controller.js");
+const { getDynamicPricing } = await import("../services/payment.service.js");
 const { migrate } = await import("../scripts/migratePaymentIndex.js");
 
 const hmac = (secret, text) => crypto.createHmac("sha256", secret).update(text).digest("hex");
@@ -287,7 +288,10 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     const payments = [razorpay.pay(await order(inBrowser)), razorpay.pay(await order(closed))];
     const settings = await Settings.getSettings();
     const { promotion } = settings.toObject();
-    await Settings.updateOne({ _id: settings._id }, { "promotion.enabled": true, "promotion.proMonthlyPrice": 149 });
+    await Settings.updateOne({ _id: settings._id }, {
+      "promotion.enabled": true, "promotion.proMonthlyPrice": 149, "promotion.endDate": new Date(Date.now() + 3600000),
+    });
+    assert.equal((await getDynamicPricing()).pricing.pro.monthly.amount, 149);
     assert.equal((await verify(inBrowser, signed(payments[0]))).status, 200);
     assert.equal((await webhook("payment.captured", payments[1])).status, 200);
     await Settings.updateOne({ _id: settings._id }, { promotion });

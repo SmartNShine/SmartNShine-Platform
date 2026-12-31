@@ -494,12 +494,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
 
                       <div className="bg-white dark:bg-black rounded-lg p-3 mb-4 border border-gray-200 dark:border-zinc-800">
                         <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
-                          💳 Auto-renewal on {formatDate(plan.endDate)}
+                          💳 Active until {formatDate(plan.endDate)}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-500">
-                          You'll be charged ₹
-                          {plan.plan === "monthly" ? "199" : "1990"} for the
-                          next billing cycle
+                          You won't be charged automatically. Buy again when it
+                          ends to continue.
                         </p>
                       </div>
 

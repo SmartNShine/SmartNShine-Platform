@@ -52,6 +52,7 @@ const PublicPortfolio = lazy(() => import("./pages/PublicPortfolio"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
 const InstitutionManagement = lazy(() => import("./pages/admin/InstitutionManagement"));
+const PricingSale = lazy(() => import("./pages/admin/PricingSale"));
 const PromoCampaigns = lazy(() => import("./pages/admin/PromoCampaigns"));
 const UserDetails = lazy(() => import("./pages/admin/UserDetails"));
 const AIAnalytics = lazy(() => import("./pages/admin/AIAnalytics"));
@@ -404,6 +405,7 @@ function App() {
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="institutions" element={<InstitutionManagement />} />
+              <Route path="pricing" element={<PricingSale />} />
               <Route path="campaigns" element={<PromoCampaigns />} />
               <Route path="users" element={<UserManagement />} />
               <Route path="users/:userId" element={<UserDetails />} />

@@ -20,66 +20,18 @@ const settingsSchema = new mongoose.Schema(
       default: false,
     },
 
-    // Festive & Promotional Sale Settings
+    // Limited-time sale, managed under Admin > Pricing & Sale. Read it through utils/sale.js.
     promotion: {
-      enabled: {
-        type: Boolean,
-        default: false,
-      },
-      title: {
-        type: String,
-        default: "Raksha Bandhan Special Sale 🎁✨",
-      },
-      tagline: {
-        type: String,
-        default: "Celebrate Raksha Bandhan with an ATS-crushing resume at flat 82% OFF!",
-      },
-      badgeText: {
-        type: String,
-        default: "RAKHI FESTIVE SPECIAL",
-      },
-      theme: {
-        type: String,
-        default: "rakhi-festive", // "rakhi-festive", "gold-luxury", "crimson-festive", "vibrant-indigo"
-      },
-      oneTimePrice: {
-        type: Number,
-        default: 49,
-      },
-      originalOneTimePrice: {
-        type: Number,
-        default: 49,
-      },
-      proMonthlyPrice: {
-        type: Number,
-        default: 199,
-      },
-      originalProMonthlyPrice: {
-        type: Number,
-        default: 199,
-      },
-      proYearlyPrice: {
-        type: Number,
-        default: 1990,
-      },
-      endDate: {
-        type: Date,
-        default: () => new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // 3 days default countdown
-      },
-      ctaText: {
-        type: String,
-        default: "Claim ₹9 Resume Deal",
-      },
-      highlights: {
-        type: [String],
-        default: [
-          "1 Dedicated 21-day single resume boost",
-          "GPT-5.4 Enhanced AI bullet rewriting",
-          "All 11 ATS-Certified templates",
-          "Deep ATS compatibility scan",
-          "1-Click live public portfolio website",
-        ],
-      },
+      enabled: {type: Boolean, default: false},
+      title: {type: String, default: ""},
+      badgeText: {type: String, default: ""},
+      ctaText: {type: String, default: "See plans"},
+      theme: {type: String, default: "new-year"},
+      // null means that plan keeps its regular price.
+      oneTimePrice: {type: Number, default: null},
+      proMonthlyPrice: {type: Number, default: null},
+      startDate: {type: Date, default: null},
+      endDate: {type: Date, default: null},
     },
 
     // AI Quota Settings
