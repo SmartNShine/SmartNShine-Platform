@@ -62,6 +62,7 @@ const PaymentModal = ({
       if (!pricingData?.[tier]) throw new Error(`No price for ${tier}`);
       setPricing(pricingData[tier]);
     } catch (error) {
+      setPricing(null); // Don't leave an old price on the button.
       setPriceFailed(true);
       toast.error("Failed to load pricing details");
       console.error("Pricing fetch error:", error);

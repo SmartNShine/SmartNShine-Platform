@@ -156,6 +156,18 @@ try {
   await page.getByRole("button", {name: "Pay ₹199"}).waitFor();
   assert.equal(await page.evaluate(() => window.opened.length), 1, "loading the price doesn't open checkout");
 
+  // The same when the price changes and the new one can't be loaded.
+  onSale = true;
+  priceDown = true;
+  await page.getByRole("button", {name: "Pay ₹199"}).click();
+  await button("Load the price again").waitFor();
+  assert.equal(await page.getByRole("button", {name: /^Pay/}).count(), 0);
+  onSale = false;
+  priceDown = false;
+  await button("Load the price again").click();
+  await page.getByRole("button", {name: "Pay ₹199"}).waitFor();
+  assert.equal(await page.evaluate(() => window.opened.length), 1);
+
   // If Razorpay can't load, the customer can try again. The test page blocks its script.
   await page.evaluate(() => document.getElementById("razorpay-checkout-js").remove());
   for (let attempt = 0; attempt < 2; attempt++) {
