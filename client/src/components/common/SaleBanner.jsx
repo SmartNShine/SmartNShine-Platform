@@ -52,7 +52,7 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
                 {name}{" "}
                 <span className="whitespace-nowrap">
                   <strong className={`text-base font-bold ${theme.price}`}>{formatRupees(price)}</strong>{" "}
-                  <s className="opacity-80"><span className="sr-only">instead of </span>{formatRupees(regularPrice)}</s>
+                  <s><span className="sr-only">instead of </span>{formatRupees(regularPrice)}</s>
                 </span>
               </span>
             ))}

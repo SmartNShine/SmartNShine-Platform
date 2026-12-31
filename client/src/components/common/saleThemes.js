@@ -10,7 +10,7 @@ export const SALE_THEMES = {
   },
   "rakhi-festive": {
     label: "Orange",
-    banner: "bg-gradient-to-r from-orange-700 via-rose-600 to-orange-700 text-white",
+    banner: "bg-gradient-to-r from-orange-800 via-rose-700 to-orange-800 text-white",
     badge: "bg-white/15 text-white ring-white/40",
     price: "text-yellow-200",
     button: "bg-white text-orange-800 hover:bg-orange-50",
@@ -24,7 +24,7 @@ export const SALE_THEMES = {
   },
   "crimson-festive": {
     label: "Red",
-    banner: "bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-white",
+    banner: "bg-gradient-to-r from-rose-800 via-red-700 to-rose-800 text-white",
     badge: "bg-white/15 text-white ring-white/40",
     price: "text-yellow-200",
     button: "bg-white text-rose-800 hover:bg-rose-50",

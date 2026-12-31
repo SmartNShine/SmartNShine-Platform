@@ -37,6 +37,7 @@ const PaymentModal = ({
 
   const [loading, , setLoadingTrue, setLoadingFalse] = useToggle(false);
   const [pricing, setPricing] = useState(null);
+  const [priceFailed, setPriceFailed] = useState(false);
 
   useEffect(() => {
     if (!tier || !plan) {
@@ -53,13 +54,15 @@ const PaymentModal = ({
   }, [tier, plan]);
 
   const fetchPricingDetails = async () => {
+    setPriceFailed(false);
     try {
       const data = await getPricing();
       // Backend returns {success: true, pricing: {...}}
       const pricingData = data.pricing || data;
+      if (!pricingData?.[tier]) throw new Error(`No price for ${tier}`);
       setPricing(pricingData[tier]);
-      console.log("Payment modal pricing:", pricingData[tier]);
     } catch (error) {
+      setPriceFailed(true);
       toast.error("Failed to load pricing details");
       console.error("Pricing fetch error:", error);
     }
@@ -77,12 +80,21 @@ const PaymentModal = ({
       newScript.id = "razorpay-checkout-js";
       newScript.src = "https://checkout.razorpay.com/v1/checkout.js";
       newScript.onload = () => resolve(true);
-      newScript.onerror = () => resolve(false);
+      newScript.onerror = () => {
+        newScript.remove(); // Otherwise the next try would count it as loaded.
+        resolve(false);
+      };
       document.body.appendChild(newScript);
     });
   };
 
   const handlePayment = async () => {
+    // Never open checkout before the customer has seen the price.
+    if (!pricing) {
+      fetchPricingDetails();
+      return;
+    }
+
     try {
       setLoadingTrue();
 
@@ -90,6 +102,7 @@ const PaymentModal = ({
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded) {
         toast.error("Failed to load payment gateway. Please try again.");
+        setLoadingFalse();
         return;
       }
 
@@ -97,7 +110,7 @@ const PaymentModal = ({
       const orderData = await createPaymentOrder(tier, plan, resumeId);
 
       // The sale may have started or ended since this window opened. Show the new price first.
-      if (pricing && orderData.order.amount !== price.amount) {
+      if (orderData.order.amount !== price.amount) {
         await fetchPricingDetails();
         toast(`The price is now ${formatRupees(orderData.order.amount)}. Press pay again to continue.`);
         setLoadingFalse();
@@ -266,6 +279,7 @@ const PaymentModal = ({
   };
 
   const price = planPrice(pricing, plan);
+  const payDisabled = loading || (!pricing && !priceFailed);
 
   const getPlanName = () => {
     if (tier === "one-time") return "One-Time";
@@ -411,9 +425,9 @@ const PaymentModal = ({
           {/* Payment Button */}
           <button
             onClick={handlePayment}
-            disabled={loading}
+            disabled={payDisabled}
             className={`w-full py-3 rounded-xl font-semibold text-white transition-all transform shadow-lg text-sm ${
-              loading
+              payDisabled
                 ? "bg-gray-400 dark:bg-gray-600 cursor-not-allowed"
                 : "bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 dark:from-blue-500 dark:via-indigo-500 dark:to-blue-500 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-700 dark:hover:from-blue-600 dark:hover:via-indigo-600 dark:hover:to-blue-600 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl dark:hover:shadow-blue-500/30"
             }`}
@@ -423,6 +437,8 @@ const PaymentModal = ({
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                 Processing...
               </div>
+            ) : !pricing ? (
+              <span>{priceFailed ? "Load the price again" : "Loading the price..."}</span>
             ) : (
               <div className="flex items-center justify-center gap-2">
                 <FaLock className="text-xs" />

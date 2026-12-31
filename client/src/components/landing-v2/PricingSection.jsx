@@ -410,7 +410,7 @@ export default function PricingSection() {
                                 </span>
                                 {price.onSale && (
                                   <s className="text-sm text-neutral-500 dark:text-neutral-400">
-                                    {formatRupees(price.regular)}
+                                    <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
                                   </s>
                                 )}
                               </div>
@@ -428,7 +428,7 @@ export default function PricingSection() {
                                 </span>
                                 {price.onSale && (
                                   <s className="text-sm text-neutral-500 dark:text-neutral-400">
-                                    {formatRupees(price.regular)}
+                                    <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
                                   </s>
                                 )}
                               </div>

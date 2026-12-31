@@ -100,20 +100,6 @@ export const PRICING = {
       "Campus-wide assignments & tracking",
       "NAAC / NBA Accreditation & Placement reports",
     ],
-    contacts: [
-      {
-        name: "Rameshwar Sonwane",
-        role: "Institutional Partnerships Lead",
-        email: "rameshwar@smartnshine.app",
-        phone: "+91 98765 43210",
-      },
-      {
-        name: "Campus Onboarding Desk",
-        role: "TPO Support & Operations",
-        email: "campus@smartnshine.app",
-        phone: "+91 91234 56789",
-      },
-    ],
   },
 };
 

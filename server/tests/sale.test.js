@@ -127,4 +127,9 @@ test("the admin's sale changes what is shown and charged", { skip: mongoUnavaila
   assert.equal(ended.data.sale.proMonthlyPrice, 149, "the form keeps its values");
   assert.equal(await charged("pro", "monthly"), 19900);
   assert.equal(await AdminLog.countDocuments({ action: "settings_updated" }), 4);
+
+  // The sale is saved before the log entry, so a failed entry isn't a failed save.
+  t.mock.method(AdminLog, "create", async () => { throw new Error("log unavailable"); });
+  const unlogged = await call(admin, "PATCH", path, live);
+  assert.deepEqual([unlogged.status, unlogged.data.sale.state], [200, "live"]);
 });

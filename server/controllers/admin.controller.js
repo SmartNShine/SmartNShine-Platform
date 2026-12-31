@@ -3711,6 +3711,7 @@ const saleResponse = (settings) => ({
   regularPrices: REGULAR_PRICES,
 });
 
+/** The sale is already saved by now, so a failed log entry must not be reported as a failed save. */
 const logSaleChange = (req, description, metadata) =>
   AdminLog.create({
     adminId: req.adminUser._id,
@@ -3719,7 +3720,7 @@ const logSaleChange = (req, description, metadata) =>
     description,
     metadata,
     ipAddress: normalizeIp(req.ip),
-  });
+  }).catch((error) => logger.error("Sale change not logged", error, { description }, "ADMIN"));
 
 /**
  * The limited-time sale and the regular prices

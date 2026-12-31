@@ -34,6 +34,7 @@ const off = {title: "", badgeText: "", ctaText: "", theme: "new-year", startDate
 let sale = off;
 let onSale = true;
 let refuse = null;
+let priceDown = false;
 const saved = [];
 const pricing = () => ({
   pricing: {pro: {monthly: {amount: onSale ? 149 : 199, originalAmount: 199}, features: []}},
@@ -51,6 +52,7 @@ try {
     const request = route.request();
     const {pathname} = new URL(request.url());
     if (pathname === "/") return route.fulfill({contentType: "text/html", body: '<div id="root"></div>'});
+    if (pathname === "/api/subscription/pricing" && priceDown) return route.fulfill({status: 503, json: {}});
     if (pathname === "/api/subscription/pricing") return route.fulfill({json: pricing()});
     if (pathname === "/api/subscription/create-order") {
       const amount = onSale ? 149 : 199;
@@ -143,7 +145,26 @@ try {
   await page.getByRole("button", {name: "Pay ₹199"}).click();
   await page.waitForFunction(() => window.opened.length === 1);
   assert.deepEqual(await page.evaluate(() => window.opened), [19900]);
-  console.log("PASS sale setup, confirmation, errors, banner end, card prices and a price change at checkout");
+
+  // Without a price there is nothing to pay yet, and the customer can load it again.
+  priceDown = true;
+  await show("PaymentModal", {tier: "pro", plan: "monthly"});
+  await button("Load the price again").waitFor();
+  assert.equal(await page.getByText("₹0").count(), 0);
+  priceDown = false;
+  await button("Load the price again").click();
+  await page.getByRole("button", {name: "Pay ₹199"}).waitFor();
+  assert.equal(await page.evaluate(() => window.opened.length), 1, "loading the price doesn't open checkout");
+
+  // If Razorpay can't load, the customer can try again. The test page blocks its script.
+  await page.evaluate(() => document.getElementById("razorpay-checkout-js").remove());
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.getByRole("button", {name: "Pay ₹199"}).click();
+    await page.getByRole("button", {name: "Pay ₹199"}).waitFor();
+  }
+  assert.equal(await page.locator("#razorpay-checkout-js").count(), 0);
+  assert.equal(await page.evaluate(() => window.opened.length), 1);
+  console.log("PASS sale setup, confirmation, errors, banner end, card prices, a price change, a missing price and a blocked Razorpay");
 } finally {
   await browser.close();
 }

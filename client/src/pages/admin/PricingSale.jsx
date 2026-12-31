@@ -203,7 +203,7 @@ export default function PricingSale() {
                   </label>
                   <div className="text-right">
                     <p className={hintClass}>Discount</p>
-                    <p className={`mt-1.5 text-sm font-semibold leading-10 tabular-nums ${onSale ? "text-emerald-700 dark:text-emerald-400" : "text-gray-500 dark:text-zinc-500"}`}>
+                    <p className={`mt-1.5 text-sm font-semibold leading-10 tabular-nums ${onSale ? "text-emerald-700 dark:text-emerald-400" : "text-gray-500 dark:text-zinc-400"}`}>
                       {onSale ? `${percentOff(price, regularPrice)}% off` : "None"}
                     </p>
                   </div>

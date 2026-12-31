@@ -218,13 +218,6 @@ export function ContactInfoSidebar() {
       icon: Mail,
       desc: "Direct ticket inbox with rapid responses",
     },
-    {
-      title: "Help Desk",
-      value: "+91 98765 43210",
-      href: "tel:+919876543210",
-      icon: Phone,
-      desc: "Mon - Sat (9:00 AM to 7:00 PM IST)",
-    },
   ];
 
   return (
