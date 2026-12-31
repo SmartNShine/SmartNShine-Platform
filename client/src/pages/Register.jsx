@@ -109,7 +109,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center px-4 py-12">
-      <SEO title="Create your free account | SmartNShine" description="Create a free SmartNShine account to build resumes, publish a portfolio and practise interviews." url="https://smartnshine.in/register" noindex />
+      <SEO title="Create your free account | SmartNShine" description="Create a free SmartNShine account to build a resume, design a portfolio and practise interviews." url="https://smartnshine.in/register" noindex />
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">

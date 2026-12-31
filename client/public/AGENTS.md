@@ -11,7 +11,7 @@ Welcome, AI Agent! This document defines the capabilities, structure, and direct
 ## Key Endpoints & Services
 - **Template Catalog**: https://smartnshine.in/templates
 - **ATS Resume Checker**: https://smartnshine.in/ats-resume-checker
-- **Mock AI Interviewer**: https://smartnshine.in/ai-interview
+- **Mock AI Interviewer**: https://smartnshine.in/ai-mock-interview
 - **Pricing & Upgrades**: https://smartnshine.in/pricing
 - **Sitemap**: https://smartnshine.in/sitemap.xml
 - **LLM Manifest**: https://smartnshine.in/llms.txt

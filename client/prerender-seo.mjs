@@ -57,7 +57,7 @@ const pages = [
   {
     path: "/pricing",
     title: "Pricing - Resume Builder & AI Interview Plans | SmartNShine",
-    description: "Start free, buy a 21-day pass for one job hunt, or choose Pro for unlimited resumes, portfolios and AI interview practice.",
+    description: "Start free, buy a 21-day pass for one job hunt, or choose Pro for unlimited resumes and portfolios plus 10 AI interviews a month.",
   },
   ...Object.entries(additionalMetadata).map(([pathname, metadata]) => ({path: pathname, ...metadata})),
 ];
