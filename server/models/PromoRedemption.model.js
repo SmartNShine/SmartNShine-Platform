@@ -18,6 +18,10 @@ const promoRedemptionSchema = new mongoose.Schema(
     status: { type: String, enum: ["active", "revoked"], default: "active" },
     redeemedAt: { type: Date, default: Date.now },
     revokedAt: { type: Date, default: null },
+    // The student's answer about sharing progress with the college. Unset until they answer.
+    // The link itself, with the consent, is a StudentInstitution record.
+    sharing: { type: String, enum: ["accepted", "declined"] },
+    sharingAnsweredAt: { type: Date },
   },
   { timestamps: true },
 );
@@ -26,5 +30,6 @@ promoRedemptionSchema.index({ campaignId: 1, userId: 1 }, { unique: true });
 promoRedemptionSchema.index({ campaignId: 1, email: 1 }, { unique: true });
 promoRedemptionSchema.index({ campaignId: 1, googleSub: 1 }, { unique: true });
 promoRedemptionSchema.index({ campaignId: 1, seatNumber: 1 }, { unique: true });
+promoRedemptionSchema.index({ userId: 1, redeemedAt: -1 });
 
 export default mongoose.model("PromoRedemption", promoRedemptionSchema);

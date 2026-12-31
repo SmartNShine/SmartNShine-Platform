@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { isTpo, requireCampusFeature, validateStudentAccess, auditLog } from "../middleware/tpo.middleware.js";
-import { loginLimiter } from "../middleware/rateLimiter.middleware.js";
+import { loginLimiter, tpoPasswordLimiter } from "../middleware/rateLimiter.middleware.js";
 
 // Controllers
 import {
@@ -9,6 +9,7 @@ import {
   inviteTpo,
   getTpoProfile,
   updateTpoProfile,
+  changeTpoPassword,
 } from "../controllers/tpoAuth.controller.js";
 
 import {
@@ -110,6 +111,7 @@ router.get("/announcements/for-student/:studentId", authenticateToken, getStuden
 // Auth & Profile
 router.get("/auth/profile", authenticateToken, isTpo, getTpoProfile);
 router.put("/auth/profile", authenticateToken, isTpo, updateTpoProfile);
+router.put("/auth/password", authenticateToken, isTpo, tpoPasswordLimiter, changeTpoPassword);
 router.post("/auth/invite-tpo", authenticateToken, isTpo, auditLog("tpo.login", "tpo"), inviteTpo);
 
 // ==========================================

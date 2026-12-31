@@ -224,6 +224,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "challenge",
+            "in": "query",
+            "required": true,
+            "description": "SHA-256 (base64url) of a secret kept in the browser tab",
+            "schema": {
+              "type": "string"
+            }
           }
         ]
       }
@@ -260,6 +269,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "challenge",
+            "in": "query",
+            "required": true,
+            "description": "SHA-256 (base64url) of a secret kept in the browser tab",
+            "schema": {
+              "type": "string"
+            }
           }
         ]
       }
@@ -275,6 +293,40 @@
         "tags": [
           "Auth"
         ]
+      }
+    },
+    "/api/auth/oauth/session": {
+      "post": {
+        "summary": "Trade the one-time code from an OAuth sign-in for a JWT",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "410": {
+            "description": "Code expired, already used, or from another browser tab"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "verifier": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/auth/me": {

@@ -54,6 +54,12 @@ export const loginLimiter = [
   }, SIGN_IN_ERROR),
 ];
 
+/** Password changes in the college portal: ten tries for each officer, so a borrowed login can't guess it. */
+export const tpoPasswordLimiter = createAuthLimiter(
+  {limit: 10, keyGenerator: (req) => String(req.user.userId)},
+  "Too many tries. Please wait 15 minutes and try again."
+);
+
 /**
  * Registration Rate Limiter
  * Applied to: /api/auth/register

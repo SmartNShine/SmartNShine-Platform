@@ -51,6 +51,17 @@ export const getStudents = async (req, res) => {
       query.batchId = new mongoose.Types.ObjectId(batchId);
     }
 
+    const term = String(search).trim().slice(0, 100);
+    if (term) {
+      // Search the whole list, not only the page on screen.
+      const match = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      const named = await User.find({
+        _id: { $in: await StudentInstitution.distinct("userId", query) },
+        $or: [{ name: match }, { email: match }],
+      }).distinct("_id");
+      query.$or = [{ userId: { $in: named } }, { rollNumber: match }];
+    }
+
     const pageNum = Math.max(1, parseInt(page, 10));
     const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
     const skip = (pageNum - 1) * limitNum;
@@ -98,8 +109,7 @@ export const getStudents = async (req, res) => {
       }
     });
 
-    // Filter by search keyword on name/email if provided
-    let results = studentLinks.map((link) => {
+    const results = studentLinks.map((link) => {
       const u = link.userId || {};
       const canView = link.status === "active" && link.consentGiven;
       const snap = canView ? snapshotMap[u._id?.toString()] : null;
@@ -130,16 +140,6 @@ export const getStudents = async (req, res) => {
         resumesCreated: canView ? u.usage?.resumesCreated || 0 : null,
       };
     });
-
-    if (search.trim()) {
-      const s = search.toLowerCase().trim();
-      results = results.filter(
-        (r) =>
-          r.name.toLowerCase().includes(s) ||
-          r.email.toLowerCase().includes(s) ||
-          r.rollNumber.toLowerCase().includes(s),
-      );
-    }
 
     return res.json({
       success: true,

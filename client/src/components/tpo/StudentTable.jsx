@@ -24,6 +24,7 @@ export default function StudentTable({
   onReactivate,
   canAdd,
   onRenew,
+  onSearch,
   loading = false,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -90,9 +91,13 @@ export default function StudentTable({
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
-            placeholder="Search this page by name, email, roll no..."
+            aria-label="Search students by name, email or roll number"
+            placeholder="Search by name, email, roll no..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              onSearch?.(e.target.value);
+            }}
             className={`${inputClass} pl-9 pr-4 py-2`}
           />
         </div>

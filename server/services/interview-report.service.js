@@ -60,7 +60,7 @@ export async function generateExecutiveReport(session, user) {
     type: q.questionType,
     category: q.category,
     cognitiveLevel: q.cognitiveLevel || 2,
-    answer: q.userAnswer || q.transcribedText || "(Skipped)",
+    answer: q.userAnswer || q.transcribedText || (q.skipped ? "(Skipped)" : "(Not reached: the interview ended before they could answer)"),
     skipped: Boolean(q.skipped),
     score: q.evaluation?.score || 0,
     toneScore: q.evaluation?.toneScore ?? null,
@@ -96,7 +96,7 @@ YOUR JOB: write the report that explains scores the system has already measured.
 1. Base every statement on what the candidate actually said. Each strength and weakness names the question or the detail it comes from.
 2. Be consistent with the per-question results: something marked "covered" is not a weakness, something marked "wrong" or "missed" is not a strength. If an answer was factually wrong, say so plainly with the correction.
 3. Judge against the ${experienceLevel} level. Do not criticize missing senior-level depth that the questions did not ask for.
-4. Be direct, not harsh: no inflated praise for weak answers, no invented faults in correct ones. Skipped questions count as 0.
+4. Be direct, not harsh: no inflated praise for weak answers, no invented faults in correct ones. Skipped questions count as 0. A question marked "Not reached" was never answered because the interview ended: it is not scored, so never call it skipped or hold it against them.
 5. Spoken answers are auto-transcribed: never criticize misheard words.
 6. Never invent numbers, employers, projects or achievements, including in resume suggestions.
 7. If policyFlags include "non_english", say that English is required. If they show abuse or gaming, add one neutral conduct note to weaknesses. Never mention cameras or cheating; integrity is reported separately.

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { PROMO_SOURCE } from "../config/plans.js";
 
 /**
  * StudentInstitution Model
@@ -41,6 +42,12 @@ const studentInstitutionSchema = new mongoose.Schema(
       enum: ["pending", "active", "deactivated", "rejected"],
       default: "pending",
       index: true,
+    },
+    // Set when the student joined by agreeing to share in a college offer. Such a link lets the
+    // college see progress, but a campus trial adds nothing to the student's own plan.
+    source: {
+      type: String,
+      enum: [PROMO_SOURCE],
     },
     // Invitation tracking
     invitedBy: {

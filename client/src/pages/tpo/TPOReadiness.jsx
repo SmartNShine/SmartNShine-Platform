@@ -31,8 +31,14 @@ export default function TPOReadiness() {
 
       const res = await tpoReadinessAPI.getInstitution({refresh});
       setData(res.data.data);
-      if (refresh)
-        toast.success("Readiness scores refreshed from live signals!");
+      if (refresh) {
+        const {updated, remaining} = res.data.data.refreshed ?? {updated: 0, remaining: 0};
+        toast.success(
+          remaining > 0
+            ? `${updated} scores updated. ${remaining} are left, so run it again.`
+            : `${updated} ${updated === 1 ? "score" : "scores"} updated.`
+        );
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to load readiness engine metrics.");

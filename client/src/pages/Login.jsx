@@ -4,7 +4,7 @@ import {useAuth} from "@/context/AuthContext";
 import {parseValidationErrors} from "@/utils/errorHandler";
 import {useToggle} from "@/hooks";
 import {loginSchema, validateWithSchema} from "@/utils/validation";
-import {config} from "@/utils/constants";
+import {oauthProblem, startOAuthSignIn} from "@/utils/oauthSignIn";
 import {
   Mail,
   Lock,
@@ -21,12 +21,14 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, toggleShowPassword] = useToggle(false);
-  const [error, setError] = useState("");
   const [loading, toggleLoading, setLoadingTrue, setLoadingFalse] =
     useToggle(false);
   const {login, user, loading: authLoading} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [error, setError] = useState(() =>
+    oauthProblem(new URLSearchParams(location.search).get("error"))
+  );
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -34,16 +36,20 @@ const Login = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const handleOAuthClick = () => {
-    if (location.state?.from?.pathname) {
-      try {
+  const handleOAuth = async (provider) => {
+    setError("");
+    try {
+      if (location.state?.from?.pathname) {
         sessionStorage.setItem(
           "auth_redirect_after_login",
           location.state.from.pathname
         );
-      } catch {
-        // Fallback silently if storage unavailable
       }
+      await startOAuthSignIn(provider);
+    } catch {
+      setError(
+        "This browser can't sign in with Google or GitHub. Allow site storage or try another browser."
+      );
     }
   };
 
@@ -144,23 +150,23 @@ const Login = () => {
 
           {/* 1-CLICK OAUTH BUTTONS (High priority at top) */}
           <div className="space-y-2.5 mb-6">
-            <a
-              href={`${config.serverUrl}/api/auth/google?origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}`}
-              onClick={handleOAuthClick}
+            <button
+              type="button"
+              onClick={() => handleOAuth("google")}
               className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200 font-semibold text-gray-800 dark:text-gray-200 text-sm shadow-xs active:scale-98"
             >
               <FcGoogle className="w-5 h-5 shrink-0" />
               <span>Continue with Google</span>
-            </a>
+            </button>
 
-            <a
-              href={`${config.serverUrl}/api/auth/github?origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}`}
-              onClick={handleOAuthClick}
+            <button
+              type="button"
+              onClick={() => handleOAuth("github")}
               className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-black border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-gray-700 dark:text-gray-300 text-sm active:scale-98"
             >
               <Github className="w-4 h-4 shrink-0" />
               <span>Continue with GitHub</span>
-            </a>
+            </button>
           </div>
 
           {/* Divider */}

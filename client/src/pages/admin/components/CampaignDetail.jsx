@@ -2,10 +2,11 @@ import {useCallback, useEffect, useState} from "react";
 import {Pause, Pencil, Play, Square} from "lucide-react";
 import toast from "react-hot-toast";
 import {campaignAPI} from "@/api/admin.api";
+import CampaignCollege from "./CampaignCollege";
 import CampaignForm from "./CampaignForm";
 import CampaignInvitations from "./CampaignInvitations";
 import CampaignStudents from "./CampaignStudents";
-import {buttonClass, campaignState, errorText, formatDay, panelClass, SeatBar, StatusPill} from "./campaignParts";
+import {buttonClass, campaignState, errorText, Fact, formatDay, panelClass, SeatBar, StatusPill} from "./campaignParts";
 
 const REASONS = {
   personal_account: "Personal Google account", wrong_domain: "Another college or company", auth_cancelled: "Cancelled at Google",
@@ -15,14 +16,6 @@ const REASONS = {
   account_blocked: "Account disabled", staff_account: "Staff account", invitation_revoked: "Link was replaced",
   invitation_expired: "Link expired", campaign_paused: "Campaign paused", campaign_expired: "Campaign ended",
 };
-
-const Fact = ({label, value, note}) => (
-  <div>
-    <dt className="text-sm text-gray-500 dark:text-zinc-400">{label}</dt>
-    <dd className="mt-1 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{value}</dd>
-    {note && <dd className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">{note}</dd>}
-  </div>
-);
 
 function planEnds({firstEndsAt, lastEndsAt}) {
   if (!firstEndsAt) return "None yet";
@@ -75,7 +68,7 @@ export default function CampaignDetail({id, onChanged}) {
       </div>
     );
   }
-  const {campaign, stats, limitFields} = data;
+  const {campaign, stats, college, limitFields} = data;
   const {status} = campaign;
 
   return (
@@ -119,6 +112,8 @@ export default function CampaignDetail({id, onChanged}) {
           </div>
         )}
       </section>
+
+      <CampaignCollege college={college} seats={stats.seats} onEdit={() => setEditing(true)} onChanged={changed} />
 
       <section className={panelClass}>
         <div role="tablist" aria-label="Campaign records" className="-mx-1 mb-5 flex gap-1 border-b border-gray-200 dark:border-zinc-800">

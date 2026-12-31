@@ -13,6 +13,9 @@ invitation link. SGGS is the first campaign; other colleges are added in the adm
    Links are stored only as hashes, so copy them when they are shown.
 4. Send the link through the college. Follow claims under **Students**.
 
+To let the college's placement officers follow their students, link it as described in
+[Connect the placement dashboard](#connect-the-placement-dashboard). This is optional.
+
 | Action | New claims | Students who already claimed |
 |---|---|---|
 | Pause, End, revoke a link | Stop | Keep their plan |
@@ -26,6 +29,37 @@ plan's own limit.
 
 Monthly limits count from the day the student's plan starts. On a plan of 28 days or less they are
 therefore totals for the whole plan, and the pages say so. On longer plans they reset every month.
+
+## Connect the placement dashboard
+
+1. **Admin > Campus & TPO Management > Register campus**, with the placement officer's login. Make the
+   student limit at least the campaign's seats. Add the college's branches: new colleges start
+   with four, and students pick theirs from this list.
+2. **Edit the campaign** and choose that college under **Placement dashboard**.
+3. When there is something to see, press **Start 15-day trial** on the campaign page. **Add 15
+   days** extends it. Officers get reminder emails 3 days and 1 day before the end.
+
+A college registered with **Free trial** starts its 15 days at once. If no plan is set at all,
+officers have full access with no end date, and the campaign page says so.
+
+After claiming, a student is asked whether the placement cell can see their progress, with a list
+of what it can and can't see. Until they answer, the question also appears on their dashboard.
+
+| Student's answer | Their plan | Placement dashboard |
+|---|---|---|
+| Not answered | Unchanged | Counted, not named |
+| No | Unchanged | Counted, not named |
+| Yes | Unchanged | Listed, with branch, passing year, resume activity, interview scores and readiness |
+| Yes, then stops on the plan page | Unchanged | Removed at once, with the readiness scores made for the college |
+
+- **Limits stay the campaign's own.** A college on a trial, or with no plan set, adds nothing to
+  these students' limits. Once the college has a paid or waived plan, they get the better of the two.
+  Students the officers invite themselves get the campus limits, as before.
+- **The two 15-day periods are separate.** Each student's plan starts when they claim. Officers'
+  access starts when you start it. Students can agree before that.
+- After a student agrees, the campaign can't be moved to another college, because the student
+  agreed to one named college.
+- If an officer removes a student, only the college can add them again.
 
 ## Google Cloud
 
@@ -90,6 +124,8 @@ Student endpoints, base `/api/offers`. Errors are `{ success: false, code, messa
 | `POST /code/send` | `session`, `verifier` | Emails a 6-digit code |
 | `POST /code/check` | `session`, `verifier`, `code` | Checks it |
 | `POST /claim` | `session`, `verifier` | Claims the seat and signs the student in |
+| `GET /sharing` | student login | `sharing`: null, or `state` (`ask`, `on`, `off`, `removed`) and the form's choices |
+| `POST /sharing` | student login; `share`, `branchId`, `passingYear`, `rollNumber` | Starts or stops sharing |
 
 Admin endpoints, base `/api/admin/campaigns`, admin role required.
 
@@ -119,6 +155,9 @@ Admin endpoints, base `/api/admin/campaigns`, admin role required.
   again; it is not a second factor, because the same Google account opens that mailbox.
 - **Linking** an existing password account removes the password. Sign-up never checked who owned the
   mailbox, so someone else could have set it. A login they already have can last up to 7 more days.
+
+- **Sharing** needs the student's own yes. Officers see only students with an active link and
+  recorded consent, and every start and stop is kept in `promoevents`.
 
 ## Tests
 

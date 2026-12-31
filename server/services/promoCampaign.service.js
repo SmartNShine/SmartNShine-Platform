@@ -132,6 +132,7 @@ export function publicOffer(campaign, invitation, now = new Date()) {
     startsAfterExistingPlan: campaign.existingPlanPolicy === "start_after_existing",
     limits: describePromoLimits(campaign.limits, campaign.durationDays),
     invitedEmail: invitation?.email ? maskEmail(invitation.email) : null,
+    asksToShare: Boolean(campaign.institutionId),
     state: problem || "open",
     message: problem ? refuse(problem, campaign).message : null,
   };
