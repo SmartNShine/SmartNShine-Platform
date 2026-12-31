@@ -46,8 +46,8 @@ export default function LandingNavbar() {
               : "max-w-2xl sm:max-w-3xl rounded-2xl sm:rounded-3xl bg-white/95 border border-black/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] backdrop-blur-3xl"
             : isScrolled
             ? isDarkMode
-              ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl rounded-full bg-black/80 border border-white/[0.14] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7),inset_0_1px_1.5px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150"
-              : "max-w-2xl sm:max-w-3xl lg:max-w-4xl rounded-full bg-white/85 border border-black/[0.09] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.08),inset_0_1.5px_2px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl backdrop-saturate-150"
+              ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl rounded-full bg-black/80 border border-white/[0.14] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7),inset_0_1px_1.5px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150"
+              : "max-w-2xl sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl rounded-full bg-white/85 border border-black/[0.09] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.08),inset_0_1.5px_2px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl backdrop-saturate-150"
             : isDarkMode
             ? "max-w-6xl xl:max-w-7xl rounded-full bg-black/20 sm:bg-transparent border border-white/5 sm:border-transparent shadow-none backdrop-blur-xs sm:backdrop-blur-none"
             : "max-w-6xl xl:max-w-7xl rounded-full bg-white/30 sm:bg-transparent border border-black/5 sm:border-transparent shadow-none backdrop-blur-xs sm:backdrop-blur-none"
@@ -88,23 +88,25 @@ export default function LandingNavbar() {
           <nav
             className={`hidden lg:flex items-center transition-all duration-300 shrink-0 ${
               isScrolled
-                ? "gap-1 xl:gap-1.5"
-                : "gap-4 lg:gap-6 xl:gap-10"
+                ? "gap-0"
+                : "gap-2.5 xl:gap-7"
             }`}
           >
             {[
               { label: "Templates", to: "/templates" },
-              { label: "ATS Scanner", to: "/ats-analyzer" },
-              { label: "Careers", to: "/careers", badge: "Hiring" },
+              { label: "ATS Checker", to: "/ats-resume-checker" },
+              { label: "Portfolio", to: "/portfolio-builder" },
+              { label: "Mock Interview", to: "/ai-mock-interview" },
+              { label: "Careers", to: "/careers", wideOnly: true },
               { label: "Pricing", to: "/pricing" },
             ].map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
-                className={`font-light whitespace-nowrap transition-all duration-150 ${
+                className={`${item.wideOnly ? "hidden xl:inline" : ""} font-light whitespace-nowrap transition-all duration-150 ${
                   isScrolled
-                    ? "px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08]"
-                    : "text-base xl:text-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:opacity-100 tracking-wide"
+                    ? "px-2 xl:px-2.5 py-1.5 rounded-full text-xs xl:text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08]"
+                    : "text-sm xl:text-base text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:opacity-100 tracking-wide"
                 }`}
               >
                 {item.label}
@@ -226,7 +228,9 @@ export default function LandingNavbar() {
               {/* Nav Links */}
               {[
                 { label: "Resume Templates", to: "/templates" },
-                { label: "ATS Scanner Diagnostics", to: "/ats-analyzer" },
+                { label: "ATS Resume Checker", to: "/ats-resume-checker" },
+                { label: "Portfolio Builder", to: "/portfolio-builder" },
+                { label: "AI Mock Interview", to: "/ai-mock-interview" },
                 { label: "Careers (We're Hiring)", to: "/careers" },
                 { label: "Pricing & Plans", to: "/pricing" },
               ].map((item) => (

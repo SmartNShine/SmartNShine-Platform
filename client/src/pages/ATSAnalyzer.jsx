@@ -291,24 +291,18 @@ function ATSScanner({ user, owner }) {
       <SEO
         title="Free ATS Resume Score Checker &amp; Compatibility Analyzer"
         description="Review resume quality and estimated job compatibility across professions. Compare relevant required and preferred qualifications without inventing candidate claims."
-        keywords="ATS resume checker, free ATS score test, Taleo resume scanner, Workday resume checker, ATS compatibility analyzer, keyword gap scanner, resume score checker, pass ATS 2026"
-        url="https://smartnshine.in/ats-analyzer"
+        url="https://smartnshine.in/ats-resume-checker"
         structuredData={{
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
           "name": "SmartNShine ATS Resume Compatibility Analyzer",
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "All",
-          "url": "https://smartnshine.in/ats-analyzer",
+          "url": "https://smartnshine.in/ats-resume-checker",
           "offers": {
             "@type": "Offer",
             "price": "0",
             "priceCurrency": "INR"
-          },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "ratingCount": "640"
           }
         }}
       />

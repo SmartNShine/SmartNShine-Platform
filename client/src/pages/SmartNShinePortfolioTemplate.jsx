@@ -24,6 +24,8 @@ export default function SmartNShinePortfolioTemplate() {
         <meta name="keywords" content={seoConfig.keywords.join(", ")} />
         <meta name="author" content={personalInfo.name} />
 
+        <link rel="canonical" href="https://smartnshine.in/smartnshine-portfolio" />
+
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={seoConfig.title} />

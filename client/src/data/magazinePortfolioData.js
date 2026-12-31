@@ -298,9 +298,9 @@ export const magazineData = {
     { name: "LINKEDIN", url: "https://linkedin.com", handle: "alex-vance-design" },
   ],
   seoConfig: {
-    title: "Alex Vance — Graphic Designer & Art Director Magazine Monograph | SmartNShine",
+    title: "Magazine Portfolio Template for Designers | SmartNShine",
     description:
-      "A bold, funky, avant-garde magazine portfolio for graphic designers, art directors, and creative technologists.",
+      "Live sample of the Magazine theme: a bold editorial portfolio website for designers, writers and art directors.",
     keywords: [
       "graphic designer portfolio",
       "art director",

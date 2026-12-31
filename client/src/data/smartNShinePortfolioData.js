@@ -121,8 +121,8 @@ export const testimonials = [
 ];
 
 export const seoConfig = {
-  title: "Alex Vance — Portfolio | SmartNShine",
-  description: "Modern Minimalism × Editorial Precision × Quiet Luxury × Digital Craft portfolio template powered by SmartNShine.",
+  title: "Minimal Portfolio Website Template | SmartNShine",
+  description: "Live sample of the SmartNShine Minimal theme: a clean personal portfolio website you can fill from your resume and publish at your own link.",
   keywords: ["portfolio", "minimalism", "developer", "designer", "SmartNShine", "quiet luxury"],
   ogImage: ""
 };

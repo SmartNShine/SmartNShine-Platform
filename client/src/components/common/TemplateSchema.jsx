@@ -19,12 +19,12 @@ export default function TemplateSchema({
     {
       question: "Which resume template is best for professional job applications?",
       answer:
-        "Clean single-column templates like Classic, Minimal, and Professional Elite offer the highest ATS pass rates (98%+) by clearly structuring work experience, core skills, and quantifiable achievements.",
+        "Clean single-column templates like Classic, Minimal, and Professional Elite are the safest choice, because they set out work experience, skills and achievements in a clear order.",
     },
     {
       question: "Can I download and export ATS resumes in PDF format for free?",
       answer:
-        "Yes, SmartNShine allows instant PDF resume generation with selectable color themes, automated section ordering, and real-time ATS score feedback.",
+        "Yes. The free plan includes one resume and one PDF download a month, with a choice of color themes. Paid plans add more.",
     },
     {
       question: "How do I choose between a 1-page vs 2-page resume template?",
@@ -100,10 +100,10 @@ export default function TemplateSchema({
     "@type": "ItemList",
     name:
       activeCategory === "All"
-        ? "Top ATS-Optimized Professional Resume Templates"
+        ? "ATS-Friendly Resume Templates"
         : `${activeCategory} Professional Resume Templates`,
     description:
-      "Collection of industry-standard, ATS-compliant resume formats engineered for high recruiter response rates.",
+      "ATS-friendly resume templates for freshers, developers, managers and academic roles.",
     numberOfItems: templates.length,
     itemListElement: templates.map((tpl, index) => {
       const templateIdentifier = String(tpl?.templateId || tpl?.id || "classic");
@@ -114,14 +114,14 @@ export default function TemplateSchema({
         name: `${tpl.name} ATS Resume Template`,
         description:
           tpl.description ||
-          `High-impact ATS compliant ${tpl.category || "professional"} resume template with ${tpl.atsScore || 98}% compatibility.`,
+          `ATS-friendly ${tpl.category || "professional"} resume template.`,
         url: `${baseUrl}/templates?template=${tpl.templateId || tpl.id}`,
         image: {
           "@type": "ImageObject",
           contentUrl: imgPath,
           thumbnailUrl: imgPath,
-          name: `Free ATS-Friendly ${tpl.name} Resume Template`,
-          caption: `Free downloadable ATS-compliant ${tpl.name} resume template in PDF and Word format (${tpl.atsScore || 98}% pass score)`,
+          name: `ATS-Friendly ${tpl.name} Resume Template`,
+          caption: `${tpl.name} resume template preview`,
           encodingFormat: "image/webp",
           width: 600,
           height: 850,
@@ -145,13 +145,6 @@ export default function TemplateSchema({
       lowPrice: "0",
       highPrice: "199",
       offerCount: "3",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      ratingCount: "12850",
-      bestRating: "5",
-      worstRating: "1",
     },
     creator: {
       "@type": "Organization",
