@@ -97,7 +97,7 @@ const UpgradeRequiredModal = ({isOpen, onClose, message, title, feature}) => {
 
           <div className="flex items-center justify-center gap-2 pt-1 text-center text-xs font-medium text-stone-500 dark:text-gray-400">
             <Lock className="h-4 w-4 shrink-0" />
-            <span>Secure payment • Cancel anytime • 30-day money-back guarantee</span>
+            <span>Secure payment • Cancel anytime • 24-hour refund policy</span>
           </div>
         </div>
       </div>
