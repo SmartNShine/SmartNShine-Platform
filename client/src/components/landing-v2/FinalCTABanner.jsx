@@ -11,25 +11,16 @@ export default function FinalCTABanner() {
     <section
       id="cta"
       className={`relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-black text-zinc-100" : "bg-[#f8f8f6] text-slate-900"
+        isDarkMode ? "bg-black text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
-      {/* Ambient background radiant glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] rounded-full blur-[150px] transition-colors duration-500 ${
-            isDarkMode ? "bg-amber-500/15" : "bg-amber-400/20"
-          }`}
-        />
-        <div
-          className={`absolute bottom-6 right-10 w-96 h-96 rounded-full blur-[140px] transition-colors duration-500 ${
-            isDarkMode ? "bg-yellow-600/10" : "bg-amber-300/20"
-          }`}
-        />
+      {/* The soft warm light behind the card */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute left-1/2 top-1/2 h-[520px] w-[900px] max-w-none -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-300/45 blur-[140px] dark:bg-brand-500/30" />
       </div>
 
       <div className="max-w-4xl mx-auto relative z-10">
-        {/* Luxury Obsidian Gold Hero Showcase Card */}
+        {/* Banner card */}
         <motion.div
           initial={{ opacity: 0, y: 40, scale: 0.95 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -37,43 +28,28 @@ export default function FinalCTABanner() {
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className={`relative overflow-hidden rounded-3xl sm:rounded-[36px] p-8 sm:p-14 lg:p-16 backdrop-blur-2xl border transition-colors duration-300 text-center space-y-8 sm:space-y-10 ${
             isDarkMode
-              ? "bg-gradient-to-b from-zinc-950/95 via-[#09090c]/95 to-black/95 border-amber-500/25 shadow-[0_20px_80px_-15px_rgba(245,158,11,0.18)] ring-1 ring-amber-500/10"
-              : "bg-gradient-to-b from-white/95 via-amber-50/30 to-white/95 border-amber-200/80 shadow-2xl shadow-amber-900/10 ring-1 ring-amber-900/5"
+              ? "bg-zinc-950 border-transparent glow-card"
+              : "bg-white border-transparent glow-card"
           }`}
         >
-          {/* Subtle Ambient Card Glows */}
-          <div className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-yellow-500/10 blur-3xl" />
 
           {/* Headline & Subtitle */}
           <div className="space-y-4 max-w-2xl mx-auto">
             <h2
               className={`text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.12] ${
-                isDarkMode ? "text-white" : "text-slate-900"
+                isDarkMode ? "text-white" : "text-stone-900"
               }`}
             >
               The AI Career Platform. <br />
-              <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500">
-                Built to win offers.
-              </span>
+              Built to win offers.
             </h2>
 
             <p
               className={`text-base sm:text-lg md:text-xl font-light leading-relaxed ${
-                isDarkMode ? "text-zinc-400" : "text-slate-600"
+                isDarkMode ? "text-zinc-400" : "text-stone-600"
               }`}
             >
-              Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by{" "}
-              <span
-                className={
-                  isDarkMode
-                    ? "text-amber-400 font-medium"
-                    : "text-amber-600 font-medium"
-                }
-              >
-                AI
-              </span>
-              . Built for you.
+              Build ATS-proof resumes, publish professional portfolios, and prepare for opportunities across industries. Powered by AI. Built for you.
             </p>
           </div>
 
@@ -88,23 +64,23 @@ export default function FinalCTABanner() {
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className={`p-5 rounded-2xl border text-center transition-all ${
                 isDarkMode
-                  ? "bg-white/[0.03] border-white/[0.08] hover:border-amber-500/30"
-                  : "bg-amber-50/50 border-amber-200/60 hover:border-amber-300"
+                  ? "bg-white/[0.03] border-white/[0.08] hover:border-brand-500/30"
+                  : "bg-stone-100 border-stone-200 hover:border-stone-200 dark:bg-white/[0.06] dark:border-white/10 dark:hover:border-white/20"
               }`}
             >
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-amber-500/15 text-amber-400 border border-amber-500/25 mx-auto mb-3">
-                <Sparkles className="w-5 h-5 text-amber-400" />
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-stone-100 text-stone-700 border border-stone-200 mx-auto mb-3 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
+                <Sparkles className="w-5 h-5 text-brand-400" />
               </div>
               <h3
                 className={`text-base font-normal ${
-                  isDarkMode ? "text-white" : "text-slate-900"
+                  isDarkMode ? "text-white" : "text-stone-900"
                 }`}
               >
                 AI-Powered
               </h3>
               <p
                 className={`text-sm font-light leading-relaxed mt-1.5 ${
-                  isDarkMode ? "text-zinc-400" : "text-slate-600"
+                  isDarkMode ? "text-zinc-400" : "text-stone-600"
                 }`}
               >
                 Smart suggestions that make an impact.
@@ -120,23 +96,23 @@ export default function FinalCTABanner() {
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className={`p-5 rounded-2xl border text-center transition-all ${
                 isDarkMode
-                  ? "bg-white/[0.03] border-white/[0.08] hover:border-amber-500/30"
-                  : "bg-amber-50/50 border-amber-200/60 hover:border-amber-300"
+                  ? "bg-white/[0.03] border-white/[0.08] hover:border-brand-500/30"
+                  : "bg-stone-100 border-stone-200 hover:border-stone-200 dark:bg-white/[0.06] dark:border-white/10 dark:hover:border-white/20"
               }`}
             >
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-amber-500/15 text-amber-400 border border-amber-500/25 mx-auto mb-3">
-                <CheckCircle2 className="w-5 h-5 text-amber-400" />
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-stone-100 text-stone-700 border border-stone-200 mx-auto mb-3 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
+                <CheckCircle2 className="w-5 h-5 text-brand-400" />
               </div>
               <h3
                 className={`text-base font-normal ${
-                  isDarkMode ? "text-white" : "text-slate-900"
+                  isDarkMode ? "text-white" : "text-stone-900"
                 }`}
               >
                 ATS Optimized
               </h3>
               <p
                 className={`text-sm font-light leading-relaxed mt-1.5 ${
-                  isDarkMode ? "text-zinc-400" : "text-slate-600"
+                  isDarkMode ? "text-zinc-400" : "text-stone-600"
                 }`}
               >
                 Resumes that pass filters with ease.
@@ -152,23 +128,23 @@ export default function FinalCTABanner() {
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className={`p-5 rounded-2xl border text-center transition-all ${
                 isDarkMode
-                  ? "bg-white/[0.03] border-white/[0.08] hover:border-amber-500/30"
-                  : "bg-amber-50/50 border-amber-200/60 hover:border-amber-300"
+                  ? "bg-white/[0.03] border-white/[0.08] hover:border-brand-500/30"
+                  : "bg-stone-100 border-stone-200 hover:border-stone-200 dark:bg-white/[0.06] dark:border-white/10 dark:hover:border-white/20"
               }`}
             >
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-amber-500/15 text-amber-400 border border-amber-500/25 mx-auto mb-3">
-                <Rocket className="w-5 h-5 text-amber-400" />
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-stone-100 text-stone-700 border border-stone-200 mx-auto mb-3 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
+                <Rocket className="w-5 h-5 text-brand-400" />
               </div>
               <h3
                 className={`text-base font-normal ${
-                  isDarkMode ? "text-white" : "text-slate-900"
+                  isDarkMode ? "text-white" : "text-stone-900"
                 }`}
               >
                 Career Driven
               </h3>
               <p
                 className={`text-sm font-light leading-relaxed mt-1.5 ${
-                  isDarkMode ? "text-zinc-400" : "text-slate-600"
+                  isDarkMode ? "text-zinc-400" : "text-stone-600"
                 }`}
               >
                 Designed to open more opportunities.
@@ -186,18 +162,18 @@ export default function FinalCTABanner() {
           >
             <Link
               to="/templates"
-              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black text-sm font-extrabold shadow-xl shadow-amber-500/25 hover:shadow-amber-500/35 transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-action hover:bg-action-hover text-action-fg text-sm font-extrabold shadow-xl transition-all active:scale-95 cursor-pointer"
             >
               <span>Build Your Resume Free</span>
-              <ArrowRight className="w-4 h-4 text-black stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </Link>
 
             <Link
               to="/pricing"
               className={`inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border text-sm font-semibold transition-all active:scale-95 cursor-pointer ${
                 isDarkMode
-                  ? "border-amber-500/30 text-amber-200 hover:bg-amber-500/10 hover:text-white"
-                  : "border-slate-300 text-slate-700 hover:bg-slate-100"
+                  ? "border-white/15 text-zinc-100 hover:bg-white/10 hover:text-white"
+                  : "border-stone-300 text-stone-700 hover:bg-stone-100"
               }`}
             >
               <span>View Pricing Plans</span>
@@ -206,13 +182,13 @@ export default function FinalCTABanner() {
 
           {/* Brand Footer Line with smartnshine.in */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-white/[0.08] dark:border-white/[0.08]">
-            <div className="flex items-center gap-2 text-xs font-mono text-amber-300/80">
-              <Globe className="w-3.5 h-3.5 text-amber-400" />
+            <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-zinc-400">
+              <Globe className="w-3.5 h-3.5 text-brand-400" />
               <span className="tracking-wider">smartnshine.in</span>
             </div>
             <span
               className={`text-xs ${
-                isDarkMode ? "text-zinc-500" : "text-slate-400"
+                isDarkMode ? "text-zinc-500" : "text-stone-400"
               }`}
             >
               Free forever · No credit card required · Instant download

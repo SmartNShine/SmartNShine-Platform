@@ -450,7 +450,7 @@ const AdminFeedback = () => {
                       </div>
 
                       {feedback.adminResponse && (
-                        <div className="mt-4 p-4 bg-primary-50 dark:bg-primary-500/10 rounded-xl border border-primary-200 dark:border-primary-500/20">
+                        <div className="mt-4 p-4 bg-stone-100 dark:bg-white/[0.06] rounded-xl border border-stone-200 dark:border-white/10">
                           <p className="text-xs font-medium text-primary-700 dark:text-primary-300 mb-1">
                             Admin Response:
                           </p>
@@ -480,7 +480,7 @@ const AdminFeedback = () => {
                           onClick={() =>
                             handleStatusUpdate(feedback._id, "resolved")
                           }
-                          className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white text-sm rounded-lg font-medium transition-all"
+                          className="px-3 py-1.5 bg-action hover:bg-action-hover text-action-fg text-sm rounded-lg font-medium transition-all"
                           title="Mark as Resolved"
                         >
                           Resolve
@@ -577,7 +577,7 @@ const AdminFeedback = () => {
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={handleResponse}
-                  className="flex-1 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white py-2.5 px-4 rounded-xl font-medium transition-all"
+                  className="flex-1 bg-action hover:bg-action-hover text-action-fg py-2.5 px-4 rounded-xl font-medium transition-all"
                 >
                   Submit Response
                 </button>

@@ -9,26 +9,19 @@ import LandingNavbar from "@/components/landing-v2/LandingNavbar";
 import {
   EASE,
   focusRing,
-  palettes,
+  palette,
   BuildPreview,
   TailorPreview,
   PublishPreview,
   PracticePreview,
 } from "@/components/landing-v2/workflowPreviews";
-import { FEATURE_PAGES, SITE, featurePage, featurePageSchema } from "@/content/featurePages";
+import { FEATURE_PAGES, GUIDE_PAGES, SITE, featurePage, featurePageSchema } from "@/content/featurePages";
 import { useAuth } from "@/context/AuthContext";
 
 const PREVIEWS = { BuildPreview, TailorPreview, PublishPreview, PracticePreview };
 
-const HERO_WASH = {
-  amber: "from-amber-200/70 dark:from-amber-500/20",
-  blue: "from-blue-200/70 dark:from-blue-500/20",
-  emerald: "from-emerald-200/70 dark:from-emerald-500/20",
-  purple: "from-purple-200/70 dark:from-purple-500/20",
-};
-
 const heading = "text-3xl font-normal leading-tight tracking-tight sm:text-4xl";
-const copy = "font-light leading-relaxed text-slate-600 dark:text-zinc-400";
+const copy = "font-light leading-relaxed text-stone-600 dark:text-zinc-400";
 
 function Reveal({ delay = 0, className, children }) {
   const reduce = useReducedMotion();
@@ -47,13 +40,44 @@ function Reveal({ delay = 0, className, children }) {
 
 Reveal.propTypes = { delay: PropTypes.number, className: PropTypes.string, children: PropTypes.node };
 
-/** Public page for one product, so visitors and search engines see what it does without signing in. */
+/** A worked example, such as a whole resume or one answer, split into labelled parts. */
+function SamplePreview({ sample }) {
+  const reduce = useReducedMotion();
+  return (
+    <figure>
+      <figcaption className={`text-lg font-semibold ${palette.accent}`}>{sample.title}</figcaption>
+      <dl className="mt-4 space-y-2.5">
+        {sample.parts.map((part, index) => (
+          <motion.div
+            key={part.label}
+            className={`rounded-xl p-4 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-4 ${palette.tile}`}
+            initial={reduce ? false : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 + index * 0.12, ease: EASE }}
+          >
+            <dt className={`text-sm font-semibold ${palette.label}`}>{part.label}</dt>
+            <dd className="mt-1 space-y-1 text-[15px] leading-relaxed text-stone-700 [overflow-wrap:anywhere] dark:text-zinc-300 sm:mt-0">
+              {part.lines.map((line) => <p key={line}>{line}</p>)}
+            </dd>
+          </motion.div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
+SamplePreview.propTypes = {
+  sample: PropTypes.shape({ title: PropTypes.string, parts: PropTypes.array }).isRequired,
+};
+
+/** Public page for one product or guide, so visitors and search engines can read it without signing in. */
 export default function FeaturePage({ path }) {
   const { user } = useAuth();
   const reduce = useReducedMotion();
   const page = featurePage(path);
-  const palette = palettes[page.palette];
   const Preview = PREVIEWS[page.preview];
+  const others = FEATURE_PAGES.filter((other) => other.path !== path);
+  const guides = GUIDE_PAGES.filter((guide) => guide.path !== path);
 
   // The tools themselves need an account. New visitors sign up and land on the tool.
   const start =
@@ -72,14 +96,14 @@ export default function FeaturePage({ path }) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#faf9f6] font-scoutie text-slate-900 dark:bg-[#07080c] dark:text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-[#fafaf9] font-scoutie text-stone-900 dark:bg-[#0a0a0a] dark:text-zinc-100">
       <SEO title={page.title} description={page.description} url={`${SITE}${page.path}`} structuredData={featurePageSchema(page)} />
       <SaleBanner />
       <LandingNavbar />
 
       <main>
         <section className="relative px-4 pb-20 pt-28 sm:px-6 sm:pb-28 sm:pt-40 lg:px-8">
-          <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b to-transparent ${HERO_WASH[page.palette]}`} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-brand-100/60 to-transparent dark:from-brand-500/10" />
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <motion.div
               className="min-w-0 lg:col-span-6"
@@ -107,7 +131,7 @@ export default function FeaturePage({ path }) {
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             >
-              <Preview palette={palette} />
+              {page.sample ? <SamplePreview sample={page.sample} /> : <Preview />}
             </motion.div>
           </div>
         </section>
@@ -129,9 +153,9 @@ export default function FeaturePage({ path }) {
         </section>
 
         <section className="px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-16">
+          <div className="mx-auto max-w-6xl lg:columns-2 lg:gap-16">
             {page.sections.map((section) => (
-              <Reveal key={section.heading} className="min-w-0">
+              <Reveal key={section.heading} className="mb-14 break-inside-avoid last:mb-0">
                 <h2 className="text-2xl font-normal leading-tight tracking-tight sm:text-3xl">{section.heading}</h2>
                 {section.body.map((paragraph) => (
                   <p key={paragraph} className={`mt-4 text-base ${copy}`}>{paragraph}</p>
@@ -139,12 +163,22 @@ export default function FeaturePage({ path }) {
                 {section.list && (
                   <ul className="mt-5 space-y-3">
                     {section.list.map((item) => (
-                      <li key={item} className="flex gap-3 text-base font-light leading-relaxed text-slate-700 dark:text-zinc-300">
+                      <li key={item} className="flex gap-3 text-base font-light leading-relaxed text-stone-700 dark:text-zinc-300">
                         <span className={`mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full ${palette.bar}`} aria-hidden="true" />
                         {item}
                       </li>
                     ))}
                   </ul>
+                )}
+                {section.examples && (
+                  <dl className="mt-6 space-y-3">
+                    {section.examples.map((example) => (
+                      <div key={example.label} className={`rounded-2xl p-5 ${palette.tile}`}>
+                        <dt className={`font-semibold ${palette.label}`}>{example.label}</dt>
+                        <dd className="mt-1.5 text-base font-light leading-relaxed text-stone-700 dark:text-zinc-300">{example.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
               </Reveal>
             ))}
@@ -154,7 +188,7 @@ export default function FeaturePage({ path }) {
         <section className="bg-white px-4 py-20 dark:bg-[#0c0d12] sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h2 className={heading}>Questions people ask</h2>
-            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200 dark:divide-zinc-800 dark:border-zinc-800">
+            <div className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
               {page.faqs.map(({ question, answer }) => (
                 <details key={question} className="group">
                   <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded py-5 text-lg [&::-webkit-details-marker]:hidden ${focusRing}`}>
@@ -172,18 +206,32 @@ export default function FeaturePage({ path }) {
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <h2 className={heading}>What else you can do here</h2>
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {FEATURE_PAGES.filter((other) => other.path !== page.path).map((other) => (
+            <div className={`mt-8 grid grid-cols-1 gap-5 ${others.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}>
+              {others.map((other) => (
                 <Link
                   key={other.path}
                   to={other.path}
-                  className={`rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 ${palettes[other.palette].card} ${focusRing}`}
+                  className={`rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 ${palette.card} ${focusRing}`}
                 >
-                  <span className={`text-xl font-semibold ${palettes[other.palette].accent}`}>{other.name}</span>
+                  <span className="text-xl font-semibold">{other.name}</span>
                   <span className={`mt-2 block text-[15px] ${copy}`}>{other.summary}</span>
                 </Link>
               ))}
             </div>
+            <h2 className={`mt-20 ${heading}`}>Guides for your first job</h2>
+            <ul className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
+              {guides.map((guide) => (
+                <li key={guide.path}>
+                  <Link to={guide.path} className={`group flex items-center justify-between gap-6 rounded py-5 ${focusRing}`}>
+                    <span>
+                      <span className="block text-lg font-semibold">{guide.name}</span>
+                      <span className={`mt-1 block text-[15px] ${copy}`}>{guide.summary}</span>
+                    </span>
+                    <ArrowRight className={`h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 ${palette.accent}`} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>

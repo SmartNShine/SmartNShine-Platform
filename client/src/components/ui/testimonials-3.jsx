@@ -32,7 +32,7 @@ function DecorIcon({ className, ...props }) {
     <svg
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute top-0 left-0 z-1 size-3.5 shrink-0 -translate-x-[calc(50%+0.5px)] -translate-y-[calc(50%+0.5px)] stroke-1 stroke-gray-400 dark:stroke-zinc-600",
+        "pointer-events-none absolute top-0 left-0 z-1 size-3.5 shrink-0 -translate-x-[calc(50%+0.5px)] -translate-y-[calc(50%+0.5px)] stroke-1 stroke-stone-400 dark:stroke-zinc-600",
         className
       )}
       fill="none"
@@ -93,7 +93,7 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
       transition={{ duration: 0.65, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6, transition: { duration: 0.25 } }}
       className={cn(
-        "group relative flex flex-col justify-between gap-6 p-7 sm:p-8 shadow-xs bg-white dark:bg-zinc-900/80 rounded-3xl border border-gray-200/90 dark:border-white/10 transition-colors duration-300 hover:shadow-2xl hover:border-blue-500/40",
+        "group relative flex flex-col justify-between gap-6 p-7 sm:p-8 shadow-xs bg-white dark:bg-zinc-900/80 rounded-3xl border border-stone-200/90 dark:border-white/10 transition-colors duration-300 hover:shadow-2xl hover:border-brand-500/40",
         "md:translate-y-[calc(1.5rem*var(--t-card-index))]",
         className
       )}
@@ -102,34 +102,34 @@ export function TestimonialCard({ testimonial, index, className, ...props }) {
       }}
       {...props}
     >
-      <div className="absolute -inset-y-4 -left-px w-px bg-gray-200/60 dark:bg-white/10 hidden md:block" />
-      <div className="absolute -inset-y-4 -right-px w-px bg-gray-200/60 dark:bg-white/10 hidden md:block" />
-      <div className="absolute -inset-x-4 -top-px h-px bg-gray-200/60 dark:bg-white/10 hidden md:block" />
-      <div className="absolute -right-4 -bottom-px -left-4 h-px bg-gray-200/60 dark:bg-white/10 hidden md:block" />
+      <div className="absolute -inset-y-4 -left-px w-px bg-stone-200/60 dark:bg-white/10 hidden md:block" />
+      <div className="absolute -inset-y-4 -right-px w-px bg-stone-200/60 dark:bg-white/10 hidden md:block" />
+      <div className="absolute -inset-x-4 -top-px h-px bg-stone-200/60 dark:bg-white/10 hidden md:block" />
+      <div className="absolute -right-4 -bottom-px -left-4 h-px bg-stone-200/60 dark:bg-white/10 hidden md:block" />
       <DecorIcon className="hidden md:block" />
 
       <blockquote className="flex gap-4 items-start">
         <QuoteIcon
           aria-hidden="true"
-          className="size-5 shrink-0 stroke-1 text-blue-600 dark:text-blue-400 mt-1"
+          className="size-5 shrink-0 stroke-1 text-brand-700 dark:text-brand-400 mt-1"
         />
 
-        <p className="flex-1 font-light text-base sm:text-[16px] text-gray-700 dark:text-zinc-300 leading-relaxed">
+        <p className="flex-1 font-light text-base sm:text-[16px] text-stone-700 dark:text-zinc-300 leading-relaxed">
           "{quote}"
         </p>
       </blockquote>
 
-      <figcaption className="flex items-center justify-between pt-5 border-t border-gray-100 dark:border-white/5">
+      <figcaption className="flex items-center justify-between pt-5 border-t border-stone-100 dark:border-white/5">
         <div className="flex flex-col text-left">
-          <cite className="font-normal text-gray-900 dark:text-white text-base not-italic">
+          <cite className="font-normal text-stone-900 dark:text-white text-base not-italic">
             {name}
           </cite>
-          <p className="text-gray-500 dark:text-zinc-400 text-xs sm:text-sm font-light mt-0.5">
-            {role} <span className="text-gray-400 dark:text-zinc-500">•</span> <span className="text-gray-800 dark:text-zinc-200 font-medium">{company}</span>
+          <p className="text-stone-500 dark:text-zinc-400 text-xs sm:text-sm font-light mt-0.5">
+            {role} <span className="text-stone-400 dark:text-zinc-500">•</span> <span className="text-stone-800 dark:text-zinc-200 font-medium">{company}</span>
           </p>
         </div>
 
-        <div className="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+        <div className="w-9 h-9 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold text-sm dark:bg-white/[0.06]">
           {name.charAt(0)}
         </div>
       </figcaption>

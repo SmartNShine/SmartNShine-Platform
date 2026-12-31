@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {FEATURE_PAGES, SITE, featurePageSchema} from "./src/content/featurePages.js";
+import {CONTENT_PAGES, FEATURE_PAGES, SITE, featurePageSchema} from "./src/content/featurePages.js";
 
 const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "dist");
 const indexHtmlPath = path.join(distDir, "index.html");
@@ -23,7 +23,7 @@ const additionalMetadata = JSON.parse(
 );
 
 const pages = [
-  ...FEATURE_PAGES,
+  ...CONTENT_PAGES,
   {
     path: "/templates",
     title: "ATS-Friendly Resume Templates for Every Role | SmartNShine",
@@ -84,25 +84,31 @@ const ROOT = /<div id="root"><\/div>/;
 const NOSCRIPT = /<noscript>SmartNShine needs JavaScript[\s\S]*?<\/noscript>/;
 
 const siteLinks = `<nav aria-label="SmartNShine"><a href="/">SmartNShine home</a> · ${[
-  ...FEATURE_PAGES.map(({path: to, name}) => [to, name]),
+  ...CONTENT_PAGES.map(({path: to, name}) => [to, name]),
   ["/templates", "Resume templates"],
   ["/pricing", "Pricing"],
 ].map(([to, name]) => `<a href="${to}">${escapeHtml(name)}</a>`).join(" · ")}</nav>`;
 
 const list = (items, tag = "ul") => `<${tag}>${items.map((item) => `<li>${item}</li>`).join("")}</${tag}>`;
 
-/** The words of a product page, in the same order as FeaturePage.jsx. */
+/** Labelled examples, such as sample answers. */
+const examples = (items) =>
+  `<dl>${items.map(({label, text}) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(text)}</dd>`).join("")}</dl>`;
+
+/** The words of a product page or guide, in the same order as FeaturePage.jsx. */
 function featureText(page) {
   return [
     `<h1>${escapeHtml(page.heading.join(" "))}</h1>`,
     `<p>${escapeHtml(page.intro)}</p>`,
     `<p><a href="${page.secondary.to}">${escapeHtml(page.secondary.label)}</a></p>`,
+    ...(page.sample ? [`<p>${escapeHtml(page.sample.title)}</p>`, examples(page.sample.parts.map(({label, lines}) => ({label, text: lines.join(" ")})))] : []),
     `<h2>${escapeHtml(page.stepsHeading)}</h2>`,
     list(page.steps.map((step) => `<h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p>`), "ol"),
     ...page.sections.map((section) =>
       `<h2>${escapeHtml(section.heading)}</h2>` +
       section.body.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") +
-      (section.list ? list(section.list.map(escapeHtml)) : "")),
+      (section.list ? list(section.list.map(escapeHtml)) : "") +
+      (section.examples ? examples(section.examples) : "")),
     "<h2>Questions people ask</h2>",
     ...page.faqs.map(({question, answer}) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`),
   ].join("\n");

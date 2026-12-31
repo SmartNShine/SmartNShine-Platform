@@ -205,30 +205,30 @@ const ScoreCard = ({resumeData, expanded = false}) => {
           </div>
 
           {/* Improvement Tips */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 dark:bg-blue-900/20 dark:border-blue-800">
-            <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-2 text-xs flex items-center gap-1">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 dark:bg-amber-900/20 dark:border-amber-800">
+            <h4 className="font-semibold text-amber-900 dark:text-amber-300 mb-2 text-xs flex items-center gap-1">
               <Lightbulb className="w-3.5 h-3.5" />
               Quick Tips to Improve
             </h4>
-            <ul className="text-xs text-blue-800 dark:text-blue-400 space-y-1">
+            <ul className="text-xs text-amber-800 dark:text-amber-400 space-y-1">
               <li className="flex items-start gap-1.5">
-                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-blue-700 dark:text-blue-300" />
+                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-amber-800 dark:text-amber-300" />
                 Start bullets with action verbs (Led, Developed, Achieved)
               </li>
               <li className="flex items-start gap-1.5">
-                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-blue-700 dark:text-blue-300" />
+                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-amber-800 dark:text-amber-300" />
                 Add numbers and metrics (increased revenue by 30%)
               </li>
               <li className="flex items-start gap-1.5">
-                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-blue-700 dark:text-blue-300" />
+                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-amber-800 dark:text-amber-300" />
                 Keep it to 1 page (400-800 words optimal)
               </li>
               <li className="flex items-start gap-1.5">
-                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-blue-700 dark:text-blue-300" />
+                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-amber-800 dark:text-amber-300" />
                 Include 12-30 relevant skills across 3-5 categories
               </li>
               <li className="flex items-start gap-1.5">
-                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-blue-700 dark:text-blue-300" />
+                <CircleCheck className="w-3.5 h-3.5 mt-0.5 text-amber-800 dark:text-amber-300" />
                 Add LinkedIn and portfolio links
               </li>
             </ul>

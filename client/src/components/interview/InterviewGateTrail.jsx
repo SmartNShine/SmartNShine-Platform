@@ -22,7 +22,7 @@ export const InterviewGateTrail = ({ current = "guide" }) => {
               ) : (
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] tabular-nums ${
-                    active ? "bg-sky-400 text-neutral-950" : "ring-1 ring-inset ring-white/15"
+                    active ? "bg-brand-400 text-neutral-950" : "ring-1 ring-inset ring-white/15"
                   }`}
                 >
                   {index + 1}

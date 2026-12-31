@@ -70,7 +70,7 @@ export default function CareerSelect({
       <div
         className={`flex h-11 items-center gap-2.5 rounded-xl border bg-white px-3 transition-[border-color,box-shadow] duration-150 dark:bg-white/[0.03] ${
           open
-            ? "border-blue-500 ring-4 ring-blue-500/10 dark:border-sky-400/60 dark:ring-sky-400/10"
+            ? "border-brand-500 ring-4 ring-brand-500/10 dark:border-brand-400/60 dark:ring-brand-400/10"
             : "border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20"
         }`}
       >
@@ -181,7 +181,7 @@ export default function CareerSelect({
               className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-zinc-100 data-[active=true]:bg-zinc-100 dark:hover:bg-white/[0.06] dark:data-[active=true]:bg-white/10"
             >
               <Sparkles
-                className="h-4 w-4 text-blue-600 dark:text-sky-300"
+                className="h-4 w-4 text-brand-700 dark:text-brand-300"
                 aria-hidden="true"
               />
               <span className="text-sm text-zinc-900 dark:text-zinc-100">
@@ -224,7 +224,7 @@ export default function CareerSelect({
               </span>
               {selectedRole === role.id && (
                 <Check
-                  className="h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400"
+                  className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400"
                   aria-hidden="true"
                 />
               )}

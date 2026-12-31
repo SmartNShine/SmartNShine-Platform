@@ -18,18 +18,18 @@ export default function UnsavedChangesModal({
         />
 
         {/* Modal */}
-        <div className="inline-block align-bottom bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl max-w-md w-full p-6 text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle border border-gray-200 dark:border-zinc-800">
+        <div className="inline-block align-bottom bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl max-w-md w-full p-6 text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle border border-stone-200 dark:border-zinc-800">
           {/* Icon */}
-          <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 rounded-2xl">
+          <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 rounded-2xl">
             <AlertTriangle className="w-6 h-6" />
           </div>
 
           {/* Content */}
           <div className="text-center mb-6">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-lg font-bold text-stone-900 dark:text-white mb-2">
               Unsaved Changes
             </h3>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-gray-400">
               You have unsaved changes to your resume. What would you like to do?
             </p>
           </div>
@@ -39,7 +39,7 @@ export default function UnsavedChangesModal({
             <button
               onClick={onSaveAndNavigate}
               disabled={saving}
-              className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-blue-500/20"
+              className="w-full px-4 py-2.5 bg-action hover:bg-action-hover text-action-fg rounded-xl transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm "
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
@@ -55,7 +55,7 @@ export default function UnsavedChangesModal({
             <button
               onClick={onCancelNavigation}
               disabled={saving}
-              className="w-full px-4 py-2.5 bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full px-4 py-2.5 bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-gray-300 rounded-xl hover:bg-stone-200 dark:hover:bg-zinc-700 transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               Cancel
             </button>

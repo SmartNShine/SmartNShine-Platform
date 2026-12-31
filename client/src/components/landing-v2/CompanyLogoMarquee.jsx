@@ -25,7 +25,7 @@ export default function CompanyLogoMarquee() {
   return (
     <section
       aria-labelledby="company-logo-heading"
-      className="border-y border-zinc-200/80 bg-[#fbfbfa] bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.08),_transparent_65%)] px-4 py-7 font-scoutie text-zinc-900 dark:border-zinc-800 dark:bg-[#090909] dark:text-zinc-100 sm:px-6 sm:py-9"
+      className="border-y border-zinc-200/80 bg-[#ffffff] bg-[radial-gradient(ellipse_at_top,_rgba(189,87,48,0.08),_transparent_65%)] px-4 py-7 font-scoutie text-zinc-900 dark:border-zinc-800 dark:bg-[#090909] dark:text-zinc-100 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-7xl">
         <h2

@@ -33,7 +33,7 @@ export default function CareersPerks() {
           </div>
           <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-zinc-950 dark:text-white">
             Leadership, Creative Freedom, &{" "}
-            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-800 dark:from-white dark:via-zinc-200 dark:to-zinc-400">
+            <span className="font-semibold">
               Zero-to-One Experience
             </span>
           </h2>
@@ -75,7 +75,7 @@ export default function CareersPerks() {
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-zinc-100 dark:border-white/5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-brand-600" />
                   <span>Founding Team Experience</span>
                 </div>
               </motion.div>

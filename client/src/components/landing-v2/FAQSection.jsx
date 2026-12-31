@@ -7,32 +7,32 @@ import { row1Faqs, row2Faqs, SYSTEM_FAQS } from "./faqData";
 export { row1Faqs, row2Faqs, SYSTEM_FAQS };
 
 function FAQCard({ item, isDarkMode }) {
-  const { id, q, a, tag, takeaway, tagColor, indicatorColor } = item;
+  const { id, q, a, tag, takeaway } = item;
   return (
     <div
       className={`w-[390px] sm:w-[470px] min-h-[275px] shrink-0 p-7 sm:p-8 rounded-3xl backdrop-blur-xl border transition-colors duration-300 flex flex-col justify-between select-none ${
         isDarkMode
           ? "bg-zinc-900/60 border-white/10 hover:border-white/25 shadow-lg hover:shadow-2xl"
-          : "bg-white/85 border-slate-200/80 hover:border-slate-300 shadow-xs hover:shadow-xl"
+          : "bg-white/85 border-stone-200/80 hover:border-stone-300 shadow-xs hover:shadow-xl"
       }`}
     >
       <div className="space-y-3">
         {/* Category Tag & Dot */}
         <div className="flex items-center justify-between">
           <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-medium tracking-wider uppercase backdrop-blur-md ${tagColor}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-medium tracking-wider uppercase text-stone-700 dark:text-zinc-200 bg-stone-100 border-stone-200 dark:bg-white/[0.06]`}
           >
             <span className="opacity-80 font-mono">{id}</span>
             <span className="opacity-40 font-mono">/</span>
             <span>{tag}</span>
           </div>
-          <span className={`w-2 h-2 rounded-full ${indicatorColor}`} />
+          <span className="w-2 h-2 rounded-full bg-brand-500" />
         </div>
 
         {/* Question */}
         <h3
           className={`text-lg sm:text-xl font-normal tracking-tight leading-snug ${
-            isDarkMode ? "text-white" : "text-slate-900"
+            isDarkMode ? "text-white" : "text-stone-900"
           }`}
         >
           {q}
@@ -40,15 +40,15 @@ function FAQCard({ item, isDarkMode }) {
       </div>
 
       {/* Answer & Takeaway */}
-      <div className="pt-3.5 border-t border-slate-100 dark:border-white/5 space-y-2.5">
+      <div className="pt-3.5 border-t border-stone-100 dark:border-white/5 space-y-2.5">
         <p
           className={`text-sm sm:text-[15px] font-light leading-relaxed ${
-            isDarkMode ? "text-zinc-400" : "text-slate-600"
+            isDarkMode ? "text-zinc-400" : "text-stone-600"
           }`}
         >
           {a}
         </p>
-        <div className="text-xs sm:text-sm font-mono font-medium text-indigo-600 dark:text-indigo-400 pt-0.5">
+        <div className="text-xs sm:text-sm font-mono font-medium text-stone-600 dark:text-zinc-400 pt-0.5">
           {takeaway}
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function FAQSection() {
     <section
       id="faq"
       className={`relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden transition-colors duration-300 ${
-        isDarkMode ? "bg-[#07080c] text-zinc-100" : "bg-[#f8f8f6] text-slate-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Scoped CSS for hardware-accelerated, lightweight, glitch-free keyframes */}
@@ -109,11 +109,6 @@ export default function FAQSection() {
         }
       `}</style>
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] rounded-full blur-[140px] bg-indigo-500/5 dark:bg-indigo-500/10" />
-      </div>
-
       <div className="max-w-7xl mx-auto relative z-10 space-y-12">
         {/* Section Header */}
         <motion.div
@@ -125,15 +120,15 @@ export default function FAQSection() {
         >
           <h2
             className={`text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${
-              isDarkMode ? "text-white" : "text-slate-900"
+              isDarkMode ? "text-white" : "text-stone-900"
             }`}
           >
-            Everything you need to <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500">know</span>.
+            Everything you need to know.
           </h2>
 
           <p
             className={`text-base sm:text-lg font-light leading-relaxed ${
-              isDarkMode ? "text-zinc-400" : "text-slate-600"
+              isDarkMode ? "text-zinc-400" : "text-stone-600"
             }`}
           >
             Hover or tap any card to pause the slider. Real answers calibrated to SmartNShine features.
@@ -145,10 +140,10 @@ export default function FAQSection() {
               onClick={() => setIsPaused((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-medium backdrop-blur-md transition-all active:scale-95 cursor-pointer ${
                 isPaused
-                  ? "bg-indigo-600 text-white border-indigo-500 shadow-sm"
+                  ? "bg-action text-action-fg border-action shadow-sm"
                   : isDarkMode
                   ? "bg-zinc-800/80 hover:bg-zinc-700 border-white/10 text-zinc-300"
-                  : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700 shadow-xs"
+                  : "bg-white hover:bg-brand-50 border-stone-200 text-stone-700 shadow-xs"
               }`}
             >
               {isPaused ? (
@@ -178,8 +173,8 @@ export default function FAQSection() {
           <div
             className={`pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 z-20 bg-gradient-to-r ${
               isDarkMode
-                ? "from-[#07080c] via-[#07080c]/80 to-transparent"
-                : "from-[#f8f8f6] via-[#f8f8f6]/80 to-transparent"
+                ? "from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent"
+                : "from-[#fafaf9] via-[#fafaf9]/80 to-transparent"
             }`}
           />
 
@@ -187,8 +182,8 @@ export default function FAQSection() {
           <div
             className={`pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 z-20 bg-gradient-to-l ${
               isDarkMode
-                ? "from-[#07080c] via-[#07080c]/80 to-transparent"
-                : "from-[#f8f8f6] via-[#f8f8f6]/80 to-transparent"
+                ? "from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent"
+                : "from-[#fafaf9] via-[#fafaf9]/80 to-transparent"
             }`}
           />
 

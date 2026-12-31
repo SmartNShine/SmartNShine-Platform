@@ -29,23 +29,23 @@ const CollapsibleSection = ({
     <div className="card transition-all duration-200 opacity-100 scale-100">
       {/* Clean Header with collapse toggle */}
       <div
-        className="flex items-center justify-between px-3.5 py-2.5 cursor-pointer hover:bg-gray-50/80 dark:hover:bg-zinc-900/80 rounded-t-xl transition-colors select-none"
+        className="flex items-center justify-between px-3.5 py-2.5 cursor-pointer hover:bg-brand-50/80 dark:hover:bg-zinc-900/80 rounded-t-xl transition-colors select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Icon and title */}
           {icon && (
-            <span className="text-base inline-flex shrink-0 text-gray-600 dark:text-gray-400">
+            <span className="text-base inline-flex shrink-0 text-stone-600 dark:text-gray-400">
               {icon}
             </span>
           )}
-          <h2 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 truncate mb-0">
+          <h2 className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-gray-100 truncate mb-0">
             {title}
           </h2>
 
           {/* Item count badge (if applicable) */}
           {children && children.props && children.props.items && (
-            <span className="text-[10px] bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 px-1.5 py-0.5 rounded-full font-medium shrink-0">
+            <span className="text-[10px] bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 px-1.5 py-0.5 rounded-full font-medium shrink-0">
               {children.props.items.length} items
             </span>
           )}
@@ -53,7 +53,7 @@ const CollapsibleSection = ({
 
         {/* Expand/collapse chevron icon */}
         <div
-          className="text-gray-400 dark:text-gray-500 transition-transform duration-200 shrink-0"
+          className="text-stone-400 dark:text-gray-500 transition-transform duration-200 shrink-0"
           style={{
             transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
           }}

@@ -22,13 +22,13 @@ const DarkModeToggle = ({ className = "" }) => {
       <span
         className={`absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
           isDarkMode
-            ? "bg-amber-400/15 blur-xs"
+            ? "bg-stone-100 blur-xs dark:bg-white/[0.06]"
             : "bg-indigo-500/10 blur-xs"
         }`}
       />
 
       {isDarkMode ? (
-        <Sun className="relative w-4 h-4 text-amber-400 fill-amber-400/20 stroke-[1.8] group-hover:rotate-90 group-hover:scale-110 transition-all duration-500 ease-out" />
+        <Sun className="relative w-4 h-4 text-brand-400 fill-brand-400/20 stroke-[1.8] group-hover:rotate-90 group-hover:scale-110 transition-all duration-500 ease-out" />
       ) : (
         <Moon className="relative w-4 h-4 text-zinc-700 dark:text-zinc-300 fill-zinc-700/15 dark:fill-zinc-300/15 stroke-[1.8] group-hover:-rotate-12 group-hover:scale-110 transition-all duration-500 ease-out" />
       )}

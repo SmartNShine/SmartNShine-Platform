@@ -32,8 +32,8 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
       disabled={!val}
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
         val
-          ? "bg-gray-100 dark:bg-zinc-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-cyan-400"
-          : "opacity-40 cursor-not-allowed text-gray-400"
+          ? "bg-stone-100 dark:bg-zinc-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-stone-600 dark:text-zinc-400 hover:text-brand-700 dark:hover:text-brand-400"
+          : "opacity-40 cursor-not-allowed text-stone-400"
       }`}
       title={`Copy ${label}`}
     >
@@ -53,21 +53,21 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-white/[0.08]">
+      <div className="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-white/[0.08]">
         <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h3 className="text-xl font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <span>Personal & Contact Information</span>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/20">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               1-Click Copy Ready
             </span>
           </h3>
-          <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
             Primary details, career objective, and social portfolio links. Click [Copy] next to any field to paste into job portals.
           </p>
         </div>
         <button
           onClick={() => onOpenAIModal("personal")}
-          className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-semibold transition-all hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
+          className="text-xs flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-white/10 font-semibold transition-all hover:bg-stone-200 dark:hover:bg-white/[0.06] cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Paste & Structure</span>
@@ -75,12 +75,12 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
       </div>
 
       <CareerContextFields value={info} onChange={(personalInfo) => setProfile({ ...profile, personalInfo })} />
-      <p className="text-xs text-gray-500 dark:text-zinc-400">Your saved career information prefills preparation tools. Every role and template remains available.</p>
+      <p className="text-xs text-stone-500 dark:text-zinc-400">Your saved career information prefills preparation tools. Every role and template remains available.</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Full Name *
             </label>
             <CopyBtn val={info.fullName} label="Full Name" fieldKey="fullName" />
@@ -90,13 +90,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.fullName || ""}
             onChange={(e) => updateField("fullName", e.target.value)}
             placeholder="e.g. Atharva Kulkarni"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Preferred Name
             </label>
             <CopyBtn val={info.preferredName} label="Preferred Name" fieldKey="preferredName" />
@@ -106,13 +106,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.preferredName || ""}
             onChange={(e) => updateField("preferredName", e.target.value)}
             placeholder="e.g. Atharva"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div className="sm:col-span-2">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Professional Headline
             </label>
             <CopyBtn val={info.headline} label="Headline" fieldKey="headline" />
@@ -122,13 +122,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.headline || ""}
             onChange={(e) => updateField("headline", e.target.value)}
             placeholder="e.g. Graduate Engineer | Process Improvement & Quality"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div className="sm:col-span-2">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Bio / Summary
             </label>
             <CopyBtn val={info.bio} label="Bio / Summary" fieldKey="bio" />
@@ -138,13 +138,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.bio || ""}
             onChange={(e) => updateField("bio", e.target.value)}
             placeholder="Concise overview of your professional background, professional interests, and strengths..."
-            className="w-full p-4 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm leading-relaxed transition-all shadow-xs"
+            className="w-full p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm leading-relaxed transition-all shadow-xs"
           />
         </div>
 
         <div className="sm:col-span-2">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Career Objective
             </label>
             <CopyBtn val={info.careerObjective} label="Career Objective" fieldKey="careerObjective" />
@@ -154,13 +154,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.careerObjective || ""}
             onChange={(e) => updateField("careerObjective", e.target.value)}
             placeholder="e.g. Seeking a role where I can apply my skills to practical industry challenges"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Email Address
             </label>
             <CopyBtn val={info.email} label="Email Address" fieldKey="email" />
@@ -170,13 +170,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.email || ""}
             onChange={(e) => updateField("email", e.target.value)}
             placeholder="you@example.com"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Phone Number
             </label>
             <CopyBtn val={info.phone} label="Phone Number" fieldKey="phone" />
@@ -186,13 +186,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.phone || ""}
             onChange={(e) => updateField("phone", e.target.value)}
             placeholder="+1 (555) 000-0000"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Location / City, Country
             </label>
             <CopyBtn val={info.location} label="Location" fieldKey="location" />
@@ -202,13 +202,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.location || ""}
             onChange={(e) => updateField("location", e.target.value)}
             placeholder="e.g. San Francisco, CA"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               LinkedIn URL
             </label>
             <CopyBtn val={info.linkedin} label="LinkedIn URL" fieldKey="linkedin" />
@@ -218,13 +218,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.linkedin || ""}
             onChange={(e) => updateField("linkedin", e.target.value)}
             placeholder="https://linkedin.com/in/username"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               GitHub URL
             </label>
             <CopyBtn val={info.github} label="GitHub URL" fieldKey="github" />
@@ -234,13 +234,13 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.github || ""}
             onChange={(e) => updateField("github", e.target.value)}
             placeholder="https://github.com/username"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-gray-700 dark:text-zinc-300">
+            <label className="text-xs font-bold text-stone-700 dark:text-zinc-300">
               Portfolio URL
             </label>
             <CopyBtn val={info.portfolio} label="Portfolio URL" fieldKey="portfolio" />
@@ -250,7 +250,7 @@ export default function PersonalInfoSection({ profile, setProfile, onOpenAIModal
             value={info.portfolio || ""}
             onChange={(e) => updateField("portfolio", e.target.value)}
             placeholder="https://yourportfolio.com"
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-zinc-900/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all shadow-xs"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-900/60 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm transition-all shadow-xs"
           />
         </div>
       </div>

@@ -14,7 +14,7 @@ export default function CareersHero({ totalOpenings = 5, onExploreRoles }) {
     <section className="relative pt-20 sm:pt-28 pb-12 sm:pb-16 overflow-hidden">
       {/* Subtle Background Lighting - Clean & Non-Aggressive */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[650px] h-[280px] sm:h-[350px] bg-gradient-to-tr from-blue-500/10 via-indigo-500/10 to-zinc-500/5 blur-[100px] rounded-full opacity-70" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[650px] h-[280px] sm:h-[350px] bg-gradient-to-tr from-brand-500/10 via-brand-500/10 to-zinc-500/5 blur-[100px] rounded-full opacity-70" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)]" />
       </div>
 
@@ -27,8 +27,8 @@ export default function CareersHero({ totalOpenings = 5, onExploreRoles }) {
           className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium backdrop-blur-md mb-4 shadow-2xs"
         >
           <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
           </span>
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">Day-0 Founding Circle</span>
           <span className="text-zinc-300 dark:text-zinc-700">•</span>
@@ -44,7 +44,7 @@ export default function CareersHero({ totalOpenings = 5, onExploreRoles }) {
           className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-zinc-950 dark:text-white max-w-4xl mx-auto leading-[1.15]"
         >
           Build from Zero to One:{" "}
-          <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-800 dark:from-white dark:via-zinc-200 dark:to-zinc-400">
+          <span className="font-semibold">
             Join Our Founding Team
           </span>
         </motion.h1>

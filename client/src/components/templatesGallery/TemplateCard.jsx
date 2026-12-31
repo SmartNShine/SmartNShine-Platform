@@ -26,7 +26,7 @@ class ThumbnailErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         this.props.fallback || (
-          <div className="flex h-full w-full items-center justify-center p-8 text-center text-xs text-gray-400">
+          <div className="flex h-full w-full items-center justify-center p-8 text-center text-xs text-stone-400">
             Preview Unavailable
           </div>
         )
@@ -78,7 +78,7 @@ export function UniformTemplateThumbnail({
     <div className="absolute inset-0 p-1.5" style={{ contain: "paint layout" }}>
       <div
         ref={frameRef}
-        className="relative h-full w-full overflow-hidden rounded-xl border border-gray-200/80 dark:border-zinc-800 bg-white shadow-sm select-none"
+        className="relative h-full w-full overflow-hidden rounded-xl border border-stone-200/80 dark:border-zinc-800 bg-white shadow-sm select-none"
         style={{ contain: "paint layout" }}
       >
         <div
@@ -169,11 +169,11 @@ export default function TemplateCard({
   return (
     <div
       onClick={() => onOpenPreview(template, selectedThemeId)}
-      className="group relative flex flex-col justify-between bg-white dark:bg-zinc-900/90 rounded-3xl border border-gray-200/90 dark:border-white/[0.08] hover:border-blue-500/50 dark:hover:border-blue-500/50 transition-all duration-200 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer active:scale-[0.99]"
+      className="group relative flex flex-col justify-between bg-white dark:bg-zinc-900/90 rounded-3xl border border-stone-200/90 dark:border-white/[0.08] hover:border-brand-500/50 dark:hover:border-brand-500/50 transition-all duration-200 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer active:scale-[0.99]"
       style={{ contentVisibility: "auto" }}
     >
       {/* Thumbnail view — renders the actual live inner template */}
-      <div className="relative h-[380px] bg-slate-50 dark:bg-zinc-950 overflow-hidden">
+      <div className="relative h-[380px] bg-stone-100 dark:bg-zinc-950 overflow-hidden">
         {TemplateComponent ? (
           <UniformTemplateThumbnail
             TemplateComponent={TemplateComponent}
@@ -182,7 +182,7 @@ export default function TemplateCard({
           />
         ) : imageSrc && !imgError ? (
           <div className="absolute inset-0 p-1.5">
-            <div className="relative h-full w-full overflow-hidden rounded-xl border border-gray-200/80 dark:border-zinc-800 bg-white shadow-sm">
+            <div className="relative h-full w-full overflow-hidden rounded-xl border border-stone-200/80 dark:border-zinc-800 bg-white shadow-sm">
               <img
                 src={imageSrc}
                 alt={`Free ATS-Friendly ${template.name} Resume Template (${template.category || "Professional"} Format, PDF & Word Download) | SmartNShine`}
@@ -196,7 +196,7 @@ export default function TemplateCard({
             </div>
           </div>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
+          <div className="flex h-full w-full items-center justify-center text-xs text-stone-400">
             Preview Loading...
           </div>
         )}
@@ -220,7 +220,7 @@ export default function TemplateCard({
               e.stopPropagation();
               onOpenPreview(template, selectedThemeId);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm shadow-xl hover:bg-gray-100 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-stone-900 font-bold text-xs sm:text-sm shadow-xl hover:bg-stone-100 transition-colors cursor-pointer"
           >
             <Eye className="w-4 h-4" />
             <span>Interactive Preview</span>
@@ -229,22 +229,22 @@ export default function TemplateCard({
 
         {/* Category Badge */}
         <div className="absolute top-3 left-3 z-10">
-          <span className="px-3 py-1 rounded-xl bg-gray-900/90 dark:bg-white/90 text-white dark:text-gray-900 text-[11px] font-bold backdrop-blur-md shadow-xs">
+          <span className="px-3 py-1 rounded-xl bg-stone-900/90 dark:bg-white/90 text-white dark:text-gray-900 text-[11px] font-bold backdrop-blur-md shadow-xs">
             {template.category}
           </span>
         </div>
 
         {/* ATS Score Badge */}
-        <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md px-2.5 py-1 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-xs flex items-center gap-1.5">
-          <Target className="w-3.5 h-3.5 text-blue-500" />
-          <span className="text-[11px] font-bold text-gray-500 dark:text-zinc-400">ATS</span>
+        <div className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md px-2.5 py-1 rounded-xl border border-stone-200/80 dark:border-white/10 shadow-xs flex items-center gap-1.5">
+          <Target className="w-3.5 h-3.5 text-brand-600" />
+          <span className="text-[11px] font-bold text-stone-500 dark:text-zinc-400">ATS</span>
           <span
             className={`text-xs font-extrabold ${
               template.atsScore >= 95
                 ? "text-emerald-600 dark:text-emerald-400"
                 : template.atsScore >= 90
-                ? "text-blue-600 dark:text-blue-400"
-                : "text-amber-600 dark:text-amber-400"
+                ? "text-brand-700 dark:text-brand-400"
+                : "text-brand-600 dark:text-brand-400"
             }`}
           >
             {template.atsScore}%
@@ -255,10 +255,10 @@ export default function TemplateCard({
       {/* Card Details & Action Footer */}
       <div className="p-5 sm:p-6 space-y-3">
         <div>
-          <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <h3 className="text-base sm:text-lg font-black text-stone-900 dark:text-white tracking-tight group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
             {template.name}
           </h3>
-          <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
             {template.description}
           </p>
         </div>
@@ -266,7 +266,7 @@ export default function TemplateCard({
         {/* Color themes swatches preview — live updates inner template on click */}
         {themes.length > 0 ? (
           <div className="flex items-center gap-1.5 pt-1">
-            <span className="text-[11px] font-semibold text-gray-400 dark:text-zinc-500 mr-1">
+            <span className="text-[11px] font-semibold text-stone-400 dark:text-zinc-500 mr-1">
               Themes:
             </span>
             {themes.slice(0, 5).map((th) => (
@@ -280,27 +280,27 @@ export default function TemplateCard({
                 }}
                 className={`w-4 h-4 rounded-full border transition-all cursor-pointer ${
                   selectedThemeId === th.id
-                    ? "ring-2 ring-blue-500 ring-offset-1 border-white dark:border-zinc-900 scale-110 shadow-xs"
-                    : "border-gray-300 dark:border-zinc-700 hover:scale-105"
+                    ? "ring-2 ring-brand-500 ring-offset-1 border-white dark:border-zinc-900 scale-110 shadow-xs"
+                    : "border-stone-300 dark:border-zinc-700 hover:scale-105"
                 }`}
                 style={{ backgroundColor: th.primary }}
               />
             ))}
             {themes.length > 5 && (
-              <span className="text-[10px] text-gray-400 dark:text-zinc-500 font-medium">
+              <span className="text-[10px] text-stone-400 dark:text-zinc-500 font-medium">
                 +{themes.length - 5}
               </span>
             )}
           </div>
         ) : template.colors && template.colors.length > 0 ? (
           <div className="flex items-center gap-1.5 pt-1">
-            <span className="text-[11px] font-semibold text-gray-400 dark:text-zinc-500 mr-1">
+            <span className="text-[11px] font-semibold text-stone-400 dark:text-zinc-500 mr-1">
               Themes:
             </span>
             {template.colors.map((c, i) => (
               <span
                 key={i}
-                className="w-3.5 h-3.5 rounded-full border border-gray-300 dark:border-zinc-700 shadow-2xs shrink-0"
+                className="w-3.5 h-3.5 rounded-full border border-stone-300 dark:border-zinc-700 shadow-2xs shrink-0"
                 style={{ backgroundColor: c }}
               />
             ))}
@@ -315,7 +315,7 @@ export default function TemplateCard({
               e.stopPropagation();
               onUseTemplate(template.id, selectedThemeId);
             }}
-            className="w-full py-2.5 px-4 rounded-xl bg-gray-100 dark:bg-zinc-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-gray-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+            className="w-full py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-action hover:text-action-fg dark:hover:bg-action dark:hover:text-action-fg text-stone-800 dark:text-zinc-200 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <span>Use Template</span>
             <ArrowRight className="w-3.5 h-3.5" />

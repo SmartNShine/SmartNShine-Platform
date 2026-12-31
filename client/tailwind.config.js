@@ -1,3 +1,19 @@
+// The one accent colour: warm terracotta. Use it sparingly: links, small icons, selected states, charts.
+// Buttons are black (white in dark mode): use bg-action with text-action-fg, set in src/index.css.
+const brand = {
+  50: "#fdf6f1",
+  100: "#fae8dd",
+  200: "#f3cfba",
+  300: "#eaad8b",
+  400: "#de8a5f",
+  500: "#bd5730",
+  600: "#a94b28",
+  700: "#873b20",
+  800: "#6b311d",
+  900: "#4e2517",
+  950: "#2d140c",
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
@@ -5,18 +21,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Linear-inspired color palette
-        primary: {
-          50: "#f5f7ff",
-          100: "#ebf0ff",
-          200: "#d6e0ff",
-          300: "#b3c7ff",
-          400: "#8aa3ff",
-          500: "#5e7aff", // Main brand color (Linear purple-blue)
-          600: "#4d5fdb",
-          700: "#3d49b7",
-          800: "#2f3793",
-          900: "#232978",
+        brand,
+        primary: brand,
+        action: {
+          DEFAULT: "var(--action)",
+          hover: "var(--action-hover)",
+          fg: "var(--action-fg)",
         },
         accent: {
           purple: "#8B5CF6",

@@ -80,7 +80,7 @@ export default function LandingNavbar() {
                   : "text-base sm:text-xl lg:text-2xl"
               }`}
             >
-              Smart<span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">N</span>Shine
+              SmartNShine
             </span>
           </Link>
 
@@ -120,7 +120,7 @@ export default function LandingNavbar() {
             <button
               onClick={toggleDarkMode}
               aria-label="Toggle theme"
-              className="p-1.5 sm:p-2 transition-all cursor-pointer active:scale-90 text-zinc-600 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300 flex items-center justify-center"
+              className="p-1.5 sm:p-2 transition-all cursor-pointer active:scale-90 text-zinc-600 dark:text-brand-400 hover:text-zinc-950 dark:hover:text-brand-300 flex items-center justify-center"
             >
               {isDarkMode ? (
                 <Sun className={isScrolled ? "w-4.5 h-4.5" : "w-5 h-5"} />
@@ -156,14 +156,14 @@ export default function LandingNavbar() {
 
                   <Link
                     to="/register"
-                    className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full bg-action hover:bg-action-hover text-action-fg font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
                       isScrolled
                         ? "px-3.5 xl:px-4 py-1.5 text-xs xl:text-sm"
                         : "px-5 sm:px-6 py-2.5 text-sm sm:text-base"
                     }`}
                   >
                     <span>Start Free</span>
-                    <ArrowRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-black stroke-[2.2]" />
+                    <ArrowRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 stroke-[2.2]" />
                   </Link>
                 </>
               )}
@@ -176,7 +176,7 @@ export default function LandingNavbar() {
               className="lg:hidden p-1.5 sm:p-2 rounded-full text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 transition-all flex items-center justify-center cursor-pointer"
             >
               {isMobileMenuOpen ? (
-                <X className="w-5 h-5 text-amber-500 transition-transform" />
+                <X className="w-5 h-5 text-brand-500 transition-transform" />
               ) : (
                 <Menu className="w-5 h-5 transition-transform" />
               )}
@@ -199,10 +199,10 @@ export default function LandingNavbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-extrabold text-sm shadow-md active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-action text-action-fg font-extrabold text-sm shadow-md active:scale-95 transition-all"
                 >
                   <span>Go to Dashboard</span>
-                  <ArrowRight className="w-4 h-4 text-black stroke-[2.5]" />
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
@@ -216,7 +216,7 @@ export default function LandingNavbar() {
                   <Link
                     to="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+                    className="flex items-center justify-center py-2.5 rounded-xl bg-action text-action-fg text-xs font-extrabold shadow-sm active:scale-95 transition-all"
                   >
                     Start Free →
                   </Link>
@@ -238,7 +238,7 @@ export default function LandingNavbar() {
                   key={item.label}
                   to={item.to}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-3.5 py-2.5 rounded-xl text-sm font-light text-zinc-700 dark:text-zinc-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors flex items-center justify-between"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-light text-zinc-700 dark:text-zinc-200 hover:bg-brand-500/10 hover:text-brand-500 transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />

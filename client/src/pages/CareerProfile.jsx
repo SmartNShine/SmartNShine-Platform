@@ -285,7 +285,7 @@ export default function CareerProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title="Career Profile | SmartNShine"
         description="Your unified professional master profile. Enter your career information once and reuse everywhere across resumes, ATS analysis, and interview prep."
@@ -326,7 +326,7 @@ export default function CareerProfile() {
 
           {/* Form Fields Area (8 cols) */}
           <div className="lg:col-span-8">
-            <div className="bg-white dark:bg-zinc-950/90 rounded-3xl p-6 sm:p-8 border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
+            <div className="bg-white dark:bg-zinc-950/90 rounded-3xl p-6 sm:p-8 border border-stone-200/80 dark:border-white/[0.08] shadow-xs">
               {activeTab === "personal" && (
                 <PersonalInfoSection
                   profile={profile}

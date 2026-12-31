@@ -11,15 +11,15 @@ import { INTERVIEWER_VOICES, INTERVIEW_LANGUAGES } from "@/components/interview/
 const EASE = [0.16, 1, 0.3, 1];
 const TAB_MS = 5200;
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
 
 const interviewer = INTERVIEWER_VOICES.shubh;
 const indianLanguages = INTERVIEW_LANGUAGES.filter((l) => !["unknown", "en-IN"].includes(l.code));
 
 // Shared surfaces inside the stage
-const surface = "rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
-const muted = "text-slate-500 dark:text-zinc-400";
-const strong = "text-slate-900 dark:text-white";
+const surface = "rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const muted = "text-stone-500 dark:text-zinc-400";
+const strong = "text-stone-900 dark:text-white";
 
 function reveal(reduce, delay = 0, from = { opacity: 0, y: 8 }) {
   return reduce
@@ -50,10 +50,10 @@ function Bars({ items, reduce, start = 0 }) {
     <dl className="space-y-2.5 text-sm">
       {items.map(({ label, level }, n) => (
         <div key={label} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] items-center gap-3">
-          <dt className="text-slate-700 dark:text-zinc-300">{label}</dt>
-          <dd className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
+          <dt className="text-stone-700 dark:text-zinc-300">{label}</dt>
+          <dd className="h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-zinc-800">
             <motion.span
-              className="block h-full origin-left rounded-full bg-amber-500"
+              className="block h-full origin-left rounded-full bg-brand-500"
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: level }}
               style={reduce ? { scaleX: level } : undefined}
@@ -76,7 +76,7 @@ function SetupVisual({ reduce }) {
     <div className={`${surface} space-y-5 p-5`}>
       <motion.div {...reveal(reduce, 0)}>
         <p className={`text-sm ${muted}`}>Role</p>
-        <p className={`mt-1 rounded-xl border border-slate-200 px-3 py-2 text-[15px] dark:border-zinc-700 ${strong}`}>
+        <p className={`mt-1 rounded-xl border border-stone-200 px-3 py-2 text-[15px] dark:border-zinc-700 ${strong}`}>
           <Words text="Backend engineer" reduce={reduce} start={0.1} step={0.12} />
         </p>
       </motion.div>
@@ -89,8 +89,8 @@ function SetupVisual({ reduce }) {
               {...reveal(reduce, 0.3 + n * 0.06)}
               className={`rounded-full border px-3 py-1.5 text-sm ${
                 n === 0
-                  ? "border-amber-500 bg-amber-500 font-medium text-black"
-                  : "border-slate-200 text-slate-700 dark:border-zinc-700 dark:text-zinc-300"
+                  ? "border-action bg-action font-medium text-action-fg"
+                  : "border-stone-200 text-stone-700 dark:border-zinc-700 dark:text-zinc-300"
               }`}
             >
               {t}
@@ -101,11 +101,11 @@ function SetupVisual({ reduce }) {
       <motion.div {...reveal(reduce, 0.7)} className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           <p className={`text-sm ${muted}`}>Level</p>
-          <div className="mt-2 flex rounded-xl border border-slate-200 p-1 text-[13px] dark:border-zinc-700">
+          <div className="mt-2 flex rounded-xl border border-stone-200 p-1 text-[13px] dark:border-zinc-700">
             {LEVELS.map((l, n) => (
               <span
                 key={l}
-                className={`flex-1 rounded-lg px-1 py-1 text-center ${n === 2 ? "bg-slate-900 text-white dark:bg-white dark:text-black" : muted}`}
+                className={`flex-1 rounded-lg px-1 py-1 text-center ${n === 2 ? "bg-stone-900 text-white dark:bg-white dark:text-black" : muted}`}
               >
                 {l}
               </span>
@@ -114,8 +114,8 @@ function SetupVisual({ reduce }) {
         </div>
         <div>
           <p className={`text-sm ${muted}`}>Answer language</p>
-          <p className={`mt-2 flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-zinc-700 ${strong}`}>
-            Auto-detect <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          <p className={`mt-2 flex items-center justify-between rounded-xl border border-stone-200 px-3 py-2 text-sm dark:border-zinc-700 ${strong}`}>
+            Auto-detect <ChevronDown className="h-4 w-4 text-stone-400" aria-hidden="true" />
           </p>
         </div>
       </motion.div>
@@ -137,7 +137,7 @@ function AskAnswerVisual({ reduce }) {
   return (
     <div className="space-y-3">
       <div className={`${surface} flex gap-4 p-4`}>
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-900">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-stone-900">
           <InterviewerOrb size={48} state={listening ? "listening" : "speaking"} label={`${interviewer.name}, the AI interviewer`} />
         </span>
         <div className="min-w-0">
@@ -158,7 +158,7 @@ function AskAnswerVisual({ reduce }) {
               {WAVE.map((h, n) => (
                 <motion.span
                   key={n}
-                  className="h-full w-1 origin-center rounded-full bg-amber-500"
+                  className="h-full w-1 origin-center rounded-full bg-brand-500"
                   initial={{ scaleY: reduce ? h * 0.6 : 0.15 }}
                   animate={reduce ? { scaleY: h * 0.6 } : { scaleY: [0.15, h, 0.35, h * 0.85, 0.15] }}
                   transition={
@@ -167,8 +167,8 @@ function AskAnswerVisual({ reduce }) {
                 />
               ))}
             </div>
-            <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1">Hindi and English detected</span>
+            <p className="text-xs font-medium text-brand-800 dark:text-brand-300">
+              <span className="rounded-full bg-stone-100 px-2.5 py-1 dark:bg-white/[0.06]">Hindi and English detected</span>
             </p>
             <p className={`text-[15px] leading-relaxed ${strong}`}>
               <Words text={ANSWER} reduce={reduce} start={0.1} step={0.06} />
@@ -198,10 +198,10 @@ function FollowUpVisual({ reduce }) {
           key={n}
           {...reveal(reduce, n * 0.45, { opacity: 0, y: 10 })}
           className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
-            l.me ? "ml-auto bg-slate-900 text-white dark:bg-white dark:text-black" : `${surface} ${strong}`
+            l.me ? "ml-auto bg-stone-900 text-white dark:bg-white dark:text-black" : `${surface} ${strong}`
           }`}
         >
-          {l.follow && <span className="mb-0.5 block text-xs font-medium text-amber-700 dark:text-amber-400">Follow-up</span>}
+          {l.follow && <span className="mb-0.5 block text-xs font-medium text-brand-700 dark:text-brand-400">Follow-up</span>}
           {l.text}
         </motion.div>
       ))}
@@ -234,8 +234,8 @@ function FeedbackVisual({ reduce }) {
         <p className={`text-sm ${muted}`}>STAR breakdown</p>
         {STAR.map(([k, v, ok], n) => (
           <motion.div key={k} {...reveal(reduce, 0.3 + n * 0.15, { opacity: 0, x: -6 })} className="text-sm">
-            <span className={`font-medium ${ok ? "text-amber-700 dark:text-amber-400" : "text-rose-600 dark:text-rose-400"}`}>{k}</span>
-            <p className={ok ? "text-slate-700 dark:text-zinc-300" : "text-rose-700 dark:text-rose-300"}>{v}</p>
+            <span className={`font-medium ${ok ? "text-brand-700 dark:text-brand-400" : "text-rose-600 dark:text-rose-400"}`}>{k}</span>
+            <p className={ok ? "text-stone-700 dark:text-zinc-300" : "text-rose-700 dark:text-rose-300"}>{v}</p>
           </motion.div>
         ))}
       </div>
@@ -243,7 +243,7 @@ function FeedbackVisual({ reduce }) {
         <p className={`text-sm ${muted}`}>Missed keywords</p>
         <div className="mt-2 flex flex-wrap gap-2 text-sm">
           {["retry budget", "dead-letter queue", "reconciliation job"].map((k) => (
-            <span key={k} className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-900 dark:text-amber-200">
+            <span key={k} className="rounded-full bg-stone-100 px-3 py-1 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
               {k}
             </span>
           ))}
@@ -269,15 +269,15 @@ function ReportVisual({ reduce }) {
       <div className={`${surface} flex items-center justify-center p-3`}>
         <svg viewBox="-30 6 260 180" className="w-full max-w-[320px] overflow-visible" role="img" aria-label="Sample skills radar from an interview report">
           {[0.33, 0.66, 1].map((f) => (
-            <polygon key={f} points={ring(f)} fill="none" className="stroke-slate-200 dark:stroke-zinc-700" strokeWidth="1" />
+            <polygon key={f} points={ring(f)} fill="none" className="stroke-stone-200 dark:stroke-zinc-700" strokeWidth="1" />
           ))}
           {AXES.map((_, i) => {
             const [x, y] = pt(i, R);
-            return <line key={i} x1="100" y1="95" x2={x} y2={y} className="stroke-slate-200 dark:stroke-zinc-700" strokeWidth="1" />;
+            return <line key={i} x1="100" y1="95" x2={x} y2={y} className="stroke-stone-200 dark:stroke-zinc-700" strokeWidth="1" />;
           })}
           <motion.polygon
             points={shape}
-            className="fill-amber-500/25 stroke-amber-500"
+            className="fill-brand-500/25 stroke-brand-500"
             strokeWidth="2"
             style={{ transformOrigin: "100px 95px" }}
             initial={reduce ? false : { scale: 0, opacity: 0 }}
@@ -287,7 +287,7 @@ function ReportVisual({ reduce }) {
           {AXES.map((label, i) => {
             const [x, y] = pt(i, R + 18);
             return (
-              <text key={label} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-600 text-[13px] dark:fill-zinc-300">
+              <text key={label} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-stone-600 text-[13px] dark:fill-zinc-300">
                 {label}
               </text>
             );
@@ -317,11 +317,11 @@ const CHECKS = ["Face in frame", "Eyes on screen", "No phone in view", "No tab s
 function ProctorVisual({ reduce }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-slate-900">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-stone-900">
         <UserRound className="h-24 w-24 text-white/15" strokeWidth={1} aria-hidden="true" />
         <motion.span
           aria-hidden="true"
-          className="absolute h-32 w-28 rounded-2xl border-2 border-amber-400"
+          className="absolute h-32 w-28 rounded-2xl border-2 border-brand-400"
           initial={reduce ? false : { opacity: 0, scale: 1.25 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, ease: EASE }}
@@ -329,7 +329,7 @@ function ProctorVisual({ reduce }) {
         {!reduce && (
           <motion.span
             aria-hidden="true"
-            className="absolute inset-x-0 h-12 bg-gradient-to-b from-transparent via-amber-400/25 to-transparent"
+            className="absolute inset-x-0 h-12 bg-gradient-to-b from-transparent via-brand-400/25 to-transparent"
             initial={{ y: "-60px" }}
             animate={{ y: "260px" }}
             transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.4 }}
@@ -343,16 +343,16 @@ function ProctorVisual({ reduce }) {
             <motion.li
               key={c}
               {...reveal(reduce, 0.2 + n * 0.15, { opacity: 0, x: -6 })}
-              className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300"
+              className="flex items-center gap-2.5 text-sm text-stone-700 dark:text-zinc-300"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-black">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-action text-action-fg">
                 <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
               </span>
               {c}
             </motion.li>
           ))}
         </ul>
-        <motion.div {...reveal(reduce, 1.1)} className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm dark:border-zinc-800">
+        <motion.div {...reveal(reduce, 1.1)} className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm dark:border-zinc-800">
           <span className={muted}>Integrity score</span>
           <span className={`text-lg font-semibold ${strong}`}>100</span>
         </motion.div>
@@ -431,7 +431,7 @@ export default function AIInterviewShowcase() {
     <section
       id="ai-interview"
       aria-labelledby="ai-interview-heading"
-      className="relative overflow-x-clip bg-[#faf9f6] px-4 py-24 font-scoutie text-slate-900 dark:bg-[#07080c] dark:text-zinc-100 sm:px-8 sm:py-28 lg:px-14"
+      className="relative overflow-x-clip bg-[#fafaf9] px-4 py-24 font-scoutie text-stone-900 dark:bg-[#0a0a0a] dark:text-zinc-100 sm:px-8 sm:py-28 lg:px-14"
     >
       <div className="mx-auto max-w-6xl space-y-12">
         <motion.div
@@ -441,10 +441,10 @@ export default function AIInterviewShowcase() {
           transition={{ duration: 0.7, ease: EASE }}
           className="mx-auto max-w-3xl space-y-4 text-center"
         >
-          <h2 id="ai-interview-heading" className="text-3xl font-normal leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-            Rehearse the interview <span className="font-light text-slate-400 dark:text-zinc-500">before the one that counts.</span>
+          <h2 id="ai-interview-heading" className="text-3xl font-normal leading-tight tracking-tight text-stone-900 dark:text-white sm:text-4xl lg:text-5xl">
+            Rehearse the interview before the one that counts.
           </h2>
-          <p className="text-base font-light leading-relaxed text-slate-600 dark:text-zinc-400 sm:text-lg">
+          <p className="text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400 sm:text-lg">
             An AI interviewer that asks, listens, follows up and scores every answer.
           </p>
         </motion.div>
@@ -468,17 +468,17 @@ export default function AIInterviewShowcase() {
                     <span
                       className={`block text-sm transition-colors ${
                         active
-                          ? "font-medium text-slate-900 dark:text-white"
-                          : "text-slate-500 group-hover:text-slate-800 dark:text-zinc-500 dark:group-hover:text-zinc-200"
+                          ? "font-medium text-stone-900 dark:text-white"
+                          : "text-stone-500 group-hover:text-stone-800 dark:text-zinc-500 dark:group-hover:text-zinc-200"
                       }`}
                     >
                       {t.label}
                     </span>
-                    <span className="mt-2 block h-[3px] overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
+                    <span className="mt-2 block h-[3px] overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
                       {active && (
                         <motion.span
                           key={`${t.key}-${autoplay}`}
-                          className="block h-full origin-left rounded-full bg-amber-500"
+                          className="block h-full origin-left rounded-full bg-brand-500"
                           initial={{ scaleX: autoplay ? 0 : 1 }}
                           animate={{ scaleX: 1 }}
                           transition={{ duration: autoplay ? TAB_MS / 1000 : 0, ease: "linear" }}
@@ -495,7 +495,7 @@ export default function AIInterviewShowcase() {
             id="ai-tab-panel"
             role="tabpanel"
             aria-labelledby={`ai-tab-${current.key}`}
-            className="mt-4 grid grid-cols-1 gap-8 rounded-[32px] border border-slate-200 bg-white p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.25)] dark:border-zinc-800 dark:bg-zinc-950 sm:p-9 lg:grid-cols-12 lg:gap-10"
+            className="mt-4 grid grid-cols-1 gap-8 rounded-[32px] border border-stone-200 bg-white p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.25)] dark:border-zinc-800 dark:bg-zinc-950 sm:p-9 lg:grid-cols-12 lg:gap-10"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -506,11 +506,11 @@ export default function AIInterviewShowcase() {
                 transition={{ duration: 0.3, ease: EASE }}
                 className="flex flex-col justify-center lg:col-span-5"
               >
-                <h3 className="text-2xl font-normal leading-snug tracking-tight text-slate-900 dark:text-white sm:text-3xl">{current.title}</h3>
-                <p className="mt-4 text-base font-light leading-relaxed text-slate-600 dark:text-zinc-400">{current.body}</p>
+                <h3 className="text-2xl font-normal leading-snug tracking-tight text-stone-900 dark:text-white sm:text-3xl">{current.title}</h3>
+                <p className="mt-4 text-base font-light leading-relaxed text-stone-600 dark:text-zinc-400">{current.body}</p>
               </motion.div>
             </AnimatePresence>
-            <div className="flex items-center rounded-3xl bg-slate-50 p-4 dark:bg-zinc-900/50 sm:p-5 lg:col-span-7 lg:min-h-[470px]">
+            <div className="flex items-center rounded-3xl bg-stone-100 p-4 dark:bg-zinc-900/50 sm:p-5 lg:col-span-7 lg:min-h-[470px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`visual-${current.key}`}
@@ -530,7 +530,7 @@ export default function AIInterviewShowcase() {
         <div className="flex justify-center">
           <Link
             to="/interview"
-            className={`inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 px-6 py-3.5 text-sm font-extrabold text-black shadow-lg shadow-amber-500/25 transition-colors hover:from-amber-300 hover:to-yellow-400 ${focusRing}`}
+            className={`inline-flex items-center justify-center rounded-2xl bg-action hover:bg-action-hover px-6 py-3.5 text-sm font-extrabold text-action-fg shadow-lg transition-colors ${focusRing}`}
           >
             Start a mock interview
           </Link>

@@ -26,8 +26,8 @@ const SectionOutlineList = memo(
             key={sectionId}
             className={`group w-full px-2 py-1.5 rounded-lg transition-colors flex items-center gap-2 ${
               isActive
-                ? "bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/80"
-                : "hover:bg-gray-50 dark:hover:bg-zinc-900 border border-transparent"
+                ? "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10"
+                : "hover:bg-brand-50 dark:hover:bg-zinc-900 border border-transparent"
             }`}
           >
             {/* Section click to navigate */}
@@ -40,15 +40,15 @@ const SectionOutlineList = memo(
               <Icon
                 className={`w-3.5 h-3.5 shrink-0 ${
                   isActive
-                    ? "text-violet-600 dark:text-violet-400"
-                    : "text-gray-400 dark:text-zinc-500 group-hover:text-gray-600 dark:group-hover:text-zinc-300"
+                    ? "text-brand-700 dark:text-brand-400"
+                    : "text-stone-400 dark:text-zinc-500 group-hover:text-stone-600 dark:group-hover:text-zinc-300"
                 }`}
               />
               <span
                 className={`text-xs truncate font-medium ${
                   isActive
-                    ? "text-violet-700 dark:text-violet-300 font-semibold"
-                    : "text-gray-700 dark:text-zinc-300"
+                    ? "text-brand-800 dark:text-brand-300 font-semibold"
+                    : "text-stone-700 dark:text-zinc-300"
                 }`}
               >
                 {section.label}
@@ -65,7 +65,7 @@ const SectionOutlineList = memo(
                     e.stopPropagation();
                     onMoveSection(sectionId, "up");
                   }}
-                  className={`p-1 rounded text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
+                  className={`p-1 rounded text-stone-400 hover:text-brand-700 dark:hover:text-brand-400 hover:bg-stone-200 dark:hover:bg-zinc-800 transition-colors ${
                     isFirst ? "opacity-20 cursor-not-allowed" : "cursor-pointer"
                   }`}
                   title="Move section up in resume"
@@ -79,7 +79,7 @@ const SectionOutlineList = memo(
                     e.stopPropagation();
                     onMoveSection(sectionId, "down");
                   }}
-                  className={`p-1 rounded text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors ${
+                  className={`p-1 rounded text-stone-400 hover:text-brand-700 dark:hover:text-brand-400 hover:bg-stone-200 dark:hover:bg-zinc-800 transition-colors ${
                     isLast ? "opacity-20 cursor-not-allowed" : "cursor-pointer"
                   }`}
                   title="Move section down in resume"
@@ -92,7 +92,7 @@ const SectionOutlineList = memo(
             {/* Completion Status Dot */}
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                complete ? "bg-emerald-500 shadow-xs shadow-emerald-500/50" : "bg-gray-300 dark:bg-zinc-700"
+                complete ? "bg-emerald-500 shadow-xs shadow-emerald-500/50" : "bg-stone-300 dark:bg-zinc-700"
               }`}
               title={complete ? "Complete" : "Incomplete"}
             />

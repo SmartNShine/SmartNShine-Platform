@@ -639,15 +639,15 @@ const ResumePreview = forwardRef(
         <div className="flex min-w-0 max-w-full flex-col resume-preview items-center w-full min-h-0">
           {/* Sleek Professional Studio Toolbar */}
           <div
-            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 no-print w-full sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md py-1.5 px-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 shadow-xs"
+            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 no-print w-full sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md py-1.5 px-2 rounded-xl border border-stone-200/80 dark:border-zinc-800 shadow-xs"
             style={{ width: "100%", maxWidth: "100%" }}
           >
             {/* Left: Styling Controls (Palette, Density, Font) */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               {/* Color Themes */}
-              <div className="flex items-center gap-1.5 pr-2 border-r border-gray-200 dark:border-zinc-800 shrink-0">
-                <span className="text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                  <Palette className="w-3 h-3 text-gray-400" />
+              <div className="flex items-center gap-1.5 pr-2 border-r border-stone-200 dark:border-zinc-800 shrink-0">
+                <span className="text-[10.5px] font-semibold text-stone-500 dark:text-gray-400 flex items-center gap-1">
+                  <Palette className="w-3 h-3 text-stone-400" />
                   <span className="hidden md:inline">Theme</span>
                 </span>
                 <div className="flex items-center gap-1">
@@ -659,7 +659,7 @@ const ResumePreview = forwardRef(
                       type="button"
                       className={`relative flex h-4.5 w-4.5 items-center justify-center rounded-full transition-all duration-150 cursor-pointer ${
                         activeTheme === t.id
-                          ? "ring-2 ring-blue-500 ring-offset-1 scale-110 shadow-xs"
+                          ? "ring-2 ring-brand-500 ring-offset-1 scale-110 shadow-xs"
                           : "opacity-75 hover:opacity-100 hover:scale-105"
                       }`}
                       style={{ backgroundColor: t.color }}
@@ -673,7 +673,7 @@ const ResumePreview = forwardRef(
               </div>
 
               {/* Density / Spacing Toggle (Segmented Mini Pills) */}
-              <div className="flex items-center bg-gray-100/90 dark:bg-zinc-900 p-0.5 rounded-lg border border-gray-200/60 dark:border-zinc-800/80 shrink-0">
+              <div className="flex items-center bg-stone-100/90 dark:bg-zinc-900 p-0.5 rounded-lg border border-stone-200/60 dark:border-zinc-800/80 shrink-0">
                 {PREVIEW_DENSITIES.map((d) => {
                   const isSelected = activeDensity === d.id;
                   const isOnePage = d.id === "compact";
@@ -693,8 +693,8 @@ const ResumePreview = forwardRef(
                         isSelected
                           ? isOnePage
                             ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-600 dark:text-white"
-                            : "bg-white text-gray-900 shadow-xs dark:bg-zinc-800 dark:text-white"
-                          : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                            : "bg-white text-stone-900 shadow-xs dark:bg-zinc-800 dark:text-white"
+                          : "text-stone-500 hover:text-stone-800 dark:text-gray-400 dark:hover:text-gray-200"
                       }`}
                     >
                       {isOnePage && <Sparkles className="w-2.5 h-2.5" />}
@@ -706,12 +706,12 @@ const ResumePreview = forwardRef(
 
               {/* Font Dropdown */}
               <div className="flex items-center gap-1 shrink-0">
-                <Type className="w-3 h-3 text-gray-400" />
+                <Type className="w-3 h-3 text-stone-400" />
                 <select
                   value={activeFont}
                   onChange={(e) => handleFontChange(e.target.value)}
                   title="Font typography style"
-                  className="rounded-lg border border-gray-200/80 bg-gray-50/80 px-2 py-0.5 text-[10.5px] font-medium text-gray-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="rounded-lg border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[10.5px] font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer"
                 >
                   {PREVIEW_FONTS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -726,7 +726,7 @@ const ResumePreview = forwardRef(
             <div className="flex items-center justify-end gap-1.5 shrink-0 ml-auto">
               {/* Page Status Indicator */}
               <div
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-gray-100/70 dark:bg-zinc-900 border border-gray-200/60 dark:border-zinc-800 text-[10.5px] font-medium"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-stone-100/70 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 text-[10.5px] font-medium"
                 title={
                   numberOfPages === 1
                     ? "Ideal 1-Page ATS length"
@@ -735,10 +735,10 @@ const ResumePreview = forwardRef(
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    numberOfPages === 1 ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                    numberOfPages === 1 ? "bg-emerald-500 animate-pulse" : "bg-brand-500"
                   }`}
                 />
-                <span className="text-gray-600 dark:text-gray-300 font-semibold">
+                <span className="text-stone-600 dark:text-gray-300 font-semibold">
                   {numberOfPages} {numberOfPages === 1 ? "Page" : "Pages"}
                 </span>
                 {numberOfPages > 1 && (
@@ -755,7 +755,7 @@ const ResumePreview = forwardRef(
 
               {/* Zoom Controls (Desktop) */}
               {!isMobile && (
-                <div className="hidden sm:inline-flex items-center rounded-lg border border-gray-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 px-1 py-0.5 text-xs shadow-xs gap-0.5">
+                <div className="hidden sm:inline-flex items-center rounded-lg border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 px-1 py-0.5 text-xs shadow-xs gap-0.5">
                   <button
                     onClick={() =>
                       setZoomFactor((z) =>
@@ -764,7 +764,7 @@ const ResumePreview = forwardRef(
                     }
                     type="button"
                     title="Zoom out"
-                    className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-300 cursor-pointer transition-colors"
+                    className="p-1 rounded hover:bg-stone-100 dark:hover:bg-zinc-900 text-stone-600 dark:text-gray-300 cursor-pointer transition-colors"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
@@ -772,7 +772,7 @@ const ResumePreview = forwardRef(
                     onClick={() => setZoomFactor(0.75)}
                     type="button"
                     title="Reset zoom (75%)"
-                    className="px-1.5 py-0.5 font-semibold text-[11px] text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                    className="px-1.5 py-0.5 font-semibold text-[11px] text-stone-700 dark:text-gray-300 hover:text-brand-700 dark:hover:text-brand-400 cursor-pointer transition-colors"
                   >
                     {Math.round(zoomFactor * 100)}%
                   </button>
@@ -784,7 +784,7 @@ const ResumePreview = forwardRef(
                     }
                     type="button"
                     title="Zoom in"
-                    className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-300 cursor-pointer transition-colors"
+                    className="p-1 rounded hover:bg-stone-100 dark:hover:bg-zinc-900 text-stone-600 dark:text-gray-300 cursor-pointer transition-colors"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
                   </button>
@@ -796,7 +796,7 @@ const ResumePreview = forwardRef(
                 onClick={setShowFullPreviewTrue}
                 title="Fullscreen Preview Modal"
                 type="button"
-                className="p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-gray-300 dark:hover:bg-zinc-900 cursor-pointer shadow-xs transition-colors"
+                className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-brand-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-gray-300 dark:hover:bg-zinc-900 cursor-pointer shadow-xs transition-colors"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
@@ -908,7 +908,7 @@ const ResumePreview = forwardRef(
                     {/* Page number badge */}
                     {numberOfPages > 1 && (
                       <div className="absolute bottom-2 right-2 no-print pointer-events-none z-10">
-                        <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-white/70 dark:bg-gray-100/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-gray-200 dark:border-gray-300">
+                        <span className="text-xs font-medium text-stone-400 dark:text-gray-500 bg-white/70 dark:bg-gray-100/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-stone-200 dark:border-gray-300">
                           {pageIndex + 1} / {numberOfPages}
                         </span>
                       </div>

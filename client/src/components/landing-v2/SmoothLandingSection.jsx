@@ -43,19 +43,19 @@ function SectionPlaceholder({ minHeight = 500, isDarkMode }) {
     <div
       style={{ minHeight: `${minHeight}px` }}
       className={`w-full flex items-center justify-center py-20 px-4 transition-colors duration-300 ${
-        isDarkMode ? "bg-[#07080c]" : "bg-[#f8f9fc]"
+        isDarkMode ? "bg-[#0a0a0a]" : "bg-[#fafaf9]"
       }`}
     >
       <div className="w-full max-w-6xl mx-auto space-y-8 animate-pulse opacity-25 pointer-events-none">
         <div className="flex flex-col items-center space-y-3">
           <div
             className={`h-3.5 w-28 rounded-full ${
-              isDarkMode ? "bg-zinc-800" : "bg-slate-200"
+              isDarkMode ? "bg-zinc-800" : "bg-stone-200"
             }`}
           />
           <div
             className={`h-7 w-64 sm:w-80 rounded-xl ${
-              isDarkMode ? "bg-zinc-800/80" : "bg-slate-200/80"
+              isDarkMode ? "bg-zinc-800/80" : "bg-stone-200/80"
             }`}
           />
         </div>
@@ -66,7 +66,7 @@ function SectionPlaceholder({ minHeight = 500, isDarkMode }) {
               className={`h-60 rounded-3xl border ${
                 isDarkMode
                   ? "bg-zinc-900/40 border-zinc-800/40"
-                  : "bg-white/60 border-slate-200/60 shadow-xs"
+                  : "bg-white/60 border-stone-200/60 shadow-xs"
               }`}
             />
           ))}

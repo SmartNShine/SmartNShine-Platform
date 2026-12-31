@@ -82,16 +82,16 @@ const GitHubExtractor = ({onDataExtracted}) => {
     <div className="w-full max-w-4xl mx-auto">
       {/* Header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 rounded-full mb-4">
-          <Github className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand-100 to-brand-100 dark:from-brand-900/30 dark:to-brand-900/30 rounded-full mb-4">
+          <Github className="w-5 h-5 text-brand-700 dark:text-brand-400" />
+          <span className="text-sm font-semibold text-brand-800 dark:text-brand-300">
             GitHub Data Extraction
           </span>
         </div>
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+        <h2 className="text-3xl md:text-4xl font-bold text-stone-900 dark:text-white mb-3">
           Import Your GitHub Profile
         </h2>
-        <p className="text-lg text-gray-600 dark:text-gray-400">
+        <p className="text-lg text-stone-600 dark:text-gray-400">
           Automatically extract your projects, skills, experience, and
           achievements from GitHub
         </p>
@@ -99,26 +99,26 @@ const GitHubExtractor = ({onDataExtracted}) => {
 
       {/* Input Section */}
       <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 dark:border-gray-700/50 p-6 md:p-8 mb-6">
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+        <label className="block text-sm font-semibold text-stone-700 dark:text-gray-300 mb-3">
           GitHub Username
         </label>
         <div className="flex gap-3">
           <div className="relative flex-1">
-            <Github className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Github className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-stone-400" />
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="e.g., octocat"
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-900/50 border-2 border-gray-200 dark:border-gray-700 rounded-xl focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-colors text-gray-900 dark:text-white placeholder-gray-400"
+              className="w-full pl-12 pr-4 py-3 bg-stone-100 dark:bg-gray-900/50 border-2 border-stone-200 dark:border-gray-700 rounded-xl focus:border-stone-200 dark:focus:border-white/10 focus:outline-none transition-colors text-stone-900 dark:text-white placeholder-stone-400"
               disabled={loading}
             />
           </div>
           <button
             onClick={handleFetch}
             disabled={loading}
-            className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
+            className="px-6 py-3 bg-action text-action-fg font-semibold rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
           >
             {loading ? (
               <>
@@ -152,30 +152,30 @@ const GitHubExtractor = ({onDataExtracted}) => {
               <img
                 src={githubData.profile.avatar}
                 alt={githubData.profile.name}
-                className="w-24 h-24 rounded-2xl shadow-lg ring-4 ring-blue-100 dark:ring-blue-900/50"
+                className="w-24 h-24 rounded-2xl shadow-lg ring-4 ring-brand-100 dark:ring-brand-900/50"
               />
               <div className="flex-1">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                <h3 className="text-2xl font-bold text-stone-900 dark:text-white mb-2">
                   {githubData.profile.name}
                 </h3>
-                <p className="text-blue-600 dark:text-blue-400 font-medium mb-3">
+                <p className="text-brand-700 dark:text-brand-400 font-medium mb-3">
                   @{githubData.profile.username}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                <p className="text-stone-600 dark:text-gray-400 mb-4">
                   {githubData.profile.bio}
                 </p>
                 <div className="flex flex-wrap gap-4 text-sm">
                   {githubData.profile.location && (
-                    <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400">
+                    <div className="flex items-center gap-1.5 text-stone-600 dark:text-gray-400">
                       <MapPin className="w-4 h-4" />
                       {githubData.profile.location}
                     </div>
                   )}
-                  <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400">
+                  <div className="flex items-center gap-1.5 text-stone-600 dark:text-gray-400">
                     <Users className="w-4 h-4" />
                     {githubData.profile.followers} followers
                   </div>
-                  <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400">
+                  <div className="flex items-center gap-1.5 text-stone-600 dark:text-gray-400">
                     <Code className="w-4 h-4" />
                     {githubData.profile.publicRepos} repositories
                   </div>
@@ -184,31 +184,31 @@ const GitHubExtractor = ({onDataExtracted}) => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl">
+            <div className="grid grid-cols-3 gap-4 p-4 bg-gradient-to-r from-brand-50 to-brand-50 dark:from-brand-900/20 dark:to-brand-900/20 rounded-xl">
               <div className="text-center">
-                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                  <Star className="w-5 h-5 text-yellow-500" />
+                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-stone-900 dark:text-white mb-1">
+                  <Star className="w-5 h-5 text-brand-500" />
                   {githubData.stats.totalStars}
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+                <p className="text-xs text-stone-600 dark:text-gray-400">
                   Total Stars
                 </p>
               </div>
               <div className="text-center">
-                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                  <GitFork className="w-5 h-5 text-blue-500" />
+                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-stone-900 dark:text-white mb-1">
+                  <GitFork className="w-5 h-5 text-brand-600" />
                   {githubData.stats.totalForks}
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+                <p className="text-xs text-stone-600 dark:text-gray-400">
                   Total Forks
                 </p>
               </div>
               <div className="text-center">
-                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                <div className="flex items-center justify-center gap-1 text-2xl font-bold text-stone-900 dark:text-white mb-1">
                   <Code className="w-5 h-5 text-green-500" />
                   {githubData.stats.totalRepos}
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+                <p className="text-xs text-stone-600 dark:text-gray-400">
                   Repositories
                 </p>
               </div>
@@ -218,8 +218,8 @@ const GitHubExtractor = ({onDataExtracted}) => {
           {/* Top Repositories */}
           <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 dark:border-gray-700/50 p-6 md:p-8 mb-6">
             <div className="flex items-center gap-2 mb-6">
-              <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+              <TrendingUp className="w-5 h-5 text-brand-700 dark:text-brand-400" />
+              <h3 className="text-xl font-bold text-stone-900 dark:text-white">
                 Top Repositories
               </h3>
             </div>
@@ -227,7 +227,7 @@ const GitHubExtractor = ({onDataExtracted}) => {
               {githubData.topRepositories.map((repo, idx) => (
                 <div
                   key={idx}
-                  className="group p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-900/70 transition-all duration-200 border border-gray-200 dark:border-gray-700"
+                  className="group p-4 bg-stone-100 dark:bg-gray-900/50 rounded-xl hover:bg-stone-100 dark:hover:bg-gray-900/70 transition-all duration-200 border border-stone-200 dark:border-gray-700"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
@@ -235,18 +235,18 @@ const GitHubExtractor = ({onDataExtracted}) => {
                         href={repo.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors inline-flex items-center gap-2 group"
+                        className="text-lg font-semibold text-stone-900 dark:text-white hover:text-brand-700 dark:hover:text-brand-400 transition-colors inline-flex items-center gap-2 group"
                       >
                         {repo.name}
                         <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </a>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      <p className="text-sm text-stone-600 dark:text-gray-400 mt-1">
                         {repo.description}
                       </p>
-                      <div className="flex items-center gap-4 mt-3 text-sm text-gray-500 dark:text-gray-500">
+                      <div className="flex items-center gap-4 mt-3 text-sm text-stone-500 dark:text-gray-500">
                         {repo.language && (
                           <span className="flex items-center gap-1">
-                            <span className="w-3 h-3 rounded-full bg-blue-500"></span>
+                            <span className="w-3 h-3 rounded-full bg-brand-500"></span>
                             {repo.language}
                           </span>
                         )}
@@ -269,8 +269,8 @@ const GitHubExtractor = ({onDataExtracted}) => {
           {/* Skills / Languages */}
           <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 dark:border-gray-700/50 p-6 md:p-8 mb-6">
             <div className="flex items-center gap-2 mb-6">
-              <Code className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+              <Code className="w-5 h-5 text-brand-700 dark:text-brand-400" />
+              <h3 className="text-xl font-bold text-stone-900 dark:text-white">
                 Skills & Technologies
               </h3>
             </div>
@@ -278,12 +278,12 @@ const GitHubExtractor = ({onDataExtracted}) => {
               {githubData.skills.languages.map((lang, idx) => (
                 <div
                   key={idx}
-                  className="px-4 py-2 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 rounded-lg border border-blue-200 dark:border-blue-700/50"
+                  className="px-4 py-2 bg-gradient-to-r from-brand-100 to-brand-100 dark:from-brand-900/30 dark:to-brand-900/30 rounded-lg border border-brand-200 dark:border-brand-700/50"
                 >
-                  <span className="font-semibold text-gray-900 dark:text-white">
+                  <span className="font-semibold text-stone-900 dark:text-white">
                     {lang.name}
                   </span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400 ml-2">
+                  <span className="text-sm text-stone-600 dark:text-gray-400 ml-2">
                     ({lang.percentage}%)
                   </span>
                 </div>
@@ -295,8 +295,8 @@ const GitHubExtractor = ({onDataExtracted}) => {
           {githubData.experience && githubData.experience.length > 0 && (
             <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 dark:border-gray-700/50 p-6 md:p-8 mb-6">
               <div className="flex items-center gap-2 mb-6">
-                <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                <Briefcase className="w-5 h-5 text-brand-700 dark:text-brand-400" />
+                <h3 className="text-xl font-bold text-stone-900 dark:text-white">
                   Experience & Contributions
                 </h3>
               </div>
@@ -304,18 +304,18 @@ const GitHubExtractor = ({onDataExtracted}) => {
                 {githubData.experience.map((exp, idx) => (
                   <div
                     key={idx}
-                    className="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700"
+                    className="p-4 bg-stone-100 dark:bg-gray-900/50 rounded-xl border border-stone-200 dark:border-gray-700"
                   >
                     <div className="flex items-start justify-between gap-4 mb-2">
                       <div className="flex-1">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <h4 className="text-lg font-semibold text-stone-900 dark:text-white">
                           {exp.position}
                         </h4>
-                        <p className="text-blue-600 dark:text-blue-400 font-medium">
+                        <p className="text-brand-700 dark:text-brand-400 font-medium">
                           {exp.company}
                         </p>
                         {exp.period && (
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                          <p className="text-sm text-stone-500 dark:text-gray-400">
                             {exp.period}
                           </p>
                         )}
@@ -325,13 +325,13 @@ const GitHubExtractor = ({onDataExtracted}) => {
                           href={exp.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                          className="text-stone-400 hover:text-brand-700 dark:hover:text-brand-400 transition-colors"
                         >
                           <ExternalLink className="w-5 h-5" />
                         </a>
                       )}
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    <p className="text-sm text-stone-600 dark:text-gray-400 mb-2">
                       {exp.description}
                     </p>
                     {exp.highlights && exp.highlights.length > 0 && (
@@ -339,9 +339,9 @@ const GitHubExtractor = ({onDataExtracted}) => {
                         {exp.highlights.map((highlight, hIdx) => (
                           <li
                             key={hIdx}
-                            className="text-xs text-gray-500 dark:text-gray-400 flex items-start gap-2"
+                            className="text-xs text-stone-500 dark:text-gray-400 flex items-start gap-2"
                           >
-                            <span className="text-blue-600 dark:text-blue-400 mt-0.5">
+                            <span className="text-brand-700 dark:text-brand-400 mt-0.5">
                               •
                             </span>
                             {highlight}
@@ -360,8 +360,8 @@ const GitHubExtractor = ({onDataExtracted}) => {
             githubData.certifications.length > 0 && (
               <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 dark:border-gray-700/50 p-6 md:p-8 mb-6">
                 <div className="flex items-center gap-2 mb-6">
-                  <Award className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <Award className="w-5 h-5 text-brand-700 dark:text-brand-400" />
+                  <h3 className="text-xl font-bold text-stone-900 dark:text-white">
                     Achievements & Recognition
                   </h3>
                 </div>
@@ -369,18 +369,18 @@ const GitHubExtractor = ({onDataExtracted}) => {
                   {githubData.certifications.map((cert, idx) => (
                     <div
                       key={idx}
-                      className="p-4 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl border border-yellow-200 dark:border-yellow-700/50"
+                      className="p-4 bg-gradient-to-br from-brand-50 to-brand-50 dark:from-brand-900/20 dark:to-brand-900/20 rounded-xl border border-brand-200 dark:border-brand-700/50"
                     >
                       <div className="flex items-start gap-3">
-                        <Award className="w-6 h-6 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-1" />
+                        <Award className="w-6 h-6 text-brand-600 dark:text-brand-400 flex-shrink-0 mt-1" />
                         <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                          <h4 className="font-semibold text-stone-900 dark:text-white mb-1">
                             {cert.title}
                           </h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                          <p className="text-sm text-stone-600 dark:text-gray-400 mb-2">
                             {cert.description}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-500">
+                          <p className="text-xs text-stone-500 dark:text-gray-500">
                             {cert.date}
                           </p>
                         </div>
@@ -395,15 +395,15 @@ const GitHubExtractor = ({onDataExtracted}) => {
           <div className="text-center">
             <button
               onClick={handleUseData}
-              className="group relative px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 overflow-hidden"
+              className="group relative px-8 py-4 bg-action text-action-fg text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 overflow-hidden"
             >
               <span className="relative z-10 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5" />
                 Use This Data for My Resume
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="absolute inset-0 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </button>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-4">
+            <p className="text-sm text-stone-600 dark:text-gray-400 mt-4">
               This data will be used to enhance your resume with AI
             </p>
           </div>

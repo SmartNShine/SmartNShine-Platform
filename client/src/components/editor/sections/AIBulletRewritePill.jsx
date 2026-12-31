@@ -38,7 +38,7 @@ export default function AIBulletRewritePill({
             : "px-2.5 py-1 text-xs"
         } bg-zinc-900 hover:bg-black text-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-100 border border-zinc-700 dark:border-zinc-600 shadow-xs hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed ${className}`}
       >
-        <Sparkles className={`${size === "xs" ? "w-3 h-3" : "w-3.5 h-3.5"} text-amber-400 shrink-0`} />
+        <Sparkles className={`${size === "xs" ? "w-3 h-3" : "w-3.5 h-3.5"} text-brand-400 shrink-0`} />
         <span>{buttonText}</span>
       </button>
 

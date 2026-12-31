@@ -49,7 +49,7 @@ export const ResultStep = ({
   return (
     <div className="mx-auto max-w-[1200px] space-y-4">
       {/* Overall Score */}
-      <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5 text-center">
+      <div className="bg-white dark:bg-zinc-950 rounded-xl border border-stone-200 dark:border-white/10 p-4 sm:p-5 text-center">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-3">
           <Award className="w-4 h-4" />
           Interview Complete
@@ -66,7 +66,7 @@ export const ResultStep = ({
               fill="none"
               stroke="currentColor"
               strokeWidth="10"
-              className="text-gray-200 dark:text-white/10"
+              className="text-stone-200 dark:text-white/10"
             />
             <circle
               cx="72"
@@ -119,10 +119,10 @@ export const ResultStep = ({
             </span>
           </div>
         </div>
-        <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
+        <p className="text-base font-semibold text-stone-700 dark:text-gray-300">
           {result.grade} - {result.performanceLevel}
         </p>
-        <p className="text-gray-500 dark:text-gray-400 mt-2">
+        <p className="text-stone-500 dark:text-gray-400 mt-2">
           Duration: {safeFormatTime(elapsedTime || result?.duration || 0)} |{" "}
           {result.metrics?.answeredQuestions || 0}/{result.metrics?.totalQuestions || 0}{" "}
           questions answered
@@ -130,25 +130,25 @@ export const ResultStep = ({
       </div>
 
       {/* Summary */}
-      <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+      <div className="bg-white dark:bg-zinc-950 rounded-xl border border-stone-200 dark:border-white/10 p-4 sm:p-5">
+        <h3 className="text-lg font-semibold text-stone-900 dark:text-white mb-3">
           Summary
         </h3>
-        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+        <p className="text-stone-600 dark:text-gray-400 leading-relaxed">
           {result.summary}
-          <span className="mt-2 block text-xs text-gray-500">Practice feedback based on this session, not a hiring decision.</span>
+          <span className="mt-2 block text-xs text-stone-500">Practice feedback based on this session, not a hiring decision.</span>
         </p>
       </div>
 
       {/* 5D Executive Radar Competencies */}
       {competencies.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-indigo-200 dark:border-indigo-500/20 p-4 sm:p-5">
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-brand-200 dark:border-brand-500/20 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-lg font-bold text-stone-900 dark:text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               Role-Relevant Competency Review
             </h3>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 font-bold border border-stone-200 dark:border-white/10">
               Bloom Cognitive Evaluation
             </span>
           </div>
@@ -166,11 +166,11 @@ export const ResultStep = ({
               return (
                 <div
                   key={key}
-                  className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.025] border border-slate-200/80 dark:border-white/10 flex flex-col justify-between"
+                  className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-slate-800 dark:text-gray-200">
+                      <span className="text-xs font-bold text-stone-800 dark:text-gray-200">
                         {labelMap[key] || key}
                       </span>
                       <span
@@ -179,27 +179,27 @@ export const ResultStep = ({
                             ? "text-emerald-600 dark:text-emerald-400"
                             : score >= 60
                             ? "text-blue-600 dark:text-blue-400"
-                            : "text-amber-600 dark:text-amber-400"
+                            : "text-brand-600 dark:text-brand-400"
                         }`}
                       >
                         {score}%
                       </span>
                     </div>
-                    <div className="w-full bg-slate-200 dark:bg-white/10 rounded-full h-1.5 mb-2 overflow-hidden">
+                    <div className="w-full bg-stone-200 dark:bg-white/10 rounded-full h-1.5 mb-2 overflow-hidden">
                       <div
                         className={`h-1.5 rounded-full ${
                           score >= 80
                             ? "bg-emerald-500"
                             : score >= 60
                             ? "bg-blue-500"
-                            : "bg-amber-500"
+                            : "bg-brand-500"
                         }`}
                         style={{ width: `${score}%` }}
                       />
                     </div>
                   </div>
                   {item?.summary && (
-                    <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed mt-1">
+                    <p className="text-[11px] text-stone-600 dark:text-gray-400 leading-relaxed mt-1">
                       {item.summary}
                     </p>
                   )}
@@ -212,16 +212,16 @@ export const ResultStep = ({
 
       {/* Skill Breakdown */}
       {skills.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-5 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-stone-200 dark:border-white/10 p-4 sm:p-5">
+          <h3 className="text-lg font-semibold text-stone-900 dark:text-white mb-5 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Skill Breakdown
           </h3>
           <div className="space-y-5">
             {skills.map(([skill, data]) => (
               <div key={skill}>
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-700 dark:text-gray-300 capitalize font-medium">
+                  <span className="text-stone-700 dark:text-gray-300 capitalize font-medium">
                     {skill.replace(/([A-Z])/g, " $1").trim()}
                   </span>
                   <span
@@ -230,14 +230,14 @@ export const ResultStep = ({
                     {data.score}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-white/10 rounded-full h-2.5 overflow-hidden">
+                <div className="w-full bg-stone-200 dark:bg-white/10 rounded-full h-2.5 overflow-hidden">
                   <div
                     className={`h-2.5 rounded-full transition-all duration-500 ${
                       data.score >= 70
                         ? "bg-gradient-to-r from-green-500 to-emerald-500"
                         : data.score >= 50
                           ? "bg-gradient-to-r from-yellow-500 to-orange-500"
-                          : "bg-gradient-to-r from-red-500 to-pink-500"
+                          : "bg-gradient-to-r from-red-500 to-amber-500"
                     }`}
                     style={{ width: `${data.score}%` }}
                   />
@@ -268,7 +268,7 @@ export const ResultStep = ({
             {result.strengths?.map((s, i) => (
               <li
                 key={i}
-                className="text-gray-600 dark:text-gray-400 flex items-start gap-3 text-sm leading-relaxed"
+                className="text-stone-600 dark:text-gray-400 flex items-start gap-3 text-sm leading-relaxed"
               >
                 <span className="w-2 h-2 rounded-full bg-green-500 mt-2 flex-shrink-0"></span>
                 {s}
@@ -286,7 +286,7 @@ export const ResultStep = ({
             {result.weaknesses?.map((w, i) => (
               <li
                 key={i}
-                className="text-gray-600 dark:text-gray-400 flex items-start gap-3 text-sm leading-relaxed"
+                className="text-stone-600 dark:text-gray-400 flex items-start gap-3 text-sm leading-relaxed"
               >
                 <span className="w-2 h-2 rounded-full bg-red-500 mt-2 flex-shrink-0"></span>
                 {w}
@@ -298,25 +298,25 @@ export const ResultStep = ({
 
       {/* 14-Day Growth Roadmap */}
       {result.studyRoadmap?.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-blue-200 dark:border-blue-500/20 p-4 sm:p-5">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-brand-200 dark:border-brand-500/20 p-4 sm:p-5">
+          <h3 className="text-lg font-bold text-stone-900 dark:text-white mb-4 flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Personalized 14-Day Growth Roadmap
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {result.studyRoadmap.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.025] border border-slate-200/80 dark:border-white/10"
+                className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10"
               >
-                <span className="text-[11px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">
+                <span className="text-[11px] font-mono font-bold uppercase text-brand-700 dark:text-brand-400">
                   {item.day}
                 </span>
-                <h4 className="text-sm font-bold text-slate-800 dark:text-gray-200 mt-1 mb-2">
+                <h4 className="text-sm font-bold text-stone-800 dark:text-gray-200 mt-1 mb-2">
                   {item.focus}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-gray-400">
-                  <span className="font-semibold text-slate-700 dark:text-gray-300">Resource:</span>{" "}
+                <p className="text-xs text-stone-500 dark:text-gray-400">
+                  <span className="font-semibold text-stone-700 dark:text-gray-300">Resource:</span>{" "}
                   {item.recommendedResource}
                 </p>
               </div>
@@ -327,18 +327,18 @@ export const ResultStep = ({
 
       {/* Resume Optimization Recommendations */}
       {result.resumeImprovements?.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-indigo-200 dark:border-indigo-500/20 p-4 sm:p-5">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-brand-200 dark:border-brand-500/20 p-4 sm:p-5">
+          <h3 className="text-lg font-bold text-stone-900 dark:text-white mb-4 flex items-center gap-2">
+            <FileText className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Resume Bullet Optimization Suggestions
           </h3>
           <ul className="space-y-2.5">
             {result.resumeImprovements.map((tip, idx) => (
               <li
                 key={idx}
-                className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.025] border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-gray-300 flex items-start gap-2.5"
+                className="p-3 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-200/80 dark:border-white/10 text-xs text-stone-700 dark:text-gray-300 flex items-start gap-2.5"
               >
-                <Lightbulb className="mt-px h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <Lightbulb className="mt-px h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" aria-hidden="true" />
                 <span>{tip}</span>
               </li>
             ))}
@@ -348,16 +348,16 @@ export const ResultStep = ({
 
       {/* Practice Areas */}
       {result.practiceAreas?.length > 0 && (
-        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-white/10 p-4 sm:p-5">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-zinc-950 rounded-xl border border-stone-200 dark:border-white/10 p-4 sm:p-5">
+          <h3 className="text-lg font-semibold text-stone-900 dark:text-white mb-4 flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Recommended Practice Areas
           </h3>
           <div className="flex flex-wrap gap-2">
             {result.practiceAreas.map((area, i) => (
               <span
                 key={i}
-                className="px-4 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium border border-blue-500/20"
+                className="px-4 py-2 bg-gradient-to-r from-brand-500/10 to-brand-500/10 dark:from-brand-500/20 dark:to-brand-500/20 text-brand-700 dark:text-brand-400 rounded-full text-sm font-medium border border-brand-500/20"
               >
                 {area}
               </span>
@@ -379,7 +379,7 @@ export const ResultStep = ({
         )}
         <button
           onClick={onViewHistory || (() => { window.location.href = "/interview/history"; })}
-          className="flex-1 py-4 bg-gray-100/80 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:border-blue-500/50 font-semibold rounded-xl flex items-center justify-center gap-2 transition-all"
+          className="flex-1 py-4 bg-stone-100/80 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 border border-brand-500/30 text-brand-700 dark:text-brand-400 hover:border-brand-500/50 font-semibold rounded-xl flex items-center justify-center gap-2 transition-all"
         >
           <BarChart3 className="w-5 h-5" />
           View History

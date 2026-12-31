@@ -5,7 +5,7 @@ import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
 import SEO from "./components/common/SEO";
 import publicSeoRoutes from "./utils/publicSeoRoutes.json";
-import {FEATURE_PAGES} from "./content/featurePages";
+import {CONTENT_PAGES} from "./content/featurePages";
 import {ProtectedRoute, AdminProtectedRoute} from "./components/auth";
 
 // Critical entry page - loaded immediately
@@ -119,8 +119,8 @@ import {NavigationBlockerProvider} from "./context/NavigationBlockerContext";
 const LoadingFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
     <div className="text-center">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-500"></div>
-      <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 dark:border-brand-500"></div>
+      <p className="mt-4 text-stone-600 dark:text-gray-400">Loading...</p>
     </div>
   </div>
 );
@@ -177,7 +177,7 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/landing-preview" element={<Navigate to="/" replace />} />
             <Route path="/landing-v2" element={<Navigate to="/" replace />} />
-            {FEATURE_PAGES.map(({path}) => (
+            {CONTENT_PAGES.map(({path}) => (
               <Route key={path} path={path} element={<FeaturePage key={path} path={path} />} />
             ))}
             <Route path="/portfolios" element={<Navigate to="/portfolio-builder" replace />} />

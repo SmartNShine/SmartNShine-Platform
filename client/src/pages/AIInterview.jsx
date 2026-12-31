@@ -104,25 +104,25 @@ function InterviewAccessNotice({ access, onEndUnfinished }) {
   }
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 dark:border-blue-900 dark:bg-blue-950/30">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-100 px-5 py-4 dark:border-white/10 dark:bg-white/[0.06]">
       <div role="status">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
+        <h2 className="text-sm font-semibold text-stone-900 dark:text-white">{title}</h2>
         {freeExhausted && (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm text-stone-600 dark:text-slate-300">
             {access.message} Pro includes 10 AI interviews per subscription month.
           </p>
         )}
         {proExhausted && (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Your current allowance ends on {resetDate}.</p>
+          <p className="mt-1 text-sm text-stone-600 dark:text-slate-300">Your current allowance ends on {resetDate}.</p>
         )}
       </div>
       {freeExhausted && (
-        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
+        <Link to={access.upgradeUrl} className="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-sm font-semibold text-action-fg hover:bg-action-hover">
           View subscription plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
       {hasUnfinished && onEndUnfinished && (
-        <button type="button" onClick={onEndUnfinished} className="rounded-xl border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:text-blue-200 dark:hover:bg-blue-950">
+        <button type="button" onClick={onEndUnfinished} className="rounded-xl border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100 dark:border-brand-800 dark:text-brand-200 dark:hover:bg-brand-950">
           End unfinished interview
         </button>
       )}
@@ -744,17 +744,17 @@ const AIInterview = () => {
 
   if (session.loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#121212] text-gray-900 dark:text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#121212] text-stone-900 dark:text-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-          <p className="text-gray-500 dark:text-gray-400">Loading AI Interview...</p>
+          <div className="w-12 h-12 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin" />
+          <p className="text-stone-500 dark:text-gray-400">Loading AI Interview...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0A0A0B] text-gray-900 dark:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#0A0A0B] text-stone-900 dark:text-white transition-colors duration-300">
       {session.step === "interview" ? (
         <InterviewStep
           currentQuestion={session.currentQuestion}
@@ -839,23 +839,23 @@ const AIInterview = () => {
           {session.step === "setup" && (
             <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="space-y-2">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-blue-600 dark:text-sky-300">
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-300">
                   <AudioLines className="h-4 w-4" aria-hidden="true" />
                   AI Interview Studio
                 </p>
-                <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">
                   Practise the interview before the interview
                 </h1>
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-sm text-gray-500 dark:text-gray-400">
-                  <li className="flex items-center gap-1.5"><AudioLines className="h-4 w-4 text-gray-400" aria-hidden="true" /> Real voice conversation</li>
-                  <li className="flex items-center gap-1.5"><ScanFace className="h-4 w-4 text-gray-400" aria-hidden="true" /> On-device proctoring</li>
-                  <li className="flex items-center gap-1.5"><FileBarChart2 className="h-4 w-4 text-gray-400" aria-hidden="true" /> Detailed feedback report</li>
+                <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-sm text-stone-500 dark:text-gray-400">
+                  <li className="flex items-center gap-1.5"><AudioLines className="h-4 w-4 text-stone-400" aria-hidden="true" /> Real voice conversation</li>
+                  <li className="flex items-center gap-1.5"><ScanFace className="h-4 w-4 text-stone-400" aria-hidden="true" /> On-device proctoring</li>
+                  <li className="flex items-center gap-1.5"><FileBarChart2 className="h-4 w-4 text-stone-400" aria-hidden="true" /> Detailed feedback report</li>
                 </ul>
               </div>
               <Link
                 to="/interview/history"
                 id="btn-view-interview-history"
-                className="group inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="group inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-300 hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <History className="h-4 w-4" aria-hidden="true" />
                 Past interviews

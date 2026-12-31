@@ -2,69 +2,29 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { Mic, Square } from "lucide-react";
 
-// The colour families and live demos for each product step. The home page workflow and the
+// The brand colours and live demos for each product step. The home page workflow and the
 // product pages (FeaturePage.jsx) both use them.
 
 export const EASE = [0.16, 1, 0.3, 1];
 
 export const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-white";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:focus-visible:outline-white";
 
-/* ---------- Card colours: the same pastel families as the bento section below ---------- */
+/* ---------- Brand colours: white cards, dark text and one gold accent ---------- */
 
-export const palettes = {
-  amber: {
-    card: "bg-[#fffaf0]/80 border-amber-200/70 shadow-xl shadow-amber-100/70 dark:bg-[#21180a]/90 dark:border-amber-900/40 dark:shadow-amber-950/20",
-    panel: "bg-amber-50/70 border border-amber-200/60 dark:bg-white/[0.03] dark:border-amber-900/40",
-    tile: "bg-white border border-amber-200/80 dark:bg-zinc-900 dark:border-amber-800/50",
-    accent: "text-amber-600 dark:text-amber-400",
-    pill: "bg-amber-500",
-    pillText: "text-black",
-    button: "bg-amber-500 text-black hover:bg-amber-400 active:bg-amber-600",
-    link: "decoration-amber-500",
-    mark: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100",
-    scan: "via-amber-500",
-    bar: "bg-amber-500",
-  },
-  blue: {
-    card: "bg-[#f0f8ff]/80 border-blue-200/70 shadow-xl shadow-blue-100/70 dark:bg-[#0e1c2b]/90 dark:border-blue-900/40 dark:shadow-blue-950/20",
-    panel: "bg-blue-50/70 border border-blue-200/60 dark:bg-white/[0.03] dark:border-blue-900/40",
-    tile: "bg-white border border-blue-200/80 dark:bg-zinc-900 dark:border-blue-800/50",
-    accent: "text-blue-600 dark:text-blue-400",
-    pill: "bg-blue-600",
-    pillText: "text-white",
-    button: "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800",
-    link: "decoration-blue-500",
-    mark: "bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-100",
-    scan: "via-blue-500",
-    bar: "bg-blue-500",
-  },
-  emerald: {
-    card: "bg-[#f1fbf5]/80 border-emerald-200/70 shadow-xl shadow-emerald-100/70 dark:bg-[#0e2417]/90 dark:border-emerald-900/40 dark:shadow-emerald-950/20",
-    panel: "bg-emerald-50/70 border border-emerald-200/60 dark:bg-white/[0.03] dark:border-emerald-900/40",
-    tile: "bg-white border border-emerald-200/80 dark:bg-zinc-900 dark:border-emerald-800/50",
-    accent: "text-emerald-600 dark:text-emerald-400",
-    pill: "bg-emerald-700",
-    pillText: "text-white",
-    button: "bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900",
-    link: "decoration-emerald-500",
-    mark: "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100",
-    scan: "via-emerald-500",
-    bar: "bg-emerald-500",
-  },
-  purple: {
-    card: "bg-[#f6f1ff]/80 border-purple-200/70 shadow-xl shadow-purple-100/70 dark:bg-[#181324]/90 dark:border-purple-900/40 dark:shadow-purple-950/20",
-    panel: "bg-purple-50/70 border border-purple-200/60 dark:bg-white/[0.03] dark:border-purple-900/40",
-    tile: "bg-white border border-purple-200/80 dark:bg-zinc-900 dark:border-purple-800/50",
-    accent: "text-purple-600 dark:text-purple-400",
-    pill: "bg-purple-600",
-    pillText: "text-white",
-    button: "bg-purple-600 text-white hover:bg-purple-700 active:bg-purple-800",
-    link: "decoration-purple-500",
-    mark: "bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-100",
-    scan: "via-purple-500",
-    bar: "bg-purple-500",
-  },
+export const palette = {
+  card: "bg-white border-stone-200/80 shadow-xl shadow-stone-200/50 dark:bg-[#111217] dark:border-white/10 dark:shadow-black/30",
+  panel: "bg-[#f4f3f1] border border-stone-200/70 dark:bg-white/[0.03] dark:border-white/10",
+  tile: "bg-white border border-stone-200 dark:bg-zinc-900 dark:border-white/10",
+  accent: "text-brand-600 dark:text-brand-400",
+  label: "text-brand-700 dark:text-brand-400",
+  pill: "bg-action",
+  pillText: "text-action-fg",
+  button: "bg-action text-action-fg hover:bg-action-hover active:bg-action-hover",
+  link: "decoration-brand-500",
+  mark: "bg-brand-100 text-brand-900 dark:bg-brand-500/25 dark:text-brand-100",
+  scan: "",
+  bar: "bg-brand-500",
 };
 
 /* ---------- Shared bits ---------- */
@@ -133,7 +93,7 @@ const atsFields = [
   ["skills", "node.js, postgresql, redis, kafka, aws"],
 ];
 
-export function BuildPreview({ palette }) {
+export function BuildPreview() {
   const [ref, active, reduce] = useDemoActive();
   const views = ["recruiter", "ats"];
   const [i, choose] = useAutoCycle(2, 3800, active);
@@ -210,7 +170,7 @@ export function BuildPreview({ palette }) {
         </AnimatePresence>
       </div>
 
-      <p className="text-sm text-slate-600 dark:text-zinc-400">
+      <p className="text-sm text-stone-600 dark:text-zinc-400">
         Same resume, read two ways. Every field lands where the parser expects it.
       </p>
     </div>
@@ -251,7 +211,7 @@ const toWords = (parts) =>
 
 const tailoredWords = toWords(tailoredParts);
 
-export function TailorPreview({ palette }) {
+export function TailorPreview() {
   const [ref, active, reduce] = useDemoActive();
   const [i, choose, manual] = useAutoCycle(2, 4200, active);
   const tailored = i === 1;
@@ -317,7 +277,7 @@ export function TailorPreview({ palette }) {
         >
           {tailored ? "Show my original" : "Tailor to this job"}
         </motion.button>
-        <span className="text-sm text-slate-600 dark:text-zinc-400">You review every change before it is saved.</span>
+        <span className="text-sm text-stone-600 dark:text-zinc-400">You review every change before it is saved.</span>
       </div>
     </div>
   );
@@ -332,7 +292,7 @@ const portfolioThemes = {
 };
 const themeKeys = Object.keys(portfolioThemes);
 
-export function PublishPreview({ palette }) {
+export function PublishPreview() {
   const [ref, active, reduce] = useDemoActive();
   const [i, choose] = useAutoCycle(themeKeys.length, 2800, active);
   const key = themeKeys[i];
@@ -390,7 +350,7 @@ export function PublishPreview({ palette }) {
         </div>
       </motion.div>
 
-      <p className="text-sm text-slate-600 dark:text-zinc-400">
+      <p className="text-sm text-stone-600 dark:text-zinc-400">
         Built from your resume and GitHub. Switch the look any time; the link stays the same.
       </p>
     </div>
@@ -409,7 +369,7 @@ const feedback = [
 const bars = Array.from({ length: 32 }, (_, n) => 0.35 + ((n * 37) % 11) / 16);
 const practiceStates = ["idle", "answering", "done"];
 
-export function PracticePreview({ palette }) {
+export function PracticePreview() {
   const [ref, active, reduce] = useDemoActive();
   const [i, choose, manual] = useAutoCycle(3, 3200, active);
   const state = practiceStates[i];

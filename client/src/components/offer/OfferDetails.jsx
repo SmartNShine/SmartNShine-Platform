@@ -2,8 +2,8 @@ import {Link} from "react-router-dom";
 import {CalendarCheck, ChevronDown, MailCheck, UserRoundCheck} from "lucide-react";
 import {domainList, formatDate} from "./offerText";
 
-const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500";
-const linkClass = `font-medium underline decoration-amber-500 decoration-2 underline-offset-4 ${focusRing}`;
+const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500";
+const linkClass = `font-medium underline decoration-brand-500 decoration-2 underline-offset-4 ${focusRing}`;
 
 function questions(offer) {
   const domains = domainList(offer.allowedDomains);
@@ -46,8 +46,8 @@ export default function OfferDetails({offer}) {
         <h2 id="offer-steps" className="text-3xl font-normal tracking-tight sm:text-4xl">How to claim it</h2>
         <ol className={`grid gap-8 ${steps.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {steps.map(([Icon, title, text]) => (
-            <li key={title} className="border-t-2 border-amber-500 pt-5">
-              <Icon aria-hidden="true" className="h-7 w-7 text-amber-600 dark:text-amber-400" />
+            <li key={title} className="border-t-2 border-brand-500 pt-5">
+              <Icon aria-hidden="true" className="h-7 w-7 text-brand-600 dark:text-brand-400" />
               <h3 className="mt-4 text-xl font-medium">{title}</h3>
               <p className="mt-2 max-w-md text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p>
             </li>
@@ -58,7 +58,7 @@ export default function OfferDetails({offer}) {
       <div className="grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <section aria-labelledby="offer-terms" className="space-y-6">
           <h2 id="offer-terms" className="text-2xl font-normal tracking-tight sm:text-3xl">Offer terms</h2>
-          <ul className="list-disc space-y-4 pl-5 text-base leading-relaxed text-zinc-600 marker:text-amber-500 dark:text-zinc-400">
+          <ul className="list-disc space-y-4 pl-5 text-base leading-relaxed text-zinc-600 marker:text-brand-500 dark:text-zinc-400">
             {terms.map((term) => <li key={term}>{term}</li>)}
           </ul>
           <p className="text-base text-zinc-600 dark:text-zinc-400">
@@ -74,7 +74,7 @@ export default function OfferDetails({offer}) {
               <details key={question} className="group">
                 <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-5 text-lg [&::-webkit-details-marker]:hidden ${focusRing}`}>
                   {question}
-                  <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-amber-600 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none dark:text-amber-400" />
+                  <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-600 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none dark:text-brand-400" />
                 </summary>
                 <p className="max-w-2xl pb-6 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{answer}</p>
               </details>

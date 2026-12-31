@@ -287,7 +287,7 @@ function ATSScanner({ user, owner }) {
   };
 
   return (
-    <div className="min-h-screen dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
         title="Free ATS Resume Score Checker &amp; Compatibility Analyzer"
         description="Review resume quality and estimated job compatibility across professions. Compare relevant required and preferred qualifications without inventing candidate claims."
@@ -327,7 +327,7 @@ function ATSScanner({ user, owner }) {
                     type="button"
                     onClick={() => update({ completedScan: null, showInputs: false })}
                     disabled={analyzing || tailoring}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     Start New Analysis
                   </button>
@@ -335,7 +335,7 @@ function ATSScanner({ user, owner }) {
                     type="button"
                     onClick={handleAnalyze}
                     disabled={analyzing || tailoring || scanRetryBlocked || (!selectedResume && !uploadedFile)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-action hover:bg-action-hover text-action-fg transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {analyzing ? "Re-analyzing..." : "Re-run Deep ATS Analysis"}
                   </button>
@@ -345,27 +345,27 @@ function ATSScanner({ user, owner }) {
           )}
         />
         {missingAttachment && (
-          <p role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+          <p role="status" className="rounded-xl bg-stone-100 p-3 text-sm text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
             Reattach {state.attachment.name} to scan it again.
           </p>
         )}
 
         {/* Guest Conversion Card */}
         {!user && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/30 dark:border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+          <div className="p-4 sm:p-5 rounded-2xl bg-stone-100 border border-stone-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs dark:bg-white/[0.06]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-500/10 border border-amber-500/20 text-amber-500 shrink-0">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-stone-100 border border-stone-200 text-stone-700 shrink-0 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                 <Sparkles className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-bold text-gray-900 dark:text-white">Free ATS check</p>
-                <p className="text-xs text-gray-600 dark:text-zinc-400">Create your free account or sign in with Google to get instant keyword gap reports and recommendations.</p>
+                <p className="text-sm font-bold text-stone-900 dark:text-white">Free ATS check</p>
+                <p className="text-xs text-stone-600 dark:text-zinc-400">Create your free account or sign in with Google to get instant keyword gap reports and recommendations.</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => navigate("/register", { state: { from: { pathname: "/ats-analyzer" }, message: "Create your free account to run your AI ATS analysis." } })}
-              className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
             >
               Sign Up Free (Instant) →
             </button>
@@ -373,7 +373,7 @@ function ATSScanner({ user, owner }) {
         )}
 
         {scanError && scanErrorApplies && (
-          <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+          <div role="alert" className="rounded-xl border border-stone-200 bg-stone-100 p-3 text-sm text-stone-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
             <p>{scanError.message}</p>
             {scanRetryBlocked && (
               <p className="mt-1">Retry available at {new Date(retryAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}.</p>
@@ -415,19 +415,19 @@ function ATSScanner({ user, owner }) {
         ) : (
           /* Output View: Full-width 2-column layout */
           <div className="space-y-6 animate-in fade-in duration-300">
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950">
               <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-bold">Tailor this resume</h2>
-                <p className="text-xs text-gray-600 dark:text-zinc-400">
+                <p className="text-xs text-stone-600 dark:text-zinc-400">
                   Open {completedScan.sourceLabel || "your resume"} with the suggested edits applied. Choose which changes to keep in Resume Studio.
                 </p>
                 {inputsChanged && (
-                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                  <p className="mt-1 text-xs text-brand-700 dark:text-brand-300">
                     This uses the resume and job description from the displayed scan. Re-run the scan to use your updated inputs.
                   </p>
                 )}
                 {(scanExpired || !analysisResult.scanId) && (
-                  <p className="mt-1 text-xs text-gray-600 dark:text-zinc-400">
+                  <p className="mt-1 text-xs text-stone-600 dark:text-zinc-400">
                     {analysisResult.tailoringUnavailable || "Run a new scan to tailor this resume."}
                   </p>
                 )}
@@ -437,7 +437,7 @@ function ATSScanner({ user, owner }) {
                 type="button"
                 onClick={handleCreateTailoredResume}
                 disabled={tailoring || analyzing || scanExpired || !analysisResult.scanId}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-xs font-bold text-action-fg hover:bg-action-hover disabled:opacity-50"
               >
                 {tailoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   : <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -477,8 +477,8 @@ function ATSScanner({ user, owner }) {
               {/* Left Column: Full Analysis Score & Strength Signals */}
               <div className="lg:col-span-6 space-y-6">
                 <div>
-                  <h2 className="text-lg font-extrabold text-gray-900 dark:text-white">Full Analysis</h2>
-                  <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">Your overall ATS score and verified resume strengths.</p>
+                  <h2 className="text-lg font-extrabold text-stone-900 dark:text-white">Full Analysis</h2>
+                  <p className="mt-1 text-xs text-stone-500 dark:text-zinc-400">Your overall ATS score and verified resume strengths.</p>
                 </div>
 
                 <ATSScoreHero analysisResult={analysisResult} />
@@ -498,16 +498,16 @@ function ATSScanner({ user, owner }) {
 
               {/* Right Column: Resume Improvements & Actionable Recommendations & Missing Keywords */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/5 px-4 py-3">
+                <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-stone-100 px-4 py-3 dark:bg-white/[0.06] dark:border-white/10">
                   <div>
-                    <h2 className="text-sm font-extrabold text-gray-900 dark:text-white">
+                    <h2 className="text-sm font-extrabold text-stone-900 dark:text-white">
                       Resume Improvements
                     </h2>
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">
+                    <p className="mt-0.5 text-xs text-stone-500 dark:text-zinc-400">
                       Choose a specific action to update your resume faster.
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                  <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
                     Next steps
                   </span>
                 </div>

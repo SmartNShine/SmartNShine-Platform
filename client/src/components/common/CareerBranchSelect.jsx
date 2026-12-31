@@ -24,7 +24,7 @@ export default function CareerBranchSelect({
         placeholder="Search a branch or professional domain"
       />
       {value === "other" && onCustomChange && (
-        <label className="block text-xs text-gray-600 dark:text-zinc-400">
+        <label className="block text-xs text-stone-600 dark:text-zinc-400">
           Custom branch / domain
           <input
             aria-label="Custom branch / domain"

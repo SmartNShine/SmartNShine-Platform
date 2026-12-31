@@ -113,28 +113,28 @@ const Register = () => {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-2 tracking-tight">
             Create your account
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-stone-600 dark:text-gray-400">
             Start building ATS-optimized resumes & portfolios free
           </p>
         </div>
 
         {/* Register Card */}
-        <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
+        <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
           {/* Switcher Tabs */}
-          <div className="flex rounded-xl bg-gray-100 dark:bg-zinc-900 p-1 mb-6">
+          <div className="flex rounded-xl bg-stone-100 dark:bg-zinc-900 p-1 mb-6">
             <Link
               to="/login"
               state={location.state}
-              className="flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white text-center transition-colors"
+              className="flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white text-center transition-colors"
             >
               Sign In
             </Link>
             <button
               type="button"
-              className="flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white dark:bg-zinc-800 text-gray-900 dark:text-white shadow-xs cursor-default"
+              className="flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white dark:bg-zinc-800 text-stone-900 dark:text-white shadow-xs cursor-default"
             >
               Create Account
             </button>
@@ -142,9 +142,9 @@ const Register = () => {
 
           {/* Context Intent Message (if redirected from a feature) */}
           {stateMessage && (
-            <div className="mb-6 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-              <p className="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+            <div className="mb-6 p-3.5 bg-stone-100 border border-stone-200 rounded-xl flex items-center gap-2.5 dark:bg-white/[0.06] dark:border-white/10">
+              <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
+              <p className="text-xs text-brand-800 dark:text-brand-300 font-medium leading-relaxed">
                 {stateMessage}
               </p>
             </div>
@@ -163,7 +163,7 @@ const Register = () => {
             <button
               type="button"
               onClick={() => handleOAuth("google")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200 font-semibold text-gray-800 dark:text-gray-200 text-sm shadow-xs active:scale-98"
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 hover:bg-brand-50 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200 font-semibold text-stone-800 dark:text-gray-200 text-sm shadow-xs active:scale-98"
             >
               <FcGoogle className="w-5 h-5 shrink-0" />
               <span>Continue with Google (Fast & Free)</span>
@@ -172,7 +172,7 @@ const Register = () => {
             <button
               type="button"
               onClick={() => handleOAuth("github")}
-              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-black border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-gray-700 dark:text-gray-300 text-sm active:scale-98"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-stone-100 dark:bg-black border border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-all duration-200 font-medium text-stone-700 dark:text-gray-300 text-sm active:scale-98"
             >
               <Github className="w-4 h-4 shrink-0" />
               <span>Continue with GitHub</span>
@@ -182,10 +182,10 @@ const Register = () => {
           {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200 dark:border-zinc-800"></div>
+              <div className="w-full border-t border-stone-200 dark:border-zinc-800"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase tracking-wider">
-              <span className="px-3 bg-white dark:bg-zinc-950 text-gray-400 font-medium">
+              <span className="px-3 bg-white dark:bg-zinc-950 text-stone-400 font-medium">
                 Or register with email
               </span>
             </div>
@@ -195,17 +195,17 @@ const Register = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
                 Full name
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   autoComplete="name"
                 />
@@ -214,17 +214,17 @@ const Register = () => {
 
             {/* Email */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   autoComplete="email"
                 />
@@ -233,17 +233,17 @@ const Register = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters (letters & numbers)"
-                  className="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   minLength={8}
                   autoComplete="new-password"
@@ -251,7 +251,7 @@ const Register = () => {
                 <button
                   type="button"
                   onClick={toggleShowPassword}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4.5 h-4.5" />
@@ -260,24 +260,24 @@ const Register = () => {
                   )}
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-gray-500 dark:text-zinc-500">
+              <p className="mt-1.5 text-xs text-stone-500 dark:text-zinc-500">
                 Must be at least 8 characters with uppercase, lowercase & numbers
               </p>
             </div>
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
                 Confirm password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400 dark:text-gray-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 transition-all text-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-black border border-stone-300 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-gray-600 transition-all text-sm"
                   required
                   autoComplete="new-password"
                 />
@@ -288,7 +288,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-action hover:bg-action-hover disabled:opacity-50 disabled:cursor-not-allowed text-action-fg font-extrabold rounded-xl transition-all shadow-md active:scale-98 text-sm mt-2 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -305,8 +305,8 @@ const Register = () => {
           </form>
 
           {/* Feature Badges */}
-          <div className="mt-6 pt-5 border-t border-gray-200 dark:border-zinc-800/80">
-            <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-zinc-400">
+          <div className="mt-6 pt-5 border-t border-stone-200 dark:border-zinc-800/80">
+            <div className="grid grid-cols-2 gap-2 text-xs text-stone-600 dark:text-zinc-400">
               <div className="flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Free forever access</span>
@@ -328,18 +328,18 @@ const Register = () => {
         </div>
 
         {/* Footer Text */}
-        <p className="mt-6 text-center text-xs text-gray-500 dark:text-zinc-500">
+        <p className="mt-6 text-center text-xs text-stone-500 dark:text-zinc-500">
           By creating an account, you agree to our{" "}
           <Link
             to="/terms-and-conditions"
-            className="text-amber-600 dark:text-amber-400 hover:underline"
+            className="text-brand-600 dark:text-brand-400 hover:underline"
           >
             Terms
           </Link>{" "}
           and{" "}
           <Link
             to="/privacy-policy"
-            className="text-amber-600 dark:text-amber-400 hover:underline"
+            className="text-brand-600 dark:text-brand-400 hover:underline"
           >
             Privacy Policy
           </Link>

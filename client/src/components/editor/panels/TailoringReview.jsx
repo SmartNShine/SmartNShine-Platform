@@ -79,7 +79,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
         aria-label={`${action} for ${label}`}
         disabled={disabled}
         onClick={() => onChange(id, !included)}
-        className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:hover:bg-zinc-200"
+        className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-50 dark:hover:bg-zinc-200"
       >
         <Icon className="size-3" aria-hidden="true" />
         {action}
@@ -89,19 +89,19 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
 
   return (
     <>
-      <div className="no-print relative mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-300/70 bg-gradient-to-r from-slate-100 via-blue-50/60 to-slate-100 px-3 py-2 text-blue-950 dark:border-slate-700/60 dark:from-zinc-900 dark:via-slate-950 dark:to-zinc-900 dark:text-blue-100">
-        <span className="tailoring-stripe-edge text-slate-600 dark:text-slate-400" aria-hidden="true">
+      <div className="no-print relative mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-stone-300/70 bg-gradient-to-r from-stone-100 via-brand-50/60 to-stone-100 px-3 py-2 text-brand-950 dark:border-slate-700/60 dark:from-zinc-900 dark:via-slate-950 dark:to-zinc-900 dark:text-brand-100">
+        <span className="tailoring-stripe-edge text-stone-600 dark:text-slate-400" aria-hidden="true">
           <svg ref={trailRef} className="tailoring-stripe-trail" fill="none" stroke="currentColor" strokeLinecap="round">
             <rect ref={trailPathRef} />
           </svg>
         </span>
-        <FileDiff className="h-5 w-5 shrink-0 text-blue-700 dark:text-blue-300" aria-hidden="true" />
+        <FileDiff className="h-5 w-5 shrink-0 text-brand-800 dark:text-brand-300" aria-hidden="true" />
         <div className="min-w-[12rem] flex-1" role="status">
           <p className="text-sm font-semibold">
             {hasAppliedChanges ? "Resume tailored to the job description" : hasChanges ? "Job-specific edits ready to review" : "No job-specific edits applied"}
           </p>
           {hasChanges && sectionLabels.length > 0 && (
-            <p className="text-xs text-blue-800 dark:text-blue-200">Updated {sectionLabels.join(", ")}</p>
+            <p className="text-xs text-brand-800 dark:text-brand-200">Updated {sectionLabels.join(", ")}</p>
           )}
         </div>
         <button
@@ -109,7 +109,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
           aria-haspopup="dialog"
           aria-controls={dialogId}
           onClick={() => dialogRef.current?.showModal()}
-          className="ml-auto min-h-9 shrink-0 rounded-lg border border-blue-200 bg-white px-3 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-blue-400/25 dark:bg-blue-950/50 dark:text-blue-100 dark:hover:bg-blue-500/20"
+          className="ml-auto min-h-9 shrink-0 rounded-lg border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-brand-400/25 dark:bg-brand-950/50 dark:text-brand-100 dark:hover:bg-brand-500/20"
         >
           {actionLabel}
         </button>
@@ -124,21 +124,21 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="no-print fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-gray-200 bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-zinc-950/25 open:flex lg:left-auto lg:right-4 lg:top-20 lg:bottom-auto lg:max-h-[calc(100dvh-6rem)] lg:w-[34rem] lg:rounded-2xl dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+        className="no-print fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-stone-200 bg-white p-0 text-stone-900 shadow-2xl backdrop:bg-zinc-950/25 open:flex lg:left-auto lg:right-4 lg:top-20 lg:bottom-auto lg:max-h-[calc(100dvh-6rem)] lg:w-[34rem] lg:rounded-2xl dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
       >
-        <div className="flex shrink-0 items-start gap-3 border-b border-gray-200 p-3.5 dark:border-zinc-800 sm:px-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+        <div className="flex shrink-0 items-start gap-3 border-b border-stone-200 p-3.5 dark:border-zinc-800 sm:px-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-700 dark:bg-white/[0.06] dark:text-zinc-200">
             <FileDiff className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={`${dialogId}-title`} className="text-sm font-bold">
               {hasChanges ? "Job-specific edits" : "Job match"}
             </h2>
-            <p id={`${dialogId}-description`} className="mt-0.5 text-xs leading-relaxed text-gray-600 dark:text-zinc-400">
+            <p id={`${dialogId}-description`} className="mt-0.5 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
               {reminder}
             </p>
             {hasChanges && selectionBase && (
-              <p role="status" className="mt-1 text-xs font-semibold text-blue-800 dark:text-blue-200">
+              <p role="status" className="mt-1 text-xs font-semibold text-brand-800 dark:text-brand-200">
                 {changeCount - excludedChanges.length} of {changeCount} changes added
               </p>
             )}
@@ -149,7 +149,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                   dialogRef.current?.close();
                   onBackToScan();
                 }}
-                className="mt-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                className="mt-2 rounded-lg bg-action px-3 py-2 text-xs font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
               >
                 Back to ATS scan
               </button>
@@ -159,7 +159,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
             type="button"
             aria-label="Close review"
             onClick={() => dialogRef.current?.close()}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-stone-600 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -176,7 +176,7 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                 type="button"
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 aria-pressed:bg-blue-50 aria-pressed:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:aria-pressed:bg-blue-500/15 dark:aria-pressed:text-blue-200"
+                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 aria-pressed:bg-brand-50 aria-pressed:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:aria-pressed:bg-brand-500/15 dark:aria-pressed:text-brand-200"
               >
                 {label}
               </button>
@@ -187,13 +187,13 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
         <div key={showRequirements ? "requirements" : "changes"} className="min-h-0 overflow-y-auto overscroll-contain px-3.5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-4">
           {showRequirements ? (
             requirements.length > 0 ? (
-              <ul className="divide-y divide-gray-200 dark:divide-zinc-800">
+              <ul className="divide-y divide-stone-200 dark:divide-zinc-800">
                 {requirements.map(({ requirement, status, evidence }) => (
                   <li key={requirement} className="py-2.5 first:pt-0 last:pb-0">
                     <p className="text-sm font-semibold">{requirement}</p>
-                    <p className="text-xs text-gray-600 dark:text-zinc-400">{statuses[status]}</p>
+                    <p className="text-xs text-stone-600 dark:text-zinc-400">{statuses[status]}</p>
                     {evidence.length > 0 && (
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-gray-700 dark:text-zinc-300">
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-stone-700 dark:text-zinc-300">
                         {evidence.map(({ label, excerpt }, index) => (
                           <li key={index}><strong>{label}</strong> · {excerpt}</li>
                         ))}
@@ -202,11 +202,11 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-sm text-gray-600 dark:text-zinc-400">No job requirements were identified in this scan.</p>
+            ) : <p className="text-sm text-stone-600 dark:text-zinc-400">No job requirements were identified in this scan.</p>
           ) : (
             <div className="space-y-3">
               {(summaryExcerpt || reordered > 0 || surfacedSkills.length > 0) && (
-                <ul className="space-y-1.5 rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-700 dark:bg-zinc-900 dark:text-zinc-300">
+                <ul className="space-y-1.5 rounded-xl bg-stone-100 px-3 py-2.5 text-xs leading-relaxed text-stone-700 dark:bg-zinc-900 dark:text-zinc-300">
                   {summaryExcerpt && <li><strong>Added to Summary</strong> · {summaryExcerpt}</li>}
                   {reordered > 0 && reorderedLists.length === 0 && (
                     <li>Moved job-relevant items higher in {reordered === 1 ? "one list" : `${reordered} lists`}.</li>
@@ -244,27 +244,27 @@ export default function TailoringReview({ review, excludedChanges = [], onChange
                 </ul>
               )}
               {[...groups.entries()].map(([key, { sectionLabel, label, changes }]) => (
-                <section key={key} className="overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-800">
-                  <h3 className="break-words border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900">
-                    {sectionLabel}{label && label !== sectionLabel && <span className="font-medium text-gray-600 dark:text-zinc-400"> · {label}</span>}
+                <section key={key} className="overflow-hidden rounded-xl border border-stone-200 dark:border-zinc-800">
+                  <h3 className="break-words border-b border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900">
+                    {sectionLabel}{label && label !== sectionLabel && <span className="font-medium text-stone-600 dark:text-zinc-400"> · {label}</span>}
                   </h3>
-                  <div className="divide-y divide-gray-200 dark:divide-zinc-800">
+                  <div className="divide-y divide-stone-200 dark:divide-zinc-800">
                     {changes.map(({ before, after, id }, index) => (
                       <div key={id}>
                         <dl className={`grid text-xs leading-relaxed ${before ? "min-[480px]:grid-cols-2" : ""}`}>
                           {before && (
-                            <div className="min-w-0 break-words px-3 py-2 text-gray-600 dark:text-zinc-400">
+                            <div className="min-w-0 break-words px-3 py-2 text-stone-600 dark:text-zinc-400">
                               <dt className="text-[11px] font-bold">Before</dt>
                               <dd className="whitespace-pre-wrap">{before}</dd>
                             </div>
                           )}
-                          <div className={`min-w-0 break-words px-3 py-2 text-gray-900 dark:text-zinc-100 ${isIncluded(id) ? "bg-emerald-50/75 dark:bg-emerald-500/10" : "bg-blue-50/75 dark:bg-blue-500/10"}`}>
+                          <div className={`min-w-0 break-words px-3 py-2 text-stone-900 dark:text-zinc-100 ${isIncluded(id) ? "bg-emerald-50/75 dark:bg-emerald-500/10" : "bg-stone-100 dark:bg-white/[0.06]"}`}>
                             <dt className="text-[11px] font-bold">{isIncluded(id) ? before ? "After" : "Added" : "Suggested"}</dt>
                             <dd className="whitespace-pre-wrap">{after}</dd>
                           </div>
                         </dl>
                         {selectionBase && (
-                          <div className="flex justify-end border-t border-gray-200 px-2 py-1.5 dark:border-zinc-800">
+                          <div className="flex justify-end border-t border-stone-200 px-2 py-1.5 dark:border-zinc-800">
                             {renderChangeAction(id, `${label || sectionLabel} edit${changes.length > 1 ? ` ${index + 1}` : ""}`)}
                           </div>
                         )}

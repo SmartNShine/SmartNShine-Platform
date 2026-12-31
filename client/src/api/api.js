@@ -78,6 +78,7 @@ api.interceptors.response.use(
           "/resume-builder",
           "/portfolio-builder",
           "/ai-mock-interview",
+          "/guides/",
           "/interview/preview",
           "/pricing",
           "/contact",

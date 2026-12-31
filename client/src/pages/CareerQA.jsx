@@ -50,10 +50,10 @@ const TONE_OPTIONS = [
 ];
 
 const CATEGORY_BADGE_STYLES = {
-  hr: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20",
-  behavioral: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-  project: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-  application: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  hr: "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
+  behavioral: "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
+  project: "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
+  application: "bg-stone-100 text-stone-700 dark:text-zinc-200 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   "job-specific": "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
 };
 
@@ -362,7 +362,7 @@ export default function CareerQA() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title="Personalized Career & Interview Q&A | SmartNShine"
         description="Smart, personalized answer bank grounded in your real Career Profile. Prepare HR, behavioral, project architecture, and job-specific interview questions."

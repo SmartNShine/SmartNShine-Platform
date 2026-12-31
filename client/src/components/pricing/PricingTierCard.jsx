@@ -78,7 +78,7 @@ export default function PricingTierCard({
     <div
       className={`flex flex-col justify-between p-6 sm:p-8 h-full transition-all duration-300 ${
         elevated
-          ? "relative z-20 bg-white dark:bg-[#0c0c0c] md:-translate-y-6 md:scale-[1.04] md:rounded-2xl md:border-2 md:border-neutral-900 dark:md:border-white md:shadow-2xl dark:md:shadow-[0_24px_60px_rgba(0,0,0,0.55)] md:ring-1 md:ring-neutral-900/10 dark:md:ring-white/15 md:mx-[-2px]"
+          ? "relative z-20 bg-white dark:bg-[#0c0c0c] md:-translate-y-6 md:scale-[1.04] md:rounded-2xl glow-card md:mx-[-2px]"
           : "bg-white dark:bg-[#0c0c0c] md:translate-y-1 md:opacity-[0.98]"
       }`}
     >

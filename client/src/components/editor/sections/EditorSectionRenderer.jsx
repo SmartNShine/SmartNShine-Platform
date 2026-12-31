@@ -97,7 +97,7 @@ export default function EditorSectionRenderer({
             <div className="-mx-3.5 -mt-3.5">
               <ScoreCard resumeData={resumeData} expanded={false} />
             </div>
-            <div className="border-t border-gray-200 dark:border-gray-800" />
+            <div className="border-t border-stone-200 dark:border-gray-800" />
             <div className="-mx-3.5 -mb-3.5">
               <JobSpecificScoreCard
                 resumeData={resumeData}

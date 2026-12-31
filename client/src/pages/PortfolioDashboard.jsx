@@ -64,7 +64,7 @@ export default function PortfolioDashboard() {
   }
 
   return (
-    <div className="min-h-screen text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title="Professional Portfolios | SmartNShine"
         description="Manage, customize, and publish your personalized developer portfolio websites. View live traffic metrics and resume engagement."
@@ -77,7 +77,7 @@ export default function PortfolioDashboard() {
         <div>
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors group"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-white transition-colors group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to Dashboard</span>
@@ -98,7 +98,7 @@ export default function PortfolioDashboard() {
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              <h2 className="text-lg font-bold text-stone-900 dark:text-white">
                 Your portfolios ({portfolios.length})
               </h2>
               <Link

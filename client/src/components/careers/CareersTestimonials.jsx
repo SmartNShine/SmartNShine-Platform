@@ -15,7 +15,7 @@ export default function CareersTestimonials() {
           </div>
           <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-zinc-950 dark:text-white">
             Life at{" "}
-            <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-800 dark:from-white dark:via-zinc-200 dark:to-zinc-400">
+            <span className="font-semibold">
               SmartNShine
             </span>
           </h2>
