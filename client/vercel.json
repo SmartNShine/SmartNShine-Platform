@@ -21,7 +21,12 @@
     },
     {
       "source": "/jobs",
-      "destination": "/job-search",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/job-search",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -62,10 +67,6 @@
     {
       "source": "/interview/preview",
       "destination": "/interview/preview.html"
-    },
-    {
-      "source": "/job-search",
-      "destination": "/job-search.html"
     },
     {
       "source": "/privacy-policy",

@@ -27,7 +27,6 @@ const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Templates = lazy(() => import("./pages/Templates"));
 const GitHubImport = lazy(() => import("./pages/GitHubImport"));
 const ATSAnalyzer = lazy(() => import("./pages/ATSAnalyzer"));
-const JobSearch = lazy(() => import("./pages/JobSearch"));
 const SmartJobMatchPage = lazy(() => import("./pages/SmartJobMatchPage"));
 const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -183,7 +182,9 @@ function App() {
             <Route path="/portfolio/create" element={<Navigate to="/portfolio/new" replace />} />
             <Route path="/ai-interview" element={<Navigate to="/interview/preview" replace />} />
             <Route path="/interview/prep" element={<Navigate to="/interview/preview" replace />} />
-            <Route path="/jobs" element={<Navigate to="/job-search" replace />} />
+            {/* Job search is hidden while /api/jobs is off in server.js (Razorpay compliance); pages/JobSearch.jsx is kept for its return */}
+            <Route path="/jobs" element={<Navigate to="/" replace />} />
+            <Route path="/job-search" element={<Navigate to="/" replace />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/careers/apply" element={<CareerApplyPage />} />
             <Route path="/careers/apply/:jobId" element={<CareerApplyPage />} />
@@ -248,7 +249,6 @@ function App() {
               {/* Public High-SEO Routes */}
               <Route path="/templates" element={<Templates />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/job-search" element={<JobSearch />} />
               <Route
                 path="/smart-job-match"
                 element={
