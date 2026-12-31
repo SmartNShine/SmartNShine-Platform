@@ -8,7 +8,7 @@ import { Mic, Square } from "lucide-react";
 export const EASE = [0.16, 1, 0.3, 1];
 
 export const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-white";
 
 /* ---------- Card colours: the same pastel families as the bento section below ---------- */
 
@@ -33,7 +33,7 @@ export const palettes = {
     accent: "text-blue-600 dark:text-blue-400",
     pill: "bg-blue-600",
     pillText: "text-white",
-    button: "bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700",
+    button: "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800",
     link: "decoration-blue-500",
     mark: "bg-blue-100 text-blue-900 dark:bg-blue-500/20 dark:text-blue-100",
     scan: "via-blue-500",
@@ -44,9 +44,9 @@ export const palettes = {
     panel: "bg-emerald-50/70 border border-emerald-200/60 dark:bg-white/[0.03] dark:border-emerald-900/40",
     tile: "bg-white border border-emerald-200/80 dark:bg-zinc-900 dark:border-emerald-800/50",
     accent: "text-emerald-600 dark:text-emerald-400",
-    pill: "bg-emerald-600",
+    pill: "bg-emerald-700",
     pillText: "text-white",
-    button: "bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700",
+    button: "bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900",
     link: "decoration-emerald-500",
     mark: "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100",
     scan: "via-emerald-500",
@@ -59,7 +59,7 @@ export const palettes = {
     accent: "text-purple-600 dark:text-purple-400",
     pill: "bg-purple-600",
     pillText: "text-white",
-    button: "bg-purple-600 text-white hover:bg-purple-500 active:bg-purple-700",
+    button: "bg-purple-600 text-white hover:bg-purple-700 active:bg-purple-800",
     link: "decoration-purple-500",
     mark: "bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-100",
     scan: "via-purple-500",
@@ -69,6 +69,7 @@ export const palettes = {
 
 /* ---------- Shared bits ---------- */
 
+// The third value says whether the visitor has taken over, so demos only announce their own choices.
 // Cycles through `count` states while the demo is on screen; stops for good once the visitor takes over.
 function useAutoCycle(count, ms, active) {
   const [index, setIndex] = useState(0);
@@ -82,7 +83,7 @@ function useAutoCycle(count, ms, active) {
     setManual(true);
     setIndex(i);
   };
-  return [index, choose];
+  return [index, choose, manual];
 }
 
 function useDemoActive() {
@@ -252,7 +253,7 @@ const tailoredWords = toWords(tailoredParts);
 
 export function TailorPreview({ palette }) {
   const [ref, active, reduce] = useDemoActive();
-  const [i, choose] = useAutoCycle(2, 4200, active);
+  const [i, choose, manual] = useAutoCycle(2, 4200, active);
   const tailored = i === 1;
 
   return (
@@ -275,7 +276,7 @@ export function TailorPreview({ palette }) {
         </p>
       </div>
 
-      <div className={`min-h-[132px] rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live="polite">
+      <div className={`min-h-[132px] rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live={manual ? "polite" : "off"}>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">{tailored ? "Tailored bullet" : "Your bullet"}</p>
         <AnimatePresence mode="wait" initial={false}>
           {tailored ? (
@@ -410,7 +411,7 @@ const practiceStates = ["idle", "answering", "done"];
 
 export function PracticePreview({ palette }) {
   const [ref, active, reduce] = useDemoActive();
-  const [i, choose] = useAutoCycle(3, 3200, active);
+  const [i, choose, manual] = useAutoCycle(3, 3200, active);
   const state = practiceStates[i];
 
   return (
@@ -422,7 +423,7 @@ export function PracticePreview({ palette }) {
         </p>
       </div>
 
-      <div className={`flex min-h-[176px] flex-col justify-center rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live="polite">
+      <div className={`flex min-h-[176px] flex-col justify-center rounded-xl p-4 shadow-sm ${palette.tile}`} aria-live={manual ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false}>
           {state === "answering" && (
             <motion.div key="wave" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">

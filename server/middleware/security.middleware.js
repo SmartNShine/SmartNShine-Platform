@@ -193,10 +193,6 @@ export const corsOptions = {
   origin: (origin, callback) => {
     // Get allowed origins from environment variable or fallback to defaults
     const defaultOrigins = [
-      // Keep existing domains available during the migration.
-      "https://smartnshine.app",
-      "https://www.smartnshine.app",
-      "https://*.smartnshine.app",
       "https://smartnshine.in",
       "https://www.smartnshine.in",
       "https://*.smartnshine.in",
