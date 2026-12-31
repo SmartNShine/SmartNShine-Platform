@@ -5,7 +5,7 @@ import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
 import SEO from "./components/common/SEO";
 import publicSeoRoutes from "./utils/publicSeoRoutes.json";
-import {FEATURE_PAGES} from "./content/featurePages";
+import {CONTENT_PAGES} from "./content/featurePages";
 import {ProtectedRoute, AdminProtectedRoute} from "./components/auth";
 
 // Critical entry page - loaded immediately
@@ -177,7 +177,7 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/landing-preview" element={<Navigate to="/" replace />} />
             <Route path="/landing-v2" element={<Navigate to="/" replace />} />
-            {FEATURE_PAGES.map(({path}) => (
+            {CONTENT_PAGES.map(({path}) => (
               <Route key={path} path={path} element={<FeaturePage key={path} path={path} />} />
             ))}
             <Route path="/portfolios" element={<Navigate to="/portfolio-builder" replace />} />

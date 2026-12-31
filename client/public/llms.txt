@@ -25,6 +25,12 @@
 - [Impact Pro](https://smartnshine.in/templates?template=impact-pro): Metrics-first format emphasizing quantifiable achievements and ROI.
 - [GitHub Style](https://smartnshine.in/templates?template=github-style): Developer portfolio-integrated resume format for open-source contributors and software engineers.
 
+## Guides
+- [Resume format for freshers](https://smartnshine.in/guides/resume-format-for-freshers): What to write, and in what order, when you have no work experience.
+- [Make a resume on your phone](https://smartnshine.in/guides/how-to-make-a-resume-on-your-phone): Create a clean PDF resume without a laptop.
+- [Tell me about yourself](https://smartnshine.in/guides/tell-me-about-yourself): Build a one-minute answer, with samples for freshers.
+- [Interview preparation for freshers](https://smartnshine.in/guides/interview-preparation-for-freshers): A simple plan for campus placements and first job interviews.
+
 ## Direct Links & Resources
 - [Browse 12+ Resume Templates](https://smartnshine.in/templates): Explore all ATS templates with live previews.
 - [Resume Builder](https://smartnshine.in/resume-builder): Build a resume from a template, an old resume or GitHub.

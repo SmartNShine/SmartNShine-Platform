@@ -2,7 +2,7 @@
 //   npm run build && node tests/search-pages.mjs
 import assert from "node:assert/strict";
 import {existsSync, readFileSync, readdirSync} from "node:fs";
-import {FEATURE_PAGES, SITE} from "../src/content/featurePages.js";
+import {CONTENT_PAGES, SITE} from "../src/content/featurePages.js";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const hosting = JSON.parse(read("vercel.json"));
@@ -27,13 +27,18 @@ for (const url of listed) {
   }
 }
 
-// Product pages carry all their words, and structured data that parses.
-for (const page of FEATURE_PAGES) {
+// Product pages and guides carry all their words, and structured data that parses.
+for (const page of CONTENT_PAGES) {
   assert.ok(listed.includes(`${SITE}${page.path}`), `${page.path} is missing from the sitemap`);
   assert.ok(page.title.length <= 60, `${page.path} title is cut off in results (${page.title.length} characters)`);
   assert.ok(page.description.length <= 160, `${page.path} description is cut off (${page.description.length} characters)`);
   const html = read(`dist/${page.path.slice(1)}.html`);
-  for (const {question} of page.faqs) assert.ok(html.includes(`<h3>${question}`), `${page.path} is missing "${question}"`);
+  for (const {question} of page.faqs) {
+    assert.ok(html.includes(`<h3>${question.replaceAll('"', "&quot;")}`), `${page.path} is missing "${question}"`);
+  }
+  for (const {to} of [page.cta, page.secondary]) {
+    if (to.startsWith("/guides/")) assert.ok(CONTENT_PAGES.some(({path}) => path === to), `${page.path} links to ${to}, which does not exist`);
+  }
   JSON.parse(/<script data-rh="true" type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
 }
 

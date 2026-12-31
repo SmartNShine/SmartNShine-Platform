@@ -1,6 +1,9 @@
 // The public page for each product. FeaturePage.jsx draws them, and prerender-seo.mjs writes the
 // same words into the HTML that search engines read before any JavaScript runs.
 // Plan limits mentioned here come from server/config/plans.js; keep them in step.
+import { GUIDE_PAGES } from "./guidePages.js";
+
+export { GUIDE_PAGES };
 
 export const SITE = "https://smartnshine.in";
 
@@ -196,7 +199,10 @@ export const FEATURE_PAGES = [
   },
 ];
 
-export const featurePage = (path) => FEATURE_PAGES.find((page) => page.path === path);
+/** Everything FeaturePage.jsx draws: the products and the guides. */
+export const CONTENT_PAGES = [...FEATURE_PAGES, ...GUIDE_PAGES];
+
+export const featurePage = (path) => CONTENT_PAGES.find((page) => page.path === path);
 
 /** What the page is and the questions it answers, in the form search engines read. */
 export function featurePageSchema(page) {

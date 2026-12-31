@@ -15,7 +15,7 @@ import {
   PublishPreview,
   PracticePreview,
 } from "@/components/landing-v2/workflowPreviews";
-import { FEATURE_PAGES, SITE, featurePage, featurePageSchema } from "@/content/featurePages";
+import { FEATURE_PAGES, GUIDE_PAGES, SITE, featurePage, featurePageSchema } from "@/content/featurePages";
 import { useAuth } from "@/context/AuthContext";
 
 const PREVIEWS = { BuildPreview, TailorPreview, PublishPreview, PracticePreview };
@@ -47,13 +47,46 @@ function Reveal({ delay = 0, className, children }) {
 
 Reveal.propTypes = { delay: PropTypes.number, className: PropTypes.string, children: PropTypes.node };
 
-/** Public page for one product, so visitors and search engines see what it does without signing in. */
+/** A worked example, such as a whole resume or one answer, split into labelled parts. */
+function SamplePreview({ sample, palette }) {
+  const reduce = useReducedMotion();
+  return (
+    <figure>
+      <figcaption className={`text-lg font-semibold ${palette.accent}`}>{sample.title}</figcaption>
+      <dl className="mt-4 space-y-2.5">
+        {sample.parts.map((part, index) => (
+          <motion.div
+            key={part.label}
+            className={`rounded-xl p-4 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-4 ${palette.tile}`}
+            initial={reduce ? false : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 + index * 0.12, ease: EASE }}
+          >
+            <dt className={`text-sm font-semibold ${palette.accent}`}>{part.label}</dt>
+            <dd className="mt-1 space-y-1 text-[15px] leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-zinc-300 sm:mt-0">
+              {part.lines.map((line) => <p key={line}>{line}</p>)}
+            </dd>
+          </motion.div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
+SamplePreview.propTypes = {
+  sample: PropTypes.shape({ title: PropTypes.string, parts: PropTypes.array }).isRequired,
+  palette: PropTypes.object.isRequired,
+};
+
+/** Public page for one product or guide, so visitors and search engines can read it without signing in. */
 export default function FeaturePage({ path }) {
   const { user } = useAuth();
   const reduce = useReducedMotion();
   const page = featurePage(path);
   const palette = palettes[page.palette];
   const Preview = PREVIEWS[page.preview];
+  const others = FEATURE_PAGES.filter((other) => other.path !== path);
+  const guides = GUIDE_PAGES.filter((guide) => guide.path !== path);
 
   // The tools themselves need an account. New visitors sign up and land on the tool.
   const start =
@@ -107,7 +140,7 @@ export default function FeaturePage({ path }) {
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             >
-              <Preview palette={palette} />
+              {page.sample ? <SamplePreview sample={page.sample} palette={palette} /> : <Preview palette={palette} />}
             </motion.div>
           </div>
         </section>
@@ -129,9 +162,9 @@ export default function FeaturePage({ path }) {
         </section>
 
         <section className="px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-16">
+          <div className="mx-auto max-w-6xl lg:columns-2 lg:gap-16">
             {page.sections.map((section) => (
-              <Reveal key={section.heading} className="min-w-0">
+              <Reveal key={section.heading} className="mb-14 break-inside-avoid last:mb-0">
                 <h2 className="text-2xl font-normal leading-tight tracking-tight sm:text-3xl">{section.heading}</h2>
                 {section.body.map((paragraph) => (
                   <p key={paragraph} className={`mt-4 text-base ${copy}`}>{paragraph}</p>
@@ -145,6 +178,16 @@ export default function FeaturePage({ path }) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {section.examples && (
+                  <dl className="mt-6 space-y-3">
+                    {section.examples.map((example) => (
+                      <div key={example.label} className={`rounded-2xl p-5 ${palette.tile}`}>
+                        <dt className={`font-semibold ${palette.accent}`}>{example.label}</dt>
+                        <dd className="mt-1.5 text-base font-light leading-relaxed text-slate-700 dark:text-zinc-300">{example.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
               </Reveal>
             ))}
@@ -172,8 +215,8 @@ export default function FeaturePage({ path }) {
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <h2 className={heading}>What else you can do here</h2>
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {FEATURE_PAGES.filter((other) => other.path !== page.path).map((other) => (
+            <div className={`mt-8 grid grid-cols-1 gap-5 ${others.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}>
+              {others.map((other) => (
                 <Link
                   key={other.path}
                   to={other.path}
@@ -184,6 +227,20 @@ export default function FeaturePage({ path }) {
                 </Link>
               ))}
             </div>
+            <h2 className={`mt-20 ${heading}`}>Guides for your first job</h2>
+            <ul className="mt-8 divide-y divide-slate-200 border-y border-slate-200 dark:divide-zinc-800 dark:border-zinc-800">
+              {guides.map((guide) => (
+                <li key={guide.path}>
+                  <Link to={guide.path} className={`group flex items-center justify-between gap-6 rounded py-5 ${focusRing}`}>
+                    <span>
+                      <span className="block text-lg font-semibold">{guide.name}</span>
+                      <span className={`mt-1 block text-[15px] ${copy}`}>{guide.summary}</span>
+                    </span>
+                    <ArrowRight className={`h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 ${palettes[guide.palette].accent}`} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>

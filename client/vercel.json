@@ -59,6 +59,22 @@
       "destination": "/ai-mock-interview.html"
     },
     {
+      "source": "/guides/resume-format-for-freshers",
+      "destination": "/guides/resume-format-for-freshers.html"
+    },
+    {
+      "source": "/guides/how-to-make-a-resume-on-your-phone",
+      "destination": "/guides/how-to-make-a-resume-on-your-phone.html"
+    },
+    {
+      "source": "/guides/tell-me-about-yourself",
+      "destination": "/guides/tell-me-about-yourself.html"
+    },
+    {
+      "source": "/guides/interview-preparation-for-freshers",
+      "destination": "/guides/interview-preparation-for-freshers.html"
+    },
+    {
       "source": "/interview/preview",
       "destination": "/interview/preview.html"
     },

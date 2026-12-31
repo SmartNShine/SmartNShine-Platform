@@ -12,6 +12,7 @@ import {
 import { motion } from "framer-motion";
 import { TextHoverEffect, FooterBackgroundGradient } from "@/components/ui/hover-footer";
 import Logo from "@/components/common/Logo";
+import { GUIDE_PAGES } from "@/content/guidePages";
 
 const Footer = () => {
   const productLinks = [
@@ -150,6 +151,21 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+
+        <nav aria-label="Guides" className="flex flex-wrap items-baseline gap-x-8 gap-y-3">
+          <h4 className="text-xs sm:text-sm font-medium uppercase tracking-wider text-gray-900 dark:text-white">
+            Guides
+          </h4>
+          {GUIDE_PAGES.map(({ name, path }) => (
+            <Link
+              key={path}
+              to={path}
+              className="text-sm sm:text-[15px] text-gray-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-light"
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
 
         <hr className="border-t border-gray-200/70 dark:border-white/[0.08] my-6" />
 
