@@ -59,9 +59,9 @@ export const row2Faqs = [
   {
     id: "07",
     q: "What is the difference between the One-Time Pass and Pro Unlimited?",
-    a: "One-Time Pass (₹9/₹49 flash deal) gives 21 days full access, 150 AI requests, and 1 portfolio without recurring fees. Pro (₹199/mo) unlocks unlimited AI, resumes & Q&A.",
+    a: "One-Time Pass (₹49) gives 21 days full access, 150 AI requests, and 1 portfolio without recurring fees. Pro (₹199/mo) unlocks unlimited AI, resumes & Q&A.",
     tag: "Flexible Plans",
-    takeaway: "✓ ₹9 One-Time Pass or ₹199/mo Pro",
+    takeaway: "✓ ₹49 One-Time Pass or ₹199/mo Pro",
     tagColor: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20",
     indicatorColor: "bg-blue-500",
   },

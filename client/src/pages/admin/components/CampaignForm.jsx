@@ -1,17 +1,10 @@
 import {useEffect, useState} from "react";
 import toast from "react-hot-toast";
 import {campaignAPI, getInstitutions} from "@/api/admin.api";
+import {fromLocalInput, toLocalInput} from "@/utils/localDateTime";
 import AdminDialog from "./AdminDialog";
 import {headingClass, hintClass, inputClass, labelClass} from "./adminFormStyles";
 import {errorText} from "./campaignParts";
-
-/** ISO date to the value a datetime-local input wants, in the admin's own time zone. */
-const toLocal = (value) => {
-  if (!value) return "";
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
-const toIso = (value) => (value ? new Date(value).toISOString() : null);
 
 const checkClass = "mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500";
 
@@ -40,8 +33,8 @@ export default function CampaignForm({campaign, limitFields, onClose, onSaved}) 
       allowedDomains: get("allowedDomains"),
       durationDays: get("durationDays"),
       maxRedemptions: get("maxRedemptions"),
-      startsAt: toIso(get("startsAt")),
-      expiresAt: toIso(get("expiresAt")),
+      startsAt: fromLocalInput(get("startsAt")),
+      expiresAt: fromLocalInput(get("expiresAt")),
       existingPlanPolicy: get("existingPlanPolicy"),
       additionalVerification: form.has("emailCode") ? "email_otp" : "none",
       invitedEmailsOnly: form.has("invitedEmailsOnly"),
@@ -112,11 +105,11 @@ export default function CampaignForm({campaign, limitFields, onClose, onSaved}) 
             {claimed > 0 && <span className={`mt-1 block font-normal ${hintClass}`}>Changes only affect new claims.</span>}
           </label>
           <label className={labelClass}>Opens
-            <input name="startsAt" type="datetime-local" defaultValue={toLocal(campaign?.startsAt)} className={inputClass} />
+            <input name="startsAt" type="datetime-local" defaultValue={toLocalInput(campaign?.startsAt)} className={inputClass} />
             <span className={`mt-1 block font-normal ${hintClass}`}>Empty means as soon as it's active.</span>
           </label>
           <label className={labelClass}>Closes
-            <input name="expiresAt" type="datetime-local" defaultValue={toLocal(campaign?.expiresAt)} className={inputClass} />
+            <input name="expiresAt" type="datetime-local" defaultValue={toLocalInput(campaign?.expiresAt)} className={inputClass} />
             <span className={`mt-1 block font-normal ${hintClass}`}>Empty means until the seats run out.</span>
           </label>
         </fieldset>

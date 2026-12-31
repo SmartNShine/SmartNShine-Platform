@@ -66,7 +66,7 @@ const DEFAULT_PLANS = {
   pro: {
     monthly: {
       amount: 199,
-      originalAmount: 299,
+      originalAmount: 199,
     },
     plan: "monthly",
     features: [
@@ -300,8 +300,6 @@ export default function Pricing() {
       {
         ...DEFAULT_PLANS["one-time"],
         ...(pricing?.["one-time"] || {}),
-        amount: 49,
-        originalAmount: 49,
       },
     ],
   ];

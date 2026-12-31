@@ -1,5 +1,6 @@
 import React from "react";
-import { Check, ArrowRight, Sparkles } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
+import { formatRupees, planPrice } from "@/utils/planPrice";
 
 export default function PricingTierCard({
   tierKey,
@@ -9,14 +10,6 @@ export default function PricingTierCard({
   isActivePlan,
   onSelectPlan,
 }) {
-  const formatPrice = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const isFree = tierKey === "free";
   const isOneTime = tierKey === "one-time";
   const isPro = tierKey === "pro";
@@ -79,9 +72,7 @@ export default function PricingTierCard({
       ? tierData.features
       : defaultFeaturesByTier[tierKey] || [];
 
-  const proAmount = tierData?.monthly?.amount || 199;
-  const proOriginalAmount = tierData?.monthly?.originalAmount || 299;
-  const isProDiscounted = isPro && proAmount < proOriginalAmount;
+  const price = planPrice(tierData, "monthly");
 
   return (
     <div
@@ -103,9 +94,9 @@ export default function PricingTierCard({
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                 <Check className="w-3 h-3 stroke-[2.5]" /> Active
               </span>
-            ) : isPro && isProDiscounted ? (
+            ) : price.off > 0 ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                Save 33%
+                Save {price.off}%
               </span>
             ) : null}
           </div>
@@ -130,8 +121,15 @@ export default function PricingTierCard({
 
           {isOneTime && (
             <div className="space-y-1">
-              <div className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                ₹49
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                  {formatRupees(price.amount)}
+                </span>
+                {price.onSale && (
+                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
+                    {formatRupees(price.regular)}
+                  </s>
+                )}
               </div>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 / 21-day single pass
@@ -143,12 +141,12 @@ export default function PricingTierCard({
             <div className="space-y-1">
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  {formatPrice(proAmount)}
+                  {formatRupees(price.amount)}
                 </span>
-                {isProDiscounted && (
-                  <span className="text-sm text-neutral-400 line-through">
-                    {formatPrice(proOriginalAmount)}
-                  </span>
+                {price.onSale && (
+                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
+                    {formatRupees(price.regular)}
+                  </s>
                 )}
               </div>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -210,7 +208,7 @@ export default function PricingTierCard({
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : "Get 21-Day Pass (₹49)"}
+              {isActivePlan ? "Current Active Plan ✓" : `Get 21-Day Pass (${formatRupees(price.amount)})`}
             </span>
             {!isActivePlan && <ArrowRight className="w-4 h-4" />}
           </button>

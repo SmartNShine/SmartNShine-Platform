@@ -56,7 +56,8 @@ import {
   getAIExtractionUsage,
   resetUserExtractionCounter,
   updatePromotionSettings,
-  togglePromotion,
+  getPromotionSettings,
+  endPromotion,
   adminGlobalSearch,
   getPortfolioAdminStats,
   getAllAdminPortfolios,
@@ -251,8 +252,9 @@ router.post("/settings/reset", resetSettings);
 router.patch("/settings/ai-quota", updateAIQuotaLimits);
 router.patch("/settings/features/:feature", toggleFeature);
 router.patch("/settings/rate-limits", updateRateLimits);
+router.get("/settings/promotion", getPromotionSettings);
 router.patch("/settings/promotion", updatePromotionSettings);
-router.patch("/settings/promotion/toggle", togglePromotion);
+router.post("/settings/promotion/end", endPromotion);
 
 import mongoose from "mongoose";
 import Institution from "../models/Institution.model.js";

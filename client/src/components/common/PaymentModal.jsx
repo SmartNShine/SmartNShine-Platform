@@ -15,6 +15,7 @@ import {
 } from "@/api/subscription.api";
 import toast from "react-hot-toast";
 import {useToggle} from "@/hooks";
+import {formatRupees, planPrice} from "@/utils/planPrice";
 
 /**
  * Payment Modal Component
@@ -94,6 +95,14 @@ const PaymentModal = ({
 
       // Create order
       const orderData = await createPaymentOrder(tier, plan, resumeId);
+
+      // The sale may have started or ended since this window opened. Show the new price first.
+      if (pricing && orderData.order.amount !== price.amount) {
+        await fetchPricingDetails();
+        toast(`The price is now ${formatRupees(orderData.order.amount)}. Press pay again to continue.`);
+        setLoadingFalse();
+        return;
+      }
 
       // Get user details
       const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -256,34 +265,7 @@ const PaymentModal = ({
     }
   };
 
-  const formatPrice = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const getAmount = () => {
-    if (!pricing) return 0;
-
-    // For tiers with simple amount field
-    if (tier === "one-time") {
-      return pricing.amount || 0;
-    }
-
-    // For pro tier with monthly/yearly options
-    if (tier === "pro") {
-      if (plan === "yearly" && pricing.yearly) {
-        return pricing.yearly.amount || pricing.yearly || 0;
-      }
-      if (plan === "monthly" && pricing.monthly) {
-        return pricing.monthly.amount || pricing.monthly || 0;
-      }
-    }
-
-    return pricing.amount || 0;
-  };
+  const price = planPrice(pricing, plan);
 
   const getPlanName = () => {
     if (tier === "one-time") return "One-Time";
@@ -351,15 +333,15 @@ const PaymentModal = ({
               )}
               {pricing && (
                 <>
-                  {tier === "one-time" && (pricing.isPromo || pricing.amount < 49) && (
-                    <div className="space-y-1.5 pt-2 border-t border-gray-200 dark:border-white/10">
-                      <div className="flex justify-between items-center text-xs text-gray-500 dark:text-zinc-400">
-                        <span>Standard Price:</span>
-                        <span className="line-through">{formatPrice(pricing.originalAmount || 49)}</span>
+                  {price.onSale && (
+                    <div className="space-y-1.5 border-t border-gray-200 pt-2 text-sm dark:border-white/10">
+                      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                        <span>Regular price:</span>
+                        <s>{formatRupees(price.regular)}</s>
                       </div>
-                      <div className="flex justify-between items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                        <span>Festive Special Discount:</span>
-                        <span>-{formatPrice((pricing.originalAmount || 49) - (pricing.amount || 9))}</span>
+                      <div className="flex justify-between font-medium text-emerald-700 dark:text-emerald-400">
+                        <span>Offer:</span>
+                        <span>-{formatRupees(price.regular - price.amount)}</span>
                       </div>
                     </div>
                   )}
@@ -369,16 +351,9 @@ const PaymentModal = ({
                       Total Amount:
                     </span>
                     <span className="font-bold text-2xl bg-gradient-to-r from-orange-600 via-amber-600 to-rose-600 dark:from-orange-400 dark:via-amber-400 dark:to-rose-400 bg-clip-text text-transparent">
-                      {formatPrice(getAmount())}
+                      {formatRupees(price.amount)}
                     </span>
                   </div>
-
-                  {tier === "one-time" && (pricing.isPromo || pricing.amount < 49) && (
-                    <div className="text-xs text-orange-600 dark:text-orange-400 font-semibold bg-orange-50 dark:bg-orange-950/30 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-orange-200 dark:border-orange-800">
-                      <Sparkles size={14} className="animate-spin-slow text-orange-500" />
-                      Raksha Bandhan Special Deal Applied (₹9 Only)!
-                    </div>
-                  )}
 
                   {plan === "yearly" && (
                     <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-green-200 dark:border-green-700">
@@ -451,7 +426,7 @@ const PaymentModal = ({
             ) : (
               <div className="flex items-center justify-center gap-2">
                 <FaLock className="text-xs" />
-                <span>Pay {formatPrice(getAmount())}</span>
+                <span>Pay {formatRupees(price.amount)}</span>
               </div>
             )}
           </button>

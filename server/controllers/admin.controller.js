@@ -18,6 +18,9 @@ import { getPlanAmount, PLAN_DURATIONS } from "../services/payment.service.js";
 import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
 import { sendCustomAdminTemplateEmail } from "../services/email.service.js";
+import { REGULAR_PRICES } from "../config/plans.js";
+import { normalizeIp } from "../utils/clientIp.js";
+import { adminSale, validateSale } from "../utils/sale.js";
 
 const ACTIVE_SUBSCRIPTION_TIERS = ["free", "one-time", "pro"];
 const MANAGEABLE_SUBSCRIPTION_TIERS = ["one-time", "pro"];
@@ -3277,7 +3280,8 @@ export const updateSettings = async (req, res) => {
 
     // Update settings with provided data
     Object.keys(updates).forEach((key) => {
-      if (key !== "_id" && key !== "createdAt" && key !== "updatedAt") {
+      // The sale has its own checked endpoint, so a stale settings page can't change prices.
+      if (!["_id", "createdAt", "updatedAt", "promotion"].includes(key)) {
         if (typeof updates[key] === "object" && !Array.isArray(updates[key])) {
           // Handle nested objects
           settings[key] = { ...settings[key], ...updates[key] };
@@ -3290,7 +3294,6 @@ export const updateSettings = async (req, res) => {
     if (adminId) {
       settings.lastUpdatedBy = adminId;
     }
-    settings.markModified("promotion");
     settings.markModified("features");
     settings.markModified("aiQuota");
     settings.markModified("rateLimits");
@@ -3314,11 +3317,13 @@ export const resetSettings = async (req, res) => {
   try {
     const adminId = req.user?.userId || req.user?._id || req.user?.id;
 
-    // Delete existing settings
+    // The sale has its own page, so resetting the rest must not end it.
+    const { promotion } = (await Settings.getSettings()).toObject();
     await Settings.deleteMany({});
 
     // Create new default settings
     const settings = await Settings.create({
+      promotion,
       ...(adminId && { lastUpdatedBy: adminId }),
     });
 
@@ -3700,78 +3705,74 @@ export const resetUserExtractionCounter = async (req, res) => {
   }
 };
 
+const saleResponse = (settings) => ({
+  success: true,
+  sale: adminSale(settings.promotion),
+  regularPrices: REGULAR_PRICES,
+});
+
+const logSaleChange = (req, description, metadata) =>
+  AdminLog.create({
+    adminId: req.adminUser._id,
+    action: "settings_updated",
+    targetType: "system",
+    description,
+    metadata,
+    ipAddress: normalizeIp(req.ip),
+  });
+
 /**
- * Update promotion / festive sale settings
- * PATCH /api/admin/settings/promotion
+ * The limited-time sale and the regular prices
+ * GET /api/admin/settings/promotion
  */
-export const updatePromotionSettings = async (req, res) => {
+export const getPromotionSettings = async (req, res) => {
   try {
-    const promotionUpdates = req.body;
-    const adminId = req.user?.userId || req.user?._id || req.user?.id;
-
-    const settings = await Settings.getSettings();
-    if (!settings.promotion) {
-      settings.promotion = {};
-    }
-
-    // Merge updates into settings.promotion
-    Object.assign(settings.promotion, promotionUpdates);
-    if (adminId) {
-      settings.lastUpdatedBy = adminId;
-    }
-    settings.markModified("promotion");
-    await settings.save();
-
-    res.json({
-      success: true,
-      message: "Promotion settings updated successfully",
-      promotion: settings.promotion,
-    });
+    res.json(saleResponse(await Settings.getSettings()));
   } catch (error) {
-    logger.error("Update promotion settings error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      error: "Failed to update promotion settings",
-      details: error.message,
-    });
+    logger.error("Get sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't load the sale. Please try again." });
   }
 };
 
 /**
- * Quick toggle promotion on/off
- * PATCH /api/admin/settings/promotion/toggle
+ * Save the whole sale. `enabled: true` starts it (or schedules it, with a later start).
+ * PATCH /api/admin/settings/promotion
  */
-export const togglePromotion = async (req, res) => {
+export const updatePromotionSettings = async (req, res) => {
   try {
-    const { enabled } = req.body;
-    const adminId = req.user?.userId || req.user?._id || req.user?.id;
+    const { value, errors } = validateSale(req.body);
+    if (errors) {
+      return res.status(400).json({ success: false, message: "Check the highlighted fields.", errors });
+    }
 
     const settings = await Settings.getSettings();
-    if (!settings.promotion) {
-      settings.promotion = {};
-    }
-
-    settings.promotion.enabled =
-      typeof enabled === "boolean" ? enabled : !settings.promotion.enabled;
-    if (adminId) {
-      settings.lastUpdatedBy = adminId;
-    }
-    settings.markModified("promotion");
+    settings.set({ promotion: value, lastUpdatedBy: req.adminUser._id });
     await settings.save();
 
-    res.json({
-      success: true,
-      message: `Promotion ${settings.promotion.enabled ? "enabled" : "disabled"} successfully`,
-      enabled: settings.promotion.enabled,
-      promotion: settings.promotion,
-    });
+    const result = saleResponse(settings);
+    await logSaleChange(req, `Saved the sale "${value.title}" (${result.sale.state})`, value);
+    res.json(result);
   } catch (error) {
-    logger.error("Toggle promotion error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      error: "Failed to toggle promotion",
-      details: error.message,
-    });
+    logger.error("Update sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't save the sale. Please try again." });
+  }
+};
+
+/**
+ * End the sale now. Regular prices apply from the next order.
+ * POST /api/admin/settings/promotion/end
+ */
+export const endPromotion = async (req, res) => {
+  try {
+    const settings = await Settings.getSettings();
+    settings.set({ "promotion.enabled": false, lastUpdatedBy: req.adminUser._id });
+    await settings.save();
+
+    await logSaleChange(req, `Ended the sale "${settings.promotion.title}"`);
+    res.json(saleResponse(settings));
+  } catch (error) {
+    logger.error("End sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't end the sale. Please try again." });
   }
 };
 

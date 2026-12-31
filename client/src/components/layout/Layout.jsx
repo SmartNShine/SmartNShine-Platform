@@ -3,8 +3,7 @@ import {useState, useEffect, useCallback} from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import {PageTransition, FestiveSaleBanner} from "@/components/common";
-import {getPricing} from "@/api/subscription.api";
+import {PageTransition, SaleBanner} from "@/components/common";
 
 const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -19,7 +18,6 @@ const Layout = () => {
   });
   const [isFocusMode, setIsFocusMode] = useState(false);
   const location = useLocation();
-  const [promotion, setPromotion] = useState(null);
 
   const handleSetSidebarOpen = useCallback((value) => {
     setIsSidebarOpen((prev) => {
@@ -29,24 +27,6 @@ const Layout = () => {
       }
       return next;
     });
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    const fetchPromo = async () => {
-      try {
-        const data = await getPricing();
-        if (isMounted) {
-          setPromotion(data?.promotion || null);
-        }
-      } catch (err) {
-        console.error("Failed to load promotion in Layout:", err);
-      }
-    };
-    fetchPromo();
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
   // Responsive sidebar handling with desktop persistence
@@ -113,7 +93,6 @@ const Layout = () => {
           <Navbar
             toggleSidebar={() => handleSetSidebarOpen()}
             isSidebarOpen={isSidebarOpen}
-            promotion={promotion}
           />
         )}
 
@@ -123,9 +102,7 @@ const Layout = () => {
             isFocusMode ? "min-h-0 overflow-hidden pt-0" : "pt-14 lg:pt-16"
           }`}
         >
-          {promotion && promotion.enabled && !isWorkspace && !isFocusMode && (
-            <FestiveSaleBanner promotion={promotion} />
-          )}
+          {!isWorkspace && !isFocusMode && <SaleBanner />}
 
           <PageTransition key={location.pathname}>
             <Outlet context={{ isFocusMode, setIsFocusMode }} />

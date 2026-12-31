@@ -25,6 +25,7 @@ import PaymentModal from "@/components/common/PaymentModal";
 import { PricingResumeChooserModal } from "@/components/pricing";
 import toast from "react-hot-toast";
 import { useToggle } from "@/hooks";
+import { formatRupees, planPrice } from "@/utils/planPrice";
 import { useDarkMode } from "../../context/DarkModeContext";
 
 const FALLBACK_PRICING = {
@@ -61,7 +62,7 @@ const FALLBACK_PRICING = {
     tier: "pro",
     monthly: {
       amount: 199,
-      originalAmount: 299,
+      originalAmount: 199,
     },
     features: [
       "Unlimited resumes & exports",
@@ -197,14 +198,6 @@ export default function PricingSection() {
     }
   };
 
-  const formatPrice = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const handleSelectPlan = async (tier, plan = "monthly") => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -304,11 +297,7 @@ export default function PricingSection() {
       name: "One-Time Pass",
       subtitle: "Complete 21-day single tailored boost for active job apps.",
       featureLeadIn: "Everything in Free, plus:",
-      data: {
-        ...(activePricing["one-time"] || FALLBACK_PRICING["one-time"]),
-        amount: 49,
-        originalAmount: 49,
-      },
+      data: activePricing["one-time"] || FALLBACK_PRICING["one-time"],
     },
   ];
 
@@ -365,9 +354,7 @@ export default function PricingSection() {
                   const isOneTime = key === "one-time";
                   const isFree = key === "free";
 
-                  const proAmount = data?.monthly?.amount ?? 199;
-                  const proOriginalAmount = data?.monthly?.originalAmount ?? 299;
-                  const isProDiscounted = proAmount < proOriginalAmount;
+                  const price = planPrice(data, "monthly");
 
                   return (
                     <div
@@ -390,9 +377,9 @@ export default function PricingSection() {
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                 <Check className="w-3 h-3 stroke-[2.5]" /> Active
                               </span>
-                            ) : isPro && isProDiscounted ? (
+                            ) : price.off > 0 ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                                Save 33%
+                                Save {price.off}%
                               </span>
                             ) : null}
                           </div>
@@ -417,8 +404,15 @@ export default function PricingSection() {
 
                           {isOneTime && (
                             <div className="space-y-1">
-                              <div className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                                ₹49
+                              <div className="flex items-baseline gap-2">
+                                <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                                  {formatRupees(price.amount)}
+                                </span>
+                                {price.onSale && (
+                                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
+                                    {formatRupees(price.regular)}
+                                  </s>
+                                )}
                               </div>
                               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                                 / 21-day single pass
@@ -430,12 +424,12 @@ export default function PricingSection() {
                             <div className="space-y-1">
                               <div className="flex items-baseline gap-2">
                                 <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                                  {formatPrice(proAmount)}
+                                  {formatRupees(price.amount)}
                                 </span>
-                                {isProDiscounted && (
-                                  <span className="text-sm text-neutral-400 line-through">
-                                    {formatPrice(proOriginalAmount)}
-                                  </span>
+                                {price.onSale && (
+                                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
+                                    {formatRupees(price.regular)}
+                                  </s>
                                 )}
                               </div>
                               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -499,7 +493,7 @@ export default function PricingSection() {
                             <span>
                               {isActivePlan
                                 ? "Current Active Plan ✓"
-                                : "Get 21-Day Pass (₹49)"}
+                                : `Get 21-Day Pass (${formatRupees(price.amount)})`}
                             </span>
                             {!isActivePlan && <ArrowRight className="w-4 h-4" />}
                           </button>

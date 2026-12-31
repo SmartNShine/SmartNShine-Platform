@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { BlockableLink } from "@/components/auth";
-import { DarkModeToggle, FestiveSaleBanner } from "@/components/common";
+import { DarkModeToggle } from "@/components/common";
 import Logo from "@/components/common/Logo";
 import { useEffect, useMemo } from "react";
 import { useToggle } from "@/hooks";
@@ -26,7 +26,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
+const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

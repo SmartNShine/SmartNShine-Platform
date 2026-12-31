@@ -34,6 +34,7 @@ import {
   ExternalLink,
   Building2,
   Ticket,
+  Tag,
 } from "lucide-react";
 import Logo from "@/components/common/Logo";
 import {useAuth} from "@/context/AuthContext";
@@ -129,6 +130,12 @@ const AdminLayout = () => {
           icon: TrendingUp,
           label: "Financials & Revenue",
           accentColor: "text-emerald-500",
+        },
+        {
+          path: "/admin/pricing",
+          icon: Tag,
+          label: "Pricing & Sale",
+          accentColor: "text-rose-500",
         },
       ],
     },

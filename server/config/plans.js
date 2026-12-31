@@ -4,6 +4,10 @@
  * Keep the pricing page (client PricingComparisonTable) in step when changing a value.
  */
 
+// In whole rupees. A sale can lower these for a while (see utils/sale.js). The refund and shipping
+// policies, FAQs and page descriptions also mention these prices.
+export const REGULAR_PRICES = { oneTime: 49, proMonthly: 199, proYearly: 1990 };
+
 // Free plan "Basic Check" on the pricing page.
 export const FREE_ATS_SCANS_PER_MONTH = 1;
 

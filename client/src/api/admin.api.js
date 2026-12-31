@@ -206,10 +206,11 @@ export const toggleFeature = (feature, enabled) =>
   adminAPI.patch(`/settings/features/${feature}`, {enabled});
 export const updateRateLimits = (data) =>
   adminAPI.patch("/settings/rate-limits", data);
-export const updatePromotionSettings = (data) =>
-  adminAPI.patch("/settings/promotion", data);
-export const togglePromotion = (enabled) =>
-  adminAPI.patch("/settings/promotion/toggle", {enabled});
+export const saleAPI = {
+  get: () => adminAPI.get("/settings/promotion"),
+  save: (sale) => adminAPI.patch("/settings/promotion", sale),
+  end: () => adminAPI.post("/settings/promotion/end"),
+};
 
 // Question Bank Management
 export const getAllAdminQuestions = (params) =>
