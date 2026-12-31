@@ -65,9 +65,9 @@ export default function LandingPage() {
   return (
     <>
       <SEO
-        title="SmartNShine - #1 ATS Resume Builder, Developer Portfolio Maker & AI Interview Platform"
-        description="Build 98%+ pass rate ATS resumes, generate stunning interactive developer portfolios from GitHub, check real-time ATS scores, and practice AI voice mock interviews. Free templates & instant export."
-        keywords="ATS resume builder, free developer portfolio builder, portfolio maker, ATS score checker, Taleo resume checker, Workday resume format, software engineer portfolio, modern resume templates, AI bullet optimizer, free resume maker PDF, AI mock interview, GitHub portfolio generator"
+        title="SmartNShine: AI Resume Builder, Portfolio & Mock Interviews"
+        description="SmartNShine helps students and job seekers build an ATS-friendly resume, check it against a job, publish a portfolio website and practise interviews with AI."
+        keywords="SmartNShine, AI resume builder, ATS resume checker, portfolio website builder, AI mock interview, resume builder for freshers"
         url="https://smartnshine.in/"
       />
       <FAQSchema faqs={SYSTEM_FAQS} />

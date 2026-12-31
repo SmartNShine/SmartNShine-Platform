@@ -28,7 +28,6 @@ Allow: /.well-known/
 Allow: /.well-known/*
 Allow: /templates
 Allow: /templates?*
-Allow: /ats-analyzer
 Allow: /pricing
 Allow: /contact
 Allow: /privacy-policy
@@ -59,8 +58,6 @@ User-agent: WhatsApp
 Allow: /
 Allow: /templates
 Allow: /templates?*
-Allow: /ats-analyzer
-Allow: /smart-job-match
 Allow: /interview/preview
 Allow: /pricing
 Allow: /contact
@@ -98,8 +95,6 @@ Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /templates
 Allow: /templates?*
-Allow: /ats-analyzer
-Allow: /smart-job-match
 Allow: /interview/preview
 Allow: /pricing
 Allow: /contact

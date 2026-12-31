@@ -1,6 +1,7 @@
 import {useState, useEffect} from "react";
 import {useNavigate, useLocation, Link} from "react-router-dom";
 import {useAuth} from "@/context/AuthContext";
+import SEO from "@/components/common/SEO";
 import {parseValidationErrors} from "@/utils/errorHandler";
 import {useToggle} from "@/hooks";
 import {loginSchema, validateWithSchema} from "@/utils/validation";
@@ -100,6 +101,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center px-4 py-12">
+      <SEO title="Sign in | SmartNShine" description="Sign in to your SmartNShine account." url="https://smartnshine.in/login" noindex />
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">

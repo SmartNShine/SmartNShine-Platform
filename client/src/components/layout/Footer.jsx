@@ -15,12 +15,14 @@ import Logo from "@/components/common/Logo";
 
 const Footer = () => {
   const productLinks = [
-    { name: "ATS Resume Analyzer", path: "/ats-analyzer" },
+    { name: "Resume Builder", path: "/resume-builder" },
+    { name: "ATS Resume Checker", path: "/ats-resume-checker" },
+    { name: "AI Mock Interview", path: "/ai-mock-interview" },
     { name: "AI Resume Enhancer", path: "/upload" },
     { name: "Resume Templates (15+)", path: "/templates" },
     { name: "Career Profile Hub", path: "/career-profile" },
     { name: "Career Q&A Studio", path: "/career-qa" },
-    { name: "Portfolios Builder (14+)", path: "/portfolio", pulse: true },
+    { name: "Portfolio Builder", path: "/portfolio-builder" },
     { name: "Careers (We're Hiring!)", path: "/careers", pulse: true },
     { name: "Pricing & Plans", path: "/pricing" },
     { name: "Institutional TPO Portal", path: "/tpo/login", pulse: true },

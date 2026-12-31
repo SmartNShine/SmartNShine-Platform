@@ -1070,12 +1070,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                     <Sparkles className="w-3.5 h-3.5 text-blue-400" />
                     <span>Scroll × 3D Spatial Transformation × Generative Shaders</span>
                   </div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Architecting Scalable Microservices & <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300">
                       3D Spatial Web Experiences
                     </span>
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-xl">
                     Staff Full Stack Engineer with 6+ years specializing in distributed consensus, React 19 architecture, and high-throughput databases handling 10M+ daily events.
                   </p>
@@ -1183,9 +1183,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                   <div className="text-[11px] text-[#2251ff] font-bold tracking-widest uppercase">
                     PRECISION × ARCHITECTURE × RIGID STRUCTURE
                   </div>
-                  <h1 className="text-3xl font-black text-white uppercase tracking-tight font-sans">
+                  <div className="text-3xl font-black text-white uppercase tracking-tight font-sans">
                     ALEX MORGAN // STAFF ARCHITECT
-                  </h1>
+                  </div>
                   <div className="text-xs font-sans text-zinc-300 max-w-xl leading-relaxed">
                     Eliminating redundant abstractions. Translating distributed systems complexity into monumental, deterministic digital tools.
                   </div>
@@ -1273,9 +1273,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                   <div className="inline-block px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-sans tracking-wider uppercase">
                     FEATURED MONOGRAPH
                   </div>
-                  <h1 className="text-3xl font-serif italic text-amber-100 leading-tight">
+                  <div className="text-3xl font-serif italic text-amber-100 leading-tight">
                     "The Architecture of Scalable Software & Quiet Luxury"
-                  </h1>
+                  </div>
                   <div className="text-xs font-sans font-bold text-zinc-200">
                     A Monograph by Alex Vance • Lead Design Engineer & Architect
                   </div>
@@ -1468,12 +1468,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                     <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Layered Translucent Glass Surfaces</span>
                   </div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Designing & Scaling <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400">
                       Distributed Spatial Systems
                     </span>
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-md">
                     Building next-generation enterprise interfaces with WebGL shaders, real-time WebSockets state, and high-throughput backend pipelines.
                   </p>
@@ -1559,10 +1559,10 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-7 space-y-2 text-left">
                   <div className="text-xs font-bold text-amber-400 font-mono">PHYSICAL 3D PRECISION</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Marcus Vance — Hardware & <br />
                     Software Engineering Craft
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-md">
                     Tactile control surfaces with physical extruded push buttons, dual drop shadows, and precision hardware dials.
                   </p>
@@ -1708,9 +1708,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-[11px] text-amber-400 font-mono tracking-wider uppercase">CURATED PORTFOLIO</div>
-                  <h1 className="text-3xl font-serif text-white leading-tight">
+                  <div className="text-3xl font-serif text-white leading-tight">
                     Elena Rostova — Principal Systems Architect
-                  </h1>
+                  </div>
                   <p className="text-xs text-stone-300 max-w-lg leading-relaxed font-sans">
                     Quiet Luxury aesthetic with bespoke typography, editorial case studies, and zero-distraction presentation.
                   </p>
@@ -1807,9 +1807,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-cyan-400 font-mono">AMBIENT GLOWING AURORA</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Alex Morgan — Full Stack Experience Lead
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-lg leading-relaxed">
                     Ultra-modern frosted glass cards with specular highlights and vibrant backdrop filters.
                   </p>
@@ -1858,9 +1858,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-purple-400 font-mono">ASYMMETRIC GRID & BOLD ACCENTS</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Devon Ray — Creative Developer & Art Director
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-lg leading-relaxed">
                     Interactive experimental WebGL canvas, bold kinetic typography, and fluid cursor transformations.
                   </p>
@@ -1903,9 +1903,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-emerald-400 font-mono">HIGH-SIGNAL MONOSPACE ACCENTS</div>
-                  <h1 className="text-3xl font-black text-white leading-tight font-mono">
+                  <div className="text-3xl font-black text-white leading-tight font-mono">
                     David Kumar — Staff Systems Engineer
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
                     Fast, accessible, and high-density developer portfolio with GitHub contribution heatmaps and zero fluff.
                   </p>
@@ -1948,9 +1948,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-blue-400 font-mono uppercase">CLOUD ARCHITECT & FULL STACK LEAD</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Alex Morgan — Distributed Systems
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
                     Futuristic Glassmorphism with 3D Vectors, Server Telemetry, and Interactive Tech Stack Explorer.
                   </p>

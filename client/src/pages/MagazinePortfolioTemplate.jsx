@@ -23,6 +23,8 @@ export default function MagazinePortfolioTemplate() {
         <meta name="keywords" content={magazineData.seoConfig.keywords.join(", ")} />
         <meta name="author" content={magazineData.profile.name} />
 
+        <link rel="canonical" href="https://smartnshine.in/magazine-portfolio" />
+
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={magazineData.seoConfig.title} />

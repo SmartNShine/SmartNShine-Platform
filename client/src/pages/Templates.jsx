@@ -565,17 +565,17 @@ export default function Templates() {
   // Dynamic High-CTR Meta Tags tailored for top Google Ranking
   const dynamicMetaTitle = currentTemplate
     ? currentTemplate.seo?.title ||
-      `${currentTemplate.name} ATS Resume Template (${currentTemplate.atsScore || 98}% Pass Rate) | SmartNShine`
+      `${currentTemplate.name} Resume Template | SmartNShine`
     : selectedCategory === "All"
-    ? "Professional Resume Templates (98% ATS Pass Rate) | Free & Pro | SmartNShine"
-    : `${selectedCategory} Resume Templates - ATS-Optimized Professional Format | SmartNShine`;
+    ? "ATS-Friendly Resume Templates for Every Role | SmartNShine"
+    : `${selectedCategory} Resume Templates, ATS-Friendly | SmartNShine`;
 
   const dynamicMetaDescription = currentTemplate
     ? currentTemplate.seo?.description ||
       `Preview and use the ${currentTemplate.name} ATS resume template. Designed for ${currentTemplate.category} roles with 1-click PDF export.`
     : selectedCategory === "All"
-    ? "Build an interview-ready resume with 12+ top-rated ATS resume templates. Engineered for Taleo, Workday & Greenhouse. Instant PDF download & real-time ATS scoring."
-    : `Explore top ${selectedCategory.toLowerCase()} ATS resume templates. High recruiter callback rate, clean single & two-column formats, and 1-click PDF download.`;
+    ? "Compare ATS-friendly resume templates for freshers, developers, managers and academics. Pick a layout and colours, add your details and download a PDF."
+    : `Explore top ${selectedCategory.toLowerCase()} ATS resume templates. Clean single and two-column formats with PDF download.`;
 
   const dynamicMetaImage = currentTemplate
     ? `https://smartnshine.in/templates/${String(currentTemplate.id || "classic").replace("-2", "2")}.webp`
@@ -591,9 +591,9 @@ export default function Templates() {
   // Google Rich Snippet FAQs for public page
   const pageFaqs = [
     {
-      question: "Why do SmartNShine resume templates score 95+ on ATS systems?",
+      question: "Are these resume templates ATS-friendly?",
       answer:
-        "Our resume templates use clean HTML5/CSS structured hierarchy, standard font typography, and zero unreadable nested tables, ensuring 95+ scoring and high readability across Taleo, Workday, and Greenhouse ATS scanners.",
+        "Yes. They use standard section headings, real selectable text and no text inside images, so applicant tracking systems can read them. No template can guarantee a result, because each employer sets up its system differently.",
     },
     {
       question: "Can I customize colors, fonts, and section ordering?",
@@ -603,7 +603,7 @@ export default function Templates() {
     {
       question: "Is there a free resume template available for freshers?",
       answer:
-        "Yes, our Classic and Minimal Starter templates are 100% free with unlimited edits, AI assistance, and instant high-resolution PDF downloads.",
+        "Yes. The free plan includes a set of core templates, with one resume and one PDF download a month.",
     },
     {
       question: "Which resume format is best for senior professionals and tech roles?",
@@ -675,13 +675,13 @@ export default function Templates() {
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-cyan-400 text-xs font-bold border border-blue-500/20">
               <Award className="w-3.5 h-3.5" />
-              <span>Engineered for 98%+ ATS Compatibility</span>
+              <span>Made to be read by hiring software</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              Why Top Recruiters Prefer SmartNShine ATS Templates
+              What makes these templates ATS-friendly
             </h2>
             <p className="text-sm text-gray-600 dark:text-zinc-400 leading-relaxed">
-              Over 75% of resumes get rejected by automated applicant tracking systems before a human ever reads them. Our templates are designed specifically to pass Taleo, Greenhouse, and Workday filters.
+              Applicant tracking systems copy the text from your file and sort it into fields. Our templates keep that text simple to find, so your details land where a recruiter expects them.
             </p>
           </div>
 

@@ -11,12 +11,12 @@
     },
     {
       "source": "/ai-interview",
-      "destination": "/interview/preview",
+      "destination": "/ai-mock-interview",
       "permanent": true
     },
     {
       "source": "/interview/prep",
-      "destination": "/interview/preview",
+      "destination": "/ai-mock-interview",
       "permanent": true
     },
     {
@@ -65,6 +65,22 @@
   ],
   "rewrites": [
     {
+      "source": "/resume-builder",
+      "destination": "/resume-builder.html"
+    },
+    {
+      "source": "/ats-resume-checker",
+      "destination": "/ats-resume-checker.html"
+    },
+    {
+      "source": "/portfolio-builder",
+      "destination": "/portfolio-builder.html"
+    },
+    {
+      "source": "/ai-mock-interview",
+      "destination": "/ai-mock-interview.html"
+    },
+    {
       "source": "/interview/preview",
       "destination": "/interview/preview.html"
     },
@@ -101,10 +117,6 @@
       "destination": "/magazine-portfolio.html"
     },
     {
-      "source": "/ats-analyzer",
-      "destination": "/ats-analyzer.html"
-    },
-    {
       "source": "/careers",
       "destination": "/careers.html"
     },
@@ -118,7 +130,7 @@
     },
     {
       "source": "/((?!sitemap\\.xml|robots\\.txt|llms\\.txt|llms-full\\.txt|agents\\.json|AGENTS\\.md|openapi\\.json|\\.well-known/.*|favicon.*|social-preview.*|.*\\..*).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [

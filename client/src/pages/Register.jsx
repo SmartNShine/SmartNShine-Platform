@@ -1,6 +1,7 @@
 import {useState, useEffect} from "react";
 import {useNavigate, useLocation, Link} from "react-router-dom";
 import {useAuth} from "@/context/AuthContext";
+import SEO from "@/components/common/SEO";
 import {parseValidationErrors} from "@/utils/errorHandler";
 import {useToggle} from "@/hooks";
 import {registerSchema, validateWithSchema} from "@/utils/validation";
@@ -108,6 +109,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center px-4 py-12">
+      <SEO title="Create your free account | SmartNShine" description="Create a free SmartNShine account to build resumes, publish a portfolio and practise interviews." url="https://smartnshine.in/register" noindex />
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -311,7 +313,7 @@ const Register = () => {
               </div>
               <div className="flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>98%+ ATS pass score</span>
+                <span>ATS-friendly templates</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />

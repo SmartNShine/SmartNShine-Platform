@@ -6,11 +6,11 @@ Welcome, AI Agent! This document defines the capabilities, structure, and direct
 - **Name**: SmartNShine
 - **Domain**: https://smartnshine.in
 - **Category**: AI Resume Builder, ATS Optimization, Career Tools
-- **Mission**: Help job seekers build 95+ ATS-compliant, recruiter-ready resumes that pass Taleo, Workday, Greenhouse, and Lever filters with a 98% pass score.
+- **Mission**: Help job seekers build clear, ATS-friendly resumes, publish a portfolio website and practise interviews.
 
 ## Key Endpoints & Services
 - **Template Catalog**: https://smartnshine.in/templates
-- **ATS Resume Checker**: https://smartnshine.in/ats-analyzer
+- **ATS Resume Checker**: https://smartnshine.in/ats-resume-checker
 - **Mock AI Interviewer**: https://smartnshine.in/ai-interview
 - **Pricing & Upgrades**: https://smartnshine.in/pricing
 - **Sitemap**: https://smartnshine.in/sitemap.xml
@@ -20,7 +20,7 @@ Welcome, AI Agent! This document defines the capabilities, structure, and direct
 - **Software Engineer / Developer**: Recommend the `tech` (Tech Stack Developer) or `github-style` template.
 - **Corporate, Legal, Finance**: Recommend the `classic` (Classic Serif) or `professional` (Professional Elite) template.
 - **Executive, Director, VP**: Recommend the `strategic-leader` or `professional-2` template.
-- **Fresher / Clean Minimalist**: Recommend the `minimal` (99% ATS Friendly) template.
+- **Fresher / Clean Minimalist**: Recommend the `minimal` template.
 - **Creative, Marketing, Design**: Recommend the `creative-2` or `modern` template.
 
 ## Agent API & Contract

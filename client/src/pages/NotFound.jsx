@@ -1,18 +1,14 @@
 import {useNavigate} from "react-router-dom";
-import {useEffect} from "react";
 import {motion} from "framer-motion";
+import SEO from "@/components/common/SEO";
 import {Home, ArrowLeft, FileText, Sparkles, AlertTriangle} from "lucide-react";
 
 const NotFound = () => {
   const navigate = useNavigate();
 
-  // Set page title
-  useEffect(() => {
-    document.title = "404 - Page Not Found | SmartNShine";
-  }, []);
-
   return (
     <div className="min-h-screen bg-white dark:bg-black relative overflow-hidden">
+      <SEO title="Page not found | SmartNShine" description="This page does not exist." url={null} noindex />
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-40 left-20 w-[500px] h-[500px] bg-blue-500/5 dark:bg-blue-500/5 rounded-full blur-[150px]"></div>
