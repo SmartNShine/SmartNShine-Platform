@@ -8,6 +8,8 @@ export default function PricingTierCard({
   isPopular,
   elevated = false,
   isActivePlan,
+  priceFailed = false,
+  onReloadPrice,
   onSelectPlan,
 }) {
   const isFree = tierKey === "free";
@@ -73,13 +75,42 @@ export default function PricingTierCard({
       : defaultFeaturesByTier[tierKey] || [];
 
   const price = planPrice(tierData, "monthly");
+  // No price is written in the code: without the server's, the card says so.
+  const hasPrice = price.amount > 0;
+
+  const priceLine = hasPrice ? (
+    <div className="flex items-baseline gap-2">
+      <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
+        {formatRupees(price.amount)}
+      </span>
+      {price.onSale && (
+        <s className="text-sm text-neutral-500 dark:text-neutral-400">
+          <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
+        </s>
+      )}
+    </div>
+  ) : priceFailed ? (
+    <div className="flex h-10 items-center">
+      <button
+        type="button"
+        onClick={onReloadPrice}
+        className="text-sm font-semibold text-neutral-900 underline underline-offset-4 dark:text-white"
+      >
+        Load the price again
+      </button>
+    </div>
+  ) : (
+    <div role="status" className="h-10 w-28 animate-pulse rounded-lg bg-neutral-200 motion-reduce:animate-none dark:bg-white/10">
+      <span className="sr-only">Loading the price</span>
+    </div>
+  );
 
   return (
     <div
       className={`flex flex-col justify-between p-6 sm:p-8 h-full transition-all duration-300 ${
         elevated
           ? "relative z-20 bg-white dark:bg-[#0c0c0c] md:-translate-y-6 md:scale-[1.04] md:rounded-2xl glow-card md:mx-[-2px]"
-          : "bg-white dark:bg-[#0c0c0c] md:translate-y-1 md:opacity-[0.98]"
+          : `bg-white dark:bg-[#0c0c0c] md:opacity-[0.98] ${isFree ? "md:rounded-l-3xl" : "md:rounded-r-3xl"}`
       }`}
     >
       <div className="space-y-6">
@@ -121,16 +152,7 @@ export default function PricingTierCard({
 
           {isOneTime && (
             <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  {formatRupees(price.amount)}
-                </span>
-                {price.onSale && (
-                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
-                    <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
-                  </s>
-                )}
-              </div>
+              {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 / 21-day single pass
               </p>
@@ -139,16 +161,7 @@ export default function PricingTierCard({
 
           {isPro && (
             <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  {formatRupees(price.amount)}
-                </span>
-                {price.onSale && (
-                  <s className="text-sm text-neutral-500 dark:text-neutral-400">
-                    <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
-                  </s>
-                )}
-              </div>
+              {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 per month billed monthly
               </p>
@@ -204,11 +217,11 @@ export default function PricingTierCard({
             className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
               isActivePlan
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
-                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-zinc-950 dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
+                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : `Get 21-Day Pass (${formatRupees(price.amount)})`}
+              {isActivePlan ? "Current Active Plan ✓" : hasPrice ? `Get 21-Day Pass (${formatRupees(price.amount)})` : "Get 21-Day Pass"}
             </span>
             {!isActivePlan && <ArrowRight className="w-4 h-4" />}
           </button>
@@ -219,7 +232,7 @@ export default function PricingTierCard({
             className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
               isActivePlan
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
-                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-zinc-950 dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
+                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
             }`}
           >
             <span>
