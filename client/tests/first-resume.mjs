@@ -17,7 +17,7 @@ const user = {_id: "u1", name: "Asha Rao", email: "asha@mail.test", role: "user"
 const pdf = {name: "resume.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test")};
 const parsed = {name: "Asha Rao", contact: {email: "asha@mail.test"}, skills: [{category: "Languages", items: ["Python"]}], education: [], projects: [], experience: []};
 const journey = {
-  period: "week", total: {signedUp: 11, savedResume: 4, downloaded: 2, paid: 1}, startedFrom: {upload: 3, guided: 1},
+  period: "week", total: {signedUp: 11, savedResume: 4, downloaded: 2, paid: 1}, startedFrom: {upload: 3, guided: 1, checker: 2},
   rows: [
     {start: "2026-12-27T18:30:00.000Z", signedUp: 7, savedResume: 3, downloaded: 1, paid: 1},
     {start: "2026-12-20T18:30:00.000Z", signedUp: 4, savedResume: 1, downloaded: 1, paid: 0},
@@ -196,7 +196,7 @@ try {
     await page.getByRole("heading", {name: "User Journey"}).last().waitFor();
     await page.getByText("(36%)").waitFor();
     await page.getByRole("rowheader", {name: "28 Dec 2026"}).waitFor();
-    await page.getByText("3 from an uploaded file, 1 by answering the questions.").waitFor();
+    await page.getByText("3 from an uploaded file, 1 by answering the questions, 2 after the free resume check.").waitFor();
     await noSideScroll(page);
     await shot(page, `journey-${width}`);
     await page.getByRole("button", {name: "All time"}).click();
