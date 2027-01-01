@@ -19,6 +19,8 @@ export default function ResumeCheck() {
   const [dragging, setDragging] = useState(false);
   const [opening, setOpening] = useState(false);
   const heading = useRef(null);
+  // The built page shows the file box before this code has loaded. This is that first box, which React is about to replace.
+  const [firstBox] = useState(() => (import.meta.env.SSR ? null : document.querySelector("input[data-first-box]")));
 
   useEffect(() => {
     if (state.step === "done") heading.current?.focus();
@@ -40,6 +42,16 @@ export default function ResumeCheck() {
       setState({ step: "start", error: error.response?.data?.error || "We couldn't reach the checker. Check your internet and try again." });
     }
   };
+
+  // A file chosen in that first box still counts, also when the file picker was open while it was replaced.
+  useEffect(() => {
+    if (!firstBox) return undefined;
+    const take = () => check([...firstBox.files]);
+    take();
+    firstBox.addEventListener("change", take);
+    return () => firstBox.removeEventListener("change", take);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the code takes over
+  }, []);
 
   const openInEditor = async () => {
     setOpening(true);
@@ -141,7 +153,7 @@ export default function ResumeCheck() {
           dragging ? "border-brand-500" : "border-stone-300 hover:border-stone-900 dark:border-zinc-700 dark:hover:border-zinc-300"}`}
       >
         <input
-          type="file" aria-label="Resume file" className="sr-only"
+          type="file" aria-label="Resume file" className="sr-only" data-first-box={import.meta.env.SSR || undefined}
           accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           onChange={(event) => check([...event.target.files])}
         />
