@@ -78,7 +78,7 @@ const RefundPolicy = () => {
                   <CheckCircle className="w-6 h-6 text-brand-700 dark:text-brand-400 flex-shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-2">
-                      One-Time Plan (₹49 for 21 days)
+                      One-Time Plan (regular price ₹49 for 21 days)
                     </h3>
                     <ul className="list-disc list-inside space-y-2 text-stone-700 dark:text-gray-300 ml-4">
                       <li>
@@ -108,7 +108,7 @@ const RefundPolicy = () => {
                   <CheckCircle className="w-6 h-6 text-brand-700 dark:text-brand-400 flex-shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-2">
-                      Pro Monthly Plan (₹199/month)
+                      Pro Monthly Plan (regular price ₹199/month)
                     </h3>
                     <ul className="list-disc list-inside space-y-2 text-stone-700 dark:text-gray-300 ml-4">
                       <li>
