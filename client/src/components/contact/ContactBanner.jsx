@@ -1,4 +1,4 @@
-import { Mail, MessageSquare, Clock, ShieldCheck } from "lucide-react";
+import { Mail, MessageSquare, ShieldCheck } from "lucide-react";
 
 export default function ContactBanner({ activeTab, setActiveTab }) {
   return (
@@ -18,10 +18,6 @@ export default function ContactBanner({ activeTab, setActiveTab }) {
 
           {/* Quick Badges */}
           <div className="flex flex-wrap md:flex-col items-start gap-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-zinc-950 border border-stone-200/80 dark:border-white/5 text-xs font-bold text-stone-700 dark:text-zinc-300">
-              <Clock className="w-3.5 h-3.5 text-brand-500" />
-              <span>Average Response: &lt; 2 Hours</span>
-            </div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-zinc-950 border border-stone-200/80 dark:border-white/5 text-xs font-bold text-stone-700 dark:text-zinc-300">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
               <span>Direct Support & Encryption</span>

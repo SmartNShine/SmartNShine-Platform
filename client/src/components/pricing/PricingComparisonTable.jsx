@@ -270,7 +270,7 @@ export function PricingFAQ() {
     },
     {
       q: "How does the One-Time Pass work?",
-      a: "The One-Time Pass (₹49) gives you full access to all 16 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days without recurring monthly charges.",
+      a: "The One-Time Pass gives you full access to all 16 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days without recurring monthly charges.",
     },
     {
       q: "Can I cancel my subscription anytime?",

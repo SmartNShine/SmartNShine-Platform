@@ -315,7 +315,7 @@ export default function PricingSection() {
           transition={{ duration: 0.4 }}
           className="text-center max-w-3xl mx-auto space-y-3"
         >
-          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          <h2 className="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 dark:text-white">
             Pricing
           </h2>
 

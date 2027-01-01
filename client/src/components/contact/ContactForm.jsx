@@ -57,7 +57,7 @@ export function ContactForm({
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Atharva Joshi"
+                placeholder="Your full name"
                 className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all ${
                   errors.name ? "border-rose-500" : "border-stone-200 dark:border-white/10"
                 }`}
@@ -216,7 +216,7 @@ export function ContactInfoSidebar() {
       value: "contact@smartnshine.in",
       href: "mailto:contact@smartnshine.in",
       icon: Mail,
-      desc: "Direct ticket inbox with rapid responses",
+      desc: "Goes straight to our support inbox",
     },
   ];
 

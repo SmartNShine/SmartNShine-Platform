@@ -23,9 +23,9 @@ export const row1Faqs = [
   {
     id: "04",
     q: "Can I deploy a live professional portfolio from my resume?",
-    a: "Yes! Instantly deploy a live, responsive portfolio website with custom themes (Glassmorphism, Tech 3D, Minimal) and your own shareable public URL slug.",
+    a: "Yes. You can design and preview a responsive portfolio website for free, with themes such as Glassmorphism, Tech 3D and Minimal. Publishing it at your own public link needs the 21-day pass or Pro.",
     tag: "Web Portfolio",
-    takeaway: "✓ 1-click live deploy with custom slug",
+    takeaway: "✓ Free to design, paid to publish",
   },
   {
     id: "05",
@@ -47,9 +47,9 @@ export const row2Faqs = [
   {
     id: "07",
     q: "What is the difference between the One-Time Pass and Pro Unlimited?",
-    a: "One-Time Pass (₹49) gives 21 days full access, 150 AI requests, and 1 portfolio without recurring fees. Pro (₹199/mo) unlocks unlimited AI, resumes & Q&A.",
+    a: "The One-Time Pass is a single payment for 21 days of full access, 150 AI requests and 1 live portfolio. Pro is billed monthly and unlocks unlimited AI, resumes & Q&A.",
     tag: "Flexible Plans",
-    takeaway: "✓ ₹49 One-Time Pass or ₹199/mo Pro",
+    takeaway: "✓ Pay once for 21 days, or monthly for Pro",
   },
   {
     id: "08",
