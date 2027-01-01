@@ -351,6 +351,7 @@ userSchema.methods.incrementUsage = async function (usageType) {
     ats: {total: "atsScans", monthly: "atsScansThisMonth"},
     jobMatch: {total: "jobMatches", daily: "jobMatchesToday"},
     coverLetter: {total: "coverLetters", monthly: "coverLettersThisMonth"},
+    resumeUpload: {total: "aiResumeExtractions", daily: "aiResumeExtractionsToday"},
     aiGeneration: {
       total: "aiGenerationsUsed",
       monthly: "aiGenerationsThisMonth",

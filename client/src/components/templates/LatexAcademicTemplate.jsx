@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -701,9 +702,9 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
                           >
                             {proj.name}
                           </span>
-                          {proj.technologies && (
+                          {technologyList(proj.technologies).length > 0 && (
                             <span style={{ fontSize: styles.metaSize, fontStyle: "italic", color: selectedTheme.textMuted }}>
-                              [{proj.technologies}]
+                              [{technologyList(proj.technologies).join(", ")}]
                             </span>
                           )}
                           {(proj.link || proj.liveUrl) && (

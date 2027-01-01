@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {Mail, Phone, MapPin, Linkedin, Github, Globe, ExternalLink} from "lucide-react";
 import NameHeading from "./NameHeading";
@@ -476,7 +477,7 @@ const GitHubStyleTemplate = forwardRef(
                 )}
               </div>
             </div>
-            {project.technologies && (
+            {technologyList(project.technologies).length > 0 && (
               <div
                 style={{
                   marginBottom: "3px",
@@ -485,7 +486,7 @@ const GitHubStyleTemplate = forwardRef(
                   gap: "4px",
                 }}
               >
-                {toArray(project.technologies).map((tech, techIndex) => (
+                {technologyList(project.technologies).map((tech, techIndex) => (
                   <span
                     key={techIndex}
                     style={{

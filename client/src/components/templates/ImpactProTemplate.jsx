@@ -1,6 +1,6 @@
 import React, {forwardRef, useRef, useEffect, useState} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField} from "./templateUtils";
+import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, technologyList} from "./templateUtils";
 import NameHeading from "./NameHeading";
 
 /**
@@ -742,8 +742,7 @@ const ImpactProTemplate = forwardRef((props, ref) => {
                         </span>
                       )}
                     </div>
-                    {project.technologies &&
-                      project.technologies.length > 0 && (
+                    {technologyList(project.technologies).length > 0 && (
                         <div
                           style={{
                             fontSize: dynamicStyles.projectTechSize,
@@ -752,9 +751,7 @@ const ImpactProTemplate = forwardRef((props, ref) => {
                             fontWeight: "600",
                           }}
                         >
-                          {Array.isArray(project.technologies)
-                            ? project.technologies.join(" • ")
-                            : project.technologies}
+                          {technologyList(project.technologies).join(" • ")}
                         </div>
                       )}
                   </div>

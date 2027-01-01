@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   formatEducationDegreeAndField,
   cleanBulletText,
+  technologyList,
 } from "./templateUtils";
 import NameHeading from "./NameHeading";
 
@@ -755,7 +756,7 @@ const Professional2Template = forwardRef((props, ref) => {
               </div>
 
               {/* Technologies */}
-              {project.technologies && (
+              {technologyList(project.technologies).length > 0 && (
                 <div
                   style={{
                     fontSize: dynamicStyles.projectTechSize,
@@ -765,9 +766,7 @@ const Professional2Template = forwardRef((props, ref) => {
                   }}
                 >
                   <strong>Technologies:</strong>{" "}
-                  {Array.isArray(project.technologies)
-                    ? project.technologies.join(" • ")
-                    : project.technologies}
+                  {technologyList(project.technologies).join(" • ")}
                 </div>
               )}
 

@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import NameHeading from "./NameHeading";
 
@@ -845,7 +846,7 @@ const ExecutiveTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, re
                           )}
                         </div>
 
-                        {proj.technologies && (
+                        {technologyList(proj.technologies).length > 0 && (
                           <div
                             style={{
                               fontSize: styles.dateSize,
@@ -855,7 +856,7 @@ const ExecutiveTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, re
                               fontFamily: '"Inter", sans-serif',
                             }}
                           >
-                            {Array.isArray(proj.technologies) ? proj.technologies.join(" · ") : proj.technologies}
+                            {technologyList(proj.technologies).join(" · ")}
                           </div>
                         )}
 

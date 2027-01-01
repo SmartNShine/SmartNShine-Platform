@@ -1,6 +1,6 @@
 import {forwardRef, useRef, useEffect, useMemo} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField} from "./templateUtils";
+import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, technologyList} from "./templateUtils";
 import {Mail, Phone, MapPin, Linkedin, Github, Globe} from "lucide-react";
 import NameHeading from "./NameHeading";
 
@@ -581,12 +581,10 @@ const ProfessionalV2Template = forwardRef(
                       {project.descriptionText}
                     </p>
                   )}
-                  {hasContent(project.technologies || project.techStack) && (
+                  {technologyList(project.technologies || project.techStack).length > 0 && (
                     <div className="project-tech">
                       <strong>Tech Stack:</strong>{" "}
-                      {Array.isArray(project.technologies || project.techStack)
-                        ? (project.technologies || project.techStack).join(", ")
-                        : project.technologies || project.techStack}
+                      {technologyList(project.technologies || project.techStack).join(", ")}
                     </div>
                   )}
                   {project.bulletItems.length > 0 && (

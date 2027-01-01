@@ -63,6 +63,7 @@ import {
 } from "@/api/admin.api";
 import SessionAuditDetail from "./components/SessionAuditDetail";
 import { useDarkMode } from "@/context/DarkModeContext";
+import EmptyChart from "./components/EmptyChart";
 
 const COST_COMPONENT_COLORS = [
   "#6366f1", // Indigo: STT
@@ -231,10 +232,6 @@ const AIInterviewManagement = () => {
       if (diff >= 20 && diff <= 14400) return diff;
     }
 
-    const stt = sess.costs?.stt?.durationSeconds;
-    if (stt > 0) return Math.round(stt * 1.5);
-
-    if (sess.questionsAnswered > 0) return Math.max(45, sess.questionsAnswered * 65);
     return 0;
   };
 
@@ -259,18 +256,11 @@ const AIInterviewManagement = () => {
   // Cost breakdown pie data
   const costBreakdownData = useMemo(() => {
     const b = stats?.costs?.breakdown;
-    if (b) {
-      return [
-        { name: "Speech-to-Text (STT)", value: b.stt?.costInr || 0, color: COST_COMPONENT_COLORS[0] },
-        { name: "Voice Synthesis (TTS)", value: b.tts?.costInr || 0, color: COST_COMPONENT_COLORS[1] },
-        { name: "LLM Reasoning & Scoring", value: b.llm?.costInr || 0, color: COST_COMPONENT_COLORS[2] },
-      ].filter((x) => x.value > 0);
-    }
     return [
-      { name: "Speech-to-Text (STT)", value: 45.2, color: COST_COMPONENT_COLORS[0] },
-      { name: "Voice Synthesis (TTS)", value: 68.4, color: COST_COMPONENT_COLORS[1] },
-      { name: "LLM Reasoning & Scoring", value: 122.8, color: COST_COMPONENT_COLORS[2] },
-    ];
+      { name: "Speech-to-Text (STT)", value: b?.stt?.costInr || 0, color: COST_COMPONENT_COLORS[0] },
+      { name: "Voice Synthesis (TTS)", value: b?.tts?.costInr || 0, color: COST_COMPONENT_COLORS[1] },
+      { name: "LLM Reasoning & Scoring", value: b?.llm?.costInr || 0, color: COST_COMPONENT_COLORS[2] },
+    ].filter((x) => x.value > 0);
   }, [stats]);
 
   const totalCostINR = costBreakdownData.reduce((acc, curr) => acc + curr.value, 0);
@@ -563,7 +553,7 @@ const AIInterviewManagement = () => {
                                     {sess.user?.name || "Candidate"}
                                   </p>
                                   <p className="text-[10px] font-mono text-zinc-400 truncate max-w-[160px]">
-                                    {sess.user?.email || "candidate@smartnshine.com"}
+                                    {sess.user?.email || "Account deleted"}
                                   </p>
                                 </div>
                               </div>
@@ -670,6 +660,7 @@ const AIInterviewManagement = () => {
                     </p>
 
                     <div className="relative h-[200px] w-full flex items-center justify-center">
+                      {totalCostINR === 0 ? <EmptyChart>No interview costs yet.</EmptyChart> : <>
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
@@ -714,6 +705,7 @@ const AIInterviewManagement = () => {
                           Spend
                         </span>
                       </div>
+                      </>}
                     </div>
                   </div>
 

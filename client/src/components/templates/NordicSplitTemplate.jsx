@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -829,7 +830,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
                       )}
                     </div>
 
-                    {proj.technologies && (
+                    {technologyList(proj.technologies).length > 0 && (
                       <div
                         style={{
                           fontSize: "7.8pt",
@@ -838,7 +839,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
                           marginBottom: "2px",
                         }}
                       >
-                        Stack: {proj.technologies}
+                        Stack: {technologyList(proj.technologies).join(", ")}
                       </div>
                     )}
 

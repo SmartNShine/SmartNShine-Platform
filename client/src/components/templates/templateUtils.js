@@ -54,6 +54,18 @@ export const isDescriptionDuplicatedInBullets = (description, bullets) => {
 };
 
 /**
+ * A project's technologies as clean names. They are saved as a list, and as one line of text in older resumes.
+ * Printing the list itself would run the names together.
+ *
+ * @param {Array<string>|string} value
+ * @returns {string[]} Empty when there is nothing to show
+ */
+export const technologyList = (value) =>
+  (Array.isArray(value) ? value : String(value ?? "").split(/[,•|]/))
+    .map((name) => String(name ?? "").trim())
+    .filter(Boolean);
+
+/**
  * Formats education degree, field of study, major, and minor into a clean, ATS-compliant string.
  * Handles inputs like:
  * - degree: "B.Tech", field: "Computer Science" -> "B.Tech in Computer Science"
