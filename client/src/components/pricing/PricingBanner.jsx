@@ -5,7 +5,7 @@ import { ShieldCheck, Zap, Building2 } from "lucide-react";
 export default function PricingBanner() {
   return (
     <div className="text-center max-w-3xl mx-auto pt-6 pb-4 sm:pt-10 sm:pb-8 space-y-3">
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white">
+      <h1 className="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 dark:text-white">
         Pricing
       </h1>
 

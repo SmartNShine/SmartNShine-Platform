@@ -91,6 +91,21 @@
     @apply w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10;
   }
 
+  /* Pages shown to visitors (Layout.jsx) share the warm top and width of the landing pages. */
+  .public-page::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-brand-100/60 to-transparent dark:from-brand-500/10;
+  }
+  .public-page > .page-transition {
+    @apply relative;
+  }
+  .public-page > .page-transition > .min-h-screen {
+    background: transparent;
+  }
+  .public-page .workspace-container {
+    @apply max-w-7xl;
+  }
+
   /* Executive Studio Surface & Interaction Tokens */
   .studio-surface {
     @apply rounded-2xl sm:rounded-3xl bg-white dark:bg-[#111218] border border-zinc-200/90 dark:border-white/10 shadow-xs transition-all duration-200;
@@ -867,7 +882,7 @@
 .page-transition {
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
+  /* No will-change here: it would keep the whole page, pop-ups included, under the menus. */
 }
 
 .page-transition-enter {

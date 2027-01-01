@@ -4,8 +4,15 @@ import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import {PageTransition, SaleBanner} from "@/components/common";
+import LandingNavbar from "@/components/landing-v2/LandingNavbar";
+import {useAuth} from "@/context/AuthContext";
 
+/**
+ * The frame around most pages. Signed-in people get the dashboard menu. Visitors get the menu and look of
+ * the landing pages. The page itself stays in the same place in both, so signing in does not reset it.
+ */
 const Layout = () => {
+  const {user} = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("smartnshine_sidebar_open");
@@ -64,17 +71,18 @@ const Layout = () => {
     "/payment",
   ].some((route) => location.pathname.startsWith(route));
 
+  const isPublic = !user && !isFocusMode;
   const showGlobalFooter =
-    !isFocusMode && (!isWorkspace || location.pathname === "/dashboard");
+    !isFocusMode && (isPublic || !isWorkspace || location.pathname === "/dashboard");
 
   return (
     <div
       className={`flex flex-col bg-[#fafaf9] dark:bg-[#09090b] ${
         isFocusMode ? "h-dvh overflow-hidden" : "min-h-screen"
-      }`}
+      } ${isPublic ? "overflow-x-clip font-scoutie" : ""}`}
     >
       {/* Sidebar - Suppressed in Fullscreen Focus Mode */}
-      {!isFocusMode && (
+      {!isFocusMode && !isPublic && (
         <Sidebar isOpen={isSidebarOpen} setIsOpen={handleSetSidebarOpen} />
       )}
 
@@ -83,13 +91,18 @@ const Layout = () => {
         className={`flex-1 flex flex-col transition-all duration-300 ${
           isFocusMode
             ? "ml-0 min-h-0 overflow-hidden"
+            : isPublic
+            ? ""
             : isSidebarOpen
             ? "lg:ml-64"
             : "lg:ml-20"
         }`}
       >
+        {isPublic && <SaleBanner />}
+        {isPublic && <LandingNavbar />}
+
         {/* Fixed Top Navbar - Suppressed in Fullscreen Focus Mode */}
-        {!isFocusMode && (
+        {!isFocusMode && !isPublic && (
           <Navbar
             toggleSidebar={() => handleSetSidebarOpen()}
             isSidebarOpen={isSidebarOpen}
@@ -99,10 +112,14 @@ const Layout = () => {
         {/* Page Content: Starts below Navbar unless in full-screen Focus Mode */}
         <main
           className={`flex-1 w-full bg-[#fafaf9] dark:bg-[#09090b] ${
-            isFocusMode ? "min-h-0 overflow-hidden pt-0" : "pt-14 lg:pt-16"
+            isFocusMode
+              ? "min-h-0 overflow-hidden pt-0"
+              : isPublic
+              ? "public-page relative pt-20 sm:pt-28"
+              : "pt-14 lg:pt-16"
           }`}
         >
-          {!isWorkspace && !isFocusMode && <SaleBanner />}
+          {!isPublic && !isWorkspace && !isFocusMode && <SaleBanner />}
 
           <PageTransition key={location.pathname}>
             <Outlet context={{ isFocusMode, setIsFocusMode }} />
