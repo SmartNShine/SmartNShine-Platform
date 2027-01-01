@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -818,7 +819,7 @@ const ProfessionalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange },
                         )}
                       </div>
 
-                      {proj.technologies && (
+                      {technologyList(proj.technologies).length > 0 && (
                         <div
                           style={{
                             fontSize: "8pt",
@@ -827,7 +828,7 @@ const ProfessionalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange },
                             marginBottom: "2px",
                           }}
                         >
-                          Focus: {proj.technologies}
+                          Focus: {technologyList(proj.technologies).join(", ")}
                         </div>
                       )}
 

@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import { useResumePageUsage } from "./resumePageUsage";
 import {
@@ -710,11 +711,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
                 {renderSectionHeader("Projects")}
                 <div style={{ display: "flex", flexDirection: "column", gap: styles.itemMarginBottom }}>
                   {resumeData.projects.map((proj, index) => {
-                    const techList = Array.isArray(proj.technologies)
-                      ? proj.technologies
-                      : typeof proj.technologies === "string"
-                      ? proj.technologies.split(",").map((t) => t.trim())
-                      : [];
+                    const techList = technologyList(proj.technologies);
 
                     return (
                       <div

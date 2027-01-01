@@ -1,6 +1,6 @@
 import React, { forwardRef, useRef, useEffect, useMemo } from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField } from "./templateUtils";
+import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, technologyList } from "./templateUtils";
 import {
   Globe,
   Mail,
@@ -1078,14 +1078,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
 
                       {/* Technology / Discipline Tags */}
                       {(() => {
-                        const techList = Array.isArray(proj.technologies)
-                          ? proj.technologies
-                          : typeof proj.technologies === "string"
-                          ? proj.technologies
-                              .split(/[,•|]/)
-                              .map((t) => t.trim())
-                              .filter(Boolean)
-                          : [];
+                        const techList = technologyList(proj.technologies);
                         if (techList.length === 0) return null;
                         return (
                           <div

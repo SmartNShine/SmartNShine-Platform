@@ -1,6 +1,6 @@
 import React, { forwardRef, useRef, useEffect, useMemo } from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText } from "./templateUtils";
+import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText, technologyList } from "./templateUtils";
 import {
   Mail,
   Phone,
@@ -562,9 +562,7 @@ const MinimalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
             {renderSectionHeader(getSectionTitle("projects"))}
             <div>
               {resumeData.projects.map((proj, index) => {
-                const techList = Array.isArray(proj.technologies)
-                  ? proj.technologies.join(", ")
-                  : proj.technologies;
+                const techList = technologyList(proj.technologies).join(", ");
                 const hasDuplicatedDesc = isDescriptionDuplicatedInBullets(
                   proj.description,
                   proj.bullets

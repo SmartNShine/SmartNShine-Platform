@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -786,7 +787,7 @@ const SiliconValleyTemplate = forwardRef(
                     </div>
 
                     {/* Technologies tags inline */}
-                    {proj.technologies && (
+                    {technologyList(proj.technologies).length > 0 && (
                       <span
                         style={{
                           fontFamily: fontMono,
@@ -795,13 +796,7 @@ const SiliconValleyTemplate = forwardRef(
                           fontWeight: 500,
                         }}
                       >
-                        {(Array.isArray(proj.technologies)
-                          ? proj.technologies
-                          : proj.technologies.split(/[,•|]/)
-                        )
-                          .map((tech) => tech.trim())
-                          .filter(Boolean)
-                          .join(" • ")}
+                        {technologyList(proj.technologies).join(" • ")}
                       </span>
                     )}
                   </div>

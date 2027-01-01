@@ -1,6 +1,6 @@
 import {forwardRef, useEffect, useMemo, useRef} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import {formatEducationDegreeAndField} from "./templateUtils";
+import {formatEducationDegreeAndField, technologyList} from "./templateUtils";
 import {
   Mail,
   Phone,
@@ -326,11 +326,9 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
                 </a>
               )}
             </div>
-            {project.technologies && (
+            {technologyList(project.technologies).length > 0 && (
               <div style={{fontSize: "11px", color: theme.textMuted, marginTop: "1px"}}>
-                {Array.isArray(project.technologies)
-                  ? project.technologies.join(", ")
-                  : project.technologies}
+                {technologyList(project.technologies).join(", ")}
               </div>
             )}
             {renderBullets(project.bullets || [])}
