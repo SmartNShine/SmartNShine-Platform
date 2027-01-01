@@ -25,7 +25,7 @@ export const PLAN_LIMITS = {
     jobMatchesPerDay: 0,
     coverLettersPerMonth: 0,
     aiGenerationsPerMonth: 10,
-    aiResumeExtractionsPerDay: 1,
+    aiResumeExtractionsPerDay: 2, // room for a second try when the first file reads badly
   },
   "one-time": {
     resumesPerMonth: 1, // one dedicated resume
@@ -34,7 +34,7 @@ export const PLAN_LIMITS = {
     jobMatchesPerDay: 0,
     coverLettersPerMonth: 0,
     aiGenerationsPerMonth: 150, // per 21-day window, not per month
-    aiResumeExtractionsPerDay: 1, // the pricing page sells the pass with the resume file parser
+    aiResumeExtractionsPerDay: 5,
   },
   pro: {
     resumesPerMonth: Infinity,
@@ -43,7 +43,7 @@ export const PLAN_LIMITS = {
     jobMatchesPerDay: 0,
     coverLettersPerMonth: Infinity,
     aiGenerationsPerMonth: Infinity,
-    aiResumeExtractionsPerDay: 2,
+    aiResumeExtractionsPerDay: Infinity, // sold as unlimited; the upload rate limit still applies
     interviewsPerMonth: PRO_INTERVIEWS_PER_MONTH,
   },
 };

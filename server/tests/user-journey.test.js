@@ -3,16 +3,18 @@ import { once } from "node:events";
 import test from "node:test";
 import express from "express";
 import mongoose from "mongoose";
+import PDFDocument from "pdfkit";
 
 Object.assign(process.env, {
   JWT_SECRET: "user-journey-integration-test-jwt-secret-00001",
   SESSION_SECRET: "user-journey-integration-test-session-secret-01",
   EMAIL_USER: "",
   EMAIL_PASSWORD: "",
+  OPENAI_API_KEY: "test",
 });
 
 const { connectTestDatabase, mongoUnavailable } = await import("./helpers/mongo.js");
-const { PLAN_LIMITS } = await import("../config/plans.js");
+const { PLAN_LIMITS, PROMO_LIMIT_FIELDS } = await import("../config/plans.js");
 const { generateToken } = await import("../middleware/auth.middleware.js");
 const { default: Institution } = await import("../models/Institution.model.js");
 const { default: PromoCampaign } = await import("../models/PromoCampaign.model.js");
@@ -27,8 +29,11 @@ const { default: resumeRoutes } = await import("../routes/resume.routes.js");
 
 const DAY = 24 * 60 * 60 * 1000;
 
-test("the pass can upload a resume file, as the pricing page says", () => {
-  assert.ok(PLAN_LIMITS["one-time"].aiResumeExtractionsPerDay >= PLAN_LIMITS.free.aiResumeExtractionsPerDay);
+test("a better plan never allows fewer resume uploads", () => {
+  const [free, pass, pro] = ["free", "one-time", "pro"].map((tier) => PLAN_LIMITS[tier].aiResumeExtractionsPerDay);
+  assert.ok(free > 0 && free <= pass && pass <= pro);
+  assert.ok(free <= PROMO_LIMIT_FIELDS.aiResumeExtractionsPerDay.default, "a college offer isn't worse than free");
+  assert.equal(pro, Infinity, "the pricing page sells Pro uploads as unlimited");
 });
 
 test("user journey and deleting a college", { skip: mongoUnavailable }, async (t) => {
@@ -38,8 +43,14 @@ test("user journey and deleting a college", { skip: mongoUnavailable }, async (t
   app.use(express.json());
   app.use("/api/admin", adminRoutes);
   app.use("/api/resume", resumeRoutes);
+  let readable = true; // whether the pretend AI can read the file
+  app.post("/provider/chat/completions", (_req, res) => {
+    if (!readable) return res.set("x-should-retry", "false").status(400).json({ error: { message: "no" } });
+    res.json({ choices: [{ message: { content: JSON.stringify({ name: "Asha Rao", skills: [] }) } }], usage: { total_tokens: 1 } });
+  });
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
+  process.env.OPENAI_BASE_URL = `http://127.0.0.1:${server.address().port}/provider`;
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const http = async (method, path, token, body) => {
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
@@ -115,6 +126,54 @@ test("user journey and deleting a college", { skip: mongoUnavailable }, async (t
 
     const wrong = await http("POST", "/resume/save", (await person()).token, { name: "Ravi", startedFrom: "elsewhere" });
     assert.equal(wrong.status, 400);
+  });
+
+  await t.test("uploads are counted for every plan, and only when the file was read", async () => {
+    const pdf = new PDFDocument();
+    const chunks = [];
+    pdf.on("data", (chunk) => chunks.push(chunk));
+    const ready = once(pdf, "end");
+    pdf.text("Asha Rao. Built a library system in Java and MySQL, and added search and returns for the college library.");
+    pdf.end();
+    await ready;
+    const upload = async (token) => {
+      const body = new FormData();
+      body.set("resume", new Blob(chunks, { type: "application/pdf" }), "asha.pdf");
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/resume/upload`, {
+        method: "POST", headers: { authorization: `Bearer ${token}` }, body,
+      });
+      return { status: response.status, data: await response.json() };
+    };
+
+    const free = await person();
+    readable = false;
+    assert.equal((await upload(free.token)).status, 503);
+    readable = true;
+    for (let i = 0; i < PLAN_LIMITS.free.aiResumeExtractionsPerDay; i += 1) {
+      const read = await upload(free.token);
+      assert.equal(read.status, 200, JSON.stringify(read.data));
+    }
+    const refused = await upload(free.token);
+    assert.equal(refused.status, 403);
+    assert.match(refused.data.message, /uploaded 2 resumes today/);
+    assert.equal((await User.findById(free.id)).usage.aiResumeExtractions, 2);
+
+    const today = { usage: { aiResumeExtractionsToday: 4 } };
+    const endDate = new Date(Date.now() + DAY);
+    const pass = await person({ ...today, subscription: { tier: "one-time", plan: "one-time", status: "active", endDate } });
+    assert.deepEqual([(await upload(pass.token)).status, (await upload(pass.token)).status], [200, 403]);
+    const pro = await person({ usage: { aiResumeExtractionsToday: 30 }, subscription: { tier: "pro", plan: "monthly", status: "active", endDate } });
+    assert.equal((await upload(pro.token)).status, 200);
+
+    // The admin page shows the same counts and limits, without counts left over from an earlier day.
+    await person({ usage: { aiResumeExtractionsToday: 9, lastDailyReset: new Date(Date.now() - 2 * DAY) } });
+    const { summary, users } = (await http("GET", "/admin/ai-extraction-usage", admin.token)).data.data;
+    assert.deepEqual(summary, { uploads: 31 + 5 + 2, people: 3, atLimit: 2 });
+    assert.deepEqual(users.map(({ tier, uploads, limit, atLimit }) => [tier, uploads, limit, atLimit]), [
+      ["pro", 31, null, false], ["one-time", 5, 5, true], ["free", 2, 2, true],
+    ]);
+    const dashboard = (await http("GET", "/admin/dashboard/stats", admin.token)).data.data.stats;
+    assert.deepEqual(dashboard.aiExtractions, { today: 38, activeUsers: 3, usersAtLimit: 2 });
   });
 
   await t.test("a college stays while a campaign that hasn't ended uses it", async () => {

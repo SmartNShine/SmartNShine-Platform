@@ -19,6 +19,7 @@ import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
 import { sendCustomAdminTemplateEmail } from "../services/email.service.js";
 import { REGULAR_PRICES } from "../config/plans.js";
+import { uploadsToday, uploadSummary } from "../services/uploadUsage.service.js";
 import { normalizeIp } from "../utils/clientIp.js";
 import { adminSale, validateSale } from "../utils/sale.js";
 
@@ -182,39 +183,7 @@ export const getDashboardStats = async (req, res) => {
       },
     ]);
 
-    // Get AI extraction statistics
-    const aiExtractionStats = await User.aggregate([
-      {
-        $group: {
-          _id: null,
-          totalExtractionsToday: { $sum: "$usage.aiResumeExtractionsToday" },
-          totalExtractionUsers: {
-            $sum: {
-              $cond: [{ $gt: ["$usage.aiResumeExtractionsToday", 0] }, 1, 0],
-            },
-          },
-        },
-      },
-    ]);
-
-    // Get users who hit extraction limit today
-    const usersAtExtractionLimit = await User.countDocuments({
-      $expr: {
-        $gte: [
-          "$usage.aiResumeExtractionsToday",
-          {
-            $switch: {
-              branches: [
-                { case: { $eq: ["$subscription.tier", "free"] }, then: 1 },
-                { case: { $eq: ["$subscription.tier", "one-time"] }, then: 0 },
-                { case: { $eq: ["$subscription.tier", "pro"] }, then: 2 },
-              ],
-              default: 1,
-            },
-          },
-        ],
-      },
-    });
+    const uploads = uploadSummary(await uploadsToday());
 
     // Get subscription earnings statistics (excluding manual admin grants)
     const paidSubscriptionMatch = {
@@ -310,9 +279,9 @@ export const getDashboardStats = async (req, res) => {
           disabledUsers,
           totalAICost: totalAICost[0]?.total || 0,
           aiExtractions: {
-            today: aiExtractionStats[0]?.totalExtractionsToday || 0,
-            activeUsers: aiExtractionStats[0]?.totalExtractionUsers || 0,
-            usersAtLimit: usersAtExtractionLimit,
+            today: uploads.uploads,
+            activeUsers: uploads.people,
+            usersAtLimit: uploads.atLimit,
           },
           earnings: {
             totalRevenue: totalEarnings[0]?.totalRevenue || 0,
@@ -1945,7 +1914,7 @@ export const getTemplateStats = async (req, res) => {
       oneTimeTier: allTemplates.filter((t) => t.tier === "one-time").length,
       proTier: allTemplates.filter((t) => t.tier === "pro").length,
       averageAtsScore: Math.round(
-        allTemplates.reduce((acc, t) => acc + (t.atsScore || 95), 0) /
+        allTemplates.reduce((acc, t) => acc + (t.atsScore || 0), 0) /
         (allTemplates.length || 1)
       ),
       byCategory: {},
@@ -3529,125 +3498,16 @@ export const updateRateLimits = async (req, res) => {
 };
 
 /**
- * Get AI Resume Extraction Usage Overview
+ * People who uploaded resume files today, with their plan's daily limit
  * GET /api/admin/ai-extraction-usage
  */
 export const getAIExtractionUsage = async (req, res) => {
   try {
-    const {
-      page = 1,
-      limit = 20,
-      tier = "all",
-      search = "",
-      sortBy = "usage",
-    } = req.query;
-
-    const query = { isActive: true };
-    if (tier !== "all") {
-      query.tier = tier;
-    }
-    if (search) {
-      query.$or = [
-        { email: { $regex: search, $options: "i" } },
-        { name: { $regex: search, $options: "i" } },
-      ];
-    }
-
-    const total = await User.countDocuments(query);
-    const users = await User.find(query)
-      .select("name email tier usage createdAt lastLoginAt")
-      .sort(
-        sortBy === "usage"
-          ? { "usage.aiResumeExtractionsToday": -1 }
-          : sortBy === "total"
-            ? { "usage.aiResumeExtractions": -1 }
-            : { createdAt: -1 }
-      )
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
-
-    // Get quota limits from system settings
-    const settings = await Settings.getSettings();
-    const quotaLimits = {
-      free: settings?.aiQuota?.free?.daily || 10,
-      "one-time": settings?.aiQuota?.["one-time"]?.daily || 150,
-      pro: settings?.aiQuota?.pro?.daily || 1000,
-    };
-
-    const usersWithLimits = users.map((user) => {
-      const userTier = user.tier || "free";
-      const dailyLimit = quotaLimits[userTier] || 10;
-      const extractionsToday = user.usage?.aiResumeExtractionsToday || 0;
-      const remainingToday = Math.max(0, dailyLimit - extractionsToday);
-      const isAtLimit = extractionsToday >= dailyLimit;
-
-      return {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        tier: userTier,
-        extractionsToday,
-        totalExtractions: user.usage?.aiResumeExtractions || 0,
-        dailyLimit,
-        remainingToday,
-        isAtLimit,
-        lastDailyReset: user.usage?.lastDailyReset || user.createdAt,
-        lastLoginAt: user.lastLoginAt,
-      };
-    });
-
-    // Aggregate statistics
-    const allActiveUsers = await User.find({ isActive: true }).select(
-      "tier usage"
-    );
-    const overview = {
-      totalUsers: allActiveUsers.length,
-      totalExtractionsToday: 0,
-      totalUsersAtLimit: 0,
-      byTier: {
-        free: { count: 0, totalExtractions: 0, atLimit: 0 },
-        "one-time": { count: 0, totalExtractions: 0, atLimit: 0 },
-        pro: { count: 0, totalExtractions: 0, atLimit: 0 },
-      },
-    };
-
-    allActiveUsers.forEach((u) => {
-      const tier = u.tier || "free";
-      const used = u.usage?.aiResumeExtractionsToday || 0;
-      const limit = quotaLimits[tier] || 10;
-      const isAtLimit = used >= limit;
-
-      if (overview.byTier[tier]) {
-        overview.byTier[tier].count++;
-        overview.byTier[tier].totalExtractions += used;
-        if (isAtLimit) {
-          overview.byTier[tier].atLimit++;
-          overview.totalUsersAtLimit++;
-        }
-      }
-      overview.totalExtractionsToday += used;
-    });
-
-    res.json({
-      success: true,
-      data: {
-        users: usersWithLimits,
-        overview,
-        pagination: {
-          total,
-          page: parseInt(page),
-          limit: parseInt(limit),
-          totalPages: Math.ceil(total / parseInt(limit)),
-        },
-      },
-    });
+    const users = await uploadsToday();
+    res.json({ success: true, data: { summary: uploadSummary(users), users } });
   } catch (error) {
     logger.error("Get AI extraction usage error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch AI extraction usage",
-      error: error.message,
-    });
+    res.status(500).json({ success: false, message: "Couldn't load today's uploads. Please try again." });
   }
 };
 
