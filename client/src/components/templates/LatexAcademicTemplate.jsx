@@ -17,6 +17,7 @@ import {
   Award,
   GraduationCap,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * LatexAcademicTemplate - "Stanford / LaTeX Academic & Research Pro" Archetype
@@ -368,7 +369,7 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
           paddingBottom: "8px",
         }}
       >
-        <h1
+        <NameHeading
           style={{
             fontSize: styles.nameSize,
             fontWeight: 700,
@@ -380,7 +381,7 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
           }}
         >
           {resumeData.name || "Candidate Name"}
-        </h1>
+        </NameHeading>
 
         {(resumeData.title || resumeData.jobTitle || resumeData.designation) && (
           <div

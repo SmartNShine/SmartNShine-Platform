@@ -15,6 +15,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * ClassicTemplate — "The Open-Source Architect" Flagship Archetype (v2)
@@ -449,7 +450,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
           >
             &gt;_
           </span>
-          <h1
+          <NameHeading
             style={{
               fontFamily: '"JetBrains Mono", "Fira Code", monospace',
               fontSize: styles.nameSize,
@@ -461,7 +462,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
             }}
           >
             {resumeData.name || "Software Architect"}
-          </h1>
+          </NameHeading>
         </div>
 
         {/* Title */}

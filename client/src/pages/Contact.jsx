@@ -32,6 +32,7 @@ import {
   ContactInfoSidebar,
   FeedbackTab,
 } from "@/components/contact";
+import {publicPage} from "@/content/publicPages";
 
 export default function Contact() {
   const [searchParams] = useSearchParams();
@@ -278,8 +279,7 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
-        title="Contact Us & Feedback - Help Desk | SmartNShine"
-        description="Get in touch with the SmartNShine support team. Submit technical inquiries, bug reports, and product feedback directly to our developers."
+        {...publicPage("/contact")}
         keywords="contact support, customer service, feedback, help center, resume builder support"
         url="https://smartnshine.in/contact"
       />

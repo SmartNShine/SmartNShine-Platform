@@ -17,6 +17,7 @@ import {
   Award,
   Code2,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * NordicSplitTemplate - "Nordic Two-Column Architect" Archetype
@@ -379,7 +380,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
         }}
       >
         <div>
-          <h1
+          <NameHeading
             style={{
               fontSize: styles.nameSize,
               fontWeight: 800,
@@ -390,7 +391,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
             }}
           >
             {resumeData.name || "Candidate Name"}
-          </h1>
+          </NameHeading>
 
           {(resumeData.title || resumeData.jobTitle || resumeData.designation) && (
             <div

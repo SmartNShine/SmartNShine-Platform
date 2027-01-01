@@ -341,7 +341,7 @@ export default function MagazineTheme({
             the style spy
           </a>
           <div className="font-mono text-xs uppercase tracking-widest text-[var(--mag-text-muted)] mt-2">
-            {name.toUpperCase()} • {role} • ISSUE 01 / 2026
+            <h1 className="inline text-inherit">{name.toUpperCase()} • {role}</h1> • ISSUE 01 / 2026
           </div>
         </div>
       </div>

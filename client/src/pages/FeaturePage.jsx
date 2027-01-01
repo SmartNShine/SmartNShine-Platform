@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import { motion, useReducedMotion } from "framer-motion";
@@ -23,8 +24,9 @@ const PREVIEWS = { BuildPreview, TailorPreview, PublishPreview, PracticePreview 
 const heading = "text-3xl font-normal leading-tight tracking-tight sm:text-4xl";
 const copy = "font-light leading-relaxed text-stone-600 dark:text-zinc-400";
 
-function Reveal({ delay = 0, className, children }) {
-  const reduce = useReducedMotion();
+function Reveal({ delay = 0, still = false, className, children }) {
+  // The built page (see prerender-seo.mjs) has to be readable without any code running.
+  const reduce = useReducedMotion() || still || import.meta.env.SSR;
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 28 }}
@@ -38,11 +40,10 @@ function Reveal({ delay = 0, className, children }) {
   );
 }
 
-Reveal.propTypes = { delay: PropTypes.number, className: PropTypes.string, children: PropTypes.node };
+Reveal.propTypes = { delay: PropTypes.number, still: PropTypes.bool, className: PropTypes.string, children: PropTypes.node };
 
 /** A worked example, such as a whole resume or one answer, split into labelled parts. */
-function SamplePreview({ sample }) {
-  const reduce = useReducedMotion();
+function SamplePreview({ sample, still }) {
   return (
     <figure>
       <figcaption className={`text-lg font-semibold ${palette.accent}`}>{sample.title}</figcaption>
@@ -51,7 +52,7 @@ function SamplePreview({ sample }) {
           <motion.div
             key={part.label}
             className={`rounded-xl p-4 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-4 ${palette.tile}`}
-            initial={reduce ? false : { opacity: 0, x: 24 }}
+            initial={still ? false : { opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.35 + index * 0.12, ease: EASE }}
           >
@@ -68,12 +69,16 @@ function SamplePreview({ sample }) {
 
 SamplePreview.propTypes = {
   sample: PropTypes.shape({ title: PropTypes.string, parts: PropTypes.array }).isRequired,
+  still: PropTypes.bool,
 };
 
 /** Public page for one product or guide, so visitors and search engines can read it without signing in. */
 export default function FeaturePage({ path }) {
   const { user } = useAuth();
   const reduce = useReducedMotion();
+  // Visitors who open this page directly already see its top part, so it must not fade in a second time.
+  const [alreadyShown] = useState(() => import.meta.env.SSR || document.getElementById("root")?.dataset.page === path);
+  const still = reduce || alreadyShown;
   const page = featurePage(path);
   const Preview = PREVIEWS[page.preview];
   const others = FEATURE_PAGES.filter((other) => other.path !== path);
@@ -107,7 +112,7 @@ export default function FeaturePage({ path }) {
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <motion.div
               className="min-w-0 lg:col-span-6"
-              initial={reduce ? false : { opacity: 0, y: 24 }}
+              initial={still ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE }}
             >
@@ -127,11 +132,11 @@ export default function FeaturePage({ path }) {
             </motion.div>
             <motion.div
               className={`min-w-0 rounded-[32px] border p-5 sm:p-8 lg:col-span-6 ${palette.card}`}
-              initial={reduce ? false : { opacity: 0, y: 40, rotate: 1.5 }}
+              initial={still ? false : { opacity: 0, y: 40, rotate: 1.5 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             >
-              {page.sample ? <SamplePreview sample={page.sample} /> : <Preview />}
+              {page.sample ? <SamplePreview sample={page.sample} still={still} /> : <Preview />}
             </motion.div>
           </div>
         </section>
@@ -142,7 +147,7 @@ export default function FeaturePage({ path }) {
             <ol className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {page.steps.map((step, index) => (
                 <li key={step.title}>
-                  <Reveal delay={index * 0.08} className={`h-full rounded-3xl border p-6 ${palette.card}`}>
+                  <Reveal delay={index * 0.08} still={still} className={`h-full rounded-3xl border p-6 ${palette.card}`}>
                     <h3 className="text-lg font-semibold tracking-tight">{step.title}</h3>
                     <p className={`mt-2 text-[15px] ${copy}`}>{step.body}</p>
                   </Reveal>

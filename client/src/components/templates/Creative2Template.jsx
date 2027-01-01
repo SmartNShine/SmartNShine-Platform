@@ -18,6 +18,7 @@ import {
   Github,
   Linkedin,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * Creative2Template — "The Studio & Portfolio Designer" Archetype
@@ -627,7 +628,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
         >
           {/* Left: Identity */}
           <div>
-            <h1
+            <NameHeading
                 style={{
                   fontFamily: '"Playfair Display", Georgia, serif',
                   fontSize: spacing.nameSize,
@@ -639,7 +640,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
                 }}
               >
                 {name}
-              </h1>
+              </NameHeading>
               {(resumeData.title || resumeData.jobTitle) && (
                 <div
                   style={{

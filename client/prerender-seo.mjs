@@ -9,6 +9,7 @@ import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {build} from "vite";
 import {CONTENT_PAGES, FEATURE_PAGES, SITE, featurePageSchema} from "./src/content/featurePages.js";
+import {PUBLIC_PAGES} from "./src/content/publicPages.js";
 
 const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "dist");
 const indexHtmlPath = path.join(distDir, "index.html");
@@ -25,41 +26,7 @@ const additionalMetadata = JSON.parse(
 
 const pages = [
   ...CONTENT_PAGES,
-  {
-    path: "/templates",
-    title: "ATS-Friendly Resume Templates for Every Role | SmartNShine",
-    description: "Compare ATS-friendly resume templates for freshers, developers, managers and academics. Pick a layout and colours, add your details and download a PDF.",
-  },
-  {
-    path: "/tech-portfolio",
-    title: "Tech Developer Portfolio Template | SmartNShine",
-    description: "Live sample of the Tech theme: a dark developer portfolio website you can fill from your resume and publish at your own link.",
-  },
-  {
-    path: "/smartnshine-portfolio",
-    title: "Minimal Portfolio Website Template | SmartNShine",
-    description: "Live sample of the SmartNShine Minimal theme: a clean personal portfolio website you can fill from your resume and publish at your own link.",
-  },
-  {
-    path: "/magazine-portfolio",
-    title: "Magazine Portfolio Template for Designers | SmartNShine",
-    description: "Live sample of the Magazine theme: a bold editorial portfolio website for designers, writers and art directors.",
-  },
-  {
-    path: "/careers",
-    title: "Careers at SmartNShine - Join Our Team | SmartNShine",
-    description: "Explore job openings at SmartNShine and help build career tools for students and job seekers.",
-  },
-  {
-    path: "/contact",
-    title: "Contact Us & Support | SmartNShine",
-    description: "Get in touch with the SmartNShine team for support, college partnerships or feedback.",
-  },
-  {
-    path: "/pricing",
-    title: "Pricing - Resume Builder & AI Interview Plans | SmartNShine",
-    description: "Start free, buy a 21-day pass for one job hunt, or choose Pro for unlimited resumes and portfolios plus 10 AI interviews a month.",
-  },
+  ...PUBLIC_PAGES,
   ...Object.entries(additionalMetadata).map(([pathname, metadata]) => ({path: pathname, ...metadata})),
 ];
 
@@ -90,39 +57,11 @@ const siteLinks = `<nav aria-label="SmartNShine"><a href="/">SmartNShine home</a
   ["/pricing", "Pricing"],
 ].map(([to, name]) => `<a href="${to}">${escapeHtml(name)}</a>`).join(" · ")}</nav>`;
 
-const list = (items, tag = "ul") => `<${tag}>${items.map((item) => `<li>${item}</li>`).join("")}</${tag}>`;
-
-/** Labelled examples, such as sample answers. */
-const examples = (items) =>
-  `<dl>${items.map(({label, text}) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(text)}</dd>`).join("")}</dl>`;
-
-/** The words of a product page or guide, in the same order as FeaturePage.jsx. */
-function featureText(page) {
-  return [
-    `<h1>${escapeHtml(page.heading.join(" "))}</h1>`,
-    `<p>${escapeHtml(page.intro)}</p>`,
-    `<p><a href="${page.secondary.to}">${escapeHtml(page.secondary.label)}</a></p>`,
-    ...(page.sample ? [`<p>${escapeHtml(page.sample.title)}</p>`, examples(page.sample.parts.map(({label, lines}) => ({label, text: lines.join(" ")})))] : []),
-    `<h2>${escapeHtml(page.stepsHeading)}</h2>`,
-    list(page.steps.map((step) => `<h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p>`), "ol"),
-    ...page.sections.map((section) =>
-      `<h2>${escapeHtml(section.heading)}</h2>` +
-      section.body.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") +
-      (section.list ? list(section.list.map(escapeHtml)) : "") +
-      (section.links ? list(section.links.map(({to, label}) => `<a href="${to}">${escapeHtml(label)}</a>`)) : "") +
-      (section.examples ? examples(section.examples) : "")),
-    "<h2>Questions people ask</h2>",
-    ...page.faqs.map(({question, answer}) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`),
-  ].join("\n");
-}
-
 function pageHtml(page) {
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const url = `${SITE}${page.path}`;
-  const text = page.faqs
-    ? featureText(page)
-    : `<h1>${escapeHtml(page.title.replace(/ \| SmartNShine$/, ""))}</h1>\n<p>${description}</p>`;
+  const text = `<h1>${escapeHtml(page.title.replace(/ \| SmartNShine$/, ""))}</h1>\n<p>${description}</p>`;
 
   let html = swap(template, TITLE, `<title data-rh="true">${title}</title>`);
   for (const name of ['name="title"', 'property="og:title"', 'name="twitter:title"']) {
@@ -139,11 +78,28 @@ function pageHtml(page) {
   html = swap(html, SCHEMA, page.faqs
     ? `<script data-rh="true" type="application/ld+json">${JSON.stringify(featurePageSchema(page)).replace(/</g, "\\u003c")}</script>`
     : "");
+  // Product pages and guides are built whole, so they show before the code has loaded. main.jsx reads data-page.
+  if (page.faqs) {
+    return swap(html, ROOT, `<div id="root" data-page="${page.path}">${contentPage(page.path)}</div>`)
+      .replace("</head>", () => `  <link rel="modulepreload" crossorigin href="/assets/${featureChunk}" />\n  </head>`);
+  }
   return swap(html, ROOT, `<div id="root"><main style="max-width:56rem;margin:3rem auto;padding:0 1rem">
 ${text}
 ${siteLinks}
 </main></div>`);
 }
+
+// Real pages drawn ahead of time, so they show before the code has loaded.
+const serverDir = path.join(distDir, "..", "node_modules", ".prerender");
+await build({
+  logLevel: "error",
+  ssr: {noExternal: true},
+  build: {ssr: "src/prerender/builtPages.jsx", outDir: serverDir, emptyOutDir: true, copyPublicDir: false},
+});
+globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}}; // A first-time visitor.
+const {contentPage, firstScreen} = await import(pathToFileURL(path.join(serverDir, "builtPages.js")));
+const featureChunk = fs.readdirSync(path.join(distDir, "assets")).find((name) => /^FeaturePage-.*\.js$/.test(name));
+if (!featureChunk) throw new Error("prerender-seo: the FeaturePage code is missing from dist/assets");
 
 for (const page of pages) {
   const html = pageHtml(page);
@@ -158,15 +114,7 @@ const appHtml = [CANONICAL, metaPattern('property="og:url"'), metaPattern('name=
   .reduce((html, pattern) => swap(html, pattern, ""), template);
 fs.writeFileSync(path.join(distDir, "app.html"), appHtml, "utf-8");
 
-// The home page gets its real first screen, so it shows before the code has loaded.
-const serverDir = path.join(distDir, "..", "node_modules", ".prerender");
-await build({
-  logLevel: "error",
-  ssr: {noExternal: true},
-  build: {ssr: "src/prerender/firstScreen.jsx", outDir: serverDir, emptyOutDir: true, copyPublicDir: false},
-});
-globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}}; // A first-time visitor.
-const {firstScreen} = await import(pathToFileURL(path.join(serverDir, "firstScreen.js")));
+// The home page gets its real first screen.
 const homeHtml = swap(template, ROOT, `<div id="root">${firstScreen()}</div>`).replace(
   "</head>",
   `  <link rel="preload" as="image" href="/hero-resumes/silicon-valley-480.webp" media="(max-width: 639px)" />\n  </head>`

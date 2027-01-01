@@ -33,6 +33,7 @@ for (const page of CONTENT_PAGES) {
   assert.ok(page.title.length <= 60, `${page.path} title is cut off in results (${page.title.length} characters)`);
   assert.ok(page.description.length <= 160, `${page.path} description is cut off (${page.description.length} characters)`);
   const html = read(`dist/${page.path.slice(1)}.html`);
+  assert.ok(html.includes(`<div id="root" data-page="${page.path}">`), `${page.path} must arrive already drawn`);
   for (const {question} of page.faqs) {
     assert.ok(html.includes(`<h3>${question.replaceAll('"', "&quot;")}`), `${page.path} is missing "${question}"`);
   }

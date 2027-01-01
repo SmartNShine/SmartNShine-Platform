@@ -1,6 +1,7 @@
 import React, {forwardRef, useRef, useEffect, useState} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
 import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField} from "./templateUtils";
+import NameHeading from "./NameHeading";
 
 /**
  * ImpactProTemplate - Results-Driven Resume Template with Dynamic Features
@@ -1438,7 +1439,7 @@ const ImpactProTemplate = forwardRef((props, ref) => {
             borderBottom: `${dynamicStyles.headerBorderWidth} solid ${selectedTheme.primary}`,
           }}
         >
-          <h1
+          <NameHeading
             style={{
               fontSize: dynamicStyles.nameSize,
               fontWeight: "800",
@@ -1448,7 +1449,7 @@ const ImpactProTemplate = forwardRef((props, ref) => {
             }}
           >
             {resumeData.name || "Your Name"}
-          </h1>
+          </NameHeading>
 
           {/* Contact Information */}
           {resumeData.contact && (

@@ -5,6 +5,7 @@ import {
   formatEducationDegreeAndField,
   cleanBulletText,
 } from "./templateUtils";
+import NameHeading from "./NameHeading";
 
 /**
  * Professional2Template - Premium ATS-Optimized Resume Template
@@ -1405,7 +1406,7 @@ const Professional2Template = forwardRef((props, ref) => {
           {/* Header */}
           <header style={{ marginBottom: dynamicStyles.contactMarginBottom }}>
             {/* Name */}
-            <h1
+            <NameHeading
               style={{
                 fontSize: dynamicStyles.nameSize,
                 fontWeight: "800",
@@ -1416,7 +1417,7 @@ const Professional2Template = forwardRef((props, ref) => {
               }}
             >
               {resumeData?.name || "Your Name"}
-            </h1>
+            </NameHeading>
 
             {/* Contact Information */}
             {resumeData?.contact && (

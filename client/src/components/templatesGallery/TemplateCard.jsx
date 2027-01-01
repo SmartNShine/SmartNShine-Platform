@@ -4,6 +4,7 @@ import {
   TEMPLATE_COMPONENTS,
   TEMPLATE_COLOR_THEMES,
 } from "@/components/editor/templateConfig";
+import { NameLevel } from "@/components/templates/NameHeading";
 
 const A4_WIDTH_PX = 794; // 210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // 297mm at 96dpi
@@ -78,6 +79,7 @@ export function UniformTemplateThumbnail({
     <div className="absolute inset-0 p-1.5" style={{ contain: "paint layout" }}>
       <div
         ref={frameRef}
+        data-nosnippet
         className="relative h-full w-full overflow-hidden rounded-xl border border-stone-200/80 dark:border-zinc-800 bg-white shadow-sm select-none"
         style={{ contain: "paint layout" }}
       >
@@ -94,7 +96,9 @@ export function UniformTemplateThumbnail({
         >
           <ThumbnailErrorBoundary>
             {TemplateComponent ? (
-              <TemplateComponent resumeData={enrichedData} />
+              <NameLevel.Provider value="h2">
+                <TemplateComponent resumeData={enrichedData} />
+              </NameLevel.Provider>
             ) : null}
           </ThumbnailErrorBoundary>
         </div>
