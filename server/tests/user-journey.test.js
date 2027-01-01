@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import test from "node:test";
 import express from "express";
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import PDFDocument from "pdfkit";
 
@@ -16,6 +17,7 @@ Object.assign(process.env, {
 const { connectTestDatabase, mongoUnavailable } = await import("./helpers/mongo.js");
 const { PLAN_LIMITS, PROMO_LIMIT_FIELDS } = await import("../config/plans.js");
 const { generateToken } = await import("../middleware/auth.middleware.js");
+const { trialPlan } = await import("../utils/campusSubscription.js");
 const { default: Institution } = await import("../models/Institution.model.js");
 const { default: PromoCampaign } = await import("../models/PromoCampaign.model.js");
 const { default: Resume } = await import("../models/Resume.model.js");
@@ -157,6 +159,15 @@ test("user journey and deleting a college", { skip: mongoUnavailable }, async (t
     assert.equal(refused.status, 403);
     assert.match(refused.data.message, /uploaded 2 resumes today/);
     assert.equal((await User.findById(free.id)).usage.aiResumeExtractions, 2);
+
+    // A placement officer's account lives in its own collection and has nothing to count.
+    const campus = await college("Officer College");
+    const startDate = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
+    await Institution.updateOne({ _id: campus._id }, { campusSubscription: trialPlan(startDate) });
+    const officer = await TPO.create({ name: "Officer", email: "uploads@college.test", password: "password-1", institutionId: campus._id });
+    const officerToken = jwt.sign({ userId: officer._id, email: officer.email, role: "tpo", userType: "tpo" }, process.env.JWT_SECRET);
+    const officerUpload = await upload(officerToken);
+    assert.equal(officerUpload.status, 200, JSON.stringify(officerUpload.data));
 
     const today = { usage: { aiResumeExtractionsToday: 4 } };
     const endDate = new Date(Date.now() + DAY);

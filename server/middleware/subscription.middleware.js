@@ -56,6 +56,7 @@ export async function checkSubscription(req, res, next) {
         };
         user.getUsageLimit = () => Infinity;
         user.hasReachedLimit = () => false;
+        user.incrementUsage = async () => {}; // officers have no limits to count towards
         user.isPremiumUser = () => true;
         user.canAccessFeature = () => true;
       }
