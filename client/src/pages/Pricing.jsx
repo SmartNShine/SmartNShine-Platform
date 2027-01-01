@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import SEO from "@/components/common/SEO";
-import { getPricing, getSubscriptionStatus } from "@/api/subscription.api";
+import { getSubscriptionStatus } from "@/api/subscription.api";
 import { resumeAPI } from "@/api/api";
 import PaymentModal from "@/components/common/PaymentModal";
 import toast from "react-hot-toast";
-import { useToggle } from "@/hooks";
+import { usePlanPrices, useToggle } from "@/hooks";
 import {
   PricingBanner,
   PricingTierCard,
@@ -14,10 +14,8 @@ import {
   PricingResumeChooserModal,
 } from "@/components/pricing";
 import {
-  RefreshCw,
   GraduationCap,
   ShieldCheck,
-  Check,
   ArrowRight,
   Mail,
   Phone,
@@ -32,58 +30,6 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import {publicPage} from "@/content/publicPages";
-
-// Robust default plan definitions
-const DEFAULT_PLANS = {
-  free: {
-    amount: 0,
-    plan: "free",
-    features: [
-      "1 Active resume per month",
-      "OpenAI GPT-5.4 AI model",
-      "3 Core ATS templates",
-      "Master Career Profile Hub",
-      "5 Career Q&A interview questions",
-      "30-Minute AI Interview Simulation",
-      "Basic ATS keyword check",
-      "Standard PDF export",
-    ],
-  },
-  "one-time": {
-    amount: 49,
-    originalAmount: 49,
-    plan: "one-time",
-    features: [
-      "1 Dedicated resume (21-day pass)",
-      "OpenAI GPT-5.4 AI rewriting",
-      "All 16 ATS-Certified templates",
-      "1 Deep ATS diagnostic scan",
-      "1 Live Portfolio website",
-      "Full Career Q&A Studio access",
-      "AI PDF/DOCX resume parser",
-      "21-day full access",
-    ],
-  },
-  pro: {
-    monthly: {
-      amount: 199,
-      originalAmount: 199,
-    },
-    plan: "monthly",
-    features: [
-      "Unlimited resumes & exports",
-      "OpenAI GPT-5.4 Premium AI model",
-      "All 16 ATS-Certified templates",
-      "Unlimited ATS diagnostic scans",
-      "Unlimited Public Portfolio websites",
-      "Unlimited Career Q&A mock interviews",
-      "10 AI interviews per month",
-      "Unlimited AI resume file parsers",
-      "Master Career Profile Hub 2-way sync",
-      "Priority PDF rendering & 24/7 support",
-    ],
-  },
-};
 
 const CAMPUS_PLAN_DATA = {
   name: "SmartNShine Campus Plan",
@@ -163,8 +109,7 @@ const CAMPUS_PLAN_DATA = {
 export default function Pricing() {
   const navigate = useNavigate();
 
-  const [pricing, setPricing] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { plans, failed, reload } = usePlanPrices();
   const [showPaymentModal, , setShowPaymentModalTrue, setShowPaymentModalFalse] =
     useToggle(false);
   const [paymentData, setPaymentData] = useState(null);
@@ -176,7 +121,6 @@ export default function Pricing() {
   const [loadingResumes, setLoadingResumes] = useState(false);
 
   useEffect(() => {
-    fetchPricing();
     fetchCurrentSubscription();
   }, []);
 
@@ -188,18 +132,6 @@ export default function Pricing() {
       setCurrentSubscription(response.subscription || null);
     } catch (error) {
       console.error("Failed to fetch subscription status:", error);
-    }
-  };
-
-  const fetchPricing = async () => {
-    try {
-      const data = await getPricing();
-      setPricing(data.pricing || data);
-    } catch (error) {
-      console.warn("Pricing fetch warning (using defaults):", error.message || error);
-      setPricing(DEFAULT_PLANS);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -279,32 +211,6 @@ export default function Pricing() {
     );
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#fafaf9] dark:bg-black flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <RefreshCw className="w-7 h-7 text-neutral-400 animate-spin mx-auto" />
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Loading pricing tiers...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // The 3 primary consumer plans
-  const threePlanEntries = [
-    ["free", { ...DEFAULT_PLANS.free, ...(pricing?.free || {}) }],
-    ["pro", { ...DEFAULT_PLANS.pro, ...(pricing?.pro || {}) }],
-    [
-      "one-time",
-      {
-        ...DEFAULT_PLANS["one-time"],
-        ...(pricing?.["one-time"] || {}),
-      },
-    ],
-  ];
-
   return (
     <div className="min-h-screen bg-[#fafaf9] dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">
       <SEO
@@ -316,11 +222,11 @@ export default function Pricing() {
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10 sm:space-y-12">
         <PricingBanner />
 
-        {/* 1. THREE PLANS — Pro (₹199) centered & elevated on desktop */}
+        {/* 1. THREE PLANS — Pro centered & elevated on desktop */}
         <div className="pt-2 md:pt-8 pb-1">
           <div className="rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-[#222222] bg-white dark:bg-[#0c0c0c] shadow-xs overflow-hidden md:overflow-visible transition-colors">
             <div className="grid grid-cols-1 md:grid-cols-3 md:items-end divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-[#1F1F1F]">
-              {threePlanEntries.map(([tierKey, tierData]) => {
+              {["free", "pro", "one-time"].map((tierKey) => {
                 const isPopular = tierKey === "pro";
                 const isCurrentPlan = currentSubscription?.tier === tierKey &&
                   !(tierKey === "pro" && currentSubscription?.promotion?.inUse);
@@ -334,10 +240,12 @@ export default function Pricing() {
                   <PricingTierCard
                     key={tierKey}
                     tierKey={tierKey}
-                    tierData={tierData}
+                    tierData={plans?.[tierKey]}
                     isPopular={isPopular}
                     elevated={isPopular}
                     isActivePlan={isActivePlan}
+                    priceFailed={failed}
+                    onReloadPrice={reload}
                     onSelectPlan={handleSelectPlan}
                   />
                 );

@@ -15,10 +15,11 @@ const bundle = await build({
       import PaymentModal from "./src/components/common/PaymentModal";
       import SaleBanner from "./src/components/common/SaleBanner";
       import PricingTierCard from "./src/components/pricing/PricingTierCard";
+      import PricingSection from "./src/components/landing-v2/PricingSection";
       import PricingSale from "./src/pages/admin/PricingSale";
       const root = createRoot(document.getElementById("root"));
       window.show = (name, props) => {
-        const View = {PaymentModal, SaleBanner, PricingTierCard, PricingSale}[name];
+        const View = {PaymentModal, SaleBanner, PricingTierCard, PricingSection, PricingSale}[name];
         root.render(<MemoryRouter><View key={Math.random()} {...props} /><Toaster /></MemoryRouter>);
       };
     `,
@@ -35,9 +36,13 @@ let sale = off;
 let onSale = true;
 let refuse = null;
 let priceDown = false;
+let priceLoads = 0;
 const saved = [];
 const pricing = () => ({
-  pricing: {pro: {monthly: {amount: onSale ? 149 : 199, originalAmount: 199}, features: []}},
+  pricing: {
+    pro: {monthly: {amount: onSale ? 149 : 199, originalAmount: 199}, features: ["Listed by the server"]},
+    "one-time": {amount: onSale ? 29 : 49, originalAmount: 49},
+  },
   promotion: onSale ? {
     title: "New Year offer", badgeText: "", ctaText: "See the offer", theme: "new-year", endDate: new Date(Date.now() + 1500).toISOString(),
     offers: [{tier: "pro", name: "Pro", price: 149, regularPrice: 199}],
@@ -51,6 +56,7 @@ try {
   await page.route("**/*", (route) => {
     const request = route.request();
     const {pathname} = new URL(request.url());
+    if (pathname === "/api/subscription/pricing") priceLoads++;
     if (pathname === "/") return route.fulfill({contentType: "text/html", body: '<div id="root"></div>'});
     if (pathname === "/api/subscription/pricing" && priceDown) return route.fulfill({status: 503, json: {}});
     if (pathname === "/api/subscription/pricing") return route.fulfill({json: pricing()});
@@ -126,6 +132,40 @@ try {
   await show("PricingTierCard", {tierKey: "one-time", tierData: {amount: 29, originalAmount: 49}});
   await page.getByText("Get 21-Day Pass (₹29)").waitFor();
 
+  // The home page shows the server's prices and features, and the regular price once the sale ends.
+  await show("PricingSection");
+  await page.getByText("Get 21-Day Pass (₹29)").waitFor();
+  await page.getByText("₹149", {exact: true}).waitFor();
+  await page.getByText("Listed by the server").waitFor();
+  onSale = false;
+  await page.getByText("Get 21-Day Pass (₹49)").waitFor();
+  await page.getByText("₹199", {exact: true}).waitFor();
+  assert.equal(await page.getByText(/^Save/).count(), 0);
+
+  // A visitor who comes back to the tab sees a sale that started meanwhile, and a lost connection keeps the prices.
+  const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  onSale = true;
+  await comeBack();
+  await page.getByText("₹149", {exact: true}).waitFor();
+  onSale = false;
+  await page.getByText("₹199", {exact: true}).waitFor();
+  priceDown = true;
+  const loads = priceLoads;
+  await Promise.all([page.waitForResponse((response) => response.status() === 503), comeBack()]);
+  assert.equal(priceLoads, loads + 1);
+  await page.getByText("₹199", {exact: true}).waitFor();
+  assert.equal(await button("Load the price again").count(), 0);
+
+  // When the prices can't be loaded, no old or made-up price is shown.
+  await show("PricingSection");
+  await button("Load the price again").first().waitFor();
+  assert.equal(await page.getByText(/₹[1-9]/).count(), 0);
+  priceDown = false;
+  await button("Load the price again").first().click();
+  await page.getByText("Get 21-Day Pass (₹49)").waitFor();
+  assert.equal(await button("Load the price again").count(), 0);
+  onSale = true;
+
   // If the sale ends while checkout is open, the customer sees the new price before paying it.
   await page.evaluate(() => {
     document.body.insertAdjacentHTML("beforeend", '<i id="razorpay-checkout-js"></i>');
@@ -176,7 +216,7 @@ try {
   }
   assert.equal(await page.locator("#razorpay-checkout-js").count(), 0);
   assert.equal(await page.evaluate(() => window.opened.length), 1);
-  console.log("PASS sale setup, confirmation, errors, banner end, card prices, a price change, a missing price and a blocked Razorpay");
+  console.log("PASS sale setup, confirmation, errors, banner end, card prices, home page prices, a price change, a missing price and a blocked Razorpay");
 } finally {
   await browser.close();
 }

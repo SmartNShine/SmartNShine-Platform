@@ -730,10 +730,10 @@ export default function PortfolioManagement() {
 
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">
-                              <span>/p/{item.slug}</span>
+                              <span>/u/{item.slug}</span>
                               <button
                                 onClick={() => {
-                                  navigator.clipboard.writeText(`${window.location.origin}/p/${item.slug}`);
+                                  navigator.clipboard.writeText(`${window.location.origin}/u/${item.slug}`);
                                   toast.success("Link copied!");
                                 }}
                                 title="Copy public link"
@@ -778,7 +778,7 @@ export default function PortfolioManagement() {
                           <td className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <a
-                                href={`/p/${item.slug}`}
+                                href={`/u/${item.slug}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 title="View Live Public Portfolio"

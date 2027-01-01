@@ -260,7 +260,7 @@ export default function PlayfulColorfulBento() {
                 : "bg-white border-stone-200/80 shadow-stone-200/50 backdrop-blur-xl"
             }`}>
               {/* Top SVG Illustration */}
-              <div className="relative w-full h-48 flex items-center justify-between gap-2 overflow-hidden px-1">
+              <div className="relative w-full sm:h-48 flex flex-col sm:flex-row items-center justify-between gap-2 overflow-hidden px-1 py-1">
                 <div className="absolute top-2 left-6 opacity-30 pointer-events-none">
                   <svg width="120" height="40" viewBox="0 0 120 40" fill="none">
                     {[...Array(24)].map((_, i) => (
@@ -270,7 +270,7 @@ export default function PlayfulColorfulBento() {
                 </div>
 
                 {/* LEFT: Stylized Job Description Document */}
-                <div className="relative w-[44%] rounded-2xl bg-white dark:bg-[#111217] border border-stone-200 dark:border-white/10 p-3.5 shadow-lg space-y-2 z-10 overflow-hidden">
+                <div className="relative w-full sm:w-[44%] rounded-2xl bg-white dark:bg-[#111217] border border-stone-200 dark:border-white/10 p-3.5 shadow-lg space-y-2 z-10 overflow-hidden">
                   <div className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand-500 to-transparent shadow-[0_0_8px_#bd5730] anim-scan-laser pointer-events-none" />
 
                   <div className="flex items-center justify-between pb-1.5 border-b border-brand-100 dark:border-brand-900/50">
@@ -306,7 +306,7 @@ export default function PlayfulColorfulBento() {
 
                 {/* CENTER: Looped Doodle Arrow */}
                 <div className="flex items-center justify-center shrink-0 z-20 px-1">
-                  <svg className="w-22 h-16 text-stone-500 dark:text-zinc-400 overflow-visible" viewBox="0 0 110 65" fill="none">
+                  <svg className="w-20 h-12 rotate-90 sm:w-22 sm:h-16 sm:rotate-0 text-stone-500 dark:text-zinc-400 overflow-visible" viewBox="0 0 110 65" fill="none">
                     <path
                       d="M 12 48 C 22 28, 38 24, 48 30 C 58 36, 56 52, 46 51 C 36 50, 36 34, 48 26 C 60 18, 76 22, 86 38"
                       stroke="currentColor"
@@ -328,7 +328,7 @@ export default function PlayfulColorfulBento() {
                 </div>
 
                 {/* RIGHT: Tailored Resume */}
-                <div className="relative w-[44%] rounded-2xl bg-white dark:bg-[#111217] border border-emerald-400/90 dark:border-emerald-800/80 p-3.5 shadow-lg space-y-2.5 z-10">
+                <div className="relative w-full sm:w-[44%] rounded-2xl bg-white dark:bg-[#111217] border border-emerald-400/90 dark:border-emerald-800/80 p-3.5 shadow-lg space-y-2.5 z-10">
                   <div className="flex items-center justify-between pb-1.5 border-b border-emerald-100 dark:border-emerald-900/50">
                     <div className="flex items-center gap-1.5">
                       <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -465,13 +465,13 @@ export default function PlayfulColorfulBento() {
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>built to reach human eyes.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
-                  75% of resumes get silently rejected by ATS bots before human review. Our templates maintain strict parser-compliant single-column hierarchies.
+                  Our templates use real, selectable text and plain section names, so hiring software can copy your details into the right fields.
                 </p>
               </div>
 
-              {/* Growth Bar Chart */}
+              {/* What hiring software reads */}
               <div className="relative w-full h-48 flex items-end justify-between px-2 pt-4 mt-6">
-                <div className="relative anim-float">
+                <div className="relative shrink-0 anim-float md:hidden lg:block">
                   <svg className="w-18 h-18" viewBox="0 0 100 100" fill="none">
                     <path d="M35 30 L30 14" stroke="#bd5730" strokeWidth="3" strokeLinecap="round" />
                     <circle cx="28" cy="12" r="4" fill="#a94b28" />
@@ -490,25 +490,26 @@ export default function PlayfulColorfulBento() {
                     <path d="M46 69 Q50 73 54 69" fill="#f87171" />
                   </svg>
                   <span className="text-xs font-medium text-brand-700 dark:text-brand-400 block text-center mt-1">
-                    98% Match
+                    Easy to read
                   </span>
                 </div>
 
-                {/* Conversion Bar Chart */}
-                <div className="w-44 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/10 p-3.5 shadow-md space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-light text-zinc-400">Response Rate</span>
-                    <span className="text-xs font-medium text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] px-2 py-0.5 rounded-full border border-stone-200 dark:border-white/10">
-                      ↗ +42%
-                    </span>
-                  </div>
-                  <div className="h-16 flex items-end justify-between gap-1.5 pt-2">
-                    <div className="w-5 bg-brand-200 dark:bg-brand-900/60 rounded-t h-[35%]" />
-                    <div className="w-5 bg-brand-300 dark:bg-brand-800/70 rounded-t h-[50%]" />
-                    <div className="w-5 bg-brand-400 dark:bg-brand-600/80 rounded-t h-[65%]" />
-                    <div className="w-5 bg-brand-500 rounded-t h-[80%]" />
-                    <div className="w-5 bg-brand-500 rounded-t h-[100%] shadow-sm" />
-                  </div>
+                {/* Fields a parser fills in */}
+                <div className="w-44 md:w-full lg:w-44 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/10 p-3.5 shadow-md space-y-2">
+                  <span className="block text-xs font-medium text-stone-500 dark:text-zinc-400">Fields found</span>
+                  {[
+                    ["Name", "w-3/5"],
+                    ["Experience", "w-full"],
+                    ["Education", "w-4/5"],
+                    ["Skills", "w-11/12"],
+                  ].map(([field, width]) => (
+                    <div key={field} className="flex items-center gap-2 text-[11px] text-stone-700 dark:text-zinc-200">
+                      <span className="w-16 shrink-0">{field}</span>
+                      <span className="flex-1">
+                        <span className={`block h-1.5 rounded-full bg-brand-500 ${width}`} />
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </MagneticCard>
@@ -603,7 +604,7 @@ export default function PlayfulColorfulBento() {
                   <span className={isDarkMode ? "text-white" : "text-stone-900"}>& vector PDF resumes.</span>
                 </h3>
                 <p className={`text-sm sm:text-[15px] font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
-                  Launch an interactive professional portfolio on your custom subdomain, or export pixel-perfect, machine-readable vector PDFs ready for immediate submission.
+                  Launch an interactive professional portfolio at your own link, or export pixel-perfect, machine-readable vector PDFs ready for immediate submission.
                 </p>
               </div>
 
@@ -723,7 +724,7 @@ export default function PlayfulColorfulBento() {
             }`}>
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-mono font-medium dark:bg-white/[0.06]">
-                  10X FASTER WORKFLOW
+                  One place for every step
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-normal tracking-tight leading-snug text-brand-900 dark:text-brand-200">
                   Apply with total <br /> career confidence.
