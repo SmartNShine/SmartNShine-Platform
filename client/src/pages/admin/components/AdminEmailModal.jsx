@@ -180,7 +180,7 @@ const EMAIL_TEMPLATES = [
       "Hello {name},\n\nTo help you accelerate your job search and stand out to hiring managers, we are pleased to extend an exclusive preferred upgrade to the SmartNShine Pro Suite.\n\nGain full access to comprehensive ATS compatibility reports, recruiter-certified resume templates, real-time interview practice simulations, and your own live public portfolio website.",
     cardTitle: "Pro Suite Membership Privileges",
     cardMessage:
-      "• Unlimited in-depth ATS scans and keyword density analysis\n• Full access to all 11 modern, recruiter-approved resume layouts\n• Interactive interview preparation simulations with instant scoring\n• 1-Click live public portfolio website with custom sharing link",
+      "• Unlimited in-depth ATS scans and keyword density analysis\n• Full access to all 16 modern, recruiter-approved resume layouts\n• Interactive interview preparation simulations with instant scoring\n• 1-Click live public portfolio website with custom sharing link",
     buttonText: "Explore Pro Benefits",
     buttonUrl: "https://smartnshine.in/pricing",
     noteBox:

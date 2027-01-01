@@ -21,7 +21,7 @@ const steps = [
     icon: Cpu,
     title: "AI builds your resume",
     description: "SmartNShine rewrites every bullet into quantified STAR format, injects verified ATS keywords, and scores your target match.",
-    details: ["Quantified STAR bullet rewrites", "ATS keyword gap injection", "15+ multi-template rendering"],
+    details: ["Quantified STAR bullet rewrites", "ATS keyword gap injection", "16-template rendering"],
     iconBg: "bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10",
     iconColor: "text-stone-700 dark:text-zinc-300",
     glow: "hover:border-stone-300 dark:hover:border-white/20",

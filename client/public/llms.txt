@@ -32,7 +32,7 @@
 - [Interview preparation for freshers](https://smartnshine.in/guides/interview-preparation-for-freshers): A simple plan for campus placements and first job interviews.
 
 ## Direct Links & Resources
-- [Browse 12+ Resume Templates](https://smartnshine.in/templates): Explore all ATS templates with live previews.
+- [Browse 16 Resume Templates](https://smartnshine.in/templates): Explore all ATS templates with live previews.
 - [Resume Builder](https://smartnshine.in/resume-builder): Build a resume from a template, an old resume or GitHub.
 - [Portfolio Builder](https://smartnshine.in/portfolio-builder): Turn a resume into a portfolio website. Free to design; publishing needs a paid plan.
 - [ATS Resume Checker](https://smartnshine.in/ats-resume-checker): Compare a resume with a job description. One free check a month.

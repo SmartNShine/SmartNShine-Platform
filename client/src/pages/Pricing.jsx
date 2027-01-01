@@ -55,7 +55,7 @@ const DEFAULT_PLANS = {
     features: [
       "1 Dedicated resume (21-day pass)",
       "OpenAI GPT-5.4 AI rewriting",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "1 Deep ATS diagnostic scan",
       "1 Live Portfolio website",
       "Full Career Q&A Studio access",
@@ -72,7 +72,7 @@ const DEFAULT_PLANS = {
     features: [
       "Unlimited resumes & exports",
       "OpenAI GPT-5.4 Premium AI model",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "Unlimited ATS diagnostic scans",
       "Unlimited Public Portfolio websites",
       "Unlimited Career Q&A mock interviews",
@@ -95,7 +95,7 @@ const CAMPUS_PLAN_DATA = {
   features: [
     {
       title: "AI Resume Builder",
-      desc: "11 ATS-certified templates & instant PDF export",
+      desc: "16 ATS-certified templates & instant PDF export",
       icon: Sparkles,
       tint:
         "text-stone-700 dark:text-zinc-200 bg-stone-100 dark:bg-white/[0.06] border-stone-200 dark:border-white/10",

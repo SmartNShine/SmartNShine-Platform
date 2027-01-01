@@ -47,7 +47,7 @@
     "/templates": {
       "get": {
         "summary": "Fetch Active ATS Resume Templates",
-        "description": "Retrieve catalog of 12+ enterprise-grade ATS resume templates with design styles, categories, and ATS pass scores",
+        "description": "Retrieve catalog of 16 ATS resume templates with design styles, categories, and ATS pass scores",
         "operationId": "getTemplatesCatalog",
         "parameters": [
           {

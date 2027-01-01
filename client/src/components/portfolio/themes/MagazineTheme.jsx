@@ -763,7 +763,7 @@ export default function MagazineTheme({
           </div>
 
           <div>
-            &copy; 2026 {name.toUpperCase()} • ALL RIGHTS RESERVED
+            &copy; {new Date().getFullYear()} {name.toUpperCase()} • ALL RIGHTS RESERVED
           </div>
         </footer>
       </main>

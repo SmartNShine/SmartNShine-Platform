@@ -469,7 +469,7 @@ export const CAREER_FAQS = [
   },
   {
     q: "What is the current status of SmartNShine?",
-    a: "The core technical foundation is already complete and live! We have a working platform with 15+ ATS-compliant resume templates, an AI ATS diagnostic scoring engine, an AI resume rewriter, developer web portfolio generators, and full auth infrastructure. Now we need the founding marketing and business team to bring it to market.",
+    a: "The core technical foundation is already complete and live! We have a working platform with 16 ATS-compliant resume templates, an AI ATS diagnostic scoring engine, an AI resume rewriter, developer web portfolio generators, and full auth infrastructure. Now we need the founding marketing and business team to bring it to market.",
   },
   {
     q: "How do we make company decisions?",

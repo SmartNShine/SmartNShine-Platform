@@ -1731,7 +1731,7 @@ export default function RetroFuturisticTheme({
             <span className="tracking-wider">DESIGNED WITH <strong className="text-[var(--rf-text-secondary)] font-semibold">SMARTNSHINE</strong> • A SMARTNSHINE PORTFOLIO TEMPLATE</span>
           </div>
           <div className="text-right">
-            OPERATED BY [{name.toUpperCase()}] • &copy; 2026 SMARTNSHINE
+            OPERATED BY [{name.toUpperCase()}] • &copy; {new Date().getFullYear()} SMARTNSHINE
           </div>
         </footer>
       </main>

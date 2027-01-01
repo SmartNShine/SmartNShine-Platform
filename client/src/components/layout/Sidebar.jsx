@@ -385,7 +385,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             {isOpen ? (
               <div className="flex items-center justify-between">
                 <p className="text-[11px] text-stone-500 dark:text-gray-400 font-medium">
-                  © 2026 SmartNShine
+                  © {new Date().getFullYear()} SmartNShine
                 </p>
                 <button
                   type="button"

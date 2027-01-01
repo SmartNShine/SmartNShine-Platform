@@ -72,11 +72,11 @@ export function PricingComparisonTable() {
           campus: "Unlimited All Students",
         },
         {
-          name: "All 11 ATS-Certified Templates",
+          name: "All 16 ATS-Certified Templates",
           free: "3 Core Templates",
-          oneTime: "All 11 Unlocked",
-          pro: "All 11 Unlocked",
-          campus: "All 11 + Institutional Layouts",
+          oneTime: "All 16 Unlocked",
+          pro: "All 16 Unlocked",
+          campus: "All 16 + Institutional Layouts",
         },
         {
           name: "Dynamic Color Themes & Custom Fonts",
@@ -266,11 +266,11 @@ export function PricingFAQ() {
     },
     {
       q: "What is included with the Pro Unlimited plan?",
-      a: "Pro unlocks unrestricted access to our OpenAI GPT-5.4 rewrite engine, unlimited ATS diagnostic scans, all 11 executive resume templates, unlimited public portfolio websites with live URLs, full Career Q&A Studio answer bank, and priority PDF rendering.",
+      a: "Pro unlocks unrestricted access to our OpenAI GPT-5.4 rewrite engine, unlimited ATS diagnostic scans, all 16 executive resume templates, unlimited public portfolio websites with live URLs, full Career Q&A Studio answer bank, and priority PDF rendering.",
     },
     {
       q: "How does the One-Time Pass work?",
-      a: "The One-Time Pass (₹49) gives you full access to all 11 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days without recurring monthly charges.",
+      a: "The One-Time Pass (₹49) gives you full access to all 16 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days without recurring monthly charges.",
     },
     {
       q: "Can I cancel my subscription anytime?",

@@ -58,7 +58,7 @@ export const PRICING = {
     features: [
       "1 Dedicated resume (21-day pass)",
       "OpenAI GPT-5.4 AI rewriting",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "1 Deep ATS diagnostic scan",
       "1 Live Portfolio website",
       "Full Career Q&A Studio access",
@@ -77,7 +77,7 @@ export const PRICING = {
     features: [
       "Unlimited resumes & exports",
       "OpenAI GPT-5.4 Premium AI model",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "Unlimited ATS diagnostic scans",
       "Unlimited Public Portfolio websites",
       "Unlimited Career Q&A mock interviews",
