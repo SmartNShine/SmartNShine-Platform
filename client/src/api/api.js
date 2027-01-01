@@ -336,6 +336,13 @@ export const resumeAPI = {
     });
   },
 
+  /** The free check on /ats-resume-checker. Works signed out. */
+  quickCheck: (file) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+    return api.post("/ats/quick-check", formData, { quietErrors: true, headers: { "Content-Type": "multipart/form-data" } });
+  },
+
   tailorScannedResume: (scanId, { signal } = {}) =>
     api.post("/ats/tailor-resume", { scanId }, { signal, timeout: 70_000 }),
 

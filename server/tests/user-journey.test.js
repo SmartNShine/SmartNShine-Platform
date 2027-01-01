@@ -109,7 +109,7 @@ test("user journey and deleting a college", { skip: mongoUnavailable }, async (t
     assert.equal(saved.data.startedFrom, "guided");
     await Resume.create({ userId: admin.id, startedFrom: "upload" });
     const { data } = (await http("GET", "/admin/journey", admin.token)).data;
-    assert.deepEqual(data.startedFrom, { upload: 0, guided: 1 });
+    assert.deepEqual(data.startedFrom, { upload: 0, guided: 1, checker: 0 });
 
     const draft = buildFirstResume({
       name: " Asha Rao ", email: "asha@mail.test", targetJobRole: "Data analyst", institution: "SGGS", degree: "B.Tech", endDate: "2027", gpa: "8.2",

@@ -49,6 +49,10 @@ export function useResumeImport(onParsed) {
       if (rejected.length) setError("Choose one PDF or Word file, up to 5 MB.");
       return;
     }
+    await importFile(file);
+  };
+
+  const importFile = async (file) => {
     setError("");
     setUploading(true);
     try {
@@ -83,5 +87,5 @@ export function useResumeImport(onParsed) {
     disabled: uploading,
   });
 
-  return {...dropzone, uploading, error, upgradeMessage, closeUpgrade: () => setUpgradeMessage("")};
+  return {...dropzone, importFile, uploading, error, upgradeMessage, closeUpgrade: () => setUpgradeMessage("")};
 }

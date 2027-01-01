@@ -57,29 +57,41 @@ export const FEATURE_PAGES = [
   {
     path: "/ats-resume-checker",
     name: "ATS resume checker",
-    summary: "Compare your resume with a job post and see what is missing.",
-    title: "ATS Resume Checker: Match a Job Post | SmartNShine",
+    summary: "Check your resume free, without an account, and see what to fix.",
+    title: "Free ATS Resume Checker, No Sign-up | SmartNShine",
     description:
-      "Upload your resume, paste a job description and see how well they match: missing skills, experience gaps and what to fix first. One free check every month.",
-    preview: "TailorPreview",
-    heading: ["ATS resume checker", "for the job you actually want."],
+      "Check your resume for free without an account. See if hiring software can read it, which sections or contact details are missing, and what to fix first.",
+    tool: "ResumeCheck",
+    heading: ["ATS resume checker", "that needs no account."],
     intro:
-      "Upload your resume and paste the job description. You get an estimated match score, the required skills you have not mentioned, and a list of what to fix first.",
-    cta: { label: "Check my resume", to: "/ats-analyzer" },
+      "Choose your resume and see in a few seconds whether hiring software can read it, what is missing and what to fix first. With a free account you can also compare it with a job post.",
+    cta: { label: "Compare with a job post", to: "/ats-analyzer" },
     secondary: { label: "See resume templates", to: "/templates" },
     stepsHeading: "How the check works",
     steps: [
-      { title: "Add your resume", body: "Upload a PDF or Word file, or pick a resume you built on SmartNShine." },
-      { title: "Paste the job description", body: "Use the full post. Required and preferred skills are treated differently, so the detail matters." },
-      { title: "Read the gaps", body: "See missing required skills, missing preferred skills, experience gaps and strengths you already have." },
-      { title: "Fix and check again", body: "Open the resume in the editor, add what is true for you and tailor the wording to the role." },
+      { title: "Choose your resume", body: "A PDF or Word (DOCX) file, up to 5 MB. You don't need an account." },
+      { title: "See what to fix", body: "We check 12 things, such as your contact details, section headings, dates, length and numbers in your points." },
+      { title: "Fix it in the editor", body: "Make a free account and we fill in the sections from your file, so you don't type it all again." },
+      { title: "Compare it with a job", body: "Paste a job description to see the required skills you have not mentioned. One comparison a month is free." },
     ],
     sections: [
+      {
+        heading: "What the free check looks at",
+        body: ["Each check is a simple rule, and we tell you what we found and why it matters:"],
+        list: [
+          "The words can be read, and the file is not a scan or a picture",
+          "Your email and phone number are on the page, not only in its header",
+          "Education, skills and projects or experience have clear headings",
+          "There are dates, and the length is right",
+          "Points about your work have numbers and no vague phrases",
+          "There is a link to your work, and no personal details nobody needs",
+        ],
+      },
       {
         heading: "What an ATS score means, and what it does not",
         body: [
           "No outside tool can see the score inside a company's hiring system. Many systems do not reject anyone by score at all. They store applications, let recruiters search them and help sort the list.",
-          "Our score is an estimate of how well your resume covers one job post. Use it to find gaps, not as a promise. A resume at 75 that is honest and clear beats one at 95 that is stuffed with keywords.",
+          "That is why the free check gives you a list of fixes, not a score. When you compare your resume with a job post, the match score there is our estimate. Use it to find gaps, not as a promise.",
         ],
       },
       {
@@ -94,10 +106,10 @@ export const FEATURE_PAGES = [
       },
     ],
     faqs: [
-      { question: "Is the ATS resume checker free?", answer: "Yes. A free account includes one check every month, and no card is needed. The Pro plan removes the limit." },
-      { question: "Which file types can I check?", answer: "PDF and Word (DOCX) files, or any resume saved in your SmartNShine account." },
+      { question: "Is the ATS resume checker free?", answer: "Yes. You can check your resume without an account or a card. Comparing it with a job post needs a free account, which includes one comparison a month. The Pro plan removes that limit." },
+      { question: "Do you keep my resume?", answer: "Not for the free check. We read the file once, show you the result and don't save it or send it to an AI service. If you choose to open it in the editor, it is saved to your own account." },
+      { question: "Which file types can I check?", answer: "PDF and Word (DOCX) files, up to 5 MB." },
       { question: "What is a good ATS score?", answer: "There is no official pass mark, because every employer sets up its system differently. Cover the required skills you really have, then make sure your best evidence is easy to find." },
-      { question: "Why do I need an account?", answer: "Your resume is personal, so results are saved privately to your account. That also lets you open the resume in the editor and fix the gaps." },
     ],
   },
   {

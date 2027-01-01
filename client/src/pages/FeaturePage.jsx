@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import SEO from "@/components/common/SEO";
+import ResumeCheck from "@/components/resumeCheck/ResumeCheck";
 import SaleBanner from "@/components/common/SaleBanner";
 import Footer from "@/components/layout/Footer";
 import LandingNavbar from "@/components/landing-v2/LandingNavbar";
@@ -121,7 +122,7 @@ export default function FeaturePage({ path }) {
               </h1>
               <p className={`mt-6 max-w-xl text-lg ${copy}`}>{page.intro}</p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-                {startButton}
+                {!page.tool && startButton}
                 <Link
                   to={page.secondary.to}
                   className={`self-start rounded text-base font-semibold underline decoration-2 underline-offset-4 sm:self-auto ${palette.link} ${focusRing}`}
@@ -136,7 +137,7 @@ export default function FeaturePage({ path }) {
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             >
-              {page.sample ? <SamplePreview sample={page.sample} still={still} /> : <Preview />}
+              {page.tool === "ResumeCheck" ? <ResumeCheck /> : page.sample ? <SamplePreview sample={page.sample} still={still} /> : <Preview />}
             </motion.div>
           </div>
         </section>

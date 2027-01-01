@@ -35,7 +35,7 @@
 - [Browse 16 Resume Templates](https://smartnshine.in/templates): Explore all ATS templates with live previews.
 - [Resume Builder](https://smartnshine.in/resume-builder): Build a resume from a template, an old resume or GitHub.
 - [Portfolio Builder](https://smartnshine.in/portfolio-builder): Turn a resume into a portfolio website. Free to design; publishing needs a paid plan.
-- [ATS Resume Checker](https://smartnshine.in/ats-resume-checker): Compare a resume with a job description. One free check a month.
+- [ATS Resume Checker](https://smartnshine.in/ats-resume-checker): Check a PDF or Word resume for free without an account. A free account can also compare it with one job description a month.
 - [AI Mock Interview](https://smartnshine.in/ai-mock-interview): Voice interviews in English, Hindi and other Indian languages. 30 free minutes.
 - [Pricing & Plans](https://smartnshine.in/pricing): Free plan, 21-day pass and Pro subscription.
 - [Contact & Support](https://smartnshine.in/contact): Official support and inquiries.

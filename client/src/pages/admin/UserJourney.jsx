@@ -114,10 +114,10 @@ export default function UserJourney() {
           </section>
 
           <section className={panelClass}>
-            <h2 className={headingClass}>Resumes made from the first-resume page</h2>
-            <p className={`mt-1 ${hintClass}`}>Made in this period, including by people who signed up earlier.</p>
+            <h2 className={headingClass}>How new resumes were started</h2>
+            <p className={`mt-1 ${hintClass}`}>Made in this period, including by people who signed up earlier. Resumes started in other ways aren&apos;t counted.</p>
             <p className="mt-2 text-sm text-gray-700 dark:text-zinc-300">
-              {data.startedFrom.upload} from an uploaded file, {data.startedFrom.guided} by answering the questions.
+              {data.startedFrom.upload} from an uploaded file, {data.startedFrom.guided} by answering the questions, {data.startedFrom.checker ?? 0} after the free resume check.
             </p>
           </section>
         </>
