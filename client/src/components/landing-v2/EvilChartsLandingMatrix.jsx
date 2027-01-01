@@ -13,6 +13,14 @@ import { useDarkMode } from "../../context/DarkModeContext";
 import { useAuth } from "../../context/AuthContext";
 import GlidingMotionCanvas from "./GlidingMotionCanvas";
 
+/** The soft light on the headline; it follows the mouse. */
+const headlineLight = (isDarkMode, x, y) =>
+  `radial-gradient(circle 240px at ${x}px ${y}px, ${
+    isDarkMode
+      ? "#ffffff 0%, #f3cfba 35%, #de8a5f 65%, #d27a4e 100%"
+      : "#de8a5f 0%, #bd5730 35%, #a94b28 65%, #873b20 100%"
+  })`;
+
 export default function EvilChartsLandingMatrix() {
   const { isDarkMode } = useDarkMode();
   const { user } = useAuth();
@@ -32,15 +40,6 @@ export default function EvilChartsLandingMatrix() {
     }, 10000);
     return () => clearInterval(interval);
   }, [isAutoCycle]);
-
-  // Sync initial specular background gradient when dark mode changes
-  useEffect(() => {
-    if (specularSpanRef.current) {
-      specularSpanRef.current.style.backgroundImage = isDarkMode
-        ? "radial-gradient(circle 240px at 180px 120px, #ffffff 0%, #f3cfba 35%, #de8a5f 65%, #d27a4e 100%)"
-        : "radial-gradient(circle 240px at 180px 120px, #de8a5f 0%, #bd5730 35%, #a94b28 65%, #873b20 100%)";
-    }
-  }, [isDarkMode]);
 
   const headlineRectRef = useRef(null);
 
@@ -67,9 +66,7 @@ export default function EvilChartsLandingMatrix() {
       const rect = headlineRectRef.current;
       const x = Math.round(e.clientX - rect.left);
       const y = Math.round(e.clientY - rect.top);
-      specularSpanRef.current.style.backgroundImage = isDarkMode
-        ? `radial-gradient(circle 240px at ${x}px ${y}px, #ffffff 0%, #f3cfba 35%, #de8a5f 65%, #d27a4e 100%)`
-        : `radial-gradient(circle 240px at ${x}px ${y}px, #de8a5f 0%, #bd5730 35%, #a94b28 65%, #873b20 100%)`;
+      specularSpanRef.current.style.backgroundImage = headlineLight(isDarkMode, x, y);
     });
   };
 
@@ -177,7 +174,9 @@ export default function EvilChartsLandingMatrix() {
             The AI Career Platform. <br />
             <span
               ref={specularSpanRef}
+              key={isDarkMode ? "dark" : "light"}
               style={{
+                backgroundImage: headlineLight(isDarkMode, 180, 120),
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 transition: "background-position 0.05s ease-out",
@@ -245,7 +244,7 @@ export default function EvilChartsLandingMatrix() {
               : "text-stone-500"
           }`}
         >
-          <span>© 2026 SmartNShine</span>
+          <span>© {new Date().getFullYear()} SmartNShine</span>
           {user ? (
             <Link
               to="/dashboard"
@@ -278,7 +277,23 @@ export default function EvilChartsLandingMatrix() {
       {/* On mobile: fixed-height preview below the hero text. On lg+: fills the right half behind the text overlay */}
       <div className="relative z-10 lg:pl-[470px] xl:pl-[520px] p-1.5 sm:p-4 lg:p-6 pt-0 lg:pt-20 lg:pb-14 flex items-center h-[460px] sm:h-[560px] lg:min-h-screen overflow-hidden">
         <div className="mx-auto w-full max-w-[1700px] overflow-hidden lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent,black_22%),linear-gradient(to_bottom,transparent_6%,black_14%)]">
-          <GlidingMotionCanvas activeMode={activeMode} isDarkMode={isDarkMode} />
+          {/* The built page leaves this space empty; the display starts with the rest of the code. */}
+          {import.meta.env.SSR ? (
+            // Phones see the first resume here, where the display will show it, before the code loads.
+            <div className="relative h-[460px] w-full overflow-hidden rounded-2xl sm:h-[580px] lg:h-[860px]">
+              <img
+                src="/hero-resumes/silicon-valley-480.webp"
+                width="794"
+                height="1123"
+                alt=""
+                loading="lazy"
+                className="absolute -top-[39px] left-1/2 h-auto w-[316px] max-w-none -translate-x-1/2 rounded-[7px] sm:hidden"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black to-transparent sm:hidden" />
+            </div>
+          ) : (
+            <GlidingMotionCanvas activeMode={activeMode} isDarkMode={isDarkMode} />
+          )}
         </div>
       </div>
     </section>

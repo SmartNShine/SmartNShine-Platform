@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Stands in until Scoutie Sans arrives, at the same width, so lines do not wrap differently and jump. */
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("Roboto");
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Roboto Bold");
+  size-adjust: 94%;
+}
+
 :root {
   --action: #1c1917;
   --action-hover: #3a3532;

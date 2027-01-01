@@ -23,7 +23,6 @@ const Footer = lazy(() => import("../components/layout/Footer"));
 import SmoothLandingSection from "../components/landing-v2/SmoothLandingSection";
 
 export default function LandingPage() {
-  // Stagger pre-warming of below-the-fold chunks sequentially during idle time so main thread never hitches
   useEffect(() => {
     const chunkLoaders = [
       () => import("../components/landing-v2/AIInterviewShowcase"),
@@ -39,27 +38,25 @@ export default function LandingPage() {
       () => import("../components/layout/Footer"),
     ];
 
-    let timerId;
-    let index = 0;
-
+    // Fetch the lower sections one by one after the page has loaded, so they are ready when the visitor scrolls.
+    let timer;
     const loadNext = () => {
-      if (index < chunkLoaders.length) {
-        chunkLoaders[index]();
-        index++;
-        timerId = setTimeout(loadNext, 75);
-      }
+      const load = chunkLoaders.shift();
+      if (!load) return;
+      load().catch(() => {}).finally(() => {
+        timer = setTimeout(loadNext, 150);
+      });
     };
-
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = window.requestIdleCallback(() => loadNext(), { timeout: 800 });
-      return () => {
-        window.cancelIdleCallback(handle);
-        clearTimeout(timerId);
-      };
-    } else {
-      timerId = setTimeout(loadNext, 350);
-      return () => clearTimeout(timerId);
-    }
+    const start = () => {
+      timer = setTimeout(loadNext, 1500);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      chunkLoaders.length = 0;
+      clearTimeout(timer);
+      window.removeEventListener("load", start);
+    };
   }, []);
 
   return (

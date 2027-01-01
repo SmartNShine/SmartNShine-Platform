@@ -30,6 +30,17 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.smartnshine.in"
+        }
+      ],
+      "destination": "https://smartnshine.in/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
