@@ -19,7 +19,7 @@
   "tools": [
     {
       "name": "get_templates",
-      "description": "Retrieve the full catalog of 12+ ATS-compliant resume templates with target industries and compatibility scores",
+      "description": "Retrieve the full catalog of 16 ATS-compliant resume templates with target industries and compatibility scores",
       "inputSchema": {
         "type": "object",
         "properties": {

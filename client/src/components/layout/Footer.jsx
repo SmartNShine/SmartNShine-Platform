@@ -20,7 +20,7 @@ const Footer = () => {
     { name: "ATS Resume Checker", path: "/ats-resume-checker" },
     { name: "AI Mock Interview", path: "/ai-mock-interview" },
     { name: "AI Resume Enhancer", path: "/upload" },
-    { name: "Resume Templates (15+)", path: "/templates" },
+    { name: "Resume Templates (16)", path: "/templates" },
     { name: "Career Profile Hub", path: "/career-profile" },
     { name: "Career Q&A Studio", path: "/career-qa" },
     { name: "Portfolio Builder", path: "/portfolio-builder" },

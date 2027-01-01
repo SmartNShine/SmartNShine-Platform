@@ -134,7 +134,7 @@ function MobileCardsView({ isDarkMode }) {
           className="!rounded-full px-6 text-xs font-medium tracking-normal"
         >
           <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
-          <span>Explore All 15+ ATS Resume Templates</span>
+          <span>Explore All 16 ATS Resume Templates</span>
           <ArrowRight className="w-4 h-4 shrink-0" />
         </Dashboard3DButton>
       </div>
@@ -359,7 +359,7 @@ function DesktopCardsView({ isDarkMode }) {
             className="!rounded-full px-7 text-xs md:text-sm font-medium tracking-normal"
           >
             <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
-            <span>Explore All 15+ ATS Resume Templates</span>
+            <span>Explore All 16 ATS Resume Templates</span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </Dashboard3DButton>
         </div>

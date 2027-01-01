@@ -284,7 +284,7 @@ export default function DashboardOverview() {
                     No resumes created yet
                   </p>
                   <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-                    Choose from 12+ battle-tested ATS templates to generate your first job-winning resume.
+                    Choose from 16 ATS templates to generate your first job-winning resume.
                   </p>
                   <Link to="/templates" className={btnSmPrimary}>
                     <span>Browse Templates</span>

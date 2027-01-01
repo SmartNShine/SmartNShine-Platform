@@ -21,7 +21,7 @@ Public read operations (templates catalog, guidelines, health check) are free. P
 - **Included Capabilities**:
   - 1 Dedicated resume with unlimited edits for 21 days
   - GPT-4o Enhanced AI rewriting & suggestions
-  - Access to all 11+ ATS-certified templates
+  - Access to all 16 ATS-certified templates
   - 1 Deep ATS diagnostic scan with gap analysis
   - 1 Live Public Portfolio website
   - Full Career Q&A Studio access & AI resume file parser
@@ -34,7 +34,7 @@ Public read operations (templates catalog, guidelines, health check) are free. P
 - **Included Capabilities**:
   - Unlimited resumes & instant PDF exports
   - OpenAI GPT-4o AI engine
-  - Access to all 11+ ATS-certified templates
+  - Access to all 16 ATS-certified templates
   - Unlimited Deep ATS diagnostic scans & missing keyword analysis
   - Unlimited Public Portfolio websites
   - Unlimited Career Q&A mock interviews & AI voice coach

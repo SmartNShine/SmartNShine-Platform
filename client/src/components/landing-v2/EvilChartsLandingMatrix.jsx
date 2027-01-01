@@ -128,7 +128,7 @@ export default function EvilChartsLandingMatrix() {
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>ATS Resumes (15+)</span>
+                <span>ATS Resumes (16)</span>
               </button>
 
               <button
