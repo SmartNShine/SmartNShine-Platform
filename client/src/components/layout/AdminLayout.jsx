@@ -35,6 +35,7 @@ import {
   Building2,
   Ticket,
   Tag,
+  Footprints,
 } from "lucide-react";
 import Logo from "@/components/common/Logo";
 import {useAuth} from "@/context/AuthContext";
@@ -124,6 +125,12 @@ const AdminLayout = () => {
           icon: LayoutDashboard,
           label: "Dashboard",
           accentColor: "text-indigo-500",
+        },
+        {
+          path: "/admin/journey",
+          icon: Footprints,
+          label: "User Journey",
+          accentColor: "text-sky-500",
         },
         {
           path: "/admin/earnings",

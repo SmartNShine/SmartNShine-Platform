@@ -87,6 +87,7 @@ const AIInterviewManagement = lazy(
 );
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const Earnings = lazy(() => import("./pages/admin/Earnings"));
+const UserJourney = lazy(() => import("./pages/admin/UserJourney"));
 const AIInterview = lazy(() => import("./pages/AIInterview"));
 const InterviewHistory = lazy(() => import("./pages/InterviewHistory"));
 const InterviewResult = lazy(() => import("./pages/InterviewResult"));
@@ -408,6 +409,7 @@ function App() {
             >
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="earnings" element={<Earnings />} />
+              <Route path="journey" element={<UserJourney />} />
               <Route path="institutions" element={<InstitutionManagement />} />
               <Route path="pricing" element={<PricingSale />} />
               <Route path="campaigns" element={<PromoCampaigns />} />

@@ -1,6 +1,8 @@
 import logger from "../utils/logger.js";
 import express from "express";
 import adminPromoRoutes from "./adminPromo.routes.js";
+import { getUserJourney } from "../controllers/adminJourney.controller.js";
+import { openCampaignFor } from "../services/promoAdmin.service.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 import { isAdmin, logAdminAction } from "../middleware/admin.middleware.js";
 import { adminLimiter } from "../middleware/rateLimiter.middleware.js";
@@ -93,6 +95,7 @@ router.get("/search", adminGlobalSearch);
 
 // Dashboard
 router.get("/dashboard/stats", getDashboardStats);
+router.get("/journey", getUserJourney);
 
 // Notifications
 router.get("/notifications", getAdminNotifications);
@@ -290,6 +293,15 @@ router.delete("/institutions/:id", async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Institution not found" });
+    }
+
+    // Without its college, a campaign stops asking students to share and its officers see no results.
+    const campaign = await openCampaignFor(inst._id);
+    if (campaign) {
+      return res.status(409).json({
+        success: false,
+        message: `"${campaign.name}" uses this college. Choose another college in that campaign, or end it, and then delete this one.`,
+      });
     }
 
     // Delete associated TPO officers from TPO collection

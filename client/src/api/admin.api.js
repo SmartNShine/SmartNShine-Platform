@@ -248,6 +248,9 @@ export const updatePaymentSettings = updateSettings;
 export default adminAPI;
 
 
+/** How far people get after signing up. `days` is "30", "90" or "all". */
+export const getUserJourney = (days) => adminAPI.get("/journey", { params: { days } });
+
 // Institutional TPO Management
 // College promotional campaigns
 export const campaignAPI = {
