@@ -187,7 +187,7 @@ const ShippingPolicy = () => {
               {/* One-Time Plan */}
               <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-stone-100 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-3">
-                  One-Time Plan (₹49 for 21 days)
+                  One-Time Plan (regular price ₹49 for 21 days)
                 </h3>
                 <div className="space-y-2 text-stone-700 dark:text-gray-300">
                   <p>
@@ -211,7 +211,7 @@ const ShippingPolicy = () => {
               {/* Pro Monthly */}
               <div className="border border-stone-200 dark:border-white/10 rounded-xl p-5 bg-stone-100 dark:bg-white/[0.03]">
                 <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-3">
-                  Pro Monthly Plan (₹199/month)
+                  Pro Monthly Plan (regular price ₹199/month)
                 </h3>
                 <div className="space-y-2 text-stone-700 dark:text-gray-300">
                   <p>
