@@ -40,12 +40,13 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
         <span key={left} aria-hidden="true" style={{left, top, animationDelay: delay}}
           className={`absolute -z-10 h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-brand-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
       ))}
-      <div className={`mx-auto flex max-w-7xl items-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm ${compact ? "justify-between" : "justify-between sm:flex-wrap sm:justify-center"}`}>
+      <div className={`mx-auto flex max-w-7xl items-center gap-x-5 gap-y-2 px-4 py-2 text-sm sm:py-2.5 ${compact ? "justify-between" : "justify-between sm:flex-wrap sm:justify-center"}`}>
         {sale.badgeText && !compact && (
           <span className={`hidden shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset sm:inline ${theme.badge}`}>{sale.badgeText}</span>
         )}
         <p className="min-w-0 leading-snug">
           <span className="font-semibold [overflow-wrap:anywhere]">{sale.title}</span>
+          {remaining !== null && <span className={`ml-2 text-xs tabular-nums opacity-90 ${compact ? "" : "sm:hidden"}`}>{timeLeft(remaining)}</span>}
           <span className={compact ? "block" : "block sm:ml-3 sm:inline"}>
             {sale.offers.map(({tier, name, price, regularPrice}) => (
               <span key={tier} className="mr-3 inline-block last:mr-0">
@@ -57,7 +58,7 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
               </span>
             ))}
           </span>
-          {remaining !== null && <span className={`tabular-nums opacity-90 ${compact ? "block text-xs" : "block text-xs sm:ml-3 sm:inline sm:text-sm"}`}>{timeLeft(remaining)}</span>}
+          {remaining !== null && !compact && <span className="ml-3 hidden text-sm tabular-nums opacity-90 sm:inline">{timeLeft(remaining)}</span>}
         </p>
         {button && <Link to="/pricing" className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${theme.button}`}>
           {sale.ctaText}

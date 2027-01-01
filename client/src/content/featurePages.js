@@ -138,6 +138,15 @@ export const FEATURE_PAGES = [
           "Developers: GitHub projects, live demos and architecture notes",
         ],
       },
+      {
+        heading: "Sample portfolios you can open",
+        body: ["Each one is a full page built with a SmartNShine theme:"],
+        links: [
+          { label: "Tech: a dark theme for developers", to: "/tech-portfolio" },
+          { label: "Minimal: a clean theme for any field", to: "/smartnshine-portfolio" },
+          { label: "Magazine: a bold theme for designers and writers", to: "/magazine-portfolio" },
+        ],
+      },
     ],
     faqs: [
       { question: "Is the portfolio builder free?", answer: "You can design and preview a portfolio on the free plan. Publishing it at a public link needs the 21-day pass, which includes one live portfolio, or Pro." },

@@ -170,6 +170,15 @@ export default function FeaturePage({ path }) {
                     ))}
                   </ul>
                 )}
+                {section.links && (
+                  <ul className="mt-5 space-y-3">
+                    {section.links.map(({ to, label }) => (
+                      <li key={to}>
+                        <Link to={to} className={`rounded text-base font-medium underline decoration-2 underline-offset-4 ${palette.link} ${focusRing}`}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {section.examples && (
                   <dl className="mt-6 space-y-3">
                     {section.examples.map((example) => (

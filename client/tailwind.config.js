@@ -48,9 +48,10 @@ export default {
         },
       },
       fontFamily: {
-        scoutie: ['"Scoutie Sans"', "sans-serif"],
+        scoutie: ['"Scoutie Sans"', '"Scoutie Fallback"', "sans-serif"],
         sans: [
           '"Scoutie Sans"',
+          '"Scoutie Fallback"',
           "Plus Jakarta Sans",
           "Inter var",
           "Inter",
@@ -59,7 +60,7 @@ export default {
           "sans-serif",
         ],
         outfit: ["Outfit", "sans-serif"],
-        display: ['"Scoutie Sans"', "Outfit", "Plus Jakarta Sans", "Inter var", "Inter", "sans-serif"],
+        display: ['"Scoutie Sans"', '"Scoutie Fallback"', "Outfit", "Plus Jakarta Sans", "Inter var", "Inter", "sans-serif"],
         space: ["Space Grotesk", "sans-serif"],
         resume: ["Arial", "Helvetica", "sans-serif"],
       },

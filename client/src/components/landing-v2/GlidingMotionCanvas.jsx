@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -30,262 +30,8 @@ import {
   Check
 } from "lucide-react";
 
-// Code-split resume templates into separate chunks loaded on demand
-const ClassicTemplate = lazy(() => import("../templates/ClassicTemplate"));
-const TechTemplate = lazy(() => import("../templates/TechTemplate"));
-const ModernTemplate = lazy(() => import("../templates/ModernTemplate"));
-const ImpactProTemplate = lazy(() => import("../templates/ImpactProTemplate"));
-const MinimalTemplate = lazy(() => import("../templates/MinimalTemplate"));
-const ExecutiveTemplate = lazy(() => import("../templates/ExecutiveTemplate"));
-const SiliconValleyTemplate = lazy(() => import("../templates/SiliconValleyTemplate"));
-const LatexAcademicTemplate = lazy(() => import("../templates/LatexAcademicTemplate"));
-const NordicSplitTemplate = lazy(() => import("../templates/NordicSplitTemplate"));
-const GitHubStyleTemplate = lazy(() => import("../templates/GitHubStyleTemplate"));
-const Creative2Template = lazy(() => import("../templates/Creative2Template"));
-const StrategicLeadershipTemplate = lazy(() => import("../templates/StrategicLeadershipTemplate"));
-const Professional2Template = lazy(() => import("../templates/Professional2Template"));
-const ProfessionalV2Template = lazy(() => import("../templates/ProfessionalV2Template"));
-const StructuredPhotoTemplate = lazy(() => import("../templates/StructuredPhotoTemplate"));
-
-// ============================================================================
-// REAL ATS RESUME DATA
-// ============================================================================
-const fullResumeData1 = {
-  name: "Alex Morgan",
-  contact: {
-    email: "alex.morgan@techmail.io",
-    phone: "+1 (555) 349-2810",
-    location: "San Francisco, CA",
-    linkedin: "https://linkedin.com/in/alexmorgan-eng",
-    github: "https://github.com/alexmorgan-dev",
-    website: "https://alexmorgan.dev",
-  },
-  summary:
-    "High-impact Senior Full Stack Engineer with 6+ years of specialized experience in distributed microservices, React 19 architecture, and ultra-high-throughput PostgreSQL databases. Proven track record of scaling high-availability enterprise applications handling over 10M daily transactions with 99.999% uptime.",
-  experience: [
-    {
-      title: "Staff Software Engineer & Tech Lead",
-      company: "CloudScale Technologies",
-      location: "San Francisco, CA",
-      startDate: "03/2022",
-      endDate: "Present",
-      current: true,
-      bullets: [
-        "Architected distributed event-driven microservices processing 4.2M daily API requests with 99.99% uptime SLA.",
-        "Optimized PostgreSQL queries, indexing, and Redis cluster caching, slashing p99 latency from 340ms to 48ms.",
-        "Led a cross-functional squad of 9 engineers and spearheaded zero-downtime migration to Kubernetes & AWS ECS.",
-        "Engineered automated CI/CD deployment pipelines cutting staging-to-production deployment cycles by 65%.",
-      ],
-    },
-    {
-      title: "Senior Backend Systems Engineer",
-      company: "Stripe Infrastructure",
-      location: "San Francisco, CA",
-      startDate: "06/2019",
-      endDate: "02/2022",
-      current: false,
-      bullets: [
-        "Built mission-critical payment webhook pipelines handling $14M monthly transactional throughput with zero data loss.",
-        "Resolved connection concurrency bottlenecks using connection poolers and resilient asynchronous queue workers.",
-        "Designed and published standardized internal REST & gRPC API schemas adopted across 14 internal product squads.",
-      ],
-    },
-    {
-      title: "Full Stack Software Developer",
-      company: "Nexus Labs",
-      location: "San Jose, CA",
-      startDate: "08/2017",
-      endDate: "05/2019",
-      current: false,
-      bullets: [
-        "Developed responsive React and Node.js dashboards utilized by 85,000+ active enterprise business users.",
-        "Implemented end-to-end OAuth2 authentication, RBAC authorization, and automated regression test coverage.",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "B.S. in Computer Science & Engineering",
-      institution: "University of California, Berkeley",
-      graduationDate: "2017",
-      gpa: "3.88 / 4.0",
-    },
-  ],
-  skills: [
-    {
-      category: "Languages & Frameworks",
-      items: ["TypeScript", "JavaScript (ES6+)", "Go", "Python", "React 19", "Next.js", "Node.js", "GraphQL"],
-    },
-    {
-      category: "Cloud, DB & DevOps",
-      items: ["PostgreSQL", "Redis", "Docker", "Kubernetes", "AWS (ECS, S3, RDS)", "Terraform", "Kafka", "Prometheus"],
-    },
-    {
-      category: "Architecture & Practices",
-      items: ["Distributed Systems", "Microservices", "CI/CD Pipelines", "System Design", "Agile Leadership"],
-    },
-  ],
-  projects: [
-    {
-      name: "Distributed Raft Consensus Key-Value Store",
-      bullets: ["Engineered fault-tolerant distributed key-value storage engine in Go with Raft consensus protocol and gRPC."],
-      technologies: "Go, gRPC, Protobuf, Docker, Raft",
-    },
-    {
-      name: "Real-Time Collaborative Code Editor",
-      bullets: ["Built real-time web editor supporting multi-user simultaneous code synchronization using WebSockets and CRDTs."],
-      technologies: "React 19, Node.js, WebSockets, Redis, PostgreSQL",
-    },
-  ],
-  certifications: [
-    {
-      name: "AWS Certified Solutions Architect – Professional",
-      issuer: "Amazon Web Services",
-      date: "2023",
-    },
-    {
-      name: "Certified Kubernetes Administrator (CKA)",
-      issuer: "Linux Foundation / CNCF",
-      date: "2022",
-    },
-  ],
-  achievements: [
-    "Published peer-reviewed paper on high-throughput distributed consensus architectures (IEEE 2023).",
-    "1st Place Winner at Silicon Valley Hackathon 2022 out of 350+ competing developer teams.",
-  ],
-  customSections: [],
-  selectedTheme: "navy",
-  sectionOrder: ["summary", "skills", "experience", "education", "projects", "certifications"],
-};
-
-const fullResumeData2 = {
-  name: "David Kumar",
-  contact: {
-    email: "david.kumar@cloudscale.net",
-    phone: "+1 (555) 892-1049",
-    location: "Austin, TX",
-    linkedin: "https://linkedin.com/in/davidkumar-sre",
-    github: "https://github.com/davidkumar",
-    website: "https://davidkumar.io",
-  },
-  summary:
-    "Senior Cloud & DevOps Architect with 5+ years of experience in multi-cloud Kubernetes governance, infrastructure as code (IaC) with Terraform, and enterprise Prometheus/Grafana observability platforms. Specialized in building zero-trust cloud infrastructure and high-resilience GitOps deployment pipelines.",
-  experience: [
-    {
-      title: "Staff SRE & Infrastructure Lead",
-      company: "Enterprise Cloud Systems",
-      location: "Austin, TX",
-      startDate: "01/2021",
-      endDate: "Present",
-      current: true,
-      bullets: [
-        "Architected multi-region Kubernetes clusters across AWS and GCP, maintaining 99.999% uptime across 450+ microservices.",
-        "Automated Terraform infrastructure provisioning reducing cloud environment rollout from 3 days to 18 minutes.",
-        "Implemented Datadog and Grafana alerting suites that cut mean time to resolution (MTTR) by 54% company-wide.",
-        "Enforced zero-trust network policies and secrets rotation with HashiCorp Vault across all Kubernetes workloads.",
-      ],
-    },
-    {
-      title: "DevOps & Cloud Engineer",
-      company: "Apex Fintech Solutions",
-      location: "Austin, TX",
-      startDate: "06/2018",
-      endDate: "12/2020",
-      current: false,
-      bullets: [
-        "Led containerization initiative for 30+ monolithic Java/Node services to Docker and orchestrated migration to EKS.",
-        "Reduced monthly AWS cloud infrastructure spend by $38,000 through auto-scaling groups and Spot instance scheduling.",
-      ],
-    },
-    {
-      title: "Junior Cloud Engineer",
-      company: "Austin Tech Works",
-      location: "Austin, TX",
-      startDate: "05/2017",
-      endDate: "05/2018",
-      current: false,
-      bullets: [
-        "Configured Linux bastion hosts, VPC subnets, and automated weekly backup retention workflows.",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "B.Tech in Information Technology",
-      institution: "University of Texas, Austin",
-      graduationDate: "2017",
-      gpa: "3.92 / 4.0",
-    },
-  ],
-  skills: [
-    {
-      category: "Cloud & Container Platforms",
-      items: ["Kubernetes", "Docker", "AWS (EKS, VPC, IAM)", "GCP (GKE)", "Terraform", "ArgoCD", "Helm", "Linux Kernel"],
-    },
-    {
-      category: "Observability & Security",
-      items: ["Prometheus", "Grafana", "Datadog", "HashiCorp Vault", "Istio Service Mesh", "OpenTelemetry"],
-    },
-    {
-      category: "Automation & Languages",
-      items: ["Python", "Go", "Bash / Shell", "GitHub Actions", "GitLab CI", "Ansible"],
-    },
-  ],
-  projects: [
-    {
-      name: "Multi-Cloud Kubernetes GitOps Mesh",
-      bullets: ["Automated zero-downtime GitOps pipeline across 450+ microservices with automated canary rollbacks."],
-      technologies: "Kubernetes, Go, ArgoCD, Terraform, Helm",
-    },
-    {
-      name: "Automated Cloud Cost Optimizer Bot",
-      bullets: ["Developed an open-source Slack bot that scans underutilized cloud resources and triggers automated right-sizing."],
-      technologies: "Python, AWS Lambda, Boto3, Slack API",
-    },
-  ],
-  certifications: [
-    {
-      name: "Certified Kubernetes Administrator (CKA)",
-      issuer: "Cloud Native Computing Foundation",
-      date: "2023",
-    },
-    {
-      name: "HashiCorp Certified: Terraform Associate",
-      issuer: "HashiCorp",
-      date: "2022",
-    },
-  ],
-  achievements: [
-    "Keynote speaker at Austin Cloud & DevOps Summit 2023 on resilient multi-region infrastructure.",
-  ],
-  customSections: [],
-  selectedTheme: "cyan",
-  sectionOrder: ["summary", "skills", "experience", "education", "projects", "certifications"],
-};
-
-const fullResumeData3 = { ...fullResumeData1, selectedTheme: "emerald" };
-const fullResumeData4 = {
-  ...fullResumeData1,
-  name: "Sarah Chen",
-  contact: { ...fullResumeData1.contact, email: "sarah.chen@leadtech.org", linkedin: "https://linkedin.com/in/sarahchen-exec" },
-  selectedTheme: "purple",
-};
-const fullResumeData5 = {
-  ...fullResumeData1,
-  name: "Marcus Vance",
-  contact: { ...fullResumeData1.contact, email: "marcus.vance@enterprise-lead.com", location: "New York, NY", linkedin: "https://linkedin.com/in/marcusvance-cto" },
-  summary: "Distinguished Enterprise Technology Executive with 14+ years of cross-functional leadership spanning FinTech, distributed cloud scale, and AI enablement. Oversaw engineering organizations of 120+ developers with $80M annual P&L oversight.",
-  selectedTheme: "charcoal",
-};
-const fullResumeData6 = {
-  ...fullResumeData1,
-  name: "Priya Sharma",
-  contact: { ...fullResumeData1.contact, email: "priya.sharma@productlab.dev", location: "Seattle, WA", linkedin: "https://linkedin.com/in/priyasharma-dev" },
-  summary: "Staff Product Frontend Engineer specializing in high-performance browser rendering, accessible design systems, and WebAssembly tooling. Shipped consumer experiences enjoyed by 22M+ monthly active users across mobile and web platforms.",
-  selectedTheme: "slate",
-};
-
-// 15 Comprehensive Resume Configurations
+// Each card shows a picture of a real template, because drawing 40 whole resumes made phones slow.
+// After changing a template or the sample data, run: node scripts/hero-resumes/capture.mjs
 const allResumeTemplates = {
   siliconValley: {
     templateTitle: "Silicon Valley Tech Lead",
@@ -293,8 +39,7 @@ const allResumeTemplates = {
     badgeColor: "cyan",
     formatText: "FAANG / Staff Engineer",
     templateSlug: "silicon-valley",
-    template: SiliconValleyTemplate,
-    data: fullResumeData1,
+    image: "silicon-valley",
   },
   latexAcademic: {
     templateTitle: "Stanford LaTeX Academic",
@@ -302,8 +47,7 @@ const allResumeTemplates = {
     badgeColor: "indigo",
     formatText: "LaTeX Typographic Pro",
     templateSlug: "latex-academic",
-    template: LatexAcademicTemplate,
-    data: fullResumeData2,
+    image: "latex-academic",
   },
   nordicSplit: {
     templateTitle: "Nordic Split Architect",
@@ -311,8 +55,7 @@ const allResumeTemplates = {
     badgeColor: "blue",
     formatText: "Two-Column Executive",
     templateSlug: "nordic-split",
-    template: NordicSplitTemplate,
-    data: fullResumeData4,
+    image: "nordic-split",
   },
   executive: {
     templateTitle: "Wall Street / Ivy League",
@@ -320,8 +63,7 @@ const allResumeTemplates = {
     badgeColor: "amber",
     formatText: "Strategic Executive",
     templateSlug: "executive",
-    template: ExecutiveTemplate,
-    data: fullResumeData5,
+    image: "executive",
   },
   impactPro: {
     templateTitle: "Impact Pro STAR Layout",
@@ -329,8 +71,7 @@ const allResumeTemplates = {
     badgeColor: "emerald",
     formatText: "STAR Metrics Layout",
     templateSlug: "impact-pro",
-    template: ImpactProTemplate,
-    data: fullResumeData3,
+    image: "impact-pro",
   },
   modern: {
     templateTitle: "Linear / Vercel Modern",
@@ -338,8 +79,7 @@ const allResumeTemplates = {
     badgeColor: "purple",
     formatText: "Modern Tech Layout",
     templateSlug: "modern",
-    template: ModernTemplate,
-    data: fullResumeData4,
+    image: "modern",
   },
   minimal: {
     templateTitle: "The Swiss Minimalist",
@@ -347,8 +87,7 @@ const allResumeTemplates = {
     badgeColor: "indigo",
     formatText: "Swiss Precision Grid",
     templateSlug: "minimal",
-    template: MinimalTemplate,
-    data: fullResumeData6,
+    image: "minimal",
   },
   classic: {
     templateTitle: "The Open-Source Standard",
@@ -356,8 +95,7 @@ const allResumeTemplates = {
     badgeColor: "blue",
     formatText: "Single-Column Standard",
     templateSlug: "classic",
-    template: ClassicTemplate,
-    data: fullResumeData1,
+    image: "classic",
   },
   tech: {
     templateTitle: "Tech Developer Pro",
@@ -365,8 +103,7 @@ const allResumeTemplates = {
     badgeColor: "cyan",
     formatText: "Technical Engineering",
     templateSlug: "tech",
-    template: TechTemplate,
-    data: fullResumeData2,
+    image: "tech",
   },
   githubStyle: {
     templateTitle: "Metro Grid Narrative",
@@ -374,17 +111,7 @@ const allResumeTemplates = {
     badgeColor: "emerald",
     formatText: "GitHub / Developer Grid",
     templateSlug: "GitHubStyle",
-    template: GitHubStyleTemplate,
-    data: fullResumeData1,
-  },
-  creative2: {
-    templateTitle: "Studio & Editorial",
-    badgeText: "98% ATS Pass",
-    badgeColor: "purple",
-    formatText: "Editorial Portfolio",
-    templateSlug: "creative2",
-    template: Creative2Template,
-    data: fullResumeData4,
+    image: "githubstyle",
   },
   strategicLeader: {
     templateTitle: "Strategic Leadership",
@@ -392,8 +119,7 @@ const allResumeTemplates = {
     badgeColor: "amber",
     formatText: "Leadership & Impact",
     templateSlug: "strategic-leader",
-    template: StrategicLeadershipTemplate,
-    data: fullResumeData5,
+    image: "strategic-leader",
   },
   professional2: {
     templateTitle: "Professional Elite",
@@ -401,26 +127,7 @@ const allResumeTemplates = {
     badgeColor: "blue",
     formatText: "Executive Standard",
     templateSlug: "professional2",
-    template: Professional2Template,
-    data: fullResumeData5,
-  },
-  professionalV2: {
-    templateTitle: "Professional V2",
-    badgeText: "96% ATS Pass",
-    badgeColor: "emerald",
-    formatText: "Corporate Layout",
-    templateSlug: "professional-v2",
-    template: ProfessionalV2Template,
-    data: fullResumeData1,
-  },
-  structuredPhoto: {
-    templateTitle: "Structured Photo Pro",
-    badgeText: "95% ATS Pass",
-    badgeColor: "purple",
-    formatText: "Visual Structured",
-    templateSlug: "structured-photo",
-    template: StructuredPhotoTemplate,
-    data: fullResumeData4,
+    image: "professional2",
   },
 };
 
@@ -730,6 +437,7 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   distance = 3,
   shouldReduceMotion,
   onSelectCard,
+  loadPicture,
 }) {
   const [isCardHovered, setIsCardHovered] = useState(false);
   const {
@@ -738,8 +446,7 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
     badgeColor,
     formatText,
     templateSlug,
-    template: Template,
-    data,
+    image,
   } = item;
 
   const badgeColors = {
@@ -853,11 +560,20 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
       </div>
 
       <div className="w-full flex-1 overflow-hidden rounded-[7px] bg-white relative shadow-2xs border border-zinc-200/80" style={{ contain: "paint layout" }}>
-        <div className="absolute top-0 left-0 w-[794px] origin-top-left transform scale-[0.43] sm:scale-[0.51] xl:scale-[0.54] pointer-events-none select-none text-zinc-900 will-change-transform">
-          <Suspense fallback={<div className="w-[794px] h-[1123px] bg-white" />}>
-            <Template resumeData={data} isDarkMode={false} />
-          </Suspense>
-        </div>
+        <img
+          src={`/hero-resumes/${image}-480.webp`}
+          srcSet={`/hero-resumes/${image}-480.webp 480w, /hero-resumes/${image}-860.webp 860w`}
+          // Phones start with the small picture, then get the sharp one for the resume in focus.
+          sizes={`(min-width: 1280px) 396px, (min-width: 640px) 371px, ${isFocused && loadPicture ? "310px" : "160px"}`}
+          width="794"
+          height="1123"
+          alt=""
+          loading={isFocused || loadPicture ? "eager" : "lazy"}
+          fetchpriority={isFocused ? "high" : undefined}
+          decoding="async"
+          draggable="false"
+          className="pointer-events-none block h-auto w-full select-none"
+        />
       </div>
 
       <div
@@ -2033,6 +1749,24 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
   const containerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
+  // Phones open on the first resume. Larger screens slide down to it past the others.
+  const [startOnFirstResume] = useState(() => window.innerWidth < 640 && !shouldReduceMotion);
+
+  // The first resume loads straight away. The rest follow once the page is ready, before the display moves to them.
+  const [pageLoaded, setPageLoaded] = useState(false);
+  useEffect(() => {
+    let timer;
+    const start = () => {
+      timer = setTimeout(() => setPageLoaded(true), 1200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", start);
+    };
+  }, []);
+
   // Responsive column step calculation
   useEffect(() => {
     let ticking = false;
@@ -2158,6 +1892,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
         {/* ========================================================= */}
         <div className="w-1/2 h-full overflow-hidden relative flex items-start justify-center">
           <motion.div
+            initial={startOnFirstResume ? { x: 0, y: currentResumeOffset.y } : undefined}
             animate={{
               x: shouldReduceMotion ? 0 : currentResumeOffset.x,
               y: shouldReduceMotion ? 0 : currentResumeOffset.y,
@@ -2183,6 +1918,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`cA-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2200,6 +1936,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c1-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2217,6 +1954,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c2-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2234,6 +1972,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c3-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2251,6 +1990,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`cB-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>

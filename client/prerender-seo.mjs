@@ -6,7 +6,8 @@
 //                       canonical address; without this, all of them claimed to be the home page.
 import fs from "node:fs";
 import path from "node:path";
-import {fileURLToPath} from "node:url";
+import {fileURLToPath, pathToFileURL} from "node:url";
+import {build} from "vite";
 import {CONTENT_PAGES, FEATURE_PAGES, SITE, featurePageSchema} from "./src/content/featurePages.js";
 
 const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "dist");
@@ -108,6 +109,7 @@ function featureText(page) {
       `<h2>${escapeHtml(section.heading)}</h2>` +
       section.body.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") +
       (section.list ? list(section.list.map(escapeHtml)) : "") +
+      (section.links ? list(section.links.map(({to, label}) => `<a href="${to}">${escapeHtml(label)}</a>`)) : "") +
       (section.examples ? examples(section.examples) : "")),
     "<h2>Questions people ask</h2>",
     ...page.faqs.map(({question, answer}) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`),
@@ -156,9 +158,23 @@ const appHtml = [CANONICAL, metaPattern('property="og:url"'), metaPattern('name=
   .reduce((html, pattern) => swap(html, pattern, ""), template);
 fs.writeFileSync(path.join(distDir, "app.html"), appHtml, "utf-8");
 
-// The home page draws itself, so its plain-text version is only for readers without JavaScript.
-fs.writeFileSync(indexHtmlPath, swap(template, NOSCRIPT, `<noscript><main>
-<h1>SmartNShine: resumes, portfolios and AI mock interviews</h1>
+// The home page gets its real first screen, so it shows before the code has loaded.
+const serverDir = path.join(distDir, "..", "node_modules", ".prerender");
+await build({
+  logLevel: "error",
+  ssr: {noExternal: true},
+  build: {ssr: "src/prerender/firstScreen.jsx", outDir: serverDir, emptyOutDir: true, copyPublicDir: false},
+});
+globalThis.localStorage = {getItem: () => null, setItem() {}, removeItem() {}}; // A first-time visitor.
+const {firstScreen} = await import(pathToFileURL(path.join(serverDir, "firstScreen.js")));
+const homeHtml = swap(template, ROOT, `<div id="root">${firstScreen()}</div>`).replace(
+  "</head>",
+  `  <link rel="preload" as="image" href="/hero-resumes/silicon-valley-480.webp" media="(max-width: 639px)" />\n  </head>`
+);
+
+// The rest of its words are for readers without JavaScript.
+fs.writeFileSync(indexHtmlPath, swap(homeHtml, NOSCRIPT, `<noscript><main>
+<h2>SmartNShine: resumes, portfolios and AI mock interviews</h2>
 <p>SmartNShine helps students and job seekers get ready for a job application: build an ATS-friendly resume, check it against a job post, publish a portfolio website and practise the interview out loud.</p>
 ${FEATURE_PAGES.map((page) => `<h2><a href="${page.path}">${escapeHtml(page.name)}</a></h2><p>${escapeHtml(page.description)}</p>`).join("\n")}
 ${siteLinks}
