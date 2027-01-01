@@ -413,14 +413,15 @@ const RefundPolicy = () => {
                 <strong className="text-stone-900 dark:text-white">
                   Important:
                 </strong>{" "}
-                Pro does not renew by itself. Each payment covers one month.
+                Pro does not renew by itself. Each payment covers one plan
+                period, which is one month for Pro Monthly.
               </p>
               <ul className="list-disc list-inside space-y-2 text-stone-700 dark:text-gray-300 ml-4">
                 <li>We never charge you again without a new purchase from you</li>
                 <li>Your account page shows the day your plan ends</li>
-                <li>To continue, buy Pro again after your current month ends</li>
+                <li>To continue, buy Pro again after your current plan ends</li>
                 <li>
-                  A new purchase starts a new month that day. Days left on the
+                  A new purchase starts a new plan that day. Days left on the
                   earlier plan are not added
                 </li>
                 <li>After your plan ends, your account moves to the Free plan</li>
