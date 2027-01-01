@@ -163,7 +163,7 @@ export default function PricingTierCard({
             <div className="space-y-1">
               {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                per month billed monthly
+                for one month, no automatic renewal
               </p>
             </div>
           )}

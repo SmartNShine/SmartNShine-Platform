@@ -2,7 +2,7 @@ export const row1Faqs = [
   {
     id: "01",
     q: "What makes SmartNShine ATS-optimized, and which parsers are tested?",
-    a: "Every template is engineered with single-column, parser-compliant hierarchies without complex multi-layer floats or text boxes. Verified on Workday, Greenhouse, Taleo, and Lever.",
+    a: "Most templates use a single column, and all of them use plain section names and real, selectable text. Verified on Workday, Greenhouse, Taleo, and Lever.",
     tag: "ATS Optimization",
     takeaway: "✓ Tested on Workday, Greenhouse & Taleo",
   },
@@ -47,16 +47,16 @@ export const row2Faqs = [
   {
     id: "07",
     q: "What is the difference between the One-Time Pass and Pro Unlimited?",
-    a: "The One-Time Pass is a single payment for 21 days of full access, 150 AI requests and 1 live portfolio. Pro is billed monthly and unlocks unlimited AI, resumes & Q&A.",
+    a: "The One-Time Pass is a single payment for 21 days of full access, 150 AI requests and 1 live portfolio. Pro is a single payment for one month and unlocks unlimited AI, resumes & Q&A. Neither renews by itself.",
     tag: "Flexible Plans",
-    takeaway: "✓ Pay once for 21 days, or monthly for Pro",
+    takeaway: "✓ Pay once for 21 days or for one month of Pro",
   },
   {
     id: "08",
-    q: "What payment methods are supported, and can I cancel anytime?",
-    a: "We support UPI, Net Banking, Credit/Debit cards via secure Razorpay. Cancel recurring subscriptions with 1 click anytime directly from your dashboard.",
+    q: "What payment methods are supported, and does Pro renew by itself?",
+    a: "We support UPI, Net Banking, Credit/Debit cards via secure Razorpay. Pro does not renew by itself, so you are never charged again unless you buy it again.",
     tag: "Payments & Billing",
-    takeaway: "✓ UPI, Cards, Net Banking & 1-click cancel",
+    takeaway: "✓ UPI, Cards, Net Banking & no automatic charges",
   },
   {
     id: "09",

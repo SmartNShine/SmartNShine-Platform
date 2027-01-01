@@ -57,7 +57,7 @@ function MobileCardsView({ isDarkMode }) {
         </h2>
 
         <p className={`text-xs xs:text-sm font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
-          Tap any resume to bring it into focus and explore verified single-column templates.
+          Tap any resume to bring it into focus and compare the layouts.
         </p>
 
         {/* Selector pills */}

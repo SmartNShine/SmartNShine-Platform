@@ -270,11 +270,11 @@ export function PricingFAQ() {
     },
     {
       q: "How does the One-Time Pass work?",
-      a: "The One-Time Pass gives you full access to all 16 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days without recurring monthly charges.",
+      a: "The One-Time Pass gives you full access to all 16 templates, 150 AI requests, deep ATS diagnostics, and 1 portfolio website for a specific resume for 21 days. It is a single payment.",
     },
     {
-      q: "Can I cancel my subscription anytime?",
-      a: "Yes! You can cancel recurring subscriptions with 1 click directly from your profile settings. You will retain full Pro benefits until the end of your billing cycle.",
+      q: "Does Pro renew by itself?",
+      a: "No. Each Pro payment covers one month and you are never charged again automatically. When your month ends, your account moves to the Free plan, and you can buy Pro again whenever you want to continue.",
     },
     {
       q: "What payment methods are supported for individual plans?",
