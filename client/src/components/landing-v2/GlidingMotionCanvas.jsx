@@ -563,7 +563,8 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
         <img
           src={`/hero-resumes/${image}-480.webp`}
           srcSet={`/hero-resumes/${image}-480.webp 480w, /hero-resumes/${image}-860.webp 860w`}
-          sizes="(min-width: 1280px) 396px, (min-width: 640px) 371px, 160px"
+          // Phones start with the small picture, then get the sharp one for the resume in focus.
+          sizes={`(min-width: 1280px) 396px, (min-width: 640px) 371px, ${isFocused && loadPicture ? "310px" : "160px"}`}
           width="794"
           height="1123"
           alt=""
