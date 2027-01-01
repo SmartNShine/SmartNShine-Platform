@@ -34,7 +34,7 @@ export const PLAN_LIMITS = {
     jobMatchesPerDay: 0,
     coverLettersPerMonth: 0,
     aiGenerationsPerMonth: 150, // per 21-day window, not per month
-    aiResumeExtractionsPerDay: 0,
+    aiResumeExtractionsPerDay: 1, // the pricing page sells the pass with the resume file parser
   },
   pro: {
     resumesPerMonth: Infinity,

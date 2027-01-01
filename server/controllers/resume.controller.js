@@ -194,7 +194,7 @@ export const uploadResume = async (req, res) => {
 
     if (!extractedText || extractedText.length < 50) {
       throw new Error(
-        "Insufficient text extracted from resume. Please ensure the file contains readable text."
+        "We couldn't read any text in this file. It may be a scan or a photo."
       );
     }
 

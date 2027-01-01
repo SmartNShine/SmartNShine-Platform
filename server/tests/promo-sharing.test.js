@@ -312,7 +312,9 @@ test("college offer shared with the placement cell", { skip: mongoUnavailable },
     const csv = (await http("GET", `/admin/campaigns/${college.campaignId}/redemptions/export`, adminToken)).text.split("\r\n");
     assert.deepEqual(csv.map((row) => row.split(",").at(-1)), ['"Shares progress"', '"Yes"', '"No"', '"Not answered"']);
 
-    await http("DELETE", `/admin/institutions/${college.institutionId}`, adminToken);
+    assert.equal((await http("DELETE", `/admin/institutions/${college.institutionId}`, adminToken)).status, 409, "a college in use stays");
+    // Colleges deleted before that rule existed still leave campaigns to repair.
+    await Institution.deleteOne({ _id: college.institutionId });
     assert.deepEqual((await campaign(college)).college, { missing: true });
     assert.equal(await card(student), null);
     assert.equal((await link(other.institutionId)).status, 200, "a deleted college can be replaced");

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import SEO from "@/components/common/SEO";
 import SharingCard from "@/components/offer/SharingCard";
+import FirstResume from "@/components/dashboard/FirstResume";
 import { resumeAPI } from "@/api/api";
 import { portfolioAPI } from "@/api/portfolio.api";
 import careerAPI from "@/api/career.api";
@@ -41,6 +42,7 @@ export default function DashboardOverview() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
+  const [isNew, setIsNew] = useState(false); // nothing made yet, so one clear first step instead of empty panels
   const [resumes, setResumes] = useState([]);
   const [portfolios, setPortfolios] = useState([]);
   const [profileData, setProfileData] = useState(null);
@@ -59,6 +61,10 @@ export default function DashboardOverview() {
           careerAPI.getProfile(),
         ]);
 
+      setIsNew(
+        resumesRes.status === "fulfilled" && !resumesRes.value?.data?.resumes?.length &&
+        portfoliosRes.status === "fulfilled" && !portfoliosRes.value?.data?.portfolios?.length
+      );
       if (resumesRes.status === "fulfilled") {
         setResumes(resumesRes.value?.data?.resumes || []);
       }
@@ -95,13 +101,35 @@ export default function DashboardOverview() {
     user?.email?.split("@")[0] ||
     "there";
 
+  const seo = (
+    <SEO
+      title="Dashboard | SmartNShine"
+      description="Unified career dashboard for resumes, developer portfolios, and career assets."
+      noindex={true}
+    />
+  );
+
+  if (loading || isNew) {
+    return (
+      <div className="min-h-[70vh] text-zinc-900 dark:text-zinc-100 font-sans">
+        {seo}
+        <div className="workspace-container py-8 space-y-8">
+          {loading ? (
+            <p role="status" className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">Loading your dashboard…</p>
+          ) : (
+            <>
+              <FirstResume user={user} />
+              <SharingCard onlyWhenAsked className="mx-auto max-w-4xl" />
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen text-zinc-900 dark:text-zinc-100 font-sans">
-      <SEO
-        title="Dashboard | SmartNShine"
-        description="Unified career dashboard for resumes, developer portfolios, and career assets."
-        noindex={true}
-      />
+      {seo}
 
       <div className="workspace-container py-8 space-y-8">
         {/* 1. CLEAN EXECUTIVE HEADER & PRIMARY ACTIONS */}
@@ -273,11 +301,7 @@ export default function DashboardOverview() {
             </div>
 
             <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-800/80 overflow-hidden shadow-xs">
-              {loading ? (
-                <div className="p-8 text-center text-xs text-zinc-400">
-                  Loading resumes...
-                </div>
-              ) : resumes.length === 0 ? (
+              {resumes.length === 0 ? (
                 <div className="p-8 text-center space-y-3">
                   <FileText className="w-8 h-8 text-brand-600 mx-auto" />
                   <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
@@ -286,9 +310,10 @@ export default function DashboardOverview() {
                   <p className="text-xs text-zinc-500 max-w-sm mx-auto">
                     Choose from 16 ATS templates to generate your first job-winning resume.
                   </p>
-                  <Link to="/templates" className={btnSmPrimary}>
-                    <span>Browse Templates</span>
-                  </Link>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Link to="/upload" className={btnSmPrimary}>Upload my resume</Link>
+                    <Link to="/templates" className={btnSmSecondary}>Browse templates</Link>
+                  </div>
                 </div>
               ) : (
                 resumes.slice(0, 4).map((resume) => {

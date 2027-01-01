@@ -368,6 +368,7 @@ const Editor = () => {
             ? getTailoringFields(tailoringReview, initialExcluded)
             : tailoringPatch;
           initializeResumeData(loadedData, selectedPatch);
+          if (location.state?.selectedTemplate) setSelectedTemplate(location.state.selectedTemplate);
           if (hasTailoringEdits) setTailoringBaseUpdatedAt(loadedUpdatedAt);
           if (tailoringReview) {
             if (loadedData.templateId) setSelectedTemplate(loadedData.templateId);
