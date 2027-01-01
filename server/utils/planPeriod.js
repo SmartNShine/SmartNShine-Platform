@@ -10,12 +10,21 @@ function billingAnniversary(startedAt, months) {
   return date;
 }
 
+/** A paid plan runs until its end date. Cancelling it doesn't take away days already paid for. */
+export function planIsRunning(subscription, now = new Date()) {
+  if (subscription?.status === "cancelled") return subscription.endDate > now;
+  return subscription?.status === "active" && (!subscription.endDate || subscription.endDate > now);
+}
+
+/** Pro that the customer has now and that didn't come free with a college offer. */
+export const hasOwnPro = (subscription, now = new Date()) =>
+  subscription?.tier === "pro" && subscription.source !== PROMO_SOURCE && planIsRunning(subscription, now);
+
 /** The current month of a running Pro plan, counted from the day it started, or null. */
 export function getProPeriod(user, now) {
   const subscription = user.subscription;
-  if (subscription?.tier !== "pro" || subscription.status !== "active" ||
-      (subscription.startDate && subscription.startDate > now) ||
-      (subscription.endDate && subscription.endDate <= now)) {
+  if (subscription?.tier !== "pro" || !planIsRunning(subscription, now) ||
+      (subscription.startDate && subscription.startDate > now)) {
     return null;
   }
 

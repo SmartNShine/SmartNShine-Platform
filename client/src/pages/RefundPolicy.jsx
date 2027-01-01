@@ -419,10 +419,11 @@ const RefundPolicy = () => {
               <ul className="list-disc list-inside space-y-2 text-stone-700 dark:text-gray-300 ml-4">
                 <li>We never charge you again without a new purchase from you</li>
                 <li>Your account page shows the day your plan ends</li>
-                <li>To continue, buy Pro again after your current plan ends</li>
+                <li>To continue, buy Pro again at any time</li>
                 <li>
-                  A new purchase starts a new plan that day. Days left on the
-                  earlier plan are not added
+                  If a Pro plan you paid for is still running, its remaining
+                  days are added to the new one. Free days from a college offer
+                  are not added
                 </li>
                 <li>After your plan ends, your account moves to the Free plan</li>
               </ul>

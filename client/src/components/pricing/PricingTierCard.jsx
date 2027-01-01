@@ -8,6 +8,7 @@ export default function PricingTierCard({
   isPopular,
   elevated = false,
   isActivePlan,
+  canAddTime = false, // The customer's own Pro is running
   priceFailed = false,
   onReloadPrice,
   onSelectPlan,
@@ -163,7 +164,7 @@ export default function PricingTierCard({
             <div className="space-y-1">
               {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                for one month, no automatic renewal
+                {canAddTime ? "added to the days you have left" : "for one month, no automatic renewal"}
               </p>
             </div>
           )}
@@ -196,40 +197,40 @@ export default function PricingTierCard({
         {isPro ? (
           <button
             onClick={() => onSelectPlan("pro", "monthly")}
-            disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
-              isActivePlan
+            disabled={isActivePlan && !canAddTime}
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
+              isActivePlan && !canAddTime
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black shadow-sm"
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : "Upgrade to Pro"}
+              {canAddTime ? "Add Another Month" : isActivePlan ? "Current Active Plan ✓" : "Upgrade to Pro"}
             </span>
-            {!isActivePlan && <ArrowRight className="w-4 h-4" />}
+            {(canAddTime || !isActivePlan) && <ArrowRight className="w-4 h-4" />}
           </button>
         ) : isOneTime ? (
           <button
             onClick={() =>
               onSelectPlan("one-time", tierData?.plan || "one-time")
             }
-            disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
-              isActivePlan
+            disabled={isActivePlan || canAddTime}
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
+              isActivePlan || canAddTime
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
                 : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : hasPrice ? `Get 21-Day Pass (${formatRupees(price.amount)})` : "Get 21-Day Pass"}
+              {canAddTime ? "Included in Pro" : isActivePlan ? "Current Active Plan ✓" : hasPrice ? `Get 21-Day Pass (${formatRupees(price.amount)})` : "Get 21-Day Pass"}
             </span>
-            {!isActivePlan && <ArrowRight className="w-4 h-4" />}
+            {!isActivePlan && !canAddTime && <ArrowRight className="w-4 h-4" />}
           </button>
         ) : (
           <button
             onClick={() => onSelectPlan("free")}
             disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
               isActivePlan
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
                 : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"

@@ -171,7 +171,11 @@ test("interview access is enforced by the authenticated API and serialized in Mo
     assert.match(rejected.body.error, /all 10 AI interviews/);
     assert.equal((await request(candidate, "access")).body.data.remainingInterviews, 0);
 
+    // A cancelled plan keeps its interviews until the end date, as the refund policy promises.
+    await InterviewSession.deleteMany({ userId: candidate._id });
     await User.updateOne({ _id: candidate._id }, { "subscription.status": "cancelled" });
+    assert.equal((await request(candidate, "access")).body.data.remainingInterviews, 10);
+    await User.updateOne({ _id: candidate._id }, { "subscription.endDate": new Date(Date.now() - 1000) });
     assert.equal((await request(candidate, "access")).body.data.remainingSeconds, 1800);
   });
 
