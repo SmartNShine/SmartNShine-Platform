@@ -129,7 +129,7 @@ const resumeSchema = new mongoose.Schema(
       default: "",
     },
     // How the first-resume page on the dashboard made this resume. Empty for every other way.
-    startedFrom: { type: String, enum: ["upload", "guided"] },
+    startedFrom: { type: String, enum: ["upload", "guided", "checker"] },
     rawText: {
       type: String,
       default: "",

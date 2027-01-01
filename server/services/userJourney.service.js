@@ -50,7 +50,7 @@ export async function userJourney(days = null) {
       { $sort: { _id: -1 } },
     ]),
     Resume.aggregate([
-      { $match: { startedFrom: { $in: ["upload", "guided"] }, userId: { $nin: [...demo, ...staff] }, ...(since && { createdAt: { $gte: since } }) } },
+      { $match: { startedFrom: { $in: ["upload", "guided", "checker"] }, userId: { $nin: [...demo, ...staff] }, ...(since && { createdAt: { $gte: since } }) } },
       { $group: { _id: "$startedFrom", count: { $sum: 1 } } },
     ]),
   ]);
@@ -58,7 +58,7 @@ export async function userJourney(days = null) {
   const rows = periods.map(({ _id, ...counts }) => ({ start: _id, ...counts }));
   const total = { signedUp: 0, savedResume: 0, downloaded: 0, paid: 0 };
   for (const row of rows) for (const step of Object.keys(total)) total[step] += row[step];
-  const startedFrom = { upload: 0, guided: 0 };
+  const startedFrom = { upload: 0, guided: 0, checker: 0 };
   for (const { _id, count } of starts) startedFrom[_id] = count;
   return { period, total, rows, startedFrom };
 }

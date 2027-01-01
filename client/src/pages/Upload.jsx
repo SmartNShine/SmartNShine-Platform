@@ -1,7 +1,10 @@
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import SEO from "@/components/common/SEO";
 import UpgradeRequiredModal from "@/components/common/modals/UpgradeRequiredModal";
-import { useResumeImport } from "@/hooks/useResumeImport";
+import { FIRST_TEMPLATE } from "@/components/dashboard/firstResumeDraft";
+import { useOpenSavedResume, useResumeImport } from "@/hooks/useResumeImport";
+import { takeCheckedResume } from "@/utils/checkedResume";
 import {
   UploadBanner,
   UploadDropzone,
@@ -12,10 +15,23 @@ import {
 
 export default function Upload() {
   const navigate = useNavigate();
-  const { getRootProps, getInputProps, isDragActive, uploading, error, upgradeMessage, closeUpgrade } =
+  const openSaved = useOpenSavedResume();
+  const fromChecker = useRef(false);
+  const { getRootProps, getInputProps, importFile, isDragActive, uploading, error, upgradeMessage, closeUpgrade } =
     useResumeImport((resumeData) =>
-      navigate("/editor", { state: { resumeData, fromUpload: true, unsavedImport: true } })
+      fromChecker.current
+        ? openSaved({ ...resumeData, startedFrom: "checker", templateId: FIRST_TEMPLATE, resumeTitle: resumeData.resumeTitle || "My resume" })
+        : navigate("/editor", { state: { resumeData, fromUpload: true, unsavedImport: true } })
     );
+
+  // Someone who pressed "Fix it in the editor" after the free check has already chosen their file.
+  useEffect(() => {
+    const file = takeCheckedResume();
+    if (!file) return;
+    fromChecker.current = true;
+    importFile(file);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
 
   // Create blank resume and navigate to editor
   const createBlankResume = () => {
