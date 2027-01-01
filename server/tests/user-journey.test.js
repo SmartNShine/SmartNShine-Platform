@@ -94,6 +94,7 @@ test("user journey and deleting a college", { skip: mongoUnavailable }, async (t
     const saved = await http("POST", "/resume/save", user.token, { name: "Asha Rao", resumeTitle: "My resume", startedFrom: "guided" });
     assert.equal(saved.status, 201);
     assert.equal(saved.data.startedFrom, "guided");
+    await Resume.create({ userId: admin.id, startedFrom: "upload" });
     const { data } = (await http("GET", "/admin/journey", admin.token)).data;
     assert.deepEqual(data.startedFrom, { upload: 0, guided: 1 });
 

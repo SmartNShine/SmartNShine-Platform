@@ -15,6 +15,7 @@ const FILE_TYPES = {
 /**
  * Saves a new resume before opening it, so closing the editor can't lose it. If it can't be saved
  * (the monthly limit, a field the server refuses), it opens unsaved and the editor warns on leaving.
+ * Resolves to whether it was saved.
  */
 export function useOpenSavedResume() {
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ export function useOpenSavedResume() {
         toast("Your resume is open but not saved yet. Press Save to keep it.", {duration: 6000});
       }
       navigate("/editor", {state});
+      return !state.unsavedImport;
     },
     [navigate]
   );

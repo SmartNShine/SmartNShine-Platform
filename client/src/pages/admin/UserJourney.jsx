@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from "react";
 import {getUserJourney} from "@/api/admin.api";
-import {buttonClass, formatDay, panelClass} from "./components/campaignParts";
+import {buttonClass, panelClass} from "./components/campaignParts";
 import {headingClass, hintClass} from "./components/adminFormStyles";
 
 const PERIODS = [["30", "Last 30 days"], ["90", "Last 90 days"], ["all", "All time"]];
@@ -12,7 +12,10 @@ const STEPS = [
 ];
 
 const share = (count, total) => (total ? `${Math.round((count / total) * 100)}%` : "—");
-const monthOf = (value) => new Date(value).toLocaleDateString("en-IN", {month: "short", year: "numeric", timeZone: "Asia/Kolkata"});
+/** The server starts weeks and months at midnight in India, so they are shown in that time too. */
+const startOf = (value, period) => new Date(value).toLocaleDateString("en-IN", {
+  ...(period === "week" && {day: "numeric"}), month: "short", year: "numeric", timeZone: "Asia/Kolkata",
+});
 
 export default function UserJourney() {
   const [days, setDays] = useState("30");
@@ -96,7 +99,7 @@ export default function UserJourney() {
                 <tbody className="divide-y divide-gray-100 tabular-nums text-gray-900 dark:divide-zinc-800 dark:text-white">
                   {data.rows.map((row) => (
                     <tr key={row.start}>
-                      <th scope="row" className="whitespace-nowrap py-2.5 pr-4 font-medium">{data.period === "week" ? formatDay(row.start) : monthOf(row.start)}</th>
+                      <th scope="row" className="whitespace-nowrap py-2.5 pr-4 font-medium">{startOf(row.start, data.period)}</th>
                       {STEPS.map(([step]) => (
                         <td key={step} className="py-2.5 pl-4 text-right">
                           {row[step]}
@@ -112,6 +115,7 @@ export default function UserJourney() {
 
           <section className={panelClass}>
             <h2 className={headingClass}>Resumes made from the first-resume page</h2>
+            <p className={`mt-1 ${hintClass}`}>Made in this period, including by people who signed up earlier.</p>
             <p className="mt-2 text-sm text-gray-700 dark:text-zinc-300">
               {data.startedFrom.upload} from an uploaded file, {data.startedFrom.guided} by answering the questions.
             </p>

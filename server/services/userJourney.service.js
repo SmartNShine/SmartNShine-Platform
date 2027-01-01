@@ -21,8 +21,9 @@ async function demoStudentIds() {
 export async function userJourney(days = null) {
   const since = days ? new Date(Date.now() - days * DAY) : null;
   const period = days ? "week" : "month";
-  const [demo, owners, payers] = await Promise.all([
+  const [demo, staff, owners, payers] = await Promise.all([
     demoStudentIds(),
+    User.distinct("_id", { role: { $ne: "user" } }),
     Resume.distinct("userId"),
     Subscription.distinct("userId", {
       paymentMethod: "razorpay",
@@ -49,7 +50,7 @@ export async function userJourney(days = null) {
       { $sort: { _id: -1 } },
     ]),
     Resume.aggregate([
-      { $match: { startedFrom: { $in: ["upload", "guided"] }, ...(since && { createdAt: { $gte: since } }) } },
+      { $match: { startedFrom: { $in: ["upload", "guided"] }, userId: { $nin: [...demo, ...staff] }, ...(since && { createdAt: { $gte: since } }) } },
       { $group: { _id: "$startedFrom", count: { $sum: 1 } } },
     ]),
   ]);

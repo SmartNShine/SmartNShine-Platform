@@ -26,9 +26,9 @@ const journey = {
 
 const browser = await chromium.launch({executablePath: process.env.TEST_CHROME_PATH});
 /** A signed-in visitor with their own pretend server. */
-async function visit(path, {role = "user", width = 1280, dark = false, ...options} = {}) {
+async function visit(path, {role = "user", width = 1280, dark = false, timezoneId = "Asia/Kolkata", ...options} = {}) {
   const api = {resumes: [], saves: [], failSave: false, failUpload: false, ...options};
-  const context = await browser.newContext({viewport: {width, height: 900}});
+  const context = await browser.newContext({viewport: {width, height: 900}, timezoneId});
   await context.addInitScript(([account, darkMode]) => {
     localStorage.setItem("token", "test-token");
     localStorage.setItem("user", JSON.stringify(account));
@@ -150,6 +150,22 @@ try {
     await context.close();
   }
 
+  // Answers stay when the save fails, so nobody types them twice.
+  {
+    const {page, context} = await visit("/dashboard", {failSave: true});
+    await page.getByRole("button", {name: /No, help me write one/}).click();
+    await page.getByLabel("Job you want").fill("Data analyst");
+    await page.getByRole("button", {name: "Next"}).click();
+    await page.getByLabel("College").fill("SGGS Nanded");
+    await page.getByRole("button", {name: "Next"}).click();
+    await page.getByRole("button", {name: "Make my resume"}).click();
+    await page.waitForURL("**/editor");
+    await page.goto(`${base}/dashboard`);
+    await page.getByRole("button", {name: /No, help me write one/}).click();
+    assert.equal(await page.getByLabel("Job you want").inputValue(), "Data analyst");
+    await context.close();
+  }
+
   // The upload page: an untouched upload is warned about, a blank resume isn't.
   for (const blank of [false, true]) {
     const {page, api, context} = await visit("/upload");
@@ -176,9 +192,10 @@ try {
 
   // The admin page.
   for (const width of [1280, 360]) {
-    const {page, context} = await visit("/admin/journey", {role: "admin", width});
+    const {page, context} = await visit("/admin/journey", {role: "admin", width, timezoneId: "America/New_York"});
     await page.getByRole("heading", {name: "User Journey"}).last().waitFor();
     await page.getByText("(36%)").waitFor();
+    await page.getByRole("rowheader", {name: "28 Dec 2026"}).waitFor();
     await page.getByText("3 from an uploaded file, 1 by answering the questions.").waitFor();
     await noSideScroll(page);
     await shot(page, `journey-${width}`);

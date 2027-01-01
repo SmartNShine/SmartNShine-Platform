@@ -88,8 +88,7 @@ function GuidedForm({user, onBack}) {
     event.preventDefault();
     if (!last) return setStep(step + 1);
     setBusy(true);
-    await openSaved(buildFirstResume(answers));
-    sessionStorage.removeItem(key);
+    if (await openSaved(buildFirstResume(answers))) sessionStorage.removeItem(key);
   };
 
   return (
