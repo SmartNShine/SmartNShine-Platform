@@ -50,16 +50,16 @@ const MobileActionBar = memo(
           }`}
         >
           {showFloatingNav ? <X className="w-4 h-4" /> : <List className="w-4 h-4" />}
-          <span className="text-[10px] font-semibold">Sections</span>
+          <span className="text-xs font-semibold">Sections</span>
         </button>
 
         <button
           onClick={onTogglePreview}
           className="h-11 rounded-xl border transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-gray-300 hover:bg-brand-50/50 dark:hover:bg-zinc-800 active:scale-95 shadow-2xs"
-          title="Jump to live preview"
+          title={showPreview ? "Return to editing" : "Show live preview"}
         >
           <Eye className="w-4 h-4 text-brand-700 dark:text-brand-400" />
-          <span className="text-[10px] font-semibold">Preview</span>
+          <span className="text-xs font-semibold">{showPreview ? "Edit" : "Preview"}</span>
         </button>
 
         <button
@@ -80,7 +80,7 @@ const MobileActionBar = memo(
           ) : (
             <Check className="w-4 h-4 text-emerald-500" />
           )}
-          <span className="text-[10px] font-semibold">
+          <span className="text-xs font-semibold">
             {saving || autoSaving ? "Saving…" : hasUnsavedChanges ? "Save*" : "Saved"}
           </span>
         </button>
@@ -95,7 +95,7 @@ const MobileActionBar = memo(
           }`}
         >
           {isExportLocked ? <Lock className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-          <span className="text-[10px] font-semibold">Export</span>
+          <span className="text-xs font-semibold">Export</span>
         </button>
       </div>
 
@@ -128,13 +128,13 @@ const MobileActionBar = memo(
           <div className="flex items-center gap-1.5 mb-1">
             <button
               onClick={onExpandAll}
-              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-[10px] font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-xs font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
             >
               Expand all
             </button>
             <button
               onClick={onCollapseAll}
-              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-[10px] font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200 dark:border-zinc-700 text-xs font-semibold text-stone-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
             >
               Collapse all
             </button>

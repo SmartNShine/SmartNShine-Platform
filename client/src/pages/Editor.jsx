@@ -42,7 +42,6 @@ import {
 } from "@/components/editor/constants/editorConstants";
 import MobileActionBar from "@/components/editor/navigation/MobileActionBar";
 import DesktopFloatingSectionNav from "@/components/editor/navigation/DesktopFloatingSectionNav";
-import EditorFloatingActionRail from "@/components/editor/navigation/EditorFloatingActionRail";
 import EditorMiniScoreBar from "@/components/editor/navigation/EditorMiniScoreBar";
 import AnalysisDrawer from "@/components/editor/panels/AnalysisDrawer";
 import TailoringReview from "@/components/editor/panels/TailoringReview";
@@ -82,7 +81,7 @@ const Editor = () => {
   }, [isAdmin]);
   const { unblockNavigation } = useNavigationBlocker();
   const resumePreviewRef = useRef(null);
-  const previewSectionRef = useRef(null);
+  const [mobilePreview, setMobilePreview] = useState(false);
   const sectionElementRefs = useRef({});
 
   // Helper function to check if subscription is expired
@@ -146,7 +145,6 @@ const Editor = () => {
   } = useFloatingSectionNav();
   const [draggedSection, setDraggedSection] = useState(null);
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const [forceSectionExpand, setForceSectionExpand] = useState(null);
   const [atsRecommendation, setAtsRecommendation] = useState(
     location.state?.atsRecommendation || null
@@ -285,24 +283,6 @@ const Editor = () => {
     disableAutoSave: tailoringPending,
     excludedTailoringChanges: tailoringReview?.selectionBase ? excludedTailoringChanges : undefined,
   });
-
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 300);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const handleMobileTogglePreview = useCallback(() => {
-    const previewEl = previewSectionRef.current;
-    if (previewEl) {
-      const rect = previewEl.getBoundingClientRect();
-      if (rect.top <= window.innerHeight * 0.5) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        previewEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -825,6 +805,13 @@ const Editor = () => {
   };
 
   const scrollToSection = (sectionId) => {
+    if (isMobile && mobilePreview) {
+      setMobilePreview(false);
+      requestAnimationFrame(() => sectionElementRefs.current[sectionId]?.scrollIntoView({ block: "start" }));
+      setActiveSectionId(sectionId);
+      closeFloatingNav();
+      return;
+    }
     const element = sectionElementRefs.current[sectionId];
     if (!element) return;
     element.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -884,39 +871,6 @@ const Editor = () => {
   const expandAllSections = () => setForceSectionExpand(true);
   const collapseAllSections = () => setForceSectionExpand(false);
 
-  const availableColorThemes = useMemo(() => {
-    return TEMPLATE_COLOR_THEMES[selectedTemplate] || [];
-  }, [selectedTemplate]);
-
-  const activeColorTheme = useMemo(() => {
-    if (!availableColorThemes.length) return null;
-    return (
-      availableColorThemes.find(
-        (t) =>
-          t.id === resumeData?.colorTheme ||
-          t.id === resumeData?.selectedTheme
-      ) || availableColorThemes[0]
-    );
-  }, [availableColorThemes, resumeData?.colorTheme, resumeData?.selectedTheme]);
-
-  const handleSelectColorTheme = useCallback(
-    (themeId) => {
-      setResumeData((prev) => ({
-        ...prev,
-        colorTheme: themeId,
-        selectedTheme: themeId,
-      }));
-      const themeObj = availableColorThemes.find((t) => t.id === themeId);
-      if (themeObj) {
-        toast.success(`${themeObj.name} theme applied!`, {
-          duration: 2000,
-          position: "bottom-right",
-        });
-      }
-    },
-    [availableColorThemes]
-  );
-
   if (!resumeData) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-100 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
@@ -928,7 +882,7 @@ const Editor = () => {
   }
 
   return (
-    <div className="min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="h-dvh w-full max-w-full overflow-x-hidden bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title={`Editing: ${resumeData.resumeTitle || resumeData.name || "Resume"} | SmartNShine`}
         description="Craft, tailor, and design your ATS-optimized resume with AI assistance and live preview."
@@ -943,23 +897,23 @@ const Editor = () => {
         autoSaving={autoSaving}
         onResetOrder={handleResetOrder}
         onShowTemplateSelector={showTemplateSelectorTrue}
-        availableColorThemes={availableColorThemes}
-        activeColorTheme={activeColorTheme}
-        onSelectColorTheme={handleSelectColorTheme}
         onSave={guardedHandleSave}
         onExport={handleDownloadPDF}
         isExportLocked={isExportLocked}
         showPreview={showPreview}
-        onTogglePreview={isMobile ? handleMobileTogglePreview : togglePreview}
+        onTogglePreview={togglePreview}
       />
 
       {/* ── Main content area: flex column so workspace fills remaining viewport ── */}
-      <div className="flex flex-1 min-h-0 w-full max-w-[1800px] mx-auto flex-col overflow-y-auto px-2 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3 lg:overflow-hidden lg:px-8">
+      <div className="flex flex-1 min-h-0 w-full max-w-[1800px] mx-auto flex-col overflow-y-auto px-2 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3 lg:overflow-hidden lg:px-4 xl:px-6 2xl:px-10">
         <MobileActionBar
           showFloatingNav={showFloatingNav}
           onToggleSections={toggleFloatingNav}
-          showPreview={showPreview}
-          onTogglePreview={handleMobileTogglePreview}
+          showPreview={mobilePreview}
+          onTogglePreview={() => {
+            closeFloatingNav();
+            setMobilePreview((visible) => !visible);
+          }}
           onSave={guardedHandleSave}
           saving={saving}
           autoSaving={autoSaving}
@@ -977,19 +931,6 @@ const Editor = () => {
           sectionCompletionMap={sectionCompletionMap}
           onSelectSection={scrollToSection}
           onMoveSection={handleMoveSection}
-        />
-
-        {/* Compact Floating Action Rail - Desktop Only */}
-        <EditorFloatingActionRail
-          showPreview={showPreview}
-          togglePreview={togglePreview}
-          guardedHandleSave={guardedHandleSave}
-          saving={saving}
-          autoSaving={autoSaving}
-          hasUnsavedChanges={hasUnsavedChanges}
-          handleDownloadPDF={handleDownloadPDF}
-          isSubscriptionExpired={isExportLocked}
-          showScrollTop={showScrollTop}
         />
 
         {/* Floating Section Navigation - Desktop */}
@@ -1058,18 +999,19 @@ const Editor = () => {
 
         <div
           ref={containerRef}
-          className={`relative flex min-h-[300px] min-w-0 max-w-full flex-1 flex-col gap-0 overflow-hidden lg:min-h-0 lg:flex-row ${
+          className={`relative flex min-h-0 min-w-0 max-w-full flex-1 flex-col gap-0 overflow-hidden lg:min-h-0 lg:flex-row ${
             isDraggingSplitter ? "select-none cursor-col-resize" : ""
           }`}
         >
           {/* Editor Panel — full width on mobile, % width on desktop */}
           <div
             className={`
-              min-h-0 min-w-0 w-full space-y-3 pb-6 scrollbar-hide
+              min-h-0 min-w-0 w-full max-w-5xl mx-auto lg:mx-0 space-y-4 pb-28 overflow-y-auto scrollbar-hide
+              ${isMobile && mobilePreview ? "hidden" : ""}
               lg:h-full lg:max-h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-10 lg:[scrollbar-gutter:stable]
               ${isReadOnlyResume ? "pointer-events-none opacity-75" : ""}
             `}
-            style={typeof window !== "undefined" && window.innerWidth >= 1024 && showPreview
+            style={!isMobile && showPreview
               ? { width: `${splitRatio}%`, flexShrink: 0, flexGrow: 0 }
               : { width: "100%" }}
           >
@@ -1119,7 +1061,7 @@ const Editor = () => {
           </div>
 
           {/* Resizable divider — desktop only */}
-          {showPreview && (
+          {!isMobile && showPreview && (
             <div
               onMouseDown={handleSplitterMouseDown}
               onTouchStart={handleSplitterTouchStart}
@@ -1163,49 +1105,19 @@ const Editor = () => {
             </div>
           )}
 
-          {/* Preview Panel
-              Mobile  : inline preview at ending below sections
-              Desktop : side-by-side % column
-          */}
-          {showPreview && (
+          {/* Small screens switch panels. Desktop uses a resizable split. */}
+          {(isMobile ? mobilePreview : showPreview) && (
             <div
-              ref={previewSectionRef}
               id="resume-preview-section-full"
               className="
-                min-h-0 w-full mt-8 pb-32 scrollbar-hide
+                min-h-0 min-w-0 w-full overflow-y-auto pb-28 scrollbar-hide
                 lg:mt-0 lg:pb-8 lg:static lg:z-auto lg:flex lg:h-full lg:max-h-full lg:flex-none lg:flex-col lg:min-w-0
                 lg:overflow-y-auto lg:overscroll-contain lg:pl-1 lg:[scrollbar-gutter:stable]
               "
-              style={typeof window !== "undefined" && window.innerWidth >= 1024
+              style={!isMobile
                 ? { width: `${100 - splitRatio}%`, flexShrink: 0, flexGrow: 0 }
                 : { width: "100%" }}
             >
-              {/* Mobile preview top bar */}
-              <div className="lg:hidden mb-3 p-3.5 bg-white dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-2xl flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 flex items-center justify-center text-stone-700 dark:text-zinc-200 shrink-0">
-                    <Eye className="w-4 h-4 text-brand-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-                      <span>Live Resume Preview</span>
-                      <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-800/60">
-                        Live
-                      </span>
-                    </h3>
-                    <p className="text-[10px] sm:text-xs text-stone-500 dark:text-zinc-400">
-                      Updates in real-time · Directly edit styling below
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-800 text-[11px] font-semibold text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer active:scale-95"
-                >
-                  <span>↑ Top</span>
-                </button>
-              </div>
-
               {/* Preview content */}
               <div className="w-full bg-white dark:bg-zinc-950 rounded-2xl border border-stone-200 dark:border-zinc-800 p-2 sm:p-3.5 shadow-xs flex flex-col">
                 <ResumePreview
@@ -1270,7 +1182,7 @@ const Editor = () => {
         onCancelNavigation={handleCancelNavigation}
       />
 
-      {!showPreview && (
+      {(isMobile ? !mobilePreview : !showPreview) && (
         <div className="absolute pointer-events-none invisible -left-[9999px] w-0 h-0 overflow-hidden" aria-hidden="true">
           <ResumePreview
             ref={resumePreviewRef}

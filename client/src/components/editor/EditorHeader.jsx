@@ -1,18 +1,13 @@
-import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
-  Sparkles,
   RotateCcw,
   LayoutTemplate,
-  Palette,
   Save,
   Download,
   Eye,
   EyeOff,
   RefreshCw,
-  ChevronDown,
-  Check,
 } from "lucide-react";
 import { DarkModeToggle } from "@/components/common";
 import Logo from "@/components/common/Logo";
@@ -24,28 +19,12 @@ export default function EditorHeader({
   autoSaving,
   onResetOrder,
   onShowTemplateSelector,
-  availableColorThemes = [],
-  activeColorTheme,
-  onSelectColorTheme,
   onSave,
   onExport,
   isExportLocked,
   showPreview,
   onTogglePreview,
 }) {
-  const [showColorDropdown, setShowColorDropdown] = useState(false);
-  const colorDropdownRef = useRef(null);
-
-  // Close color dropdown on click outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (colorDropdownRef.current && !colorDropdownRef.current.contains(e.target)) {
-        setShowColorDropdown(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
   return (
     <header className="sticky top-0 z-40 w-full max-w-full shrink-0 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-white/[0.08] px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 transition-all no-print">
       {/* Left branding & back */}
@@ -53,10 +32,10 @@ export default function EditorHeader({
         <button
           onClick={onGoBack}
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs sm:text-sm font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer"
-          title="Go back"
+          aria-label="Go back"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+          <span className="hidden sm:inline">Back</span>
         </button>
 
         <div className="h-4 sm:h-5 w-[1px] bg-stone-200 dark:bg-white/10 hidden xs:block" />
@@ -111,67 +90,8 @@ export default function EditorHeader({
           aria-label="Change resume template"
         >
           <LayoutTemplate className="w-3.5 h-3.5 text-brand-600" />
-          <span className="hidden md:inline">Templates</span>
+          <span className="hidden sm:inline">Templates</span>
         </button>
-
-        {/* Color Theme Selector Dropdown */}
-        {availableColorThemes.length > 0 && (
-          <div ref={colorDropdownRef} className="relative inline-block">
-            <button
-              type="button"
-              onClick={() => setShowColorDropdown(!showColorDropdown)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 border border-stone-200 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200 text-xs font-bold hover:bg-brand-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-2xs"
-              title="Change resume color palette"
-            >
-              <span
-                className="w-3.5 h-3.5 rounded-full border border-black/10 dark:border-white/20 shrink-0 shadow-2xs"
-                style={{ backgroundColor: activeColorTheme?.primary || activeColorTheme?.color || "#2563eb" }}
-              />
-              <span className="hidden md:inline max-w-[100px] truncate">
-                {activeColorTheme?.name || "Color"}
-              </span>
-              <ChevronDown className="w-3 h-3 text-stone-400 dark:text-zinc-400" />
-            </button>
-
-            {showColorDropdown && (
-              <div className="absolute right-0 top-full mt-1.5 w-52 bg-white dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 p-1.5 space-y-1 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="px-2.5 py-1 text-[10px] font-bold text-stone-400 dark:text-zinc-400 uppercase tracking-wider">
-                  Color Themes
-                </div>
-                <div className="max-h-60 overflow-y-auto space-y-0.5 scrollbar-thin">
-                  {availableColorThemes.map((theme) => {
-                    const themeColor = theme.primary || theme.color;
-                    const isSelected = activeColorTheme?.id === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        onClick={() => {
-                          if (onSelectColorTheme) onSelectColorTheme(theme.id);
-                          setShowColorDropdown(false);
-                        }}
-                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
-                          isSelected
-                            ? "bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-zinc-200 font-semibold"
-                            : "text-stone-700 dark:text-zinc-200 hover:bg-brand-50 dark:hover:bg-zinc-900"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className="w-4 h-4 rounded-full border border-black/10 dark:border-white/20 shrink-0 shadow-2xs"
-                            style={{ backgroundColor: themeColor }}
-                          />
-                          <span className="truncate">{theme.name}</span>
-                        </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400 shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Live Preview Toggle (Desktop only — mobile has MobileActionBar) */}
         <button
@@ -184,14 +104,14 @@ export default function EditorHeader({
           title={showPreview ? "Hide Live Preview" : "Show Live Preview"}
         >
           {showPreview ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-          <span>{showPreview ? "Preview On" : "Preview Off"}</span>
+          <span>{showPreview ? "Hide preview" : "Show preview"}</span>
         </button>
 
         {/* Save Button */}
         <button
           onClick={onSave}
           disabled={saving || autoSaving}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900 bg-stone-900 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white dark:bg-white dark:text-black dark:hover:bg-gray-100 dark:focus:ring-offset-zinc-950 sm:text-sm"
+          className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-stone-900 bg-stone-900 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white dark:bg-white dark:text-black dark:hover:bg-gray-100 dark:focus:ring-offset-zinc-950 sm:text-sm"
         >
           {saving || autoSaving ? (
             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -205,7 +125,7 @@ export default function EditorHeader({
         <button
           onClick={onExport}
           disabled={isExportLocked}
-          className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-action bg-action px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-action-fg shadow-sm transition-colors hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-zinc-950 sm:text-sm"
+          className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-action bg-action px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-action-fg shadow-sm transition-colors hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-zinc-950 sm:text-sm"
           title="Download PDF resume"
         >
           <Download className="w-3.5 h-3.5" />
