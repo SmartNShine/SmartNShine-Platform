@@ -2,6 +2,7 @@ import {forwardRef, useRef, useEffect, useMemo} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
 import {isDescriptionDuplicatedInBullets, formatEducationDegreeAndField} from "./templateUtils";
 import {Mail, Phone, MapPin, Linkedin, Github, Globe} from "lucide-react";
+import NameHeading from "./NameHeading";
 
 const COLOR_THEMES = {
   royalSapphire: {
@@ -822,9 +823,9 @@ const ProfessionalV2Template = forwardRef(
           <header className="resume-header" style={sectionStyle}>
             <div className="header-top">
               <div className="header-left">
-                <h1 className="header-name">
+                <NameHeading className="header-name">
                   {fullName}
-                </h1>
+                </NameHeading>
                 {professionalTitle && (
                   <p className="header-title">{professionalTitle}</p>
                 )}

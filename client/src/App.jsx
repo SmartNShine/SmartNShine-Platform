@@ -5,6 +5,7 @@ import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
 import SEO from "./components/common/SEO";
 import publicSeoRoutes from "./utils/publicSeoRoutes.json";
+import {loadFeaturePage} from "./pages/loadFeaturePage";
 import {CONTENT_PAGES} from "./content/featurePages";
 import {ProtectedRoute, AdminProtectedRoute} from "./components/auth";
 
@@ -30,7 +31,7 @@ const GitHubImport = lazy(() => import("./pages/GitHubImport"));
 const ATSAnalyzer = lazy(() => import("./pages/ATSAnalyzer"));
 const SmartJobMatchPage = lazy(() => import("./pages/SmartJobMatchPage"));
 const Contact = lazy(() => import("./pages/Contact"));
-const FeaturePage = lazy(() => import("./pages/FeaturePage"));
+const FeaturePage = lazy(loadFeaturePage);
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Careers = lazy(() => import("./pages/Careers"));

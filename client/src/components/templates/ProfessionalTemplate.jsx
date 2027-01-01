@@ -14,6 +14,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * ProfessionalTemplate - "Corporate Fortune 500 & Enterprise Leader" Archetype
@@ -500,7 +501,7 @@ const ProfessionalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange },
           paddingBottom: "10px",
         }}
       >
-        <h1
+        <NameHeading
           style={{
             fontSize: styles.nameSize,
             fontWeight: 800,
@@ -511,7 +512,7 @@ const ProfessionalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange },
           }}
         >
           {resumeData.name || "Candidate Name"}
-        </h1>
+        </NameHeading>
 
         {(resumeData.title || resumeData.jobTitle) && (
           <div

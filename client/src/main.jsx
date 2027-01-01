@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import {BrowserRouter} from "react-router-dom";
 import {HelmetProvider} from "react-helmet-async";
 import App from "./App";
+import {loadFeaturePage} from "./pages/loadFeaturePage";
 import {AuthProvider} from "./context/AuthContext";
 import {TPOProvider} from "./context/TPOContext";
 import {ErrorBoundary} from "./components/common";
@@ -19,7 +20,8 @@ if (window.location.hostname === "www.smartnshine.in") {
   window.location.replace(`https://smartnshine.in${pathname}${search}${hash}`);
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const root = document.getElementById("root");
+const draw = () => ReactDOM.createRoot(root).render(
   <React.StrictMode>
     <HelmetProvider>
       <BrowserRouter>
@@ -35,3 +37,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </HelmetProvider>
   </React.StrictMode>
 );
+
+// Product pages and guides are already on screen. Keep them there until their code is ready.
+if (root.dataset.page) loadFeaturePage().catch(() => {}).then(draw);
+else draw();

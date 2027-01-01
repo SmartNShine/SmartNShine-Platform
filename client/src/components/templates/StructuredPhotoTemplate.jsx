@@ -11,6 +11,7 @@ import {
   Instagram,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 const COLOR_THEMES = {
   coral: {
@@ -664,7 +665,7 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
         }}
       >
         <div>
-          <h1
+          <NameHeading
             style={{
               margin: "0",
               fontSize: dense ? "23px" : "26px",
@@ -674,7 +675,7 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
             }}
           >
             {name}
-          </h1>
+          </NameHeading>
           <div
             style={{
               marginTop: "4px",

@@ -5,15 +5,21 @@
 /* Stands in until Scoutie Sans arrives, at the same width, so lines do not wrap differently and jump. */
 @font-face {
   font-family: "Scoutie Fallback";
-  font-weight: 100 500;
+  font-weight: 100 300;
   src: local("Arial"), local("Roboto");
-  size-adjust: 102%;
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("Roboto");
+  size-adjust: 103%;
 }
 @font-face {
   font-family: "Scoutie Fallback";
   font-weight: 600 900;
   src: local("Arial Bold"), local("Roboto Bold");
-  size-adjust: 94%;
+  size-adjust: 95%;
 }
 
 :root {
@@ -83,6 +89,21 @@
 
   .workspace-container {
     @apply w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10;
+  }
+
+  /* Pages shown to visitors (Layout.jsx) share the warm top and width of the landing pages. */
+  .public-page::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-brand-100/60 to-transparent dark:from-brand-500/10;
+  }
+  .public-page > .page-transition {
+    @apply relative;
+  }
+  .public-page > .page-transition > .min-h-screen {
+    background: transparent;
+  }
+  .public-page .workspace-container {
+    @apply max-w-7xl;
   }
 
   /* Executive Studio Surface & Interaction Tokens */
@@ -861,7 +882,7 @@
 .page-transition {
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
+  /* No will-change here: it would keep the whole page, pop-ups included, under the menus. */
 }
 
 .page-transition-enter {

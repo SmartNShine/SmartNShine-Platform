@@ -5,6 +5,7 @@ import {
   cleanBulletText,
   formatEducationDegreeAndField,
 } from "./templateUtils";
+import NameHeading from "./NameHeading";
 
 /**
  * ExecutiveTemplate — "The Wall Street / Ivy League" Flagship Archetype (v2)
@@ -372,7 +373,7 @@ const ExecutiveTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, re
         <header style={{ textAlign: "center", marginBottom: styles.headerMarginBottom, paddingTop: "14px" }}>
 
           {/* Name — All Small-Caps, engraved stationery style */}
-          <h1
+          <NameHeading
             style={{
               fontFamily: '"Newsreader", "Playfair Display", Georgia, serif',
               fontSize: styles.nameSize,
@@ -386,7 +387,7 @@ const ExecutiveTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, re
             }}
           >
             {resumeData.name || "Executive Candidate"}
-          </h1>
+          </NameHeading>
 
           {/* Title flanked by hairline rules — broadsheet editorial treatment */}
           {(resumeData.title || resumeData.jobTitle) && (

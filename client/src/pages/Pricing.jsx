@@ -31,6 +31,7 @@ import {
   MessageSquareQuote,
   LayoutDashboard,
 } from "lucide-react";
+import {publicPage} from "@/content/publicPages";
 
 // Robust default plan definitions
 const DEFAULT_PLANS = {
@@ -307,8 +308,7 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-[#fafaf9] dark:bg-black text-neutral-900 dark:text-neutral-100 transition-colors duration-200 [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">
       <SEO
-        title="Pricing & Plans - Upgrade Your Resume | SmartNShine"
-        description="Choose from Starter Free, One-Time Pass (₹49), Pro Unlimited (₹199), or SmartNShine Campus Plan. Build ATS-optimized resumes with AI rewriting or empower your university placement cell."
+        {...publicPage("/pricing")}
         keywords="resume builder pricing, ATS resume cost, subscription plans, resume builder plans, professional resume pricing, campus placement software, college TPO dashboard"
         url="https://smartnshine.in/pricing"
       />

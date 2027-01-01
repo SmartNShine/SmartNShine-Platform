@@ -1,6 +1,7 @@
 import {forwardRef, useEffect, useMemo, useRef} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
 import {formatEducationDegreeAndField} from "./templateUtils";
+import NameHeading from "./NameHeading";
 
 /**
  * Strategic Leadership Template
@@ -694,7 +695,7 @@ const StrategicLeadershipTemplate = forwardRef(
           }}
         >
           <div style={{marginBottom: stylePack.sectionGap}}>
-            <h1
+            <NameHeading
               style={{
                 fontSize: density === "compact" ? "17pt" : "19pt",
                 fontWeight: "700",
@@ -705,7 +706,7 @@ const StrategicLeadershipTemplate = forwardRef(
               }}
             >
               {resumeData?.name || "Your Name"}
-            </h1>
+            </NameHeading>
           </div>
 
           <div style={{marginBottom: stylePack.sectionGap}}>

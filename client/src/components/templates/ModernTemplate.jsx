@@ -10,6 +10,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * ModernTemplate - "Linear / Vercel Minimalist" Archetype
@@ -505,7 +506,7 @@ const ModernTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) 
       <header style={{ marginBottom: styles.headerMarginBottom }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "6px" }}>
           <div>
-            <h1
+            <NameHeading
               style={{
                 fontSize: styles.nameSize,
                 fontWeight: 800,
@@ -516,7 +517,7 @@ const ModernTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) 
               }}
             >
               {resumeData.name || "Developer Candidate"}
-            </h1>
+            </NameHeading>
             {(resumeData.title || resumeData.jobTitle) && (
               <div
                 style={{

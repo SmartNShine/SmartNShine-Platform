@@ -1,22 +1,17 @@
-import { Mail, MessageSquare, Sparkles, Clock, ShieldCheck } from "lucide-react";
+import { Mail, MessageSquare, Clock, ShieldCheck } from "lucide-react";
 
 export default function ContactBanner({ activeTab, setActiveTab }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:py-6 lg:px-8 shadow-xs mb-6">
+    <div className="mb-6">
 
       <div className="relative z-10 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-bold w-fit dark:bg-white/[0.06] dark:border-white/10">
-              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-              <span>We're Here to Help</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+            <h1 className="text-4xl font-normal leading-[1.08] tracking-tight text-stone-900 dark:text-white sm:text-5xl lg:text-6xl">
               Get in Touch
             </h1>
 
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+            <p className="max-w-xl text-lg font-light leading-relaxed text-stone-600 dark:text-zinc-400">
               Have questions regarding AI resume optimization, subscription billing, or bug reports? Our specialized engineering and career support teams are standing by.
             </p>
           </div>
