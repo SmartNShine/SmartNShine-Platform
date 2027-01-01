@@ -7,9 +7,20 @@ import {PageTransition, SaleBanner} from "@/components/common";
 import LandingNavbar from "@/components/landing-v2/LandingNavbar";
 import {useAuth} from "@/context/AuthContext";
 
+/** These belong to the public site, so they look like the landing pages for everyone, signed in or not. */
+const PUBLIC_SITE = [
+  "/templates",
+  "/pricing",
+  "/contact",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/refund-policy",
+  "/shipping-policy",
+];
+
 /**
- * The frame around most pages. Signed-in people get the dashboard menu. Visitors get the menu and look of
- * the landing pages. The page itself stays in the same place in both, so signing in does not reset it.
+ * The frame around most pages: the landing menu and look for visitors and the public site, the dashboard
+ * menu for the rest. The page itself stays in the same place in both, so signing in does not reset it.
  */
 const Layout = () => {
   const {user} = useAuth();
@@ -71,7 +82,8 @@ const Layout = () => {
     "/payment",
   ].some((route) => location.pathname.startsWith(route));
 
-  const isPublic = !user && !isFocusMode;
+  const isPublic =
+    !isFocusMode && (!user || PUBLIC_SITE.includes(location.pathname.replace(/\/+$/, "")));
   const showGlobalFooter =
     !isFocusMode && (isPublic || !isWorkspace || location.pathname === "/dashboard");
 
