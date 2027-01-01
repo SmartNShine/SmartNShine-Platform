@@ -2,7 +2,8 @@ import { parentPort, workerData } from "node:worker_threads";
 import { inflateRawSync } from "node:zlib";
 import { PDFExtract } from "pdf.js-extract";
 
-const MAX_UNPACKED = 10 * 1024 * 1024; // a small Word file can unpack to gigabytes
+const MAX_UNPACKED = 10 * 1024 * 1024; // for the whole file: a small Word file can unpack to gigabytes
+let room = MAX_UNPACKED;
 const MAX_PAGES = 10;
 
 /** The files inside a Word document whose names match, unpacked. */
@@ -19,7 +20,10 @@ function unpack(file, wanted) {
     if (wanted.test(file.toString("utf8", entry + 46, entry + 46 + nameLength))) {
       const from = start + 30 + file.readUInt16LE(start + 26) + file.readUInt16LE(start + 28);
       const packed = file.subarray(from, from + size);
-      found.push((method === 0 ? packed : inflateRawSync(packed, { maxOutputLength: MAX_UNPACKED })).toString("utf8"));
+      const content = method === 0 ? packed : inflateRawSync(packed, { maxOutputLength: Math.max(room, 1) });
+      room -= content.length;
+      if (room <= 0) throw new Error("Too big when unpacked");
+      found.push(content.toString("utf8"));
     }
     entry += 46 + nameLength + file.readUInt16LE(entry + 30) + file.readUInt16LE(entry + 32);
   }

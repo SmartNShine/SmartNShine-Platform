@@ -155,7 +155,9 @@ test("anyone can check a file without an account", async (t) => {
     await check(docx({ "xl/workbook.xml": "a spreadsheet" })),
     await check(docx({ "word/document.xml": Buffer.alloc(40 * 1024 * 1024) })), // packs to about 40 KB
   ];
-  assert.deepEqual(unreadable.map(({ status }) => status), [422, 422, 422, 422]);
+  const headers = Array.from({ length: 20 }, (_, index) => [`word/header${index}.xml`, Buffer.alloc(1024 * 1024)]);
+  unreadable.push(await check(docx({ "word/document.xml": paragraphs(GOOD), ...Object.fromEntries(headers) }))); // each part is small enough
+  assert.deepEqual(unreadable.map(({ status }) => status), [422, 422, 422, 422, 422]);
 
   // A class checking at the same time waits its turn, and broken files don't use up the places.
   const many = await Promise.all(Array.from({ length: 12 }, (_, index) => check(index % 3 ? good : "%PDF-1.4 broken")));
