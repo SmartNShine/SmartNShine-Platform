@@ -140,7 +140,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
     try {
       await cancelSubscription(cancelReason);
       toast.success(
-        "Subscription cancelled. Access until " + subscription.endDate
+        "Subscription cancelled. Access until " + formatDate(subscription.endDate)
       );
       setShowCancelModalFalse();
       fetchDashboardData();
@@ -260,7 +260,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
       .sort((a, b) => new Date(b.startDate) - new Date(a.startDate)); // Sort by newest first
   };
 
-  // Get all active Pro plans with their individual expiry dates
+  // The running Pro plan. The newest purchase already includes the days left on earlier ones,
+  // and a cancelled plan runs until its end date.
   const getActiveProPlans = () => {
     if (!history || history.length === 0) return [];
 
@@ -269,10 +270,11 @@ const SubscriptionDashboard = ({embedded = false}) => {
         (h) =>
           h.tier === "pro" &&
           h.source !== "college_promotion" &&
-          h.status === "active" &&
+          (h.status === "active" || (h.status === "cancelled" && subscription?.canAddTime)) &&
           new Date(h.endDate) > new Date()
       )
-      .sort((a, b) => new Date(b.startDate) - new Date(a.startDate)); // Sort by newest first
+      .sort((a, b) => new Date(b.startDate) - new Date(a.startDate))
+      .slice(0, 1);
   };
 
   if (loading) {
@@ -399,11 +401,12 @@ const SubscriptionDashboard = ({embedded = false}) => {
               <FaCrown className="text-2xl text-brand-500 mr-2" />
               <div>
                 <h2 className="text-xl font-bold text-stone-900 dark:text-white">
-                  Active Pro Plans
+                  Your Pro Plan
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-gray-300">
-                  You have {activeProPlans.length} active Pro subscription
-                  {activeProPlans.length > 1 ? "s" : ""}
+                  {activeProPlans[0].status === "cancelled"
+                    ? "Cancelled. You keep full access until the end date."
+                    : "You have full access until the end date."}
                 </p>
               </div>
             </div>
@@ -417,11 +420,10 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       (1000 * 60 * 60 * 24)
                   )
                 );
-                const totalDays = plan.plan === "monthly" ? 30 : 365;
-                const progressPercentage = Math.min(
-                  100,
-                  ((totalDays - daysRemaining) / totalDays) * 100
-                );
+                // A plan bought early also holds the days left on the one before it.
+                const start = new Date(plan.startDate).getTime();
+                const length = new Date(plan.endDate).getTime() - start;
+                const progressPercentage = Math.min(100, Math.max(0, ((Date.now() - start) / length) * 100));
 
                 return (
                   <div
@@ -432,7 +434,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       <div className="flex justify-between items-start mb-3">
                         <div>
                           <h3 className="text-base font-bold text-stone-900 dark:text-white">
-                            Pro Plan #{activeProPlans.length - index}
+                            Pro Plan
                           </h3>
                           <p className="text-xs text-stone-600 dark:text-gray-300">
                             {plan.plan === "monthly" ? "Monthly" : "Yearly"}{" "}
@@ -442,8 +444,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
                             Started: {formatDate(plan.startDate)}
                           </p>
                         </div>
-                        <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full text-xs font-semibold">
-                          Active
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${plan.status === "cancelled" ? "bg-stone-200 dark:bg-white/10 text-stone-700 dark:text-gray-300" : "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"}`}>
+                          {plan.status === "cancelled" ? "Cancelled" : "Active"}
                         </span>
                       </div>
 
@@ -497,8 +499,8 @@ const SubscriptionDashboard = ({embedded = false}) => {
                           💳 Active until {formatDate(plan.endDate)}
                         </p>
                         <p className="text-xs text-stone-500 dark:text-gray-500">
-                          You won't be charged automatically. Buy again when it
-                          ends to continue.
+                          You won't be charged automatically. Add a month
+                          anytime and the days left are kept.
                         </p>
                       </div>
 
@@ -523,16 +525,18 @@ const SubscriptionDashboard = ({embedded = false}) => {
                             onClick={handleRenewSubscription}
                             className="flex-1 bg-green-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-green-700 transition-all text-xs"
                           >
-                            Buy Again
+                            Add Another Month
                           </button>
                         </>
                       )}
-                      <button
-                        onClick={setShowCancelModalTrue}
-                        className="flex-1 bg-red-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-red-700 transition-all text-xs"
-                      >
-                        Cancel
-                      </button>
+                      {plan.status !== "cancelled" && (
+                        <button
+                          onClick={setShowCancelModalTrue}
+                          className="flex-1 bg-red-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-red-700 transition-all text-xs"
+                        >
+                          Cancel
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

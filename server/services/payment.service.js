@@ -9,6 +9,7 @@ import {sendPaymentConfirmationEmail} from "./email.service.js";
 import {notifyPaymentFailure, notifyPaymentWithoutPlan} from "./adminNotification.service.js";
 import {FREE_INTERVIEW_MINUTES, PRO_INTERVIEWS_PER_MONTH} from "./interview-access.service.js";
 import {PROMO_SOURCE, REGULAR_PRICES} from "../config/plans.js";
+import {hasOwnPro} from "../utils/planPeriod.js";
 import {publicSale, saleOffers} from "../utils/sale.js";
 
 /**
@@ -283,6 +284,11 @@ export async function createOrder(tier, plan, userId, resumeId = null) {
 
     if (tier === "one-time") {
       await assertOwnedResume(userId, normalizedResumeId);
+      // The pass would replace Pro, so the customer would pay to get less.
+      const user = await User.findById(userId).select("subscription");
+      if (hasOwnPro(user?.subscription)) {
+        throw new Error("Your Pro plan already includes everything in the One-Time Pass");
+      }
     }
 
     console.log(`💰 Extracted amount: ${amount}`);
@@ -460,7 +466,7 @@ export async function createSubscription(
 
     const startDate = new Date();
     assertPaidPlan(tier, plan);
-    const endDate = getEndDateForPlan(plan, startDate);
+    let endDate;
     const normalizedResumeId = resumeId || null;
 
     // Saved together or not at all, so a failed attempt never uses up the payment.
@@ -498,6 +504,10 @@ export async function createSubscription(
       ) {
         throw refusal("The customer already has a newer plan, so they may have paid twice");
       }
+
+      // Buying Pro again early adds the new time to the days left.
+      const addsToPro = tier === "pro" && hasOwnPro(current, startDate) && current.endDate;
+      endDate = getEndDateForPlan(plan, addsToPro ? current.endDate : startDate);
 
       // Create subscription record
       const [subscription] = await Subscription.create(
@@ -627,6 +637,11 @@ export async function cancelSubscription(userId, reason = "User requested") {
 
     // Cancel subscription
     await subscription.cancel(reason);
+    // After buying Pro again early there are two records for the same running plan.
+    await Subscription.updateMany(
+      {userId, tier: "pro", status: "active", source: {$ne: PROMO_SOURCE}},
+      {$set: {status: "cancelled", cancelledAt: new Date(), cancelReason: reason, cancelledBy: "user", autoRenew: false}}
+    );
 
     // Update user
     user.subscription.status = "cancelled";

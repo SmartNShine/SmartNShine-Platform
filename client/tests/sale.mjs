@@ -132,6 +132,14 @@ try {
   await show("PricingTierCard", {tierKey: "one-time", tierData: {amount: 29, originalAmount: 49}});
   await page.getByText("Get 21-Day Pass (₹29)").waitFor();
 
+  // A running Pro plan can be bought again early, and the pass isn't offered next to it.
+  await show("PricingTierCard", {tierKey: "pro", tierData: {monthly: {amount: 199}}, isActivePlan: true, canAddTime: true});
+  assert.equal(await button("Add Another Month").isEnabled(), true);
+  await show("PricingTierCard", {tierKey: "pro", tierData: {monthly: {amount: 199}}, isActivePlan: true});
+  assert.equal(await page.getByRole("button", {name: "Current Active Plan"}).isDisabled(), true);
+  await show("PricingTierCard", {tierKey: "one-time", tierData: {amount: 49}, canAddTime: true});
+  assert.equal(await button("Included in Pro").isDisabled(), true);
+
   // The home page shows the server's prices and features, and the regular price once the sale ends.
   await show("PricingSection");
   await page.getByText("Get 21-Day Pass (₹29)").waitFor();

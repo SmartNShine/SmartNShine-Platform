@@ -274,7 +274,7 @@ export function PricingFAQ() {
     },
     {
       q: "Does Pro renew by itself?",
-      a: "No. Each Pro payment covers one month and you are never charged again automatically. When your month ends, your account moves to the Free plan, and you can buy Pro again whenever you want to continue.",
+      a: "No. Each Pro payment covers one month and you are never charged again automatically. When your month ends, your account moves to the Free plan, and you can buy Pro again whenever you want to continue. If you buy it early, the days you have left are added.",
     },
     {
       q: "What payment methods are supported for individual plans?",

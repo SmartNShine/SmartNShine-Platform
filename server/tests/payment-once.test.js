@@ -159,6 +159,60 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     assert.equal(after.rows.length, 2);
   });
 
+  const DAY = 24 * 60 * 60 * 1000;
+  const get = async (path, { auth }) => {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { headers: { authorization: `Bearer ${auth}` } });
+    return response.json();
+  };
+  const monthAfter = (date) => { const end = new Date(date); end.setMonth(end.getMonth() + 1); return end.getTime(); };
+  const buyPro = async (user) => assert.equal((await verify(user, signed(razorpay.pay(await order(user))))).status, 200);
+
+  await t.test("buying Pro again early keeps the days left, also after cancelling", async () => {
+    const user = await buyer();
+    const first = (await access(user)).plan.endDate;
+    assert.equal((await get("/subscription/status", user)).subscription.canAddTime, true);
+    await buyPro(user);
+    const second = (await access(user)).plan.endDate;
+    assert.equal(second.getTime(), monthAfter(first));
+
+    assert.equal((await post("/subscription/cancel", { reason: "test" }, user)).status, 200);
+    const cancelled = await access(user);
+    assert.equal(cancelled.plan.status, "cancelled");
+    assert.equal(cancelled.plan.tier, "pro");
+    assert.deepEqual(cancelled.rows.map(({ status }) => status), ["cancelled", "cancelled"]);
+    assert.equal(new Date((await get("/subscription/status", user)).subscription.endDate).getTime(), second.getTime());
+    assert.equal((await User.findById(user.id)).hasActiveSubscription(), true);
+
+    // An older purchase still marked active must not show in place of the cancelled plan.
+    await Subscription.collection.insertOne({ userId: user.id, tier: "one-time", plan: "one-time", status: "active", endDate: new Date(Date.now() + DAY), createdAt: new Date(0) });
+    assert.equal((await get("/subscription/status", user)).subscription.tier, "pro");
+
+    await buyPro(user);
+    const third = (await access(user)).plan;
+    assert.equal(third.status, "active");
+    assert.equal(third.endDate.getTime(), monthAfter(second));
+  });
+
+  await t.test("an ended plan and a free college offer add no days to a purchase", async () => {
+    for (const fields of [{ endDate: new Date(Date.now() - DAY) }, { endDate: new Date(Date.now() + 10 * DAY), source: "college_promotion" }]) {
+      const user = await newUser({ subscription: { tier: "pro", plan: "monthly", status: "active", startDate: new Date(Date.now() - 40 * DAY), ...fields } });
+      await buyPro(user);
+      assert.ok(Math.abs((await access(user)).plan.endDate - monthAfter(new Date())) < 60000);
+    }
+  });
+
+  await t.test("the one-time pass can't replace a running Pro plan", async () => {
+    const user = await buyer();
+    const resumeId = new mongoose.Types.ObjectId();
+    await Resume.collection.insertOne({ _id: resumeId, userId: user.id, resumeTitle: "Mine" });
+    const pass = () => post("/subscription/create-order", { tier: "one-time", plan: "one-time", resumeId: String(resumeId) }, user);
+    const refused = await pass();
+    assert.equal(refused.status, 400);
+    assert.match(refused.data.message, /already includes/);
+    await User.updateOne({ _id: user.id }, { "subscription.endDate": new Date(Date.now() - 1000) });
+    assert.equal((await pass()).status, 200);
+  });
+
   await t.test("a one-time purchase unlocks its resume, once", async () => {
     const user = await newUser();
     const resumeId = new mongoose.Types.ObjectId();

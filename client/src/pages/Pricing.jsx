@@ -152,6 +152,7 @@ export default function Pricing() {
       currentSubscription?.tier === tier &&
       tier === "pro" &&
       currentSubscription?.status === "active" &&
+      !currentSubscription?.canAddTime &&
       // A college offer is capped Pro, so the student may still buy full Pro.
       !currentSubscription?.promotion?.inUse;
 
@@ -244,6 +245,7 @@ export default function Pricing() {
                     isPopular={isPopular}
                     elevated={isPopular}
                     isActivePlan={isActivePlan}
+                    canAddTime={currentSubscription?.canAddTime}
                     priceFailed={failed}
                     onReloadPrice={reload}
                     onSelectPlan={handleSelectPlan}

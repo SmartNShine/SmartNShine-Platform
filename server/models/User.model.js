@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import {PLAN_FEATURES, PLAN_LIMITS, PROMO_SOURCE, promoCap} from "../config/plans.js";
+import {planIsRunning} from "../utils/planPeriod.js";
 import {promoLimitsSchema} from "./promoLimits.schema.js";
 
 const userSchema = new mongoose.Schema(
@@ -267,10 +268,7 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 
 // Subscription helper methods
 userSchema.methods.hasActiveSubscription = function () {
-  return (
-    this.subscription?.status === "active" &&
-    (!this.subscription.endDate || this.subscription.endDate > new Date())
-  );
+  return planIsRunning(this.subscription);
 };
 
 userSchema.methods.isPremiumUser = function () {
