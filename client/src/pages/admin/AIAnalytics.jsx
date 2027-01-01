@@ -35,6 +35,7 @@ import AIQuotaManagement from "./AIQuotaManagement";
 import AIExtractionManagement from "./AIExtractionManagement";
 import OpenAICreditTracker from "./components/OpenAICreditTracker";
 import {useDarkMode} from "@/context/DarkModeContext";
+import EmptyChart from "./components/EmptyChart";
 
 const FEATURE_COLORS = [
   "#6366f1", // Indigo
@@ -44,16 +45,6 @@ const FEATURE_COLORS = [
   "#06b6d4", // Cyan
   "#ec4899", // Pink
 ];
-
-const PROVIDER_COLORS = {
-  openai: "#10b981", // Emerald
-  gpt4o: "#10b981",
-  "gpt-5.4": "#10b981",
-  "gpt-5.4-mini": "#0d9488",
-  "gpt-6-luna": "#0891b2",
-  gemini: "#3b82f6", // Blue
-  hybrid: "#8b5cf6", // Purple
-};
 
 const AIAnalytics = () => {
   const [activeTab, setActiveTab] = useState("overview"); // 'overview' | 'quotas' | 'extraction'
@@ -98,57 +89,18 @@ const AIAnalytics = () => {
 
   // Feature pie chart data
   const featurePieData = useMemo(() => {
-    const raw = analytics?.charts?.usageByFeature || [];
-    if (raw.length > 0) {
-      return raw.map((item, idx) => ({
-        name: item._id
-          ? item._id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-          : "Other",
-        count: item.totalCount || item.count || 0,
-        tokens: item.totalTokens || 0,
-        cost: item.totalCost || 0,
-        color: FEATURE_COLORS[idx % FEATURE_COLORS.length],
-      }));
-    }
-    return [
-      {name: "ATS Analysis", count: 420, color: FEATURE_COLORS[0]},
-      {name: "Resume Enhancement", count: 310, color: FEATURE_COLORS[1]},
-      {name: "GitHub Import", count: 180, color: FEATURE_COLORS[2]},
-      {name: "AI Suggestions", count: 95, color: FEATURE_COLORS[3]},
-    ];
+    return (analytics?.charts?.usageByFeature || []).map((item, idx) => ({
+      name: item._id
+        ? item._id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+        : "Other",
+      count: item.totalCount || item.count || 0,
+      color: FEATURE_COLORS[idx % FEATURE_COLORS.length],
+    })).sort((first, second) => second.count - first.count);
   }, [analytics]);
 
   const totalFeatureInvocations = useMemo(() => {
     return featurePieData.reduce((acc, curr) => acc + curr.count, 0);
   }, [featurePieData]);
-
-  // Provider pie chart data
-  const providerPieData = useMemo(() => {
-    const raw = analytics?.charts?.usageByProvider || [];
-    if (raw.length > 0) {
-      return raw.map((item) => {
-        const key = (item._id || "openai").toLowerCase();
-        return {
-          name: item._id ? item._id.toUpperCase() : "OPENAI",
-          count: item.count || 0,
-          tokens: item.totalTokens || 0,
-          cost: item.totalCost || 0,
-          color: PROVIDER_COLORS[key] || "#6366f1",
-        };
-      });
-    }
-    const totals = analytics?.totals;
-    if (totals) {
-      return [
-        {name: "OpenAI", count: totals.openaiCalls || 280, color: "#10b981"},
-        {name: "GEMINI (FLASH)", count: totals.geminiCalls || 45, color: "#3b82f6"},
-      ];
-    }
-    return [
-      {name: "OpenAI", count: 280, color: "#10b981"},
-      {name: "GEMINI (FLASH)", count: 45, color: "#3b82f6"},
-    ];
-  }, [analytics]);
 
   return (
     <div className="space-y-6">
@@ -285,7 +237,7 @@ const AIAnalytics = () => {
               </div>
 
               <div className="text-[11px] font-mono text-zinc-500">
-                Avg Latency: <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{(analytics?.totals?.avgResponseTime || 450).toFixed(0)}ms</span>
+                Avg Latency: <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{analytics?.totals?.avgResponseTime ? `${analytics.totals.avgResponseTime.toFixed(0)}ms` : "—"}</span>
               </div>
             </div>
 
@@ -482,6 +434,7 @@ const AIAnalytics = () => {
                   </p>
 
                   <div className="relative h-[200px] w-full flex items-center justify-center">
+                    {totalFeatureInvocations === 0 ? <EmptyChart>No AI use in this period.</EmptyChart> : <>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -526,6 +479,7 @@ const AIAnalytics = () => {
                         Calls
                       </span>
                     </div>
+                    </>}
                   </div>
                 </div>
 
