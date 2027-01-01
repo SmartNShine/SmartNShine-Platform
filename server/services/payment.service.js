@@ -495,6 +495,11 @@ export async function createSubscription(
       }
 
       const current = user.subscription;
+      // createOrder refuses this too, but Pro may have started after the pass was ordered.
+      if (tier === "one-time" && hasOwnPro(current, startDate)) {
+        throw refusal("A running Pro plan already includes the One-Time Pass");
+      }
+
       if (
         keepNewerPlan &&
         PAID_TIERS.includes(current?.tier) &&

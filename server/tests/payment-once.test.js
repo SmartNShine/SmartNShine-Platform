@@ -123,6 +123,8 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     const { email } = await User.findById(id);
     return receipts.filter((to) => to === email).length;
   };
+  /** What the admins were told about a payment that started no plan. */
+  const reported = ({ id }) => AdminNotification.findOne({ "metadata.paymentId": id }).lean();
   /** A user who bought Pro through the normal flow and has used some of it. */
   const buyer = async () => {
     const user = await newUser();
@@ -209,6 +211,20 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
     const refused = await pass();
     assert.equal(refused.status, 400);
     assert.match(refused.data.message, /already includes/);
+
+    // A pass ordered before Pro and paid after it leaves Pro alone and is reported for a refund.
+    const late = await newUser();
+    const lateResume = new mongoose.Types.ObjectId();
+    await Resume.collection.insertOne({ _id: lateResume, userId: late.id, resumeTitle: "Mine" });
+    const ordered = await post("/subscription/create-order", { tier: "one-time", plan: "one-time", resumeId: String(lateResume) }, late);
+    assert.equal(ordered.status, 200);
+    await buyPro(late);
+    const before = await access(late);
+    const paid = razorpay.pay(ordered.data.order.orderId);
+    assert.notEqual((await verify(late, { ...signed(paid, "one-time"), tier: "one-time", resumeId: String(lateResume) })).status, 200);
+    assert.equal((await webhook("payment.captured", paid)).status, 200);
+    assert.deepEqual(await access(late), before);
+    assert.match((await reported(paid)).message, /already includes the One-Time Pass\. Refund it/);
     await User.updateOne({ _id: user.id }, { "subscription.endDate": new Date(Date.now() - 1000) });
     assert.equal((await pass()).status, 200);
   });
@@ -383,7 +399,6 @@ test("each Razorpay payment works once", { skip: mongoUnavailable }, async (t) =
   });
 
   await t.test("a paid order that can't become a plan is reported to the admins instead of retried", async () => {
-    const reported = ({ id }) => AdminNotification.findOne({ "metadata.paymentId": id }).lean();
     const gone = await newUser();
     const orphan = razorpay.pay(await order(gone));
     await User.deleteOne({ _id: gone.id });

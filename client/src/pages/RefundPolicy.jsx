@@ -421,8 +421,9 @@ const RefundPolicy = () => {
                 <li>Your account page shows the day your plan ends</li>
                 <li>To continue, buy Pro again at any time</li>
                 <li>
-                  If your Pro plan is still running, its remaining days are
-                  added to the new one
+                  If a Pro plan you paid for is still running, its remaining
+                  days are added to the new one. Free days from a college offer
+                  are not added
                 </li>
                 <li>After your plan ends, your account moves to the Free plan</li>
               </ul>
