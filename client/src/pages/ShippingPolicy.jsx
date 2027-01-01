@@ -222,11 +222,11 @@ const ShippingPolicy = () => {
                     <strong>First Activation:</strong> Instant upon payment
                   </p>
                   <p>
-                    <strong>Auto-Renewal:</strong> Every 30 days (can cancel
-                    anytime)
+                    <strong>Validity:</strong> One month from activation
                   </p>
                   <p>
-                    <strong>Reminder Email:</strong> 3 days before renewal
+                    <strong>Renewal:</strong> Does not renew by itself. Buy it again
+                    to continue
                   </p>
                 </div>
               </div>

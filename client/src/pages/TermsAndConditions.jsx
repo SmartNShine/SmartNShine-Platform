@@ -113,10 +113,11 @@ const TermsAndConditions = () => {
               </p>
               <p>
                 <strong className="text-stone-900 dark:text-white">
-                  4.3 Auto-Renewal:
+                  4.3 No Automatic Renewal:
                 </strong>{" "}
-                Monthly subscriptions automatically renew unless cancelled
-                before the renewal date.
+                Each Pro payment covers one plan period, which is one month for
+                Pro Monthly. Pro does not renew by itself and we do not charge
+                you again. Buy it again when you want to continue.
               </p>
               <p>
                 <strong className="text-stone-900 dark:text-white">

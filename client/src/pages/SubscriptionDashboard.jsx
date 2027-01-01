@@ -158,7 +158,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
       }
 
       // Show loading toast
-      toast.loading("Redirecting to renewal...", {duration: 1500});
+      toast.loading("Opening the plans...", {duration: 1500});
 
       // Simply redirect to pricing page - user will select the same plan
       // This is cleaner than pre-creating the order
@@ -167,7 +167,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
       }, 1500);
     } catch (error) {
       console.error("Renew error:", error);
-      toast.error("Failed to redirect to renewal");
+      toast.error("Couldn't open the plans");
     }
   };
 
@@ -450,7 +450,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       <div className="grid grid-cols-2 gap-3 mb-3">
                         <div>
                           <p className="text-xs text-stone-600 dark:text-gray-400 mb-1">
-                            Next Renewal
+                            Ends On
                           </p>
                           <p className="text-sm font-bold text-stone-900 dark:text-white">
                             {formatDate(plan.endDate)}
@@ -458,7 +458,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                         </div>
                         <div>
                           <p className="text-xs text-stone-600 dark:text-gray-400 mb-1">
-                            Days Until Renewal
+                            Days Left
                           </p>
                           <p className="text-2xl font-bold text-brand-700 dark:text-brand-400">
                             {daysRemaining}
@@ -469,7 +469,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                       {/* Progress Bar */}
                       <div className="mb-3">
                         <div className="flex justify-between text-xs text-stone-600 dark:text-gray-400 mb-1">
-                          <span>Billing Cycle Progress</span>
+                          <span>Plan Progress</span>
                           <span>{Math.round(progressPercentage)}%</span>
                         </div>
                         <div className="w-full bg-stone-200/50 dark:bg-white/10 rounded-full h-2">
@@ -523,7 +523,7 @@ const SubscriptionDashboard = ({embedded = false}) => {
                             onClick={handleRenewSubscription}
                             className="flex-1 bg-green-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-green-700 transition-all text-xs"
                           >
-                            Renew Now
+                            Buy Again
                           </button>
                         </>
                       )}

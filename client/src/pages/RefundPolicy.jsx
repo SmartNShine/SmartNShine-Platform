@@ -118,8 +118,8 @@ const RefundPolicy = () => {
                       <li>Service must NOT have been actively used</li>
                       <li>Pro-rated refunds are NOT available</li>
                       <li>
-                        Can cancel anytime to stop future charges (NO refund for
-                        current period)
+                        Does not renew by itself, so there are no future charges to
+                        cancel
                       </li>
                       <li>After 24 hours: NO REFUNDS</li>
                       <li>Refunds processed within 5-7 business days</li>
@@ -206,10 +206,6 @@ const RefundPolicy = () => {
                   or internet connection
                 </li>
                 <li>
-                  <strong>Auto-Renewal:</strong> Failure to cancel subscription
-                  before renewal date
-                </li>
-                <li>
                   <strong>Partial Usage:</strong> Using service even for 1 day
                   and then requesting refund
                 </li>
@@ -252,8 +248,8 @@ const RefundPolicy = () => {
                     the end of current billing period
                   </li>
                   <li>
-                    <strong>No Future Charges:</strong> Your subscription will
-                    not auto-renew
+                    <strong>No Future Charges:</strong> Pro never renews by itself,
+                    whether or not you cancel
                   </li>
                   <li>
                     <strong>NO REFUND:</strong> Cancellation does NOT provide
@@ -417,22 +413,18 @@ const RefundPolicy = () => {
                 <strong className="text-stone-900 dark:text-white">
                   Important:
                 </strong>{" "}
-                Pro Monthly subscriptions auto-renew unless cancelled.
+                Pro does not renew by itself. Each payment covers one plan
+                period, which is one month for Pro Monthly.
               </p>
               <ul className="list-disc list-inside space-y-2 text-stone-700 dark:text-gray-300 ml-4">
-                <li>You will receive an email reminder before renewal</li>
+                <li>We never charge you again without a new purchase from you</li>
+                <li>Your account page shows the day your plan ends</li>
+                <li>To continue, buy Pro again after your current plan ends</li>
                 <li>
-                  <strong>
-                    Cancel at least 24 hours before renewal to avoid charges
-                  </strong>
+                  A new purchase starts a new plan that day. Days left on the
+                  earlier plan are not added
                 </li>
-                <li>
-                  <strong>
-                    If charged after renewal, NO REFUND for that billing cycle
-                  </strong>{" "}
-                  - the 24-hour refund window does not apply to auto-renewals
-                </li>
-                <li>You can reactivate cancelled subscriptions anytime</li>
+                <li>After your plan ends, your account moves to the Free plan</li>
               </ul>
             </div>
           </section>
