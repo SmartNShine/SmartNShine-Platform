@@ -163,6 +163,7 @@ try {
   assert.equal(draft.targetJobRole, "");
   assert.deepEqual(draft.projects, []);
   assert.deepEqual(draft.experience, []);
+  assert.deepEqual(draft.certifications, []);
   assert.ok(draft.skills.every((group) => group.items.length === 0));
 
   await page.getByRole("button", {name: "Change resume template"}).click();
@@ -171,6 +172,7 @@ try {
   await page.getByText("Showing 1 template", {exact: true}).waitFor();
   await page.getByRole("heading", {name: "Electronics & Telecom Engineering", exact: true}).waitFor();
   await page.getByText(/Embedded and RF Test Intern/).waitFor();
+  await page.getByText(/Communications Lab Assistant/).waitFor();
 
   await page.goto(`${origin}/interview`);
   const branch = page.getByRole("combobox", {

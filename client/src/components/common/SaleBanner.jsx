@@ -55,17 +55,19 @@ export function SaleBannerStrip({sale, compact = false, button = true, blendInto
   if (remaining !== null && remaining <= 0) return null;
 
   return (
-    <section aria-label="Current offer" className={`relative isolate ${blendIntoPage ? "z-40" : "overflow-hidden"} ${theme.foreground}`}>
+    <section
+      aria-label="Current offer"
+      className={`sale-banner relative isolate ${blendIntoPage ? "sale-banner--blend z-40" : "overflow-hidden"} ${compact ? "sale-banner--compact" : ""} ${theme.foreground}`}
+    >
+      {blendIntoPage && (
+        <div aria-hidden="true" className="sale-banner__page-fade pointer-events-none absolute inset-x-0 -z-20" />
+      )}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden ${theme.banner} ${
-          blendIntoPage
-            ? "-bottom-8 [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_2rem),transparent)] sm:-bottom-12 sm:[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_3rem),transparent)]"
-            : "bottom-0"
-        }`}
+        className={`sale-banner__art pointer-events-none absolute inset-0 -z-10 overflow-hidden ${theme.banner}`}
       >
-        <div className={`absolute inset-x-0 top-0 overflow-hidden ${blendIntoPage ? "bottom-8 sm:bottom-12" : "bottom-0"}`}>
-          <span className="absolute inset-y-0 left-0 w-1/4 animate-sale-sheen bg-gradient-to-r from-transparent via-white/20 to-transparent motion-reduce:hidden" />
+        <div className="sale-banner__effects absolute inset-0 overflow-hidden">
+          <span className="absolute inset-y-0 left-0 w-1/4 animate-sale-sheen bg-gradient-to-r from-transparent via-white/10 to-transparent motion-reduce:hidden" />
           {theme.sparks && SPARKS.slice(compact ? 4 : 0).map(({left, top, delay}, index) => (
             <span key={left} style={{left, top, animationDelay: delay}}
               className={`absolute h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-amber-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
@@ -101,7 +103,7 @@ export function SaleBannerStrip({sale, compact = false, button = true, blendInto
   );
 }
 
-export default function SaleBanner({blendIntoPage = false}) {
+export default function SaleBanner() {
   const [sale, setSale] = useState(null);
   const {pathname} = useLocation();
   useEffect(() => {
@@ -115,6 +117,6 @@ export default function SaleBanner({blendIntoPage = false}) {
   }, []);
 
   return sale?.offers?.length
-    ? <SaleBannerStrip sale={sale} button={pathname !== "/pricing"} blendIntoPage={blendIntoPage} />
+    ? <SaleBannerStrip sale={sale} button={pathname !== "/pricing"} blendIntoPage />
     : null;
 }

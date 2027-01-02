@@ -172,7 +172,9 @@ export default function PricingSale() {
       {showBanner && (
         <section aria-label="Banner on a computer" className="hidden lg:block">
           <p className={`mb-1.5 ${hintClass}`}>{sale.state === "live" && !changed ? "On your site now" : "Preview on a computer"}</p>
-          <div inert="" className="overflow-hidden rounded-lg"><SaleBannerStrip sale={preview} /></div>
+          <div inert="" className="sale-banner-preview isolate overflow-hidden rounded-lg pb-10">
+            <SaleBannerStrip sale={preview} blendIntoPage />
+          </div>
         </section>
       )}
 
@@ -289,12 +291,14 @@ export default function PricingSale() {
         <aside aria-label="Preview" className={`${panelClass} space-y-5 xl:sticky xl:top-20`}>
           <div>
             <h2 className={headingClass}>Preview</h2>
-            <p className={`mt-1 ${hintClass}`}>This is the real banner with what you have typed so far.</p>
+            <p className={`mt-1 ${hintClass}`}>See how your colours and offer text look on the site.</p>
           </div>
           {showBanner ? (
             <div>
               <p className={`mb-1.5 ${hintClass}`}>On a phone</p>
-              <div inert="" className="overflow-hidden rounded-lg"><SaleBannerStrip sale={preview} compact /></div>
+              <div inert="" className="sale-banner-preview isolate overflow-hidden rounded-lg pb-7">
+                <SaleBannerStrip sale={preview} compact blendIntoPage />
+              </div>
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-zinc-700 dark:text-zinc-400">

@@ -3,6 +3,7 @@ import {Check, Sparkles} from "lucide-react";
 import {useBodyScrollLock} from "@/hooks";
 import {CORE_ENGINEERING_CATEGORY} from "@/data/coreEngineeringTemplates";
 import {getCareerExample} from "@/data/entcResumeData";
+import {getResumeExampleForLayout} from "@/data/resumeExampleLayouts";
 import {getCareerDomain} from "@/utils/careerBranches";
 import {getTemplatePreviewData, isResumeDataEmpty} from "./constants/demoResumeData";
 import {TEMPLATE_COMPONENTS} from "./templateConfig";
@@ -229,6 +230,9 @@ const TemplateSelectorModal = ({
               const templatePreview = isScratchMode && !resumeData?.branch && template.branches
                 ? getCareerExample(template.branches[0]) || previewResumeData
                 : previewResumeData;
+              const thumbnailData = isScratchMode
+                ? getResumeExampleForLayout(template.id, templatePreview)
+                : templatePreview;
 
               return (
                 <div
@@ -274,7 +278,7 @@ const TemplateSelectorModal = ({
                   <div className="relative h-56 overflow-hidden bg-gradient-to-b from-stone-100 to-stone-200 dark:from-zinc-800 dark:to-zinc-900">
                     <TemplateThumbnail
                       TemplateComponent={TemplateComponent}
-                      resumeData={templatePreview}
+                      resumeData={thumbnailData}
                     />
 
                     <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-center pb-4">

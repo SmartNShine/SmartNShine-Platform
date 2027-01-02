@@ -284,6 +284,7 @@ try {
   assert.equal(await page.locator("h3").first().textContent(), "Chemical & Process Engineering");
   await page.getByText("Distillation Column Energy Study", {exact: true}).first().waitFor();
   await page.getByText("Process Engineering Intern", {exact: true}).first().waitFor();
+  await page.getByText("Pilot Pump Energy Benchmark", {exact: true}).first().waitFor();
 
   await page.getByRole("combobox", {name: "Resume examples for your branch"}).fill("All backgrounds");
   await page.getByRole("option", {name: "All backgrounds", exact: true}).click();

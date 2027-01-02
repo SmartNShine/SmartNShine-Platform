@@ -69,7 +69,7 @@ export default function LandingPage() {
       />
       <FAQSchema faqs={SYSTEM_FAQS} />
 
-      <SaleBanner blendIntoPage />
+      <SaleBanner />
 
       {/* 0. Sleek Floating Glassmorphic Top Navbar (Above the fold - Instant) */}
       <LandingNavbar />

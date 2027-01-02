@@ -2,7 +2,7 @@
 export const SALE_THEMES = {
   "new-year": {
     label: "Midnight and gold",
-    banner: "bg-gradient-to-r from-[#0b1033] via-[#2a2170] to-[#0b1033]",
+    banner: "bg-gradient-to-r from-[#101429] via-[#292051] to-[#101429]",
     foreground: "text-white",
     badge: "bg-amber-300/15 text-amber-200 ring-amber-300/40",
     price: "text-amber-300",
@@ -11,7 +11,7 @@ export const SALE_THEMES = {
   },
   "rakhi-festive": {
     label: "Orange",
-    banner: "bg-gradient-to-r from-orange-800 via-rose-700 to-orange-800",
+    banner: "bg-gradient-to-r from-[#582613] via-[#8a3c21] to-[#582613]",
     foreground: "text-white",
     badge: "bg-white/15 text-white ring-white/40",
     price: "text-yellow-200",
@@ -19,15 +19,15 @@ export const SALE_THEMES = {
   },
   "gold-luxury": {
     label: "Gold",
-    banner: "bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400",
-    foreground: "text-amber-950",
-    badge: "bg-amber-950/10 text-amber-950 ring-amber-950/30",
-    price: "text-amber-950",
-    button: "bg-amber-950 text-amber-100 hover:bg-black",
+    banner: "bg-gradient-to-r from-[#e9bf69] via-[#ffe3a9] to-[#e9bf69]",
+    foreground: "text-[#38230f]",
+    badge: "bg-[#592b08]/10 text-[#503008] ring-[#592b08]/30",
+    price: "text-[#44260f]",
+    button: "bg-[#422711] text-[#fff1d1] hover:bg-amber-950",
   },
   "crimson-festive": {
     label: "Red",
-    banner: "bg-gradient-to-r from-rose-800 via-red-700 to-rose-800",
+    banner: "bg-gradient-to-r from-[#53182c] via-[#842a41] to-[#53182c]",
     foreground: "text-white",
     badge: "bg-white/15 text-white ring-white/40",
     price: "text-yellow-200",
@@ -35,7 +35,7 @@ export const SALE_THEMES = {
   },
   "vibrant-indigo": {
     label: "Blue",
-    banner: "bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-700",
+    banner: "bg-gradient-to-r from-[#152747] via-[#293e75] to-[#152747]",
     foreground: "text-white",
     badge: "bg-white/15 text-white ring-white/40",
     price: "text-cyan-200",
