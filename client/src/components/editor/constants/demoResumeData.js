@@ -1,4 +1,5 @@
 import { getCareerExample } from "../../../data/entcResumeData.js";
+import { STANDARD_RESUME_EXAMPLE } from "../../../data/standardResumeExample.js";
 /**
  * Rich, professional demo resume data used for:
  * 1. Template selection previews (TemplateSelectorModal thumbnails)
@@ -120,12 +121,12 @@ export function isResumeDataEmpty(data) {
   const hasSummary = Boolean(
     data.summary && data.summary.replace(/<[^>]*>/g, "").trim().length > 0
   );
-  const hasExp = Boolean(data.experience && data.experience.length > 0);
-  const hasEdu = Boolean(data.education && data.education.length > 0);
+  const hasEntries = [data.experience, data.education, data.projects, data.certifications, data.achievements]
+    .some((entries) => entries?.length);
   const hasSkills = Boolean(data.skills?.some((skill) => typeof skill === "string" ? skill.trim() : skill?.items?.length));
+  const hasCustomContent = data.customSections?.some((section) => section.content?.trim() || section.items?.length);
 
-  // If user hasn't filled name and at least one core section, treat as empty for preview
-  return !hasName && !hasExp && !hasEdu && !hasSkills && !hasSummary;
+  return !hasName && !hasEntries && !hasSkills && !hasSummary && !hasCustomContent;
 }
 
 /**
@@ -135,7 +136,7 @@ export function getTemplatePreviewData(userData) {
   const careerExample = getCareerExample(userData?.branch);
   if (careerExample) return isResumeDataEmpty(userData) ? careerExample : userData;
   if (isResumeDataEmpty(userData)) {
-    return DEMO_RESUME_DATA;
+    return STANDARD_RESUME_EXAMPLE;
   }
 
   // If user has some data, complement any completely missing sections with demo data so the preview looks complete

@@ -14,6 +14,7 @@ import StructuredPhotoTemplate from "@/components/templates/StructuredPhotoTempl
 import SiliconValleyTemplate from "@/components/templates/SiliconValleyTemplate";
 import LatexAcademicTemplate from "@/components/templates/LatexAcademicTemplate";
 import NordicSplitTemplate from "@/components/templates/NordicSplitTemplate";
+import { withCoreEngineeringDetails } from "@/data/coreEngineeringTemplates";
 
 export const TEMPLATE_COMPONENTS = {
   "silicon-valley": SiliconValleyTemplate,
@@ -54,7 +55,6 @@ export const TEMPLATES = [
   },
   {
     id: "latex-academic",
-    name: "Stanford / LaTeX Academic Pro",
     component: LatexAcademicTemplate,
     category: "Academic",
     emoji: "🎓",
@@ -62,7 +62,6 @@ export const TEMPLATES = [
   },
   {
     id: "nordic-split",
-    name: "Nordic Two-Column Architect",
     component: NordicSplitTemplate,
     category: "Executive",
     emoji: "📐",
@@ -86,7 +85,6 @@ export const TEMPLATES = [
   },
   {
     id: "modern",
-    name: "Linear / Vercel Minimalist",
     component: ModernTemplate,
     category: "Tech",
     emoji: "⚡",
@@ -94,7 +92,6 @@ export const TEMPLATES = [
   },
   {
     id: "minimal",
-    name: "The Swiss Minimalist",
     component: MinimalTemplate,
     category: "Professional",
     emoji: "✨",
@@ -102,7 +99,6 @@ export const TEMPLATES = [
   },
   {
     id: "professional",
-    name: "Professional",
     component: ProfessionalTemplate,
     category: "Professional",
     emoji: "💼",
@@ -110,7 +106,6 @@ export const TEMPLATES = [
   },
   {
     id: "professional-v2",
-    name: "Professional V2",
     component: ProfessionalV2Template,
     category: "Professional",
     emoji: "📄",
@@ -118,7 +113,6 @@ export const TEMPLATES = [
   },
   {
     id: "professional2",
-    name: "Professional Elite",
     component: Professional2Template,
     category: "Professional",
     emoji: "🏆",
@@ -134,7 +128,6 @@ export const TEMPLATES = [
   },
   {
     id: "GitHubStyle",
-    name: "Metro Grid Narrative",
     component: GitHubStyleTemplate,
     category: "Professional",
     emoji: "🏙️",
@@ -158,7 +151,6 @@ export const TEMPLATES = [
   },
   {
     id: "impact-pro",
-    name: "Impact Pro",
     component: ImpactProTemplate,
     category: "Professional",
     emoji: "⚡",
@@ -172,7 +164,7 @@ export const TEMPLATES = [
     emoji: "📸",
     atsScore: 95,
   },
-];
+].map(withCoreEngineeringDetails);
 
 export const TEMPLATE_COLOR_THEMES = {
   "latex-academic": [

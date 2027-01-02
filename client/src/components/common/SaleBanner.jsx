@@ -20,8 +20,30 @@ function timeLeft(milliseconds) {
   return `${pad(hours)}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)} left`;
 }
 
-/** The strip itself. The admin preview uses it too; `compact` is how it looks on a phone. */
-export function SaleBannerStrip({sale, compact = false, button = true}) {
+function getSale({promotion, pricing}) {
+  if (Array.isArray(promotion?.offers)) return promotion;
+
+  // Older pricing responses expose the saved promotion and the actual plan prices separately.
+  const now = Date.now();
+  if (
+    !promotion?.enabled ||
+    !(new Date(promotion.endDate).getTime() > now) ||
+    (promotion.startDate && new Date(promotion.startDate).getTime() > now)
+  ) return null;
+
+  const offers = [
+    {tier: "pro", name: "Pro", price: pricing?.pro?.monthly},
+    {tier: "one-time", name: "21-day pass", price: pricing?.["one-time"]},
+  ].flatMap(({tier, name, price}) =>
+    price?.amount > 0 && price.amount < price.originalAmount
+      ? [{tier, name, price: price.amount, regularPrice: price.originalAmount}]
+      : []
+  );
+  return {...promotion, offers};
+}
+
+/** The strip is shared by public pages and the full-width and compact admin previews. */
+export function SaleBannerStrip({sale, compact = false, button = true, blendIntoPage = false}) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -33,13 +55,25 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
   if (remaining !== null && remaining <= 0) return null;
 
   return (
-    <section aria-label="Current offer" className={`relative isolate overflow-hidden ${theme.banner}`}>
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-1/4 animate-sale-sheen bg-gradient-to-r from-transparent via-white/20 to-transparent motion-reduce:hidden" />
-      {/* The left half sits behind the text on phones, so only wide screens get those. */}
-      {theme.sparks && SPARKS.slice(compact ? 4 : 0).map(({left, top, delay}, index) => (
-        <span key={left} aria-hidden="true" style={{left, top, animationDelay: delay}}
-          className={`absolute -z-10 h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-brand-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
-      ))}
+    <section
+      aria-label="Current offer"
+      className={`sale-banner relative isolate ${blendIntoPage ? "sale-banner--blend z-40" : "overflow-hidden"} ${compact ? "sale-banner--compact" : ""} ${theme.foreground}`}
+    >
+      {blendIntoPage && (
+        <div aria-hidden="true" className="sale-banner__page-fade pointer-events-none absolute inset-x-0 -z-20" />
+      )}
+      <div
+        aria-hidden="true"
+        className={`sale-banner__art pointer-events-none absolute inset-0 -z-10 overflow-hidden ${theme.banner}`}
+      >
+        <div className="sale-banner__effects absolute inset-0 overflow-hidden">
+          <span className="absolute inset-y-0 left-0 w-1/4 animate-sale-sheen bg-gradient-to-r from-transparent via-white/10 to-transparent motion-reduce:hidden" />
+          {theme.sparks && SPARKS.slice(compact ? 4 : 0).map(({left, top, delay}, index) => (
+            <span key={left} style={{left, top, animationDelay: delay}}
+              className={`absolute h-1 w-1 ${!compact && index < 4 ? "hidden lg:block" : ""} animate-sale-twinkle rounded-full bg-amber-200 motion-reduce:animate-none motion-reduce:opacity-60`} />
+          ))}
+        </div>
+      </div>
       <div className={`mx-auto flex max-w-7xl items-center gap-x-5 gap-y-2 px-4 py-2 text-sm sm:py-2.5 ${compact ? "justify-between" : "justify-between sm:flex-wrap sm:justify-center"}`}>
         {sale.badgeText && !compact && (
           <span className={`hidden shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset sm:inline ${theme.badge}`}>{sale.badgeText}</span>
@@ -69,17 +103,20 @@ export function SaleBannerStrip({sale, compact = false, button = true}) {
   );
 }
 
-/** Shows the running sale at the top of public pages, and nothing when there is none. */
 export default function SaleBanner() {
   const [sale, setSale] = useState(null);
   const {pathname} = useLocation();
   useEffect(() => {
     let current = true;
-    getPricing().then(({promotion}) => current && setSale(promotion)).catch(() => {}); // Pages work without it.
+    getPricing().then((data) => {
+      if (current) setSale(getSale(data));
+    }).catch(() => {});
     return () => {
       current = false;
     };
   }, []);
 
-  return sale?.offers?.length ? <SaleBannerStrip sale={sale} button={pathname !== "/pricing"} /> : null;
+  return sale?.offers?.length
+    ? <SaleBannerStrip sale={sale} button={pathname !== "/pricing"} blendIntoPage />
+    : null;
 }

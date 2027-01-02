@@ -1,0 +1,19 @@
+# Core engineering résumé templates
+
+The gallery and editor use nine existing layouts to cover 26 branches in the career catalog. The names identify the kind of engineering work a candidate can show. Selecting a branch brings its matching layout to the top and loads a fictional example for that specific branch.
+
+The University of Illinois Chicago publishes undergraduate résumé examples by engineering major and recommends describing the work, tools, and outcome in each project bullet. Dartmouth's engineering career service recommends including relevant coursework, internships, and project or research evidence. IIT Kanpur's placement office provides separate preparation resources for several core branches and describes how candidates document project claims. [UIC Engineering Career Center](https://ecc.uic.edu/career-tools/resume/) · [Dartmouth Engineering Career Services](https://engineering.dartmouth.edu/career-services/students/resumes) · [IIT Kanpur Students' Placement Office](https://spo.iitk.ac.in/students)
+
+| Existing template ID | New display name | Branches and evidence |
+| --- | --- | --- |
+| `professional-v2` | Mechanical & Automotive Engineering | Mechanical and automobile. Show CAD, drawings, thermal or structural analysis, and prototype validation. Compare modeled and measured behavior where available. |
+| `minimal` | Civil & Environmental Engineering | Civil, environmental, and agricultural. Show structural calculations and quantities, drainage analysis, or irrigation field measurements. |
+| `professional` | Electrical & Power Engineering | Electrical and EEE. Show feeder studies, protection coordination, electrical machines, power electronics, or drive testing. |
+| `modern` | Electronics & Telecom Engineering | ENTC, ECE, and electronics. Show embedded prototypes, PCB validation, or communication system results such as bit error rate or measured signal quality. |
+| `professional2` | Chemical & Process Engineering | Chemical, petroleum, and mining. Show a process balance, modeled operating performance, a production forecast, or a field operations study. |
+| `impact-pro` | Industrial & Manufacturing Engineering | Industrial, manufacturing, production, and textile. Show before-and-after measures for cycle time, throughput, quality, or material performance. |
+| `githubstyle` | Instrumentation, Controls & Robotics | Instrumentation, instrumentation and control, mechatronics, and robotics. Show calibration error, controller response, sorting accuracy, or robot repeatability. |
+| `nordic-split` | Aerospace & Marine Engineering | Aerospace and marine. Show simulation assumptions, aerodynamic or hydrodynamic test conditions, and agreement between prediction and measurement. |
+| `latex-academic` | Engineering Research & Lab Work | Materials, biomedical, and biotechnology. Show experimental methods, sample or test conditions, instrumentation, and measured findings. |
+
+The evidence categories follow the disciplines in ABET's program criteria and the AICTE model curricula for mechanical and civil engineering. Embry-Riddle's aerospace résumé example also illustrates how to describe design requirements, modeling tools, and individual contributions. The project examples in the app are original fictional examples. [ABET program criteria](https://www.abet.org/accreditation/accreditation-criteria/criteria-for-accrediting-engineering-programs-2026-2027/) · [AICTE Mechanical Engineering model curriculum](https://aicte-qa.aicte-india.org/sites/default/files/Final_Mechanical%20Engg.pdf) · [AICTE Civil Engineering model curriculum](https://aicte-qa.aicte-india.org/sites/default/files/AICTE%20Model%20Curriculum%20_UG_Civil_2024.pdf) · [Embry-Riddle engineering résumé sample](https://careerservices.erau.edu/-/media/files/career-services/resume-samples/engineering-resume.pdf)

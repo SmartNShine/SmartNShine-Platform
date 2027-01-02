@@ -35,6 +35,66 @@
   --action-fg: #1c1917;
 }
 
+.sale-banner,
+.sale-banner-preview {
+  --sale-page-surface: 250 249 246;
+}
+
+.dark .sale-banner,
+.dark .sale-banner-preview {
+  --sale-page-surface: 14 11 10;
+}
+
+.sale-banner-preview {
+  background-color: rgb(var(--sale-page-surface));
+}
+
+.sale-banner--blend {
+  --sale-color-tail: 1.5rem;
+  --sale-page-tail: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  .sale-banner--blend:not(.sale-banner--compact) {
+    --sale-color-tail: 2.25rem;
+    --sale-page-tail: 7.5rem;
+  }
+}
+
+/* Banners inside the page body do not sit above the floating navigation. */
+main > .sale-banner.sale-banner--blend {
+  --sale-color-tail: 0.75rem;
+  --sale-page-tail: 1.5rem;
+}
+
+/* The palette drops away first. The page-coloured layer continues behind the floating nav. */
+.sale-banner--blend .sale-banner__art {
+  bottom: calc(0px - var(--sale-color-tail));
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--sale-color-tail) - 0.25rem),
+    rgb(0 0 0 / 0.86) calc(100% - var(--sale-color-tail)),
+    rgb(0 0 0 / 0.24) calc(100% - var(--sale-color-tail) * 0.55),
+    transparent
+  );
+}
+
+.sale-banner--blend .sale-banner__effects {
+  bottom: var(--sale-color-tail);
+}
+
+.sale-banner__page-fade {
+  top: calc(100% - 0.5rem);
+  height: var(--sale-page-tail);
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--sale-page-surface)) 26%,
+    rgb(var(--sale-page-surface) / 0.92) 58%,
+    rgb(var(--sale-page-surface) / 0.72) 77%,
+    transparent
+  );
+}
+
 /* The soft warm light. Only for the hero, the Pro plan and the final banner. */
 .glow-card {
   box-shadow:

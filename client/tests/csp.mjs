@@ -3,7 +3,8 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 
 // The browser silently drops anything index.html's Content-Security-Policy doesn't allow.
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+// Browsers normalize HTML line endings before hashing its inline scripts.
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n?/g, "\n");
 const vision = readFileSync(new URL("../src/lib/vision/visionModels.js", import.meta.url), "utf8");
 const policy = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(html)[1];
 const rules = Object.fromEntries(policy.split(";").map((rule) => rule.trim().split(/\s+/)).filter(([name]) => name)

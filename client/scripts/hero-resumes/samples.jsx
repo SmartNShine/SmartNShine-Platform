@@ -1,6 +1,9 @@
 // The sample resumes shown in the home page display. capture.mjs turns each one into a picture.
-import React from "react";
 import ReactDOM from "react-dom/client";
+import {getCoreEngineeringTemplate} from "../../src/data/coreEngineeringTemplates.js";
+import {getCareerExample} from "../../src/data/entcResumeData.js";
+import {getResumeExampleForLayout} from "../../src/data/resumeExampleLayouts.js";
+import {STANDARD_RESUME_EXAMPLE} from "../../src/data/standardResumeExample.js";
 import "../../src/index.css";
 import ClassicTemplate from "../../src/components/templates/ClassicTemplate";
 import ExecutiveTemplate from "../../src/components/templates/ExecutiveTemplate";
@@ -254,14 +257,14 @@ const fullResumeData6 = {
 };
 
 const samples = {
-  "silicon-valley": [SiliconValleyTemplate, fullResumeData1],
+  "silicon-valley": [SiliconValleyTemplate, STANDARD_RESUME_EXAMPLE],
   "latex-academic": [LatexAcademicTemplate, fullResumeData2],
   "nordic-split": [NordicSplitTemplate, fullResumeData4],
   "executive": [ExecutiveTemplate, fullResumeData5],
   "impact-pro": [ImpactProTemplate, fullResumeData3],
   "modern": [ModernTemplate, fullResumeData4],
   "minimal": [MinimalTemplate, fullResumeData6],
-  "classic": [ClassicTemplate, fullResumeData1],
+  "classic": [ClassicTemplate, STANDARD_RESUME_EXAMPLE],
   "tech": [TechTemplate, fullResumeData2],
   "githubstyle": [GitHubStyleTemplate, fullResumeData1],
   "strategic-leader": [StrategicLeadershipTemplate, fullResumeData5],
@@ -269,7 +272,14 @@ const samples = {
 };
 
 window.sampleNames = Object.keys(samples);
-const [Template, data] = samples[new URLSearchParams(window.location.search).get("name")] ?? [];
+const templateId = new URLSearchParams(window.location.search).get("name");
+const [Template, data] = samples[templateId] ?? [];
 if (Template) {
-  ReactDOM.createRoot(document.getElementById("root")).render(<Template resumeData={data} isDarkMode={false} />);
+  const engineering = getCoreEngineeringTemplate(templateId);
+  const example = engineering && getCareerExample(engineering.branches[0]);
+  const resumeData = getResumeExampleForLayout(
+    templateId,
+    example ? {...example, selectedTheme: data.selectedTheme} : data
+  );
+  ReactDOM.createRoot(document.getElementById("root")).render(<Template resumeData={resumeData} isDarkMode={false} />);
 }

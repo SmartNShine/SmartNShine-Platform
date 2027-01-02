@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { getCoreEngineeringTemplate } from "@/data/coreEngineeringTemplates";
 import {
   ExternalLink,
   Github,
@@ -42,18 +43,14 @@ const allResumeTemplates = {
     image: "silicon-valley",
   },
   latexAcademic: {
-    templateTitle: "Stanford LaTeX Academic",
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
-    formatText: "LaTeX Typographic Pro",
     templateSlug: "latex-academic",
     image: "latex-academic",
   },
   nordicSplit: {
-    templateTitle: "Nordic Split Architect",
     badgeText: "99% Workday",
     badgeColor: "blue",
-    formatText: "Two-Column Executive",
     templateSlug: "nordic-split",
     image: "nordic-split",
   },
@@ -66,26 +63,20 @@ const allResumeTemplates = {
     image: "executive",
   },
   impactPro: {
-    templateTitle: "Impact Pro STAR Layout",
     badgeText: "98% Lever / Green",
     badgeColor: "emerald",
-    formatText: "STAR Metrics Layout",
     templateSlug: "impact-pro",
     image: "impact-pro",
   },
   modern: {
-    templateTitle: "Linear / Vercel Modern",
     badgeText: "Modern ATS",
     badgeColor: "purple",
-    formatText: "Modern Tech Layout",
     templateSlug: "modern",
     image: "modern",
   },
   minimal: {
-    templateTitle: "The Swiss Minimalist",
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
-    formatText: "Swiss Precision Grid",
     templateSlug: "minimal",
     image: "minimal",
   },
@@ -106,10 +97,8 @@ const allResumeTemplates = {
     image: "tech",
   },
   githubStyle: {
-    templateTitle: "Metro Grid Narrative",
     badgeText: "96% ATS Pass",
     badgeColor: "emerald",
-    formatText: "GitHub / Developer Grid",
     templateSlug: "GitHubStyle",
     image: "githubstyle",
   },
@@ -122,10 +111,8 @@ const allResumeTemplates = {
     image: "strategic-leader",
   },
   professional2: {
-    templateTitle: "Professional Elite",
     badgeText: "98% ATS Pass",
     badgeColor: "blue",
-    formatText: "Executive Standard",
     templateSlug: "professional2",
     image: "professional2",
   },
@@ -440,11 +427,12 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   loadPicture,
 }) {
   const [isCardHovered, setIsCardHovered] = useState(false);
+  const engineering = getCoreEngineeringTemplate(item.templateSlug);
   const {
-    templateTitle,
+    templateTitle = engineering?.name,
     badgeText,
     badgeColor,
-    formatText,
+    formatText = engineering?.features[0],
     templateSlug,
     image,
   } = item;
@@ -547,8 +535,9 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
           isDarkMode ? "text-zinc-300" : "text-zinc-800 font-semibold"
         }`}
       >
-        <span className="font-bold flex items-center gap-1.5 truncate max-w-[200px]">
-          <span className={dotColors[badgeColor] || "text-zinc-500"}>⸎</span> {templateTitle}
+        <span className="font-bold flex items-center gap-1.5 min-w-0 mr-1">
+          <span className={dotColors[badgeColor] || "text-zinc-500"}>⸎</span>
+          <span className="truncate">{templateTitle}</span>
         </span>
         <span
           className={`font-bold px-1.5 py-0.5 rounded-full border text-[8.5px] sm:text-[9.5px] whitespace-nowrap leading-tight ${

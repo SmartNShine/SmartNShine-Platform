@@ -6,6 +6,7 @@ import App from "./App";
 import {loadFeaturePage} from "./pages/loadFeaturePage";
 import {AuthProvider} from "./context/AuthContext";
 import {TPOProvider} from "./context/TPOContext";
+import {authStorage} from "./utils/storage";
 import {ErrorBoundary} from "./components/common";
 import MetaPixelRouteTracker from "./components/common/MetaPixelRouteTracker";
 import "./index.css";
@@ -19,6 +20,12 @@ if (window.location.hostname === "www.smartnshine.in") {
   const {pathname, search, hash} = window.location;
   window.location.replace(`https://smartnshine.in${pathname}${search}${hash}`);
 }
+
+const googleFonts = document.getElementById("google-fonts-stylesheet");
+if (googleFonts) googleFonts.media = "all";
+
+// Remove sessions created by the old offline sign-in fallback before mounting providers.
+if (authStorage.getToken() === "dev_offline_token") authStorage.clearAuth();
 
 const root = document.getElementById("root");
 const draw = () => ReactDOM.createRoot(root).render(

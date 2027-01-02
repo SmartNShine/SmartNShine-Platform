@@ -277,6 +277,38 @@ try {
     await page.getByRole("button", {name: /Use Template/}).count(),
     count
   );
+  await page.getByRole("button", {name: "Core Engineering", exact: true}).click();
+  await page.waitForURL(/category=core\+engineering/);
+  await page.getByRole("button", {name: "Core Engineering", exact: true, pressed: true}).waitFor();
+  assert.equal(await page.getByRole("button", {name: /Use Template/}).count(), 9);
+  assert.equal(await page.locator("h3").first().textContent(), "Chemical & Process Engineering");
+  await page.getByText("Distillation Column Energy Study", {exact: true}).first().waitFor();
+  await page.getByText("Process Engineering Intern", {exact: true}).first().waitFor();
+  await page.getByText("Pilot Pump Energy Benchmark", {exact: true}).first().waitFor();
+
+  await page.getByRole("combobox", {name: "Resume examples for your branch"}).fill("All backgrounds");
+  await page.getByRole("option", {name: "All backgrounds", exact: true}).click();
+  for (const project of [
+    "Polymer Impact Strength Comparison",
+    "Composite Wing Spar Deflection Study",
+    "Digital Modulation Simulation",
+    "Campus Drainage Survey",
+    "Campus Load and Power Factor Study",
+    "Heat Sink Cooling Comparison",
+    "Heat Exchanger Performance Audit",
+    "Warehouse Picking Route Study",
+    "Flow Meter Accuracy Check",
+  ]) {
+    await page.getByText(project, {exact: true}).first().waitFor({state: "attached"});
+  }
+  await page.getByText("Site Engineering Intern", {exact: true}).waitFor({state: "attached"});
+  await page.getByText("Instrumentation Lab Intern, Example Calibration Centre", {exact: true}).waitFor({state: "attached"});
+
+  await page.goto(`${origin}/templates?template=professional2`);
+  await page.getByRole("heading", {name: "Chemical & Process Engineering", level: 2}).waitFor();
+  await page.getByRole("button", {name: "Back to templates"}).click();
+  await page.waitForURL("**/templates");
+
   await page.goto(`${origin}/portfolio/new`);
   await page
     .getByRole("button", {name: "Select Engineering Professional", exact: true})
