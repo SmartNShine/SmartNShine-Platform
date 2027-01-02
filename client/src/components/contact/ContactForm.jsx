@@ -20,12 +20,12 @@ export function ContactForm({
   categories,
 }) {
   return (
-    <div className="bg-white dark:bg-zinc-900/90 rounded-3xl p-6 sm:p-8 border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-6">
+    <div className="bg-white dark:bg-zinc-900/90 rounded-3xl p-6 sm:p-8 border border-stone-200/90 dark:border-white/[0.08] shadow-sm space-y-6">
       <div className="space-y-1">
-        <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-white tracking-tight">
           Send Us a Message
         </h2>
-        <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400">
+        <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400">
           Fill out the details below and we will respond directly via email.
         </p>
       </div>
@@ -48,7 +48,7 @@ export function ContactForm({
         {/* Name & Email */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
               Your Name <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -57,18 +57,18 @@ export function ContactForm({
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Atharva Joshi"
-                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
-                  errors.name ? "border-rose-500" : "border-gray-200 dark:border-white/10"
+                placeholder="Your full name"
+                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all ${
+                  errors.name ? "border-rose-500" : "border-stone-200 dark:border-white/10"
                 }`}
               />
-              <User className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
             {errors.name && <p className="text-xs text-rose-500 font-semibold">{errors.name}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
               Email Address <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -78,11 +78,11 @@ export function ContactForm({
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="name@example.com"
-                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
-                  errors.email ? "border-rose-500" : "border-gray-200 dark:border-white/10"
+                className={`w-full px-4 py-3.5 pl-11 rounded-2xl border bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all ${
+                  errors.email ? "border-rose-500" : "border-stone-200 dark:border-white/10"
                 }`}
               />
-              <Mail className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
             {errors.email && <p className="text-xs text-rose-500 font-semibold">{errors.email}</p>}
           </div>
@@ -91,8 +91,8 @@ export function ContactForm({
         {/* Phone & Company (Optional) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
-              Phone Number <span className="text-gray-400 font-normal">(Optional)</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
+              Phone Number <span className="text-stone-400 font-normal">(Optional)</span>
             </label>
             <div className="relative">
               <input
@@ -101,15 +101,15 @@ export function ContactForm({
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
               />
-              <Phone className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
-              Company / University <span className="text-gray-400 font-normal">(Optional)</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
+              Company / University <span className="text-stone-400 font-normal">(Optional)</span>
             </label>
             <div className="relative">
               <input
@@ -118,23 +118,23 @@ export function ContactForm({
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Google / Stanford"
-                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3.5 pl-11 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
               />
-              <Building className="w-4 h-4 text-gray-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Building className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
           </div>
         </div>
 
         {/* Category Dropdown */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
             Inquiry Category
           </label>
           <select
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+            className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
           >
             {categories.map((cat) => (
               <option key={cat.value} value={cat.value}>
@@ -146,7 +146,7 @@ export function ContactForm({
 
         {/* Subject */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
             Subject <span className="text-rose-500">*</span>
           </label>
           <input
@@ -155,8 +155,8 @@ export function ContactForm({
             value={formData.subject}
             onChange={handleChange}
             placeholder="How can we help you?"
-            className={`w-full px-4 py-3.5 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all ${
-              errors.subject ? "border-rose-500" : "border-gray-200 dark:border-white/10"
+            className={`w-full px-4 py-3.5 rounded-2xl border bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all ${
+              errors.subject ? "border-rose-500" : "border-stone-200 dark:border-white/10"
             }`}
           />
           {errors.subject && <p className="text-xs text-rose-500 font-semibold">{errors.subject}</p>}
@@ -164,7 +164,7 @@ export function ContactForm({
 
         {/* Message */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-zinc-300">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-zinc-300">
             Detailed Message <span className="text-rose-500">*</span>
           </label>
           <textarea
@@ -173,11 +173,11 @@ export function ContactForm({
             value={formData.message}
             onChange={handleChange}
             placeholder="Please describe your question or issue in detail..."
-            className={`w-full p-4 rounded-2xl border bg-gray-50/50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all resize-none ${
-              errors.message ? "border-rose-500" : "border-gray-200 dark:border-white/10"
+            className={`w-full p-4 rounded-2xl border bg-brand-50/50 dark:bg-zinc-950 text-stone-900 dark:text-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all resize-none ${
+              errors.message ? "border-rose-500" : "border-stone-200 dark:border-white/10"
             }`}
           />
-          <div className="flex justify-between items-center text-xs text-gray-400">
+          <div className="flex justify-between items-center text-xs text-stone-400">
             <span>Minimum 10 characters</span>
             <span>{formData.message.length} chars</span>
           </div>
@@ -216,22 +216,15 @@ export function ContactInfoSidebar() {
       value: "contact@smartnshine.in",
       href: "mailto:contact@smartnshine.in",
       icon: Mail,
-      desc: "Direct ticket inbox with rapid responses",
-    },
-    {
-      title: "Help Desk",
-      value: "+91 98765 43210",
-      href: "tel:+919876543210",
-      icon: Phone,
-      desc: "Mon - Sat (9:00 AM to 7:00 PM IST)",
+      desc: "Goes straight to our support inbox",
     },
   ];
 
   return (
     <div className="space-y-6">
       {/* Contact Channels Card */}
-      <div className="bg-white dark:bg-zinc-900/90 rounded-3xl p-6 sm:p-7 border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-5">
-        <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight">
+      <div className="bg-white dark:bg-zinc-900/90 rounded-3xl p-6 sm:p-7 border border-stone-200/90 dark:border-white/[0.08] shadow-sm space-y-5">
+        <h3 className="text-base sm:text-lg font-black text-stone-900 dark:text-white tracking-tight">
           Support Channels
         </h3>
 
@@ -241,22 +234,22 @@ export function ContactInfoSidebar() {
             return (
               <div
                 key={idx}
-                className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-gray-50/70 dark:bg-zinc-950/60 border border-gray-200/70 dark:border-white/5"
+                className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-950/60 border border-stone-200/70 dark:border-white/5"
               >
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0 dark:bg-white/[0.06]">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500">
                     {item.title}
                   </p>
                   <a
                     href={item.href}
-                    className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors block truncate mt-0.5"
+                    className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white hover:text-brand-700 dark:hover:text-brand-400 transition-colors block truncate mt-0.5"
                   >
                     {item.value}
                   </a>
-                  <p className="text-[11px] text-gray-500 dark:text-zinc-400 mt-0.5">
+                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
                     {item.desc}
                   </p>
                 </div>
@@ -267,13 +260,13 @@ export function ContactInfoSidebar() {
       </div>
 
       {/* Enterprise & Custom Inquiries */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-cyan-500/10 border border-blue-500/20 space-y-2">
-        <h4 className="text-sm font-black text-gray-900 dark:text-white">
+      <div className="p-6 rounded-3xl bg-gradient-to-br from-brand-500/10 via-brand-500/10 to-brand-500/10 border border-brand-500/20 space-y-2">
+        <h4 className="text-sm font-black text-stone-900 dark:text-white">
           Enterprise & University Inquiries
         </h4>
-        <p className="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed">
+        <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">
           Looking for bulk student licenses, campus career portals, or custom ATS testing integrations? Write to us directly at{" "}
-          <a href="mailto:contact@smartnshine.in" className="font-bold text-blue-600 dark:text-blue-400 underline">
+          <a href="mailto:contact@smartnshine.in" className="font-bold text-brand-700 dark:text-brand-400 underline">
             contact@smartnshine.in
           </a>
         </p>

@@ -1,6 +1,6 @@
 import React, { forwardRef, useRef, useEffect, useMemo } from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText } from "./templateUtils";
+import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText, technologyList } from "./templateUtils";
 import {
   Mail,
   Phone,
@@ -10,6 +10,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * ModernTemplate - "Linear / Vercel Minimalist" Archetype
@@ -505,7 +506,7 @@ const ModernTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) 
       <header style={{ marginBottom: styles.headerMarginBottom }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "6px" }}>
           <div>
-            <h1
+            <NameHeading
               style={{
                 fontSize: styles.nameSize,
                 fontWeight: 800,
@@ -516,7 +517,7 @@ const ModernTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) 
               }}
             >
               {resumeData.name || "Developer Candidate"}
-            </h1>
+            </NameHeading>
             {(resumeData.title || resumeData.jobTitle) && (
               <div
                 style={{
@@ -744,11 +745,7 @@ const ModernTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) 
                 {renderSectionHeader("Projects")}
                 <div style={{ display: "flex", flexDirection: "column", gap: styles.itemMarginBottom }}>
                   {resumeData.projects.map((proj, index) => {
-                    const techList = Array.isArray(proj.technologies)
-                      ? proj.technologies
-                      : typeof proj.technologies === "string"
-                      ? proj.technologies.split(",").map((t) => t.trim())
-                      : [];
+                    const techList = technologyList(proj.technologies);
 
                     return (
                       <div key={index}>

@@ -11,39 +11,33 @@
     },
     {
       "source": "/ai-interview",
-      "destination": "/interview/preview",
+      "destination": "/ai-mock-interview",
       "permanent": true
     },
     {
       "source": "/interview/prep",
-      "destination": "/interview/preview",
+      "destination": "/ai-mock-interview",
       "permanent": true
     },
     {
       "source": "/jobs",
-      "destination": "/job-search",
+      "destination": "/",
       "permanent": true
     },
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "smartnshine.app"
-        }
-      ],
-      "destination": "https://smartnshine.in/:path*",
+      "source": "/job-search",
+      "destination": "/",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
-          "value": "www.smartnshine.app"
+          "value": "www.smartnshine.in"
         }
       ],
-      "destination": "https://smartnshine.in/:path*",
+      "destination": "https://smartnshine.in/",
       "permanent": true
     },
     {
@@ -60,12 +54,40 @@
   ],
   "rewrites": [
     {
-      "source": "/interview/preview",
-      "destination": "/interview/preview.html"
+      "source": "/resume-builder",
+      "destination": "/resume-builder.html"
     },
     {
-      "source": "/job-search",
-      "destination": "/job-search.html"
+      "source": "/ats-resume-checker",
+      "destination": "/ats-resume-checker.html"
+    },
+    {
+      "source": "/portfolio-builder",
+      "destination": "/portfolio-builder.html"
+    },
+    {
+      "source": "/ai-mock-interview",
+      "destination": "/ai-mock-interview.html"
+    },
+    {
+      "source": "/guides/resume-format-for-freshers",
+      "destination": "/guides/resume-format-for-freshers.html"
+    },
+    {
+      "source": "/guides/how-to-make-a-resume-on-your-phone",
+      "destination": "/guides/how-to-make-a-resume-on-your-phone.html"
+    },
+    {
+      "source": "/guides/tell-me-about-yourself",
+      "destination": "/guides/tell-me-about-yourself.html"
+    },
+    {
+      "source": "/guides/interview-preparation-for-freshers",
+      "destination": "/guides/interview-preparation-for-freshers.html"
+    },
+    {
+      "source": "/interview/preview",
+      "destination": "/interview/preview.html"
     },
     {
       "source": "/privacy-policy",
@@ -100,10 +122,6 @@
       "destination": "/magazine-portfolio.html"
     },
     {
-      "source": "/ats-analyzer",
-      "destination": "/ats-analyzer.html"
-    },
-    {
       "source": "/careers",
       "destination": "/careers.html"
     },
@@ -117,7 +135,7 @@
     },
     {
       "source": "/((?!sitemap\\.xml|robots\\.txt|llms\\.txt|llms-full\\.txt|agents\\.json|AGENTS\\.md|openapi\\.json|\\.well-known/.*|favicon.*|social-preview.*|.*\\..*).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [

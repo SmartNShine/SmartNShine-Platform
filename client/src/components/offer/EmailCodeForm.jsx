@@ -64,14 +64,14 @@ export default function EmailCodeForm({session, email, onVerified, onExpired}) {
         id="offer-code" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
         aria-describedby="offer-code-hint offer-code-problem" aria-invalid={Boolean(problem)}
         onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-        className="h-16 w-full rounded-2xl border border-zinc-300 bg-white px-5 text-3xl tabular-nums tracking-[0.35em] text-zinc-950 focus-visible:border-amber-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+        className="h-16 w-full rounded-2xl border border-zinc-300 bg-white px-5 text-3xl tabular-nums tracking-[0.35em] text-zinc-950 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
       />
       <p id="offer-code-problem" role="alert" className="min-h-6 text-base text-rose-700 dark:text-rose-300">{problem}</p>
       <div className="flex flex-wrap items-center gap-5">
         <Dashboard3DButton type="submit" variant="warm" size="lg" disabled={busy}>{busy ? "Checking…" : "Claim my plan"}</Dashboard3DButton>
         <button
           type="button" disabled={wait > 0 || busy} onClick={send}
-          className="rounded-sm py-2 text-base underline decoration-amber-500 decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 disabled:no-underline disabled:opacity-60"
+          className="rounded-sm py-2 text-base underline decoration-brand-500 decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 disabled:no-underline disabled:opacity-60"
         >
           {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
         </button>

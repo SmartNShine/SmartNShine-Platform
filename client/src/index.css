@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Stands in until Scoutie Sans arrives, at the same width, so lines do not wrap differently and jump. */
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 100 300;
+  src: local("Arial"), local("Roboto");
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("Roboto");
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: "Scoutie Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Roboto Bold");
+  size-adjust: 95%;
+}
+
+:root {
+  --action: #1c1917;
+  --action-hover: #3a3532;
+  --action-fg: #ffffff;
+  --glow: 222 120 66;
+}
+
+.dark {
+  --action: #ffffff;
+  --action-hover: #e7e5e4;
+  --action-fg: #1c1917;
+}
+
+/* The soft warm light. Only for the hero, the Pro plan and the final banner. */
+.glow-card {
+  box-shadow:
+    0 0 0 1px rgb(var(--glow) / 0.35),
+    0 24px 80px -12px rgb(var(--glow) / 0.38);
+}
+
 @layer base {
   html,
   body,
@@ -16,39 +56,54 @@
   }
 
   body {
-    @apply bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors;
+    @apply bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 transition-colors;
   }
 
   input,
   textarea,
   select {
-    @apply text-gray-900 dark:text-zinc-100;
+    @apply text-stone-900 dark:text-zinc-100;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply px-4 py-2 bg-primary-600 dark:bg-primary-500 text-white rounded-lg hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-4 py-2 bg-action text-action-fg rounded-lg hover:bg-action-hover transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-4 py-2 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-300 dark:border-stone-600 rounded-lg hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input-field {
-    @apply w-full px-3 py-1.5 text-xs sm:text-sm border border-gray-200 dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500;
+    @apply w-full px-3 py-1.5 text-xs sm:text-sm border border-stone-200 dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-stone-400 dark:placeholder:text-stone-500;
   }
 
   .card {
-    @apply bg-white dark:bg-zinc-950 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800/80;
+    @apply bg-white dark:bg-zinc-950 rounded-xl shadow-sm border border-stone-200 dark:border-zinc-800/80;
   }
 
   .section-title {
-    @apply text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 mb-2;
+    @apply text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 mb-2;
   }
 
   .workspace-container {
     @apply w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10;
+  }
+
+  /* Pages shown to visitors (Layout.jsx) share the warm top and width of the landing pages. */
+  .public-page::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-gradient-to-b from-brand-100/60 to-transparent dark:from-brand-500/10;
+  }
+  .public-page > .page-transition {
+    @apply relative;
+  }
+  .public-page > .page-transition > .min-h-screen {
+    background: transparent;
+  }
+  .public-page .workspace-container {
+    @apply max-w-7xl;
   }
 
   /* Executive Studio Surface & Interaction Tokens */
@@ -61,7 +116,7 @@
   }
 
   .studio-card-selected {
-    @apply border-blue-600 bg-blue-50/70 dark:bg-blue-950/30 dark:border-blue-500 ring-1 ring-blue-500/25 shadow-xs;
+    @apply border-brand-500 bg-brand-50/70 dark:bg-brand-950/30 dark:border-brand-500 ring-1 ring-brand-500/25 shadow-xs;
   }
 
   .studio-card-unselected {
@@ -827,7 +882,7 @@
 .page-transition {
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
+  /* No will-change here: it would keep the whole page, pop-ups included, under the menus. */
 }
 
 .page-transition-enter {
@@ -869,7 +924,7 @@
   top: 0;
   height: 100%;
   width: 3px;
-  background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+  background: #bd5730;
   transform: scaleY(0);
   transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
 }

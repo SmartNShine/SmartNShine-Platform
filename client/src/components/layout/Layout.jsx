@@ -3,10 +3,27 @@ import {useState, useEffect, useCallback} from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import {PageTransition, FestiveSaleBanner} from "@/components/common";
-import {getPricing} from "@/api/subscription.api";
+import {PageTransition, SaleBanner} from "@/components/common";
+import LandingNavbar from "@/components/landing-v2/LandingNavbar";
+import {useAuth} from "@/context/AuthContext";
 
+/** These belong to the public site, so they look like the landing pages for everyone, signed in or not. */
+const PUBLIC_SITE = [
+  "/templates",
+  "/pricing",
+  "/contact",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/refund-policy",
+  "/shipping-policy",
+];
+
+/**
+ * The frame around most pages: the landing menu and look for visitors and the public site, the dashboard
+ * menu for the rest. The page itself stays in the same place in both, so signing in does not reset it.
+ */
 const Layout = () => {
+  const {user} = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("smartnshine_sidebar_open");
@@ -19,7 +36,6 @@ const Layout = () => {
   });
   const [isFocusMode, setIsFocusMode] = useState(false);
   const location = useLocation();
-  const [promotion, setPromotion] = useState(null);
 
   const handleSetSidebarOpen = useCallback((value) => {
     setIsSidebarOpen((prev) => {
@@ -29,24 +45,6 @@ const Layout = () => {
       }
       return next;
     });
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    const fetchPromo = async () => {
-      try {
-        const data = await getPricing();
-        if (isMounted) {
-          setPromotion(data?.promotion || null);
-        }
-      } catch (err) {
-        console.error("Failed to load promotion in Layout:", err);
-      }
-    };
-    fetchPromo();
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
   // Responsive sidebar handling with desktop persistence
@@ -84,17 +82,19 @@ const Layout = () => {
     "/payment",
   ].some((route) => location.pathname.startsWith(route));
 
+  const isPublic =
+    !isFocusMode && (!user || PUBLIC_SITE.includes(location.pathname.replace(/\/+$/, "")));
   const showGlobalFooter =
-    !isFocusMode && (!isWorkspace || location.pathname === "/dashboard");
+    !isFocusMode && (isPublic || !isWorkspace || location.pathname === "/dashboard");
 
   return (
     <div
-      className={`flex flex-col bg-[#f8fafc] dark:bg-[#09090b] ${
+      className={`flex flex-col bg-[#fafaf9] dark:bg-[#09090b] ${
         isFocusMode ? "h-dvh overflow-hidden" : "min-h-screen"
-      }`}
+      } ${isPublic ? "overflow-x-clip font-scoutie" : ""}`}
     >
       {/* Sidebar - Suppressed in Fullscreen Focus Mode */}
-      {!isFocusMode && (
+      {!isFocusMode && !isPublic && (
         <Sidebar isOpen={isSidebarOpen} setIsOpen={handleSetSidebarOpen} />
       )}
 
@@ -103,29 +103,35 @@ const Layout = () => {
         className={`flex-1 flex flex-col transition-all duration-300 ${
           isFocusMode
             ? "ml-0 min-h-0 overflow-hidden"
+            : isPublic
+            ? ""
             : isSidebarOpen
             ? "lg:ml-64"
             : "lg:ml-20"
         }`}
       >
+        {isPublic && <SaleBanner />}
+        {isPublic && <LandingNavbar />}
+
         {/* Fixed Top Navbar - Suppressed in Fullscreen Focus Mode */}
-        {!isFocusMode && (
+        {!isFocusMode && !isPublic && (
           <Navbar
             toggleSidebar={() => handleSetSidebarOpen()}
             isSidebarOpen={isSidebarOpen}
-            promotion={promotion}
           />
         )}
 
         {/* Page Content: Starts below Navbar unless in full-screen Focus Mode */}
         <main
-          className={`flex-1 w-full bg-[#f8fafc] dark:bg-[#09090b] ${
-            isFocusMode ? "min-h-0 overflow-hidden pt-0" : "pt-14 lg:pt-16"
+          className={`flex-1 w-full bg-[#fafaf9] dark:bg-[#09090b] ${
+            isFocusMode
+              ? "min-h-0 overflow-hidden pt-0"
+              : isPublic
+              ? "public-page relative pt-20 sm:pt-28"
+              : "pt-14 lg:pt-16"
           }`}
         >
-          {promotion && promotion.enabled && !isWorkspace && !isFocusMode && (
-            <FestiveSaleBanner promotion={promotion} />
-          )}
+          {!isPublic && !isWorkspace && !isFocusMode && <SaleBanner />}
 
           <PageTransition key={location.pathname}>
             <Outlet context={{ isFocusMode, setIsFocusMode }} />

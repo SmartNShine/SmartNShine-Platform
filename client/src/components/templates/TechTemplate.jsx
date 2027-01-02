@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -15,6 +16,7 @@ import {
   ExternalLink,
   Terminal,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * TechTemplate - "Cloud & Systems Developer" Archetype
@@ -645,7 +647,7 @@ const TechTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) =>
               >
                 &gt;_
               </span>
-              <h1
+              <NameHeading
                 style={{
                   fontFamily: '"JetBrains Mono", monospace',
                   fontSize: styles.nameSize,
@@ -657,7 +659,7 @@ const TechTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) =>
                 }}
               >
                 {resumeData.name || "Developer Candidate"}
-              </h1>
+              </NameHeading>
             </div>
 
             {(resumeData.title || resumeData.jobTitle) && (
@@ -1019,7 +1021,7 @@ const TechTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) =>
                         )}
                       </div>
 
-                      {proj.technologies && (
+                      {technologyList(proj.technologies).length > 0 && (
                         <div
                           style={{
                             fontFamily: '"JetBrains Mono", monospace',
@@ -1033,7 +1035,7 @@ const TechTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref) =>
                             marginBottom: "4px",
                           }}
                         >
-                          Stack: {proj.technologies}
+                          Stack: {technologyList(proj.technologies).join(", ")}
                         </div>
                       )}
 

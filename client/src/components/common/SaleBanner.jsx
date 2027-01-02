@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import {ArrowRight} from "lucide-react";
 import {getPricing} from "@/api/subscription.api";
+import {formatRupees} from "@/utils/planPrice";
 import {DEFAULT_SALE_THEME, SALE_THEMES} from "./saleThemes";
 
 const SPARKS = [
@@ -9,8 +10,6 @@ const SPARKS = [
   {left: "17%", top: "62%", delay: "0.6s"}, {left: "81%", top: "18%", delay: "1.7s"}, {left: "88%", top: "76%", delay: "2.6s"},
   {left: "93%", top: "24%", delay: "0.9s"}, {left: "98%", top: "66%", delay: "2s"},
 ];
-
-const rupees = new Intl.NumberFormat("en-IN", {style: "currency", currency: "INR", maximumFractionDigits: 0});
 
 function timeLeft(milliseconds) {
   const seconds = Math.floor(milliseconds / 1000);
@@ -43,6 +42,7 @@ function getSale({promotion, pricing}) {
   return {...promotion, offers};
 }
 
+/** The strip is shared by public pages and the full-width and compact admin previews. */
 export function SaleBannerStrip({sale, compact = false, button = true, blendIntoPage = false}) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -84,8 +84,8 @@ export function SaleBannerStrip({sale, compact = false, button = true, blendInto
               <span key={tier} className="mr-3 inline-block last:mr-0">
                 {name}{" "}
                 <span className="whitespace-nowrap">
-                  <strong className={`text-base font-bold ${theme.price}`}>{rupees.format(price)}</strong>{" "}
-                  <s><span className="sr-only">instead of </span>{rupees.format(regularPrice)}</s>
+                  <strong className={`text-base font-bold ${theme.price}`}>{formatRupees(price)}</strong>{" "}
+                  <s><span className="sr-only">instead of </span>{formatRupees(regularPrice)}</s>
                 </span>
               </span>
             ))}

@@ -479,17 +479,17 @@ export default function Templates() {
   // Dynamic High-CTR Meta Tags tailored for top Google Ranking
   const dynamicMetaTitle = currentTemplate
     ? (!currentTemplate.branches && currentTemplate.seo?.title) ||
-      `${currentTemplate.name} ATS Resume Template (${currentTemplate.atsScore || 98}% Pass Rate) | SmartNShine`
+      `${currentTemplate.name} Resume Template | SmartNShine`
     : selectedCategory === "All"
-    ? "Professional Resume Templates (98% ATS Pass Rate) | Free & Pro | SmartNShine"
-    : `${selectedCategory} Resume Templates - ATS-Optimized Professional Format | SmartNShine`;
+    ? "ATS-Friendly Resume Templates for Every Role | SmartNShine"
+    : `${selectedCategory} Resume Templates, ATS-Friendly | SmartNShine`;
 
   const dynamicMetaDescription = currentTemplate
     ? (currentTemplate.branches ? currentTemplate.description : currentTemplate.seo?.description) ||
       `Preview and use the ${currentTemplate.name} ATS resume template. Designed for ${currentTemplate.category} roles with 1-click PDF export.`
     : selectedCategory === "All"
-    ? "Build an interview-ready resume with 12+ top-rated ATS resume templates. Engineered for Taleo, Workday & Greenhouse. Instant PDF download & real-time ATS scoring."
-    : `Explore top ${selectedCategory.toLowerCase()} ATS resume templates. High recruiter callback rate, clean single & two-column formats, and 1-click PDF download.`;
+    ? "Compare ATS-friendly resume templates for freshers, developers, managers and academics. Pick a layout and colours, add your details and download a PDF."
+    : `Explore top ${selectedCategory.toLowerCase()} ATS resume templates. Clean single and two-column formats with PDF download.`;
 
   const dynamicMetaImage = currentTemplate
     ? `https://smartnshine.in/templates/${String(currentTemplate.id || "classic").replace("-2", "2")}.webp`
@@ -505,9 +505,9 @@ export default function Templates() {
   // Google Rich Snippet FAQs for public page
   const pageFaqs = [
     {
-      question: "Why do SmartNShine resume templates score 95+ on ATS systems?",
+      question: "Are these resume templates ATS-friendly?",
       answer:
-        "Our resume templates use clean HTML5/CSS structured hierarchy, standard font typography, and zero unreadable nested tables, ensuring 95+ scoring and high readability across Taleo, Workday, and Greenhouse ATS scanners.",
+        "Yes. They use standard section headings, real selectable text and no text inside images, so applicant tracking systems can read them. No template can guarantee a result, because each employer sets up its system differently.",
     },
     {
       question: "Can I customize colors, fonts, and section ordering?",
@@ -517,7 +517,7 @@ export default function Templates() {
     {
       question: "Is there a free resume template available for freshers?",
       answer:
-        "Yes, the Classic template is free and works for freshers who want to highlight education, skills, and projects.",
+        "Yes. The free plan includes a set of core templates, with one resume and one PDF download a month.",
     },
     {
       question: "Which resume format is best for senior professionals and tech roles?",
@@ -532,7 +532,7 @@ export default function Templates() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       {/* Dynamic SEO Meta Tags */}
       <SEO
         title={dynamicMetaTitle}
@@ -569,8 +569,8 @@ export default function Templates() {
 
         <div className="max-w-md space-y-2">
           <CareerBranchSelect value={branch} onChange={setBranch} label="Resume examples for your branch" />
-          <p className="text-xs text-gray-500 dark:text-zinc-400">
-            Choose your branch to see relevant project examples and find a matching layout.
+          <p className="text-xs text-stone-500 dark:text-zinc-400">
+            Choose your branch to see fictional project examples and find a matching layout.
           </p>
         </div>
 
@@ -588,54 +588,54 @@ export default function Templates() {
         </div>
 
         {/* HIGH-VALUE SEO ON-PAGE SECTION (Search Intent Optimization) */}
-        <section className="mt-16 pt-12 border-t border-gray-200 dark:border-white/10 space-y-12">
+        <section className="mt-16 pt-12 border-t border-stone-200 dark:border-white/10 space-y-12">
           {/* Key Advantages Grid */}
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-cyan-400 text-xs font-bold border border-blue-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 text-xs font-bold border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
               <Award className="w-3.5 h-3.5" />
-              <span>Engineered for 98%+ ATS Compatibility</span>
+              <span>Made to be read by hiring software</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              Why Top Recruiters Prefer SmartNShine ATS Templates
+            <h2 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-white">
+              What makes these templates ATS-friendly
             </h2>
-            <p className="text-sm text-gray-600 dark:text-zinc-400 leading-relaxed">
-              Over 75% of resumes get rejected by automated applicant tracking systems before a human ever reads them. Our templates are designed specifically to pass Taleo, Greenhouse, and Workday filters.
+            <p className="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              Applicant tracking systems copy the text from your file and sort it into fields. Our templates keep that text simple to find, so your details land where a recruiter expects them.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-cyan-400 flex items-center justify-center font-bold">
+            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <FileCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-gray-900 dark:text-white">
+              <h3 className="text-base font-black text-stone-900 dark:text-white">
                 Machine-Readable Semantic Layout
               </h3>
-              <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">
                 Standard headers, single/clean multi-column grids, and zero complex graphic artifacts that corrupt resume text extractors.
               </p>
             </div>
 
-            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <Zap className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-gray-900 dark:text-white">
+              <h3 className="text-base font-black text-stone-900 dark:text-white">
                 Instant PDF & Color Customization
               </h3>
-              <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">
                 Export vector-crisp PDF documents tailored for enterprise job boards with curated color palettes that match your industry.
               </p>
             </div>
 
-            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
+            <div className="bg-white dark:bg-zinc-900/80 p-6 rounded-2xl border border-stone-200 dark:border-white/10 space-y-3 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 flex items-center justify-center font-bold dark:bg-white/[0.06]">
                 <Sparkles className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-gray-900 dark:text-white">
+              <h3 className="text-base font-black text-stone-900 dark:text-white">
                 Built-in AI Bullet Optimization
               </h3>
-              <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">
                 Pair your chosen template with our GPT-5.4 AI engine to enhance bullet points, add action verbs, and match job descriptions.
               </p>
             </div>
@@ -644,10 +644,10 @@ export default function Templates() {
           {/* Interactive FAQ Section (Matches FAQPage Schema) */}
           <div className="max-w-3xl mx-auto space-y-6 pt-6">
             <div className="text-center space-y-2">
-              <h3 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
+              <h3 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-white">
                 Frequently Asked Questions About Resume Templates
               </h3>
-              <p className="text-xs text-gray-500 dark:text-zinc-400">
+              <p className="text-xs text-stone-500 dark:text-zinc-400">
                 Everything you need to know about ATS compliance, formatting, and downloads
               </p>
             </div>
@@ -658,25 +658,25 @@ export default function Templates() {
                 return (
                   <div
                     key={idx}
-                    className="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs transition-all"
+                    className="bg-white dark:bg-zinc-950 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs transition-all"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-4 sm:p-5 flex items-center justify-between text-left font-bold text-xs sm:text-sm text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                      className="w-full p-4 sm:p-5 flex items-center justify-between text-left font-bold text-xs sm:text-sm text-stone-900 dark:text-white hover:text-brand-700 dark:hover:text-brand-400 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
                         {faq.question}
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
-                          isOpen ? "rotate-180 text-blue-600 dark:text-cyan-400" : ""
+                        className={`w-4 h-4 text-stone-400 transition-transform duration-200 shrink-0 ${
+                          isOpen ? "rotate-180 text-brand-700 dark:text-brand-400" : ""
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs text-gray-600 dark:text-zinc-300 leading-relaxed border-t border-gray-100 dark:border-white/5 animate-fadeIn">
+                      <div className="px-5 pb-5 pt-1 text-xs text-stone-600 dark:text-zinc-300 leading-relaxed border-t border-stone-100 dark:border-white/5 animate-fadeIn">
                         {faq.answer}
                       </div>
                     )}

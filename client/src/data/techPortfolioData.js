@@ -280,9 +280,9 @@ export const achievements = {
 };
 
 export const seoConfig = {
-  title: "Tech - Full Stack Developer | Portfolio",
+  title: "Tech Developer Portfolio Template | SmartNShine",
   description:
-    "Passionate Full Stack Developer creating scalable digital experiences with modern technologies.",
+    "Live sample of the Tech theme: a dark developer portfolio website you can fill from your resume and publish at your own link.",
   keywords: [
     "Full Stack Developer",
     "React",

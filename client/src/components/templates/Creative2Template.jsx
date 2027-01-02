@@ -1,6 +1,6 @@
 import React, { forwardRef, useRef, useEffect, useMemo } from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField } from "./templateUtils";
+import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, technologyList } from "./templateUtils";
 import {
   Globe,
   Mail,
@@ -18,6 +18,7 @@ import {
   Github,
   Linkedin,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * Creative2Template — "The Studio & Portfolio Designer" Archetype
@@ -627,7 +628,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
         >
           {/* Left: Identity */}
           <div>
-            <h1
+            <NameHeading
                 style={{
                   fontFamily: '"Playfair Display", Georgia, serif',
                   fontSize: spacing.nameSize,
@@ -639,7 +640,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
                 }}
               >
                 {name}
-              </h1>
+              </NameHeading>
               {(resumeData.title || resumeData.jobTitle) && (
                 <div
                   style={{
@@ -1077,14 +1078,7 @@ const Creative2Template = forwardRef(({ resumeData = {}, onPageUsageChange }, re
 
                       {/* Technology / Discipline Tags */}
                       {(() => {
-                        const techList = Array.isArray(proj.technologies)
-                          ? proj.technologies
-                          : typeof proj.technologies === "string"
-                          ? proj.technologies
-                              .split(/[,•|]/)
-                              .map((t) => t.trim())
-                              .filter(Boolean)
-                          : [];
+                        const techList = technologyList(proj.technologies);
                         if (techList.length === 0) return null;
                         return (
                           <div

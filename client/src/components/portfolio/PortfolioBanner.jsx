@@ -10,26 +10,26 @@ export default function PortfolioBanner({
   return (
     <div className="space-y-6">
       {/* Top Banner Hero Card */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-gray-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:py-6 lg:px-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-5 sm:p-6 lg:py-6 lg:px-8 shadow-xs">
         {/* Subtle Ambient Glow */}
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 text-xs font-semibold dark:bg-white/[0.06] dark:border-white/10">
                 <Globe2 className="w-3.5 h-3.5" />
                 <span>Live Personal Websites</span>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center gap-1.5 shadow-xs">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 flex items-center gap-1.5 shadow-xs dark:bg-white/[0.06] dark:border-white/10">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{portfoliosCount} Active {portfoliosCount === 1 ? "Site" : "Sites"}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
               Professional Portfolios Hub
             </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
               Create from a resume or start blank, pick a theme, refine in the live editor, then publish your public site.
             </p>
           </div>
@@ -48,42 +48,42 @@ export default function PortfolioBanner({
 
       {/* Aggregate Stats Metrics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-zinc-400 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-stone-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
+          <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs font-semibold">
             <span>Total Portfolios</span>
-            <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
+            <Globe2 className="w-3.5 h-3.5 text-brand-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
+          <div className="text-xl sm:text-2xl font-black text-stone-900 dark:text-white">
             {portfoliosCount}
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-zinc-400 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-stone-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
+          <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs font-semibold">
             <span>Total Views</span>
-            <Eye className="w-3.5 h-3.5 text-blue-500" />
+            <Eye className="w-3.5 h-3.5 text-brand-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">
+          <div className="text-xl sm:text-2xl font-black text-brand-700 dark:text-brand-400">
             {totalViews}
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-zinc-400 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-stone-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
+          <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs font-semibold">
             <span>Resume Downloads</span>
-            <Download className="w-3.5 h-3.5 text-cyan-500" />
+            <Download className="w-3.5 h-3.5 text-brand-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-cyan-600 dark:text-cyan-400">
+          <div className="text-xl sm:text-2xl font-black text-brand-700 dark:text-brand-400">
             {totalResumeDownloads}
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-zinc-400 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-950/90 border border-stone-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-xl space-y-1">
+          <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs font-semibold">
             <span>Project Clicks</span>
-            <MousePointerClick className="w-3.5 h-3.5 text-amber-500" />
+            <MousePointerClick className="w-3.5 h-3.5 text-brand-500" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400">
+          <div className="text-xl sm:text-2xl font-black text-brand-600 dark:text-brand-400">
             {totalProjectClicks}
           </div>
         </div>

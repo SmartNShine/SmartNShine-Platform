@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import {BrowserRouter} from "react-router-dom";
 import {HelmetProvider} from "react-helmet-async";
 import App from "./App";
+import {loadFeaturePage} from "./pages/loadFeaturePage";
 import {AuthProvider} from "./context/AuthContext";
 import {TPOProvider} from "./context/TPOContext";
 import {authStorage} from "./utils/storage";
@@ -26,7 +27,8 @@ if (googleFonts) googleFonts.media = "all";
 // Remove sessions created by the old offline sign-in fallback before mounting providers.
 if (authStorage.getToken() === "dev_offline_token") authStorage.clearAuth();
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const root = document.getElementById("root");
+const draw = () => ReactDOM.createRoot(root).render(
   <React.StrictMode>
     <HelmetProvider>
       <BrowserRouter>
@@ -42,3 +44,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </HelmetProvider>
   </React.StrictMode>
 );
+
+// Product pages and guides are already on screen. Keep them there until their code is ready.
+if (root.dataset.page) loadFeaturePage().catch(() => {}).then(draw);
+else draw();

@@ -48,14 +48,14 @@ const TYPE_CONFIG = {
   "resume-based": {
     label: "Resume-Based",
     icon: FileText,
-    accent: "text-blue-500",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    accent: "text-brand-600",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   "job-description": {
     label: "Job Description",
     icon: Briefcase,
-    accent: "text-indigo-500",
-    bg: "bg-indigo-500/10 border-indigo-500/20",
+    accent: "text-brand-600",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   technical: {
     label: "Technical",
@@ -66,14 +66,14 @@ const TYPE_CONFIG = {
   behavioral: {
     label: "STAR Behavioral",
     icon: Users,
-    accent: "text-amber-500",
-    bg: "bg-amber-500/10 border-amber-500/20",
+    accent: "text-brand-500",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
   mixed: {
     label: "Mixed Hybrid",
     icon: Sparkles,
-    accent: "text-purple-500",
-    bg: "bg-purple-500/10 border-purple-500/20",
+    accent: "text-brand-600",
+    bg: "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10",
   },
 };
 
@@ -86,8 +86,8 @@ const STATUS_CONFIG = {
   },
   "in-progress": {
     label: "In Progress",
-    className: "bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400",
-    dotClass: "bg-amber-500 animate-pulse",
+    className: "bg-stone-100 border border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
+    dotClass: "bg-brand-500 animate-pulse",
     icon: Clock,
   },
   abandoned: {
@@ -98,8 +98,8 @@ const STATUS_CONFIG = {
   },
   created: {
     label: "Draft",
-    className: "bg-gray-500/10 border border-gray-500/20 text-gray-600 dark:text-gray-400",
-    dotClass: "bg-gray-500",
+    className: "bg-stone-500/10 border border-stone-500/20 text-stone-600 dark:text-gray-400",
+    dotClass: "bg-stone-500",
     icon: Activity,
   },
 };
@@ -285,7 +285,7 @@ const InterviewHistory = () => {
   }
 
   return (
-    <div className="min-h-screen dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans transition-colors duration-200">
+    <div className="min-h-screen dark:bg-[#09090b] text-stone-900 dark:text-gray-100 font-sans transition-colors duration-200">
       <div className="workspace-container py-6 sm:py-8 space-y-8">
         {/* 1. HEADER */}
         <div className="flex flex-col gap-5 rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-zinc-950 sm:flex-row sm:items-center sm:justify-between sm:p-8">
@@ -322,7 +322,7 @@ const InterviewHistory = () => {
             {/* Card 1: Total Interviews */}
             <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-white/20 transition-all">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400">
                   Total Sessions
                 </span>
                 <div className="w-10 h-10 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-white/[0.06] dark:border-white/10 dark:text-zinc-200 flex items-center justify-center">
@@ -330,14 +330,14 @@ const InterviewHistory = () => {
                 </div>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                <span className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
                   {stats.totalInterviews || 0}
                 </span>
-                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-semibold text-stone-500 dark:text-gray-400">
                   rounds
                 </span>
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2">
+              <p className="text-[11px] text-stone-500 dark:text-gray-400 mt-2">
                 Mock interviews completed
               </p>
             </div>
@@ -345,7 +345,7 @@ const InterviewHistory = () => {
             {/* Card 2: Average Score */}
             <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-white/20 transition-all">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400">
                   Average Score
                 </span>
                 <div
@@ -361,7 +361,7 @@ const InterviewHistory = () => {
                 </div>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                <span className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
                   {stats.averageScore || 0}%
                 </span>
                 <span
@@ -376,7 +376,7 @@ const InterviewHistory = () => {
                   {stats.averageScore >= 75 ? "Staff Ready" : stats.averageScore >= 50 ? "Proficient" : "Foundational"}
                 </span>
               </div>
-              <div className="mt-3 w-full bg-gray-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div className="mt-3 w-full bg-stone-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     stats.averageScore >= 70
@@ -393,7 +393,7 @@ const InterviewHistory = () => {
             {/* Card 3: Total Practice Time */}
             <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-white/20 transition-all">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400">
                   Total Practice Time
                 </span>
                 <div className="w-10 h-10 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-white/[0.06] dark:border-white/10 dark:text-zinc-200 flex items-center justify-center">
@@ -401,11 +401,11 @@ const InterviewHistory = () => {
                 </div>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                <span className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
                   {formatDuration(stats.totalTimeSpent)}
                 </span>
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2">
+              <p className="text-[11px] text-stone-500 dark:text-gray-400 mt-2">
                 Time spent answering
               </p>
             </div>
@@ -413,7 +413,7 @@ const InterviewHistory = () => {
             {/* Card 4: Recent Trend */}
             <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-white/20 transition-all">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400">
                   Recent trend
                 </span>
                 <div className="w-10 h-10 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-white/[0.06] dark:border-white/10 dark:text-zinc-200 flex items-center justify-center">
@@ -421,7 +421,7 @@ const InterviewHistory = () => {
                 </div>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
                   {stats.recentScores?.length > 1
                     ? stats.recentScores[0]?.score >= stats.recentScores[stats.recentScores.length - 1]?.score
                       ? "Improving"
@@ -431,7 +431,7 @@ const InterviewHistory = () => {
                     : "No Baseline"}
                 </span>
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1.5">
+              <p className="text-[11px] text-stone-500 dark:text-gray-400 mt-2 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span>Based on recent sessions</span>
               </p>
@@ -442,16 +442,16 @@ const InterviewHistory = () => {
         {/* 3. PERFORMANCE VELOCITY CHART (RECHARTS AREA CHART) */}
         {chartData.length > 0 ? (
           <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-100 dark:border-white/5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-100 dark:border-white/5">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-white/[0.06] dark:border-white/10 dark:text-zinc-200 flex items-center justify-center">
                   <BarChart3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white">
                     Score progression
                   </h2>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-stone-500 dark:text-gray-400">
                     Overall score across your interview attempts
                   </p>
                 </div>
@@ -472,15 +472,15 @@ const InterviewHistory = () => {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="scoreAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#bd5730" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#bd5730" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-gray-200 dark:text-white/5" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-stone-200 dark:text-white/5" vertical={false} />
                   <XAxis
                     dataKey="date"
                     stroke="currentColor"
-                    className="text-gray-400 dark:text-gray-500"
+                    className="text-stone-400 dark:text-gray-500"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
@@ -489,7 +489,7 @@ const InterviewHistory = () => {
                     domain={[0, 100]}
                     ticks={[0, 25, 50, 75, 100]}
                     stroke="currentColor"
-                    className="text-gray-400 dark:text-gray-500"
+                    className="text-stone-400 dark:text-gray-500"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
@@ -500,9 +500,9 @@ const InterviewHistory = () => {
                       if (active && payload && payload.length) {
                         const d = payload[0].payload;
                         return (
-                          <div className="p-3 rounded-2xl bg-gray-900/95 dark:bg-zinc-900 text-white border border-white/10 shadow-2xl text-xs space-y-1">
-                            <div className="font-bold text-blue-400">{d.role}</div>
-                            <div className="text-gray-400 text-[10px] capitalize">
+                          <div className="p-3 rounded-2xl bg-stone-900/95 dark:bg-zinc-900 text-white border border-white/10 shadow-2xl text-xs space-y-1">
+                            <div className="font-bold text-brand-500">{d.role}</div>
+                            <div className="text-stone-400 text-[10px] capitalize">
                               {d.interviewType} • {d.fullDate}
                             </div>
                             <div className="pt-1.5 flex items-center justify-between gap-4 font-semibold">
@@ -524,12 +524,12 @@ const InterviewHistory = () => {
                   <Area
                     type="monotone"
                     dataKey="score"
-                    stroke="#3B82F6"
+                    stroke="#bd5730"
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#scoreAreaGradient)"
-                    dot={{ r: 4, fill: "#3B82F6", strokeWidth: 2, stroke: "#ffffff" }}
-                    activeDot={{ r: 6, fill: "#2563EB", stroke: "#ffffff", strokeWidth: 2 }}
+                    dot={{ r: 4, fill: "#bd5730", strokeWidth: 2, stroke: "#ffffff" }}
+                    activeDot={{ r: 6, fill: "#a94b28", stroke: "#ffffff", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -542,8 +542,8 @@ const InterviewHistory = () => {
                 <BarChart3 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-gray-900 dark:text-white">No trend yet</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Finish a few interviews to see how your scores change.</p>
+                <h3 className="font-bold text-sm text-stone-900 dark:text-white">No trend yet</h3>
+                <p className="text-xs text-stone-500 dark:text-gray-400">Finish a few interviews to see how your scores change.</p>
               </div>
             </div>
             <Link
@@ -558,7 +558,7 @@ const InterviewHistory = () => {
         {/* 4. CONSOLIDATED TOOLBAR & FILTERS */}
         <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-white/10 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Status Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200/60 dark:border-white/5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-stone-100 dark:bg-white/5 border border-stone-200/60 dark:border-white/5 text-xs">
             {[
               { id: "", label: "All Sessions" },
               { id: "completed", label: "Completed" },
@@ -577,7 +577,7 @@ const InterviewHistory = () => {
                   className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
                     isActive
                       ? "bg-white dark:bg-white/10 text-zinc-900 dark:text-white shadow-xs"
-                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                      : "text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white"
                   }`}
                 >
                   {tab.label}
@@ -590,19 +590,19 @@ const InterviewHistory = () => {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
             {/* Search Input */}
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by role or type..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
+                className="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/5 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-gray-200"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -613,7 +613,7 @@ const InterviewHistory = () => {
             <select
               value={formatFilter}
               onChange={(e) => setFormatFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-xs text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
+              className="px-3 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-xs text-stone-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
             >
               <option value="all">All Formats</option>
               <option value="resume-based">Resume-Based</option>
@@ -627,7 +627,7 @@ const InterviewHistory = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-xs text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
+              className="px-3 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-zinc-950 text-xs text-stone-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/30"
             >
               <option value="newest">Newest First</option>
               <option value="highest-score">Highest Score</option>
@@ -644,12 +644,12 @@ const InterviewHistory = () => {
               <Sparkles className="w-8 h-8" />
             </div>
             <div className="max-w-md mx-auto space-y-1">
-              <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white">
                 {searchQuery || formatFilter !== "all" || statusFilter
                   ? "No matching interviews found"
                   : "No interviews yet"}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-stone-500 dark:text-gray-400">
                 {searchQuery || formatFilter !== "all" || statusFilter
                   ? "Try resetting your search query or status filter to see other archived sessions."
                   : "Start a mock interview and your reports will show up here."}
@@ -682,7 +682,7 @@ const InterviewHistory = () => {
               return (
                 <div
                   key={interview._id}
-                  className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-white/10 shadow-xs hover:border-zinc-300 dark:hover:border-white/20 hover:shadow-md transition-all group relative overflow-hidden"
+                  className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-950 border border-stone-200/80 dark:border-white/10 shadow-xs hover:border-zinc-300 dark:hover:border-white/20 hover:shadow-md transition-all group relative overflow-hidden"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                     {/* Left: Role Info & Badges */}
@@ -695,7 +695,7 @@ const InterviewHistory = () => {
 
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight">
+                          <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white leading-tight">
                             {interview.role} Interview
                           </h3>
 
@@ -709,22 +709,22 @@ const InterviewHistory = () => {
                         </div>
 
                         {/* Metadata Tag Row */}
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                          <span className="font-semibold text-gray-700 dark:text-gray-300">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-gray-400">
+                          <span className="font-semibold text-stone-700 dark:text-gray-300">
                             {typeCfg.label}
                           </span>
                           <span>•</span>
                           <span className="capitalize">{interview.experienceLevel || "Mid"} Level</span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                            <Calendar className="w-3.5 h-3.5 text-stone-400" />
                             <span>{formatDate(interview.createdAt)}</span>
                           </span>
                           {interview.totalDurationSeconds > 0 && (
                             <>
                               <span>•</span>
                               <span className="flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-gray-400" />
+                                <Clock className="w-3.5 h-3.5 text-stone-400" />
                                 <span>{formatDuration(interview.totalDurationSeconds)}</span>
                               </span>
                             </>
@@ -733,13 +733,13 @@ const InterviewHistory = () => {
 
                         {/* Progress Bar & Questions Completed */}
                         <div className="pt-1 flex items-center gap-3">
-                          <div className="w-32 sm:w-40 bg-gray-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+                          <div className="w-32 sm:w-40 bg-stone-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                             <div
                               className="bg-zinc-900 dark:bg-white h-full rounded-full transition-all duration-300"
                               style={{ width: `${progressPercent}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+                          <span className="text-[11px] font-semibold text-stone-500 dark:text-gray-400">
                             {answeredQuestions}/{totalQuestions} Qs ({progressPercent}%)
                           </span>
                         </div>
@@ -747,11 +747,11 @@ const InterviewHistory = () => {
                     </div>
 
                     {/* Right: Score Metric & Actions */}
-                    <div className="flex items-center justify-between lg:justify-end gap-5 pt-3 lg:pt-0 border-t lg:border-t-0 border-gray-100 dark:border-white/5">
+                    <div className="flex items-center justify-between lg:justify-end gap-5 pt-3 lg:pt-0 border-t lg:border-t-0 border-stone-100 dark:border-white/5">
                       {hasResult ? (
                         <div className="text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
+                            <span className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white">
                               {score}%
                             </span>
                             <span
@@ -766,13 +766,13 @@ const InterviewHistory = () => {
                               Grade {grade}
                             </span>
                           </div>
-                          <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mt-0.5">
+                          <p className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold mt-0.5">
                             Score
                           </p>
                         </div>
                       ) : (
                         <div className="text-right">
-                          <span className="text-xs font-semibold text-gray-400">
+                          <span className="text-xs font-semibold text-stone-400">
                             {interview.status === "in-progress" ? "In Progress" : "Pending Report"}
                           </span>
                         </div>
@@ -810,13 +810,13 @@ const InterviewHistory = () => {
 
         {/* 6. PAGINATION CONTROLS */}
         {pagination.total > pagination.limit && (
-          <div className="flex items-center justify-between pt-4 border-t border-gray-200/80 dark:border-white/10">
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              Showing <strong className="text-gray-800 dark:text-gray-200">{pagination.skip + 1}</strong> -{" "}
-              <strong className="text-gray-800 dark:text-gray-200">
+          <div className="flex items-center justify-between pt-4 border-t border-stone-200/80 dark:border-white/10">
+            <span className="text-xs text-stone-500 dark:text-gray-400">
+              Showing <strong className="text-stone-800 dark:text-gray-200">{pagination.skip + 1}</strong> -{" "}
+              <strong className="text-stone-800 dark:text-gray-200">
                 {Math.min(pagination.skip + pagination.limit, pagination.total)}
               </strong>{" "}
-              of <strong className="text-gray-800 dark:text-gray-200">{pagination.total}</strong> interviews
+              of <strong className="text-stone-800 dark:text-gray-200">{pagination.total}</strong> interviews
             </span>
 
             <div className="flex items-center gap-2">
@@ -824,7 +824,7 @@ const InterviewHistory = () => {
                 type="button"
                 onClick={handlePrevPage}
                 disabled={pagination.skip === 0}
-                className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs font-semibold text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-white/10 transition-colors flex items-center gap-1"
+                className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs font-semibold text-stone-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-stone-100 dark:hover:bg-white/10 transition-colors flex items-center gap-1"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Prev</span>
@@ -833,7 +833,7 @@ const InterviewHistory = () => {
                 type="button"
                 onClick={handleNextPage}
                 disabled={!pagination.hasMore}
-                className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs font-semibold text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-white/10 transition-colors flex items-center gap-1"
+                className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs font-semibold text-stone-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-stone-100 dark:hover:bg-white/10 transition-colors flex items-center gap-1"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4" />

@@ -153,6 +153,15 @@ export const uploadLimiter = rateLimit({
   },
 });
 
+/** The free resume check, open to everyone. A whole computer lab can share one address. */
+export const resumeCheckLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many checks from this network. Please try again in 15 minutes." },
+});
+
 /**
  * General API Rate Limiter
  * Applied to: All /api/* routes (global protection)

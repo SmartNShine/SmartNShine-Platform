@@ -1,5 +1,9 @@
 # SmartNShine - ATS Optimized Resume Builder
 
+**Website: [smartnshine.in](https://smartnshine.in)**
+
+[Resume builder](https://smartnshine.in/resume-builder) · [ATS resume checker](https://smartnshine.in/ats-resume-checker) · [Portfolio builder](https://smartnshine.in/portfolio-builder) · [AI mock interview](https://smartnshine.in/ai-mock-interview)
+
 A complete MERN stack application that uses Google's Gemini AI to transform resumes into ATS-friendly, optimized documents. Upload PDF or DOCX files, get AI-powered enhancements, and download professionally formatted resumes that pass Applicant Tracking Systems.
 
 ## 🚀 Features

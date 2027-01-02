@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import { useResumePageUsage } from "./resumePageUsage";
 import {
@@ -15,6 +16,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * ClassicTemplate — "The Open-Source Architect" Flagship Archetype (v2)
@@ -449,7 +451,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
           >
             &gt;_
           </span>
-          <h1
+          <NameHeading
             style={{
               fontFamily: '"JetBrains Mono", "Fira Code", monospace',
               fontSize: styles.nameSize,
@@ -461,7 +463,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
             }}
           >
             {resumeData.name || "Software Architect"}
-          </h1>
+          </NameHeading>
         </div>
 
         {/* Title */}
@@ -709,11 +711,7 @@ const ClassicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
                 {renderSectionHeader("Projects")}
                 <div style={{ display: "flex", flexDirection: "column", gap: styles.itemMarginBottom }}>
                   {resumeData.projects.map((proj, index) => {
-                    const techList = Array.isArray(proj.technologies)
-                      ? proj.technologies
-                      : typeof proj.technologies === "string"
-                      ? proj.technologies.split(",").map((t) => t.trim())
-                      : [];
+                    const techList = technologyList(proj.technologies);
 
                     return (
                       <div

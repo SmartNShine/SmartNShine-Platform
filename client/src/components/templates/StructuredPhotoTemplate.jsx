@@ -1,6 +1,6 @@
 import {forwardRef, useEffect, useMemo, useRef} from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import {formatEducationDegreeAndField} from "./templateUtils";
+import {formatEducationDegreeAndField, technologyList} from "./templateUtils";
 import {
   Mail,
   Phone,
@@ -11,6 +11,7 @@ import {
   Instagram,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 const COLOR_THEMES = {
   coral: {
@@ -325,11 +326,9 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
                 </a>
               )}
             </div>
-            {project.technologies && (
+            {technologyList(project.technologies).length > 0 && (
               <div style={{fontSize: "11px", color: theme.textMuted, marginTop: "1px"}}>
-                {Array.isArray(project.technologies)
-                  ? project.technologies.join(", ")
-                  : project.technologies}
+                {technologyList(project.technologies).join(", ")}
               </div>
             )}
             {renderBullets(project.bullets || [])}
@@ -664,7 +663,7 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
         }}
       >
         <div>
-          <h1
+          <NameHeading
             style={{
               margin: "0",
               fontSize: dense ? "23px" : "26px",
@@ -674,7 +673,7 @@ const StructuredPhotoTemplate = forwardRef(({resumeData, onPageUsageChange}, ref
             }}
           >
             {name}
-          </h1>
+          </NameHeading>
           <div
             style={{
               marginTop: "4px",

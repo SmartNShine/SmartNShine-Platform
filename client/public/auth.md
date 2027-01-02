@@ -12,7 +12,7 @@ Use OAuth 2.0 authorization code with PKCE for user-delegated access, or Bearer 
 - `openid`: Standard identity verification
 - `profile`: Read user profile details
 - `email`: Read user email address
-- `read:templates`: Access all 12+ ATS resume templates (public)
+- `read:templates`: Access all 16 ATS resume templates (public)
 - `read:score`: Run ATS score calculations and job description keyword matching
 - `write:resume`: Create, edit, and export resumes
 

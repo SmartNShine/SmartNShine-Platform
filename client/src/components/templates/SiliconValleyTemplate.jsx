@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -22,6 +23,7 @@ import {
   Heart,
   Compass,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * SiliconValleyTemplate - Flagship Modern Developer Resume Template
@@ -785,7 +787,7 @@ const SiliconValleyTemplate = forwardRef(
                     </div>
 
                     {/* Technologies tags inline */}
-                    {proj.technologies && (
+                    {technologyList(proj.technologies).length > 0 && (
                       <span
                         style={{
                           fontFamily: fontMono,
@@ -794,13 +796,7 @@ const SiliconValleyTemplate = forwardRef(
                           fontWeight: 500,
                         }}
                       >
-                        {(Array.isArray(proj.technologies)
-                          ? proj.technologies
-                          : proj.technologies.split(/[,•|]/)
-                        )
-                          .map((tech) => tech.trim())
-                          .filter(Boolean)
-                          .join(" • ")}
+                        {technologyList(proj.technologies).join(" • ")}
                       </span>
                     )}
                   </div>
@@ -1263,7 +1259,7 @@ const SiliconValleyTemplate = forwardRef(
             }}
           >
             <div style={{ display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
-              <h1
+              <NameHeading
                 style={{
                   fontFamily: fontHeading,
                   fontSize: dynamicStyles.nameSize,
@@ -1275,7 +1271,7 @@ const SiliconValleyTemplate = forwardRef(
                 }}
               >
                 {resumeData.name || "Candidate Name"}
-              </h1>
+              </NameHeading>
             </div>
 
             {resumeData.title && (

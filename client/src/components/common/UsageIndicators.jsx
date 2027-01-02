@@ -56,12 +56,12 @@ export const UsageBadge = ({compact = false}) => {
 
   const getTierColor = (tier) => {
     const colors = {
-      free: "bg-gray-500",
-      "one-time": "bg-blue-500",
-      pro: "bg-amber-500",
+      free: "bg-stone-500",
+      "one-time": "bg-brand-500",
+      pro: "bg-brand-500",
       campus: "bg-emerald-600",
     };
-    return colors[tier] || "bg-gray-500";
+    return colors[tier] || "bg-stone-500";
   };
 
   const hasWarning = () => {
@@ -172,7 +172,7 @@ export const UsageProgress = ({type, label}) => {
   };
 
   if (loading) {
-    return <div className="animate-pulse bg-gray-200 h-4 rounded-full"></div>;
+    return <div className="animate-pulse bg-stone-200 h-4 rounded-full"></div>;
   }
 
   const {used, limit} = getUsageData();
@@ -180,7 +180,7 @@ export const UsageProgress = ({type, label}) => {
   if (limit === Infinity) {
     return (
       <div className="flex items-center justify-between text-sm">
-        <span className="text-gray-600">{label}</span>
+        <span className="text-stone-600">{label}</span>
         <span className="font-semibold text-green-600">Unlimited</span>
       </div>
     );
@@ -193,12 +193,12 @@ export const UsageProgress = ({type, label}) => {
   return (
     <div>
       <div className="flex justify-between text-sm mb-1">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-semibold text-gray-900">
+        <span className="text-stone-600">{label}</span>
+        <span className="font-semibold text-stone-900">
           {used} / {limit}
         </span>
       </div>
-      <div className="w-full bg-gray-200 rounded-full h-2">
+      <div className="w-full bg-stone-200 rounded-full h-2">
         <div
           className={`h-2 rounded-full transition-all ${getProgressColor(
             percentage
@@ -207,7 +207,7 @@ export const UsageProgress = ({type, label}) => {
         ></div>
       </div>
       {percentage >= 80 && (
-        <div className="text-xs text-orange-600 mt-1">
+        <div className="text-xs text-brand-700 mt-1">
           {percentage >= 100
             ? "Limit reached!"
             : `${(100 - percentage).toFixed(0)}% remaining`}
@@ -248,14 +248,14 @@ export const TierIndicator = ({showUpgrade = true}) => {
         <div className="flex items-center gap-2">
           <span className="text-2xl">{tierInfo.icon}</span>
           <div>
-            <div className="font-bold text-gray-900">{tierInfo.label} Plan</div>
-            <div className="text-sm text-gray-600">Current subscription</div>
+            <div className="font-bold text-stone-900">{tierInfo.label} Plan</div>
+            <div className="text-sm text-stone-600">Current subscription</div>
           </div>
         </div>
         {showUpgrade && tier === "free" && (
           <Link
             to="/pricing"
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all"
+            className="bg-action hover:bg-action-hover text-action-fg px-4 py-2 rounded-lg text-sm font-semibold transition-all"
           >
             Upgrade
           </Link>
@@ -291,8 +291,8 @@ export const UsageSummaryCard = () => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-4 animate-pulse">
-        <div className="h-4 bg-gray-200 rounded mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded"></div>
+        <div className="h-4 bg-stone-200 rounded mb-2"></div>
+        <div className="h-4 bg-stone-200 rounded"></div>
       </div>
     );
   }
@@ -317,12 +317,12 @@ export const UsageSummaryCard = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4">
-      <h3 className="font-bold text-gray-900 mb-3">Usage This Month</h3>
+      <h3 className="font-bold text-stone-900 mb-3">Usage This Month</h3>
       <div className="space-y-2">
         {stats.map((stat, index) => (
           <div key={index} className="flex justify-between text-sm">
-            <span className="text-gray-600">{stat.label}</span>
-            <span className="font-semibold text-gray-900">
+            <span className="text-stone-600">{stat.label}</span>
+            <span className="font-semibold text-stone-900">
               {stat.limit === Infinity ? "∞" : `${stat.used}/${stat.limit}`}
             </span>
           </div>
@@ -330,7 +330,7 @@ export const UsageSummaryCard = () => {
       </div>
       <Link
         to="/subscription"
-        className="block mt-4 text-center text-blue-600 hover:text-blue-700 font-semibold text-sm"
+        className="block mt-4 text-center text-brand-700 hover:text-brand-800 font-semibold text-sm"
       >
         View Details →
       </Link>

@@ -70,14 +70,14 @@ const ANSWER_DIMENSIONS = [
   {label: "Relevance", bar: "bg-emerald-500", read: (e) => e.relevance},
   {label: "Accuracy", bar: "bg-blue-500", read: (e) => e.technicalAccuracy},
   {label: "Depth", bar: "bg-violet-500", read: (e) => e.depthAndTradeoffs},
-  {label: "Evidence", bar: "bg-amber-500", read: (e) => e.evidenceAndGrounding},
+  {label: "Evidence", bar: "bg-brand-500", read: (e) => e.evidenceAndGrounding},
   {label: "Clarity", bar: "bg-cyan-500", read: (e) => e.clarity},
 ];
 
 const KEY_POINT_STATUS = {
   covered: {label: "covered", tone: "text-emerald-500 dark:text-emerald-400", Icon: Check},
   partial: {label: "partly", tone: "text-amber-600 dark:text-amber-400", Icon: Minus},
-  missed: {label: "missed", tone: "text-gray-500 dark:text-gray-400", Icon: Minus},
+  missed: {label: "missed", tone: "text-stone-500 dark:text-gray-400", Icon: Minus},
   wrong: {label: "incorrect", tone: "text-rose-600 dark:text-rose-400", Icon: XCircle},
 };
 
@@ -135,14 +135,14 @@ const InterviewResult = () => {
   };
 
   const getScoreColor = (score) => {
-    if (typeof score !== "number") return "text-gray-400";
+    if (typeof score !== "number") return "text-stone-400";
     if (score >= 80) return "text-emerald-400";
     if (score >= 60) return "text-amber-400";
     return "text-rose-400";
   };
 
   const getScoreBgColor = (score) => {
-    if (typeof score !== "number") return "bg-gray-500/10 text-gray-400 border-gray-500/20";
+    if (typeof score !== "number") return "bg-stone-500/10 text-stone-400 border-stone-500/20";
     if (score >= 80) return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
     if (score >= 60) return "bg-amber-500/10 text-amber-400 border-amber-500/20";
     return "bg-rose-500/10 text-rose-400 border-rose-500/20";
@@ -263,9 +263,9 @@ ${result.overallFeedback}
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
-        <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex flex-col items-center justify-center gap-4">
+        <Loader2 className="w-10 h-10 animate-spin text-brand-600" />
+        <p className="text-stone-500 dark:text-gray-400 text-sm animate-pulse">
           Loading interview results and analytical breakdown...
         </p>
       </div>
@@ -274,18 +274,18 @@ ${result.overallFeedback}
 
   if (!result || !session) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex flex-col items-center justify-center p-4">
         <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-xl p-6 max-w-md text-center">
           <AlertCircle className="w-16 h-16 text-rose-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          <h2 className="text-xl font-bold text-stone-900 dark:text-white mb-2">
             Interview Report Not Found
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
+          <p className="text-stone-500 dark:text-gray-400 text-sm mb-6">
             The requested session could not be found or has not generated data yet.
           </p>
           <Link
             to="/interview/history"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-500 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-action text-action-fg font-medium hover:bg-action-hover transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to History
@@ -309,13 +309,13 @@ ${result.overallFeedback}
   const reportAudit = getReportAudit(result, session);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#09090b] py-5 sm:py-6 transition-colors">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] py-5 sm:py-6 transition-colors">
       <div className="workspace-container !max-w-[1280px] space-y-5">
         {/* Top Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
             to="/interview/history"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-stone-500 dark:text-gray-400 hover:text-brand-700 dark:hover:text-brand-400 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Interview History
@@ -326,7 +326,7 @@ ${result.overallFeedback}
               onClick={handleDownloadReport}
               className="inline-flex min-h-9 items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 transition-colors"
             >
-              <Download className="w-4 h-4 text-indigo-400" />
+              <Download className="w-4 h-4 text-brand-500" />
               Download Report
             </button>
             <Link
@@ -352,22 +352,22 @@ ${result.overallFeedback}
                     {session.role} Interview Report
                   </h1>
                   {isPartialSession && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/20 text-amber-400 capitalize">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 border border-stone-200 text-stone-700 capitalize dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
                       {session.status} Report
                     </span>
                   )}
                 </div>
-                <p className="text-gray-500 dark:text-gray-400 capitalize text-sm">
+                <p className="text-stone-500 dark:text-gray-400 capitalize text-sm">
                   {session.interviewType?.replace("-", " ")} • {session.experienceLevel} Level
                 </p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-xs text-stone-500 dark:text-gray-400">
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                    <Calendar className="w-3.5 h-3.5 text-brand-500" />
                     {formatDate(result.createdAt || session.createdAt)}
                   </span>
                   {session.totalDurationSeconds > 0 && (
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-blue-400" />
+                      <Clock className="w-3.5 h-3.5 text-brand-500" />
                       {formatDuration(session.totalDurationSeconds)}
                     </span>
                   )}
@@ -391,7 +391,7 @@ ${result.overallFeedback}
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="9"
-                      className="text-gray-200 dark:text-white/10"
+                      className="text-stone-200 dark:text-white/10"
                     />
                     <circle
                       cx="56"
@@ -412,7 +412,7 @@ ${result.overallFeedback}
                     <span className={`text-lg font-semibold tabular-nums ${getScoreColor(result.overallScore)}`}>
                       {result.overallScore || 0}%
                     </span>
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <span className="text-xs font-semibold text-stone-500 dark:text-gray-400">
                       Grade {result.grade || "N/A"}
                     </span>
                   </div>
@@ -421,11 +421,11 @@ ${result.overallFeedback}
                   <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                     Performance
                   </p>
-                  <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                  <p className="mt-0.5 text-[11px] text-stone-500 dark:text-gray-400">
                     {isAnswerScored ? "Answer score" : "Interview score"}
                   </p>
                   {result.scoring?.integrityReviewRequired && (
-                    <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">Integrity review required</p>
+                    <p className="mt-1 text-xs font-medium text-brand-700 dark:text-brand-300">Integrity review required</p>
                   )}
 
                   {result.comparisonData && (
@@ -436,10 +436,10 @@ ${result.overallFeedback}
                             ? "text-emerald-400"
                             : result.comparisonData.trend === "declining"
                               ? "text-rose-400"
-                              : "text-gray-400"
+                              : "text-stone-400"
                         }`}
                       />
-                      <span className="text-gray-500 dark:text-gray-400">
+                      <span className="text-stone-500 dark:text-gray-400">
                         {result.comparisonData.trend === "improving"
                           ? `+${result.comparisonData.percentageChange}% improvement`
                           : result.comparisonData.trend === "declining"
@@ -456,19 +456,19 @@ ${result.overallFeedback}
           {/* Quick Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 pt-4">
             <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
-              <span className="text-xs text-gray-400 block mb-1">Answer Rate</span>
+              <span className="text-xs text-stone-400 block mb-1">Answer Rate</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-base font-semibold text-gray-900 dark:text-white">
+                <span className="text-base font-semibold text-stone-900 dark:text-white">
                   {Math.round((answeredCount / totalCount) * 100)}%
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-stone-500">
                   ({answeredCount}/{totalCount})
                 </span>
               </div>
             </div>
 
             <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
-              <span className="text-xs text-gray-400 block mb-1">Best Question</span>
+              <span className="text-xs text-stone-400 block mb-1">Best Question</span>
               <div className="flex items-baseline gap-1">
                 <span className="text-base font-semibold text-emerald-400">
                   {bestQuestion ? bestQuestion.label : "—"}
@@ -482,14 +482,14 @@ ${result.overallFeedback}
             </div>
 
             <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
-              <span className="text-xs text-gray-400 block mb-1">Avg Response Depth</span>
+              <span className="text-xs text-stone-400 block mb-1">Avg Response Depth</span>
               <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {result.overallScore >= 75 ? "Advanced" : result.overallScore >= 50 ? "Solid" : "Basic"}
               </span>
             </div>
 
             <div className="px-3 py-1 border-l border-zinc-200 dark:border-white/10">
-              <span className="text-xs text-gray-400 block mb-1">Assessment Level</span>
+              <span className="text-xs text-stone-400 block mb-1">Assessment Level</span>
               <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100 capitalize">
                 {session.experienceLevel}
               </span>
@@ -497,9 +497,9 @@ ${result.overallFeedback}
           </div>
 
           {result.performanceNotes?.hasConductIssue && (
-            <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+            <div className="mt-6 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10">
               <p className="font-semibold">Policy / conduct note</p>
-              <p className="mt-1 text-xs leading-relaxed text-amber-800/90 dark:text-amber-100/80">
+              <p className="mt-1 text-xs leading-relaxed text-brand-800/90 dark:text-brand-100/80">
                 One or more answers triggered a conduct or empty-answer score cap.
                 {result.performanceNotes.abuseFlags?.length
                   ? ` ${result.performanceNotes.abuseFlags.join(" · ")}`
@@ -514,22 +514,22 @@ ${result.overallFeedback}
         <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-blue-400" />
+              <h2 className="text-base font-semibold text-stone-900 dark:text-white flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-brand-500" />
                 Performance Visual Analytics
               </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
                 Detailed progression chart across each interview question and core evaluation competencies
               </p>
             </div>
 
-            <div className="flex rounded-xl bg-gray-100 dark:bg-zinc-900 p-1 border border-gray-200 dark:border-white/10 self-start sm:self-auto">
+            <div className="flex rounded-xl bg-stone-100 dark:bg-zinc-900 p-1 border border-stone-200 dark:border-white/10 self-start sm:self-auto">
               <button
                 onClick={() => setActiveChartTab("progression")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeChartTab === "progression"
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                    : "text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white"
                 }`}
               >
                 Question Progression
@@ -539,7 +539,7 @@ ${result.overallFeedback}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeChartTab === "radar"
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                    : "text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white"
                 }`}
               >
                 Competency Radar
@@ -577,8 +577,8 @@ ${result.overallFeedback}
                           const data = payload[0].payload;
                           return (
                             <div className="bg-zinc-950/95 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-2xl text-xs text-white">
-                              <p className="font-bold text-sm text-indigo-300">{data.fullName}</p>
-                              <p className="text-gray-400 mt-0.5 capitalize">{data.category} • {data.difficulty}</p>
+                              <p className="font-bold text-sm text-amber-400">{data.fullName}</p>
+                              <p className="text-stone-400 mt-0.5 capitalize">{data.category} • {data.difficulty}</p>
                               <div className="mt-2 flex items-center justify-between gap-4 font-semibold">
                                 <span>Score:</span>
                                 <span className={data.score >= 75 ? "text-emerald-400" : data.score >= 50 ? "text-amber-400" : "text-rose-400"}>
@@ -607,7 +607,7 @@ ${result.overallFeedback}
                               : entry.score >= 80
                                 ? "#10B981"
                                 : entry.score >= 60
-                                  ? "#F59E0B"
+                                  ? "#bd5730"
                                   : "#6366F1"
                           }
                         />
@@ -618,21 +618,21 @@ ${result.overallFeedback}
               </div>
 
               {/* Chart Legend */}
-              <div className="flex flex-wrap items-center justify-center gap-5 mt-4 pt-4 border-t border-gray-100 dark:border-white/5 text-xs text-gray-500 dark:text-gray-400">
+              <div className="flex flex-wrap items-center justify-center gap-5 mt-4 pt-4 border-t border-stone-100 dark:border-white/5 text-xs text-stone-500 dark:text-gray-400">
                 <div className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-md bg-emerald-500" />
                   <span>High Score (80-100%)</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-amber-500" />
+                  <span className="w-3 h-3 rounded-md bg-brand-500" />
                   <span>Moderate (60-79%)</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-indigo-500" />
+                  <span className="w-3 h-3 rounded-md bg-brand-500" />
                   <span>Developing (&lt;60%)</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-gray-600" />
+                  <span className="w-3 h-3 rounded-md bg-stone-600" />
                   <span>Unanswered / Skipped</span>
                 </div>
               </div>
@@ -650,8 +650,8 @@ ${result.overallFeedback}
                   <Radar
                     name="Candidate Score"
                     dataKey="score"
-                    stroke="#3B82F6"
-                    fill="#3B82F6"
+                    stroke="#bd5730"
+                    fill="#bd5730"
                     fillOpacity={0.4}
                   />
                   <Tooltip
@@ -660,7 +660,7 @@ ${result.overallFeedback}
                         const data = payload[0].payload;
                         return (
                           <div className="bg-zinc-950/95 backdrop-blur-md border border-white/10 p-2.5 rounded-xl shadow-xl text-xs text-white">
-                            <p className="font-bold text-indigo-300">{data.subject}</p>
+                            <p className="font-bold text-brand-400">{data.subject}</p>
                             <p className="mt-1 font-semibold text-emerald-400">{data.score}%</p>
                           </div>
                         );
@@ -677,11 +677,11 @@ ${result.overallFeedback}
         {/* Overall Feedback Box */}
         {result.overallFeedback && (
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-blue-400" />
+            <h3 className="text-base font-semibold text-stone-900 dark:text-white mb-3 flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-brand-500" />
               Interviewer Summary & Strategic Feedback
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+            <p className="text-stone-600 dark:text-gray-300 leading-relaxed text-sm">
               {result.overallFeedback}
             </p>
           </div>
@@ -693,8 +693,8 @@ ${result.overallFeedback}
             <div className="flex items-center gap-2 px-1">
               <ShieldCheck className="h-5 w-5 text-emerald-400" />
               <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Integrity notes</h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <h2 className="text-base font-semibold text-stone-900 dark:text-white">Integrity notes</h2>
+                <p className="text-xs text-stone-500 dark:text-gray-400">
                   {isAnswerScored
                     ? "Review the monitoring signals alongside your answer score."
                     : "Monitoring signals recorded during the interview."}
@@ -712,11 +712,11 @@ ${result.overallFeedback}
         {/* Questions & Detailed Per-Question Metrics Section */}
         <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-950 sm:p-5">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-blue-400" />
+            <h3 className="text-base font-semibold text-stone-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-brand-500" />
               Per-Question Breakdown & Spoken Answers ({session.questions?.length || 0})
             </h3>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-stone-500 dark:text-gray-400">
               Expand questions for full rubric evaluation
             </span>
           </div>
@@ -757,14 +757,14 @@ ${result.overallFeedback}
                       ? score >= 75
                         ? "border-emerald-500/30 bg-emerald-500/5"
                         : score >= 50
-                          ? "border-amber-500/30 bg-amber-500/5"
+                          ? "border-stone-200 bg-stone-100 dark:bg-white/[0.06] dark:border-white/10"
                           : "border-indigo-500/20 bg-indigo-500/5"
-                      : "border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.025] opacity-80"
+                      : "border-stone-200 dark:border-white/10 bg-stone-100 dark:bg-white/[0.025] opacity-80"
                   }`}
                 >
                   <button
                     onClick={() => setExpandedQuestion(isExpanded ? null : i)}
-                    className="w-full p-4 flex items-center justify-between text-left hover:bg-gray-100/50 dark:hover:bg-white/5 transition-colors gap-3"
+                    className="w-full p-4 flex items-center justify-between text-left hover:bg-stone-100/50 dark:hover:bg-white/5 transition-colors gap-3"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
@@ -775,10 +775,10 @@ ${result.overallFeedback}
                         {typeof score === "number" ? `${score}%` : hasAnswered ? <Check className="h-4 w-4" aria-label="Answered" /> : "—"}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-gray-900 dark:text-white text-sm truncate">
+                        <p className="font-semibold text-stone-900 dark:text-white text-sm truncate">
                           {labels[i].full}: {qText}
                         </p>
-                        <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-gray-500 dark:text-gray-400 capitalize">
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-stone-500 dark:text-gray-400 capitalize">
                           <span>{q.category || "General"}</span>
                           <span>•</span>
                           <span>{q.difficulty || "Medium"}</span>
@@ -787,7 +787,7 @@ ${result.overallFeedback}
                               Answered
                             </span>
                           ) : (
-                            <span className="text-gray-400 bg-gray-500/10 px-1.5 py-0.2 rounded text-[11px]">
+                            <span className="text-stone-400 bg-stone-500/10 px-1.5 py-0.2 rounded text-[11px]">
                               Skipped / Pending
                             </span>
                           )}
@@ -795,9 +795,9 @@ ${result.overallFeedback}
                       </div>
                     </div>
 
-                    <div className="text-gray-400 shrink-0">
+                    <div className="text-stone-400 shrink-0">
                       {isExpanded ? (
-                        <ChevronUp className="w-5 h-5 text-blue-400" />
+                        <ChevronUp className="w-5 h-5 text-brand-500" />
                       ) : (
                         <ChevronDown className="w-5 h-5" />
                       )}
@@ -805,27 +805,27 @@ ${result.overallFeedback}
                   </button>
 
                   {isExpanded && (
-                    <div className="p-5 pt-2 border-t border-gray-100 dark:border-white/5 space-y-4 text-sm">
+                    <div className="p-5 pt-2 border-t border-stone-100 dark:border-white/5 space-y-4 text-sm">
                       {/* Full Question Text */}
-                      <div className="bg-blue-500/10 border border-blue-500/20 p-3.5 rounded-xl">
-                        <h4 className="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-1">
+                      <div className="bg-stone-100 border border-stone-200 p-3.5 rounded-xl dark:bg-white/[0.06] dark:border-white/10">
+                        <h4 className="text-xs font-semibold text-brand-400 uppercase tracking-wider mb-1">
                           Interview Question
                         </h4>
-                        <p className="text-gray-800 dark:text-blue-100 text-sm font-medium">
+                        <p className="text-stone-800 dark:text-brand-100 text-sm font-medium">
                           {qText}
                         </p>
                       </div>
 
                       {/* Candidate Spoken/Typed Answer */}
                       <div>
-                        <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
+                        <h4 className="text-xs font-semibold text-stone-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                           Your Spoken Answer
                         </h4>
-                        <div className="text-gray-800 dark:text-gray-200 bg-white dark:bg-zinc-950 border border-gray-200 dark:border-white/10 p-3.5 rounded-xl leading-relaxed">
+                        <div className="text-stone-800 dark:text-gray-200 bg-white dark:bg-zinc-950 border border-stone-200 dark:border-white/10 p-3.5 rounded-xl leading-relaxed">
                           {hasAnswered ? (
                             ansText
                           ) : (
-                            <span className="italic text-gray-400">
+                            <span className="italic text-stone-400">
                               No answer recorded for this question.
                             </span>
                           )}
@@ -834,19 +834,19 @@ ${result.overallFeedback}
 
                       {/* Per-Question Multi-Dimension Score Meters */}
                       {hasAnswered && typeof score === "number" && (
-                        <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/[0.025] border border-gray-100 dark:border-white/5">
-                          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                            <Activity className="w-3.5 h-3.5 text-blue-400" />
+                        <div className="p-4 rounded-xl bg-stone-100 dark:bg-white/[0.025] border border-stone-100 dark:border-white/5">
+                          <h4 className="text-xs font-semibold text-stone-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <Activity className="w-3.5 h-3.5 text-brand-500" />
                             Question Scoring Breakdown
                           </h4>
                           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             {dimensions.map(({label, value, bar}) => (
                               <div key={label}>
                                 <div className="flex justify-between text-xs mb-1">
-                                  <span className="text-gray-500 dark:text-gray-400">{label}</span>
-                                  <span className="font-semibold text-gray-800 dark:text-gray-200">{value}%</span>
+                                  <span className="text-stone-500 dark:text-gray-400">{label}</span>
+                                  <span className="font-semibold text-stone-800 dark:text-gray-200">{value}%</span>
                                 </div>
-                                <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
+                                <div className="h-1.5 bg-stone-200 dark:bg-white/10 rounded-full overflow-hidden">
                                   <div className={`h-full rounded-full ${bar}`} style={{width: `${value}%`}} />
                                 </div>
                               </div>
@@ -858,14 +858,14 @@ ${result.overallFeedback}
                       {/* What a good answer needed */}
                       {hasAnswered && keyPoints.length > 0 && (
                         <div>
-                          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                          <h4 className="text-xs font-semibold text-stone-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                             What a good answer covers
                           </h4>
                           <ul className="space-y-1.5 text-sm">
                             {keyPoints.map(({point, status}, kIdx) => {
                               const {label, tone, Icon} = KEY_POINT_STATUS[status] || KEY_POINT_STATUS.missed;
                               return (
-                                <li key={kIdx} className="flex items-start gap-2 text-gray-700 dark:text-gray-300">
+                                <li key={kIdx} className="flex items-start gap-2 text-stone-700 dark:text-gray-300">
                                   <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
                                   <span>{point} <span className={`text-xs font-medium ${tone}`}>({label})</span></span>
                                 </li>
@@ -879,10 +879,10 @@ ${result.overallFeedback}
                       {factualErrors.length > 0 && (
                         <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20">
                           <h4 className="text-xs font-bold text-rose-500 dark:text-rose-400 mb-2">Corrections</h4>
-                          <ul className="space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                          <ul className="space-y-2 text-xs text-stone-700 dark:text-gray-300">
                             {factualErrors.map(({claim, correction}, eIdx) => (
                               <li key={eIdx}>
-                                <span className="text-gray-500 dark:text-gray-400">You said: {claim}</span>
+                                <span className="text-stone-500 dark:text-gray-400">You said: {claim}</span>
                                 {correction && <span className="block mt-0.5">Actually: {correction}</span>}
                               </li>
                             ))}
@@ -895,11 +895,11 @@ ${result.overallFeedback}
                         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                           {expectedKeywords.length > 0 && (
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-gray-400 font-medium">Key Concepts:</span>
+                              <span className="text-stone-400 font-medium">Key Concepts:</span>
                               {expectedKeywords.map((kw, kIdx) => (
                                 <span
                                   key={kIdx}
-                                  className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20"
+                                  className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                                 >
                                   {kw}
                                 </span>
@@ -925,11 +925,11 @@ ${result.overallFeedback}
                       {/* Feedback */}
                       {feedback && (
                         <div>
-                          <h4 className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                          <h4 className="text-xs font-semibold text-brand-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                             <Sparkles className="w-3.5 h-3.5" />
                             AI Evaluation & Feedback
                           </h4>
-                          <p className="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-white/[0.025] p-3.5 rounded-xl border border-gray-100 dark:border-white/5 leading-relaxed">
+                          <p className="text-stone-700 dark:text-gray-300 bg-stone-100 dark:bg-white/[0.025] p-3.5 rounded-xl border border-stone-100 dark:border-white/5 leading-relaxed">
                             {feedback}
                           </p>
                         </div>
@@ -944,7 +944,7 @@ ${result.overallFeedback}
                                 <CheckCircle2 className="w-4 h-4" />
                                 Demonstrated Strengths
                               </h5>
-                              <ul className="space-y-1.5 text-xs text-gray-700 dark:text-gray-300">
+                              <ul className="space-y-1.5 text-xs text-stone-700 dark:text-gray-300">
                                 {strengths.map((st, sIdx) => (
                                   <li key={sIdx} className="flex items-start gap-1.5">
                                     <span className="text-emerald-400 mt-0.5">•</span>
@@ -956,15 +956,15 @@ ${result.overallFeedback}
                           )}
 
                           {improvements.length > 0 && (
-                            <div className="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/20">
-                              <h5 className="text-xs font-bold text-amber-400 flex items-center gap-1.5 mb-2">
+                            <div className="p-3.5 rounded-xl bg-stone-100 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
+                              <h5 className="text-xs font-bold text-brand-400 flex items-center gap-1.5 mb-2">
                                 <AlertCircle className="w-4 h-4" />
                                 Growth & Improvement Tips
                               </h5>
-                              <ul className="space-y-1.5 text-xs text-gray-700 dark:text-gray-300">
+                              <ul className="space-y-1.5 text-xs text-stone-700 dark:text-gray-300">
                                 {improvements.map((tip, tIdx) => (
                                   <li key={tIdx} className="flex items-start gap-1.5">
-                                    <span className="text-amber-400 mt-0.5">•</span>
+                                    <span className="text-brand-400 mt-0.5">•</span>
                                     <span>{tip}</span>
                                   </li>
                                 ))}
@@ -976,12 +976,12 @@ ${result.overallFeedback}
 
                       {/* Suggested Answer Model */}
                       {suggestedAnswer && (
-                        <div className="bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 p-3.5 rounded-xl">
-                          <h5 className="text-xs font-bold text-blue-300 flex items-center gap-1.5 mb-1.5">
-                            <Lightbulb className="w-4 h-4 text-amber-400" />
+                        <div className="bg-gradient-to-r from-brand-500/10 to-brand-500/10 border border-brand-500/20 p-3.5 rounded-xl">
+                          <h5 className="text-xs font-bold text-brand-400 flex items-center gap-1.5 mb-1.5">
+                            <Lightbulb className="w-4 h-4 text-brand-400" />
                             Sample High-Impact Answer
                           </h5>
-                          <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <p className="text-xs text-stone-700 dark:text-gray-300 leading-relaxed">
                             {suggestedAnswer}
                           </p>
                         </div>
@@ -1005,7 +1005,7 @@ ${result.overallFeedback}
           </Link>
           <Link
             to="/interview/history"
-            className="w-full sm:w-auto px-8 py-3.5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-all text-sm flex items-center justify-center"
+            className="w-full sm:w-auto px-8 py-3.5 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-stone-100 dark:hover:bg-white/10 transition-all text-sm flex items-center justify-center"
           >
             View All Past Sessions
           </Link>

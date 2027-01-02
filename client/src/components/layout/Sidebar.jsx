@@ -153,7 +153,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       <aside
         className={`fixed inset-y-0 left-0 z-50 h-screen transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
           bg-white dark:bg-[#0c0c0e]
-          border-r border-gray-200/80 dark:border-white/10
+          border-r border-stone-200/80 dark:border-white/10
           shadow-xs dark:shadow-[1px_0_0_0_rgba(255,255,255,0.04)]
           ${
             isOpen
@@ -164,7 +164,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       >
         <div className="flex flex-col h-full">
           {/* Logo Section */}
-          <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200/80 dark:border-white/10 shrink-0">
+          <div className="h-16 flex items-center justify-between px-4 border-b border-stone-200/80 dark:border-white/10 shrink-0">
             {/* Expanded Logo */}
             {isOpen ? (
               <>
@@ -185,7 +185,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-150 flex-shrink-0 cursor-pointer"
+                  className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-500 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white transition-colors duration-150 flex-shrink-0 cursor-pointer"
                   title="Collapse sidebar"
                   aria-label="Collapse sidebar"
                 >
@@ -208,7 +208,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                 <button
                   type="button"
                   onClick={() => setIsOpen(true)}
-                  className="hidden lg:flex absolute -right-3 top-5 z-10 w-6 h-6 rounded-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/15 text-zinc-500 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white shadow-sm items-center justify-center transition-colors cursor-pointer"
+                  className="hidden lg:flex absolute -right-3 top-5 z-10 w-6 h-6 rounded-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/15 text-zinc-500 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white shadow-sm items-center justify-center transition-colors cursor-pointer"
                   title="Expand sidebar"
                   aria-label="Expand sidebar"
                 >
@@ -230,8 +230,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                     !isOpen ? "justify-center px-0" : "px-3"
                   } ${
                     location.pathname.startsWith("/admin")
-                      ? "bg-gray-900/10 text-gray-900 dark:bg-white/10 dark:text-white font-semibold"
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-zinc-800/80 hover:text-gray-900 dark:hover:text-white"
+                      ? "bg-stone-900/10 text-stone-900 dark:bg-white/10 dark:text-white font-semibold"
+                      : "text-stone-600 dark:text-gray-400 hover:bg-stone-100/80 dark:hover:bg-zinc-800/80 hover:text-stone-900 dark:hover:text-white"
                   }`}
                   title={!isOpen ? "Admin Panel" : ""}
                 >
@@ -246,7 +246,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                     <span className="font-medium text-sm">Admin Panel</span>
                   )}
                   {isOpen && location.pathname.startsWith("/admin") && (
-                    <span className="ml-auto bg-gray-900/10 dark:bg-white/10 text-gray-900 dark:text-white text-xs px-2 py-0.5 rounded-full font-semibold">
+                    <span className="ml-auto bg-stone-900/10 dark:bg-white/10 text-stone-900 dark:text-white text-xs px-2 py-0.5 rounded-full font-semibold">
                       Active
                     </span>
                   )}
@@ -265,8 +265,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                   !isOpen ? "justify-center px-0" : "px-3"
                 } ${
                   isActive
-                    ? "bg-gray-900/10 text-gray-900 dark:bg-white/10 dark:text-white font-semibold"
-                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-zinc-800/80 hover:text-gray-900 dark:hover:text-white"
+                    ? "bg-stone-900/10 text-stone-900 dark:bg-white/10 dark:text-white font-semibold"
+                    : "text-stone-600 dark:text-gray-400 hover:bg-stone-100/80 dark:hover:bg-zinc-800/80 hover:text-stone-900 dark:hover:text-white"
                 }`;
 
                 const content = (
@@ -280,8 +280,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       />
                       {!isOpen && link.badge && (
                         <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5 pointer-events-none">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gradient-to-r from-amber-500 to-orange-500 ring-2 ring-white dark:ring-zinc-950"></span>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-500 ring-2 ring-white dark:ring-zinc-950"></span>
                         </span>
                       )}
                     </div>
@@ -289,10 +289,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       <div className="flex-1 flex items-center justify-between">
                         <span className="font-medium text-sm">{link.name}</span>
                         {link.badge && (
-                          <span className="relative inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500/15 via-rose-500/15 to-orange-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-xs">
+                          <span className="relative inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-brand-500/15 via-rose-500/15 to-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30 shadow-xs">
                             <span className="relative flex h-1.5 w-1.5">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-80"></span>
-                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-80"></span>
+                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-brand-500"></span>
                             </span>
                             <span>{link.badge}</span>
                           </span>
@@ -329,7 +329,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             </div>
 
             {/* Bottom Navigation Links (Profile, Pricing & Contact) */}
-            <div className="space-y-1 mt-auto pt-2 border-t border-gray-200/80 dark:border-white/10">
+            <div className="space-y-1 mt-auto pt-2 border-t border-stone-200/80 dark:border-white/10">
               {navLinks.slice(-3).map((link) => {
                 // Skip Profile link if user is not logged in
                 if (link.requiresAuth && !user) return null;
@@ -341,8 +341,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                   !isOpen ? "justify-center px-0" : "px-3"
                 } ${
                   isActive
-                    ? "bg-gray-900/10 text-gray-900 dark:bg-white/10 dark:text-white font-semibold"
-                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-zinc-800/80 hover:text-gray-900 dark:hover:text-white"
+                    ? "bg-stone-900/10 text-stone-900 dark:bg-white/10 dark:text-white font-semibold"
+                    : "text-stone-600 dark:text-gray-400 hover:bg-stone-100/80 dark:hover:bg-zinc-800/80 hover:text-stone-900 dark:hover:text-white"
                 }`;
 
                 const content = (
@@ -356,7 +356,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       <div className="flex-1 flex items-center justify-between">
                         <span className="font-medium text-sm">{link.name}</span>
                         {link.badge && (
-                          <span className="bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full font-semibold">
+                          <span className="bg-stone-100 dark:bg-zinc-900 text-stone-700 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full font-semibold">
                             {link.badge}
                           </span>
                         )}
@@ -381,11 +381,11 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           </nav>
 
           {/* Footer */}
-          <div className="border-t border-gray-200/80 dark:border-white/10 p-3 shrink-0">
+          <div className="border-t border-stone-200/80 dark:border-white/10 p-3 shrink-0">
             {isOpen ? (
               <div className="flex items-center justify-between">
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
-                  © 2026 SmartNShine
+                <p className="text-[11px] text-stone-500 dark:text-gray-400 font-medium">
+                  © {new Date().getFullYear()} SmartNShine
                 </p>
                 <button
                   type="button"

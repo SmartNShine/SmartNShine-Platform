@@ -8,14 +8,18 @@ import {
 import {authenticateToken} from "../middleware/auth.middleware.js";
 import {
   aiLimiter,
+  resumeCheckLimiter,
   uploadLimiter,
 } from "../middleware/rateLimiter.middleware.js";
 import {checkAIQuota} from "../middleware/aiUsageTracker.middleware.js";
 import { checkSubscription, checkUsageLimit, trackUsage } from "../middleware/subscription.middleware.js";
 import { loadTailoringScan, tailorScannedResume } from "../controllers/atsTailoring.controller.js";
+import { quickCheck, receiveResume } from "../controllers/resumeCheck.controller.js";
 import { getATSAnalysis, listATSAnalyses } from "../controllers/atsHistory.controller.js";
 
 const router = express.Router();
+
+router.post("/quick-check", resumeCheckLimiter, receiveResume, quickCheck);
 
 router.get("/history", authenticateToken, listATSAnalyses);
 router.get("/history/:id", authenticateToken, getATSAnalysis);

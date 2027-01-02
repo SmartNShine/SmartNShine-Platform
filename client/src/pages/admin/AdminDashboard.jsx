@@ -14,7 +14,6 @@ import {
   RefreshCw,
   ArrowUpRight,
   ArrowDownRight,
-  ShieldCheck,
   Zap,
   Calendar,
   Layers,
@@ -44,6 +43,7 @@ import {
 } from "recharts";
 import {getDashboardStats} from "@/api/admin.api";
 import {useDarkMode} from "@/context/DarkModeContext";
+import EmptyChart from "./components/EmptyChart";
 
 // Curated Refined Color Palette for Charts (Balanced, Not Garish)
 const AI_FEATURE_COLORS = [
@@ -102,80 +102,28 @@ const AdminDashboard = () => {
     }
   };
 
-  // Formatted Combined Growth Data
+  // New users and resumes for each of the last 7 days, and the part of the day before that the server also counts
   const growthTimelineData = useMemo(() => {
-    const users = stats?.charts?.usersGrowth || [];
-    const resumes = stats?.charts?.resumesGrowth || [];
-
-    const map = new Map();
-
-    users.forEach((item) => {
-      const dateKey = item._id ? item._id.slice(5) : "N/A";
-      map.set(item._id, {
-        date: dateKey,
-        fullDate: item._id,
-        users: item.count || 0,
-        resumes: 0,
-      });
+    const countsOf = (list) => new Map((list || []).map((item) => [item._id, item.count || 0]));
+    const users = countsOf(stats?.charts?.usersGrowth);
+    const resumes = countsOf(stats?.charts?.resumesGrowth);
+    return Array.from({length: 8}, (_, index) => {
+      const day = new Date(Date.now() - (7 - index) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10); // the server groups by UTC day
+      return {date: day.slice(5), users: users.get(day) || 0, resumes: resumes.get(day) || 0};
     });
-
-    resumes.forEach((item) => {
-      const existing = map.get(item._id);
-      const dateKey = item._id ? item._id.slice(5) : "N/A";
-      if (existing) {
-        existing.resumes = item.count || 0;
-      } else {
-        map.set(item._id, {
-          date: dateKey,
-          fullDate: item._id,
-          users: 0,
-          resumes: item.count || 0,
-        });
-      }
-    });
-
-    const result = Array.from(map.values()).sort((a, b) =>
-      a.fullDate.localeCompare(b.fullDate)
-    );
-
-    if (result.length === 0) {
-      return [
-        {date: "D-6", users: 12, resumes: 18},
-        {date: "D-5", users: 19, resumes: 26},
-        {date: "D-4", users: 15, resumes: 22},
-        {date: "D-3", users: 28, resumes: 35},
-        {date: "D-2", users: 34, resumes: 42},
-        {date: "D-1", users: 41, resumes: 50},
-        {date: "Today", users: 38, resumes: 46},
-      ];
-    }
-
-    return result;
   }, [stats]);
+  const newUsers = growthTimelineData.reduce((total, day) => total + day.users, 0);
+  const newResumes = growthTimelineData.reduce((total, day) => total + day.resumes, 0);
 
   // AI Usage Data for pie chart
   const aiFeatureChartData = useMemo(() => {
-    const raw = stats?.charts?.aiUsageByFeature || [];
-    if (raw.length > 0) {
-      return raw.map((item, idx) => ({
-        name: item._id
-          ? item._id
-              .replace(/_/g, " ")
-              .replace(/\b\w/g, (c) => c.toUpperCase())
-          : "Other",
-        count: item.count || 0,
-        tokens: item.totalTokens || 0,
-        cost: item.totalCost || 0,
-        color: AI_FEATURE_COLORS[idx % AI_FEATURE_COLORS.length],
-      }));
-    }
-    return [
-      {name: "Resume Tailor", count: 420, tokens: 420000, cost: 2.1, color: AI_FEATURE_COLORS[0]},
-      {name: "ATS Extraction", count: 310, tokens: 280000, cost: 1.4, color: AI_FEATURE_COLORS[1]},
-      {name: "AI Interview Voice", count: 185, tokens: 620000, cost: 3.2, color: AI_FEATURE_COLORS[2]},
-      {name: "Bullet Enhancer", count: 160, tokens: 95000, cost: 0.5, color: AI_FEATURE_COLORS[3]},
-      {name: "Cover Letter", count: 90, tokens: 88000, cost: 0.45, color: AI_FEATURE_COLORS[4]},
-    ];
+    return (stats?.charts?.aiUsageByFeature || []).map((item, idx) => ({
+      name: item._id
+        ? item._id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+        : "Other",
+      count: item.count || 0,
+      color: AI_FEATURE_COLORS[idx % AI_FEATURE_COLORS.length],
+    })).sort((a, b) => b.count - a.count);
   }, [stats]);
 
   const totalAIFeatureCalls = useMemo(() => {
@@ -184,23 +132,14 @@ const AdminDashboard = () => {
 
   // Revenue by Tier Chart Data
   const tierChartData = useMemo(() => {
-    const raw = stats?.charts?.earningsByTier || [];
-    if (raw.length > 0) {
-      return raw.map((item, idx) => {
-        const tierName = item._id ? item._id.toUpperCase() : "GENERAL";
-        return {
-          name: tierName,
-          revenue: item.revenue || 0,
-          count: item.count || 0,
-          color: TIER_COLORS[tierName] || AI_FEATURE_COLORS[idx % AI_FEATURE_COLORS.length],
-        };
-      });
-    }
-    return [
-      {name: "PRO (ANNUAL)", revenue: 48500, count: 32, color: "#6366f1"},
-      {name: "PRO (MONTHLY)", revenue: 26400, count: 54, color: "#3b82f6"},
-      {name: "ONE-TIME PASS", revenue: 9800, count: 28, color: "#10b981"},
-    ];
+    return (stats?.charts?.earningsByTier || []).map((item, idx) => {
+      const tierName = item._id ? item._id.toUpperCase() : "GENERAL";
+      return {
+        name: tierName,
+        revenue: item.revenue || 0,
+        color: TIER_COLORS[tierName] || AI_FEATURE_COLORS[idx % AI_FEATURE_COLORS.length],
+      };
+    });
   }, [stats]);
 
   const totalTierRevenue = useMemo(() => {
@@ -209,44 +148,24 @@ const AdminDashboard = () => {
 
   // Monthly Revenue Chart Data
   const monthlyRevenueData = useMemo(() => {
-    const raw = stats?.charts?.earningsByMonth || [];
-    if (raw.length > 0) {
-      return raw.map((item) => ({
-        month: item._id || "N/A",
-        revenue: item.revenue || 0,
-        subs: item.count || 0,
-      }));
-    }
-    return [
-      {month: "Nov", revenue: 18400, subs: 22},
-      {month: "Dec", revenue: 29500, subs: 36},
-      {month: "Jan", revenue: 42100, subs: 51},
-      {month: "Feb", revenue: 58900, subs: 74},
-      {month: "Mar", revenue: 74200, subs: 92},
-      {month: "Apr", revenue: 84700, subs: 114},
-    ];
+    return (stats?.charts?.earningsByMonth || []).map((item) => ({
+      month: item._id || "N/A",
+      revenue: item.revenue || 0,
+    }));
   }, [stats]);
+
+  const recentRevenue = monthlyRevenueData.reduce((total, month) => total + month.revenue, 0);
+  const thisMonthRevenue =
+    monthlyRevenueData.find(({month}) => month === new Date().toISOString().slice(0, 7))?.revenue || 0;
 
   // Subscription Status Breakdown
   const subscriptionStatusData = useMemo(() => {
     const byStatus = stats?.subscriptions?.byStatus || {};
-    const active = byStatus.active || 0;
-    const expired = byStatus.expired || 0;
-    const cancelled = byStatus.cancelled || 0;
-
-    if (active + expired + cancelled > 0) {
-      return [
-        {name: "Active Subscriptions", value: active, key: "active", color: STATUS_COLORS.active},
-        {name: "Expired / Lapsed", value: expired, key: "expired", color: STATUS_COLORS.expired},
-        {name: "Cancelled", value: cancelled, key: "cancelled", color: STATUS_COLORS.cancelled},
-      ].filter((x) => x.value > 0);
-    }
-
     return [
-      {name: "Active Subscriptions", value: 84, key: "active", color: STATUS_COLORS.active},
-      {name: "Expired / Lapsed", value: 19, key: "expired", color: STATUS_COLORS.expired},
-      {name: "Cancelled", value: 5, key: "cancelled", color: STATUS_COLORS.cancelled},
-    ];
+      {name: "Active Subscriptions", value: byStatus.active || 0, color: STATUS_COLORS.active},
+      {name: "Expired / Lapsed", value: byStatus.expired || 0, color: STATUS_COLORS.expired},
+      {name: "Cancelled", value: byStatus.cancelled || 0, color: STATUS_COLORS.cancelled},
+    ].filter((x) => x.value > 0);
   }, [stats]);
 
   if (loading) {
@@ -280,8 +199,8 @@ const AdminDashboard = () => {
     );
   }
 
-  const inrRevenue = stats?.stats?.earnings?.totalINR || totalTierRevenue;
-  const totalAICalls = stats?.stats?.totalAICalls || totalAIFeatureCalls;
+  const inrRevenue = stats?.stats?.earnings?.totalINR || 0;
+  const totalAICalls = stats?.stats?.totalAICalls || 0;
   const totalAICostUSD = stats?.stats?.totalAICost || 0;
   const totalAICostINR = totalAICostUSD * 86.5;
 
@@ -300,16 +219,11 @@ const AdminDashboard = () => {
             Operational Analytics
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Real-time telemetry, platform growth curves, and revenue distributions.
+            Sign-ups, resumes, AI use and payments so far.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs font-mono text-emerald-700 dark:text-emerald-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Systems: 99.98% Operational</span>
-          </div>
-
           <Dashboard3DButton
             variant="primary"
             size="sm"
@@ -353,13 +267,12 @@ const AdminDashboard = () => {
             <div className="text-2xl font-bold font-mono tracking-tight text-zinc-900 dark:text-white">
               {(stats?.stats?.totalUsers || 0).toLocaleString()}
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
               <span className="inline-flex items-center gap-0.5 font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/50">
-                <ArrowUpRight className="w-3 h-3" />
-                +14.2% wk
+                {newUsers} new in 7 days
               </span>
               <span className="text-zinc-400 font-mono">
-                {stats?.stats?.activeUsers || 0} active now
+                {stats?.stats?.disabledUsers || 0} disabled
               </span>
             </div>
           </div>
@@ -379,13 +292,12 @@ const AdminDashboard = () => {
             <div className="text-2xl font-bold font-mono tracking-tight text-zinc-900 dark:text-white">
               {(stats?.stats?.totalResumes || 0).toLocaleString()}
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
               <span className="inline-flex items-center gap-0.5 font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/50">
-                <ArrowUpRight className="w-3 h-3" />
-                +9.8% wk
+                {newResumes} new in 7 days
               </span>
               <span className="text-zinc-400 font-mono">
-                {stats?.stats?.totalTemplates || 12} templates
+                {stats?.stats?.totalTemplates || 0} templates
               </span>
             </div>
           </div>
@@ -405,14 +317,11 @@ const AdminDashboard = () => {
             <div className="text-2xl font-bold font-mono tracking-tight text-zinc-900 dark:text-white">
               ₹{inrRevenue.toLocaleString("en-IN")}
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
               <span className="inline-flex items-center gap-0.5 font-mono font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/50">
-                {stats?.stats?.earnings?.totalSubscriptions ||
-                  stats?.subscriptions?.byStatus?.active ||
-                  14}{" "}
-                subs
+                {stats?.stats?.earnings?.totalSubscriptions || 0} payments
               </span>
-              <span className="text-zinc-400 font-mono">INR Settlement</span>
+              <span className="text-zinc-400 font-mono">All time</span>
             </div>
           </div>
         </div>
@@ -431,12 +340,12 @@ const AdminDashboard = () => {
             <div className="text-2xl font-bold font-mono tracking-tight text-zinc-900 dark:text-white">
               {totalAICalls.toLocaleString()}
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
               <span className="text-purple-600 dark:text-purple-400 font-mono font-medium">
-                Cost: ₹{totalAICostINR.toFixed(2)}
+                Cost: about ₹{totalAICostINR.toFixed(2)}
               </span>
               <span className="text-zinc-400 font-mono">
-                {stats?.stats?.aiExtractions?.today || 0} today
+                {stats?.stats?.aiExtractions?.today || 0} uploads today
               </span>
             </div>
           </div>
@@ -456,7 +365,7 @@ const AdminDashboard = () => {
                 </h3>
               </div>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Daily trajectory of user onboarding versus resume exports.
+                New users and new resumes each day.
               </p>
             </div>
 
@@ -601,7 +510,7 @@ const AdminDashboard = () => {
                 <span>Resume Output</span>
               </span>
             </div>
-            <span className="text-zinc-400">Synced hourly</span>
+            <span className="text-zinc-400">Last 7 days</span>
           </div>
         </div>
 
@@ -625,6 +534,7 @@ const AdminDashboard = () => {
 
             {/* Donut Chart */}
             <div className="relative h-[200px] w-full flex items-center justify-center">
+              {totalAIFeatureCalls === 0 ? <EmptyChart>Nobody has used AI yet.</EmptyChart> : <>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -647,7 +557,7 @@ const AdminDashboard = () => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         const pct = (
-                          (data.count / (totalAIFeatureCalls || 1)) *
+                          (data.count / totalAIFeatureCalls) *
                           100
                         ).toFixed(1);
                         return (
@@ -680,6 +590,7 @@ const AdminDashboard = () => {
                   Invocations
                 </span>
               </div>
+              </>}
             </div>
           </div>
 
@@ -735,6 +646,7 @@ const AdminDashboard = () => {
             </p>
 
             <div className="relative h-[180px] w-full flex items-center justify-center">
+              {totalTierRevenue === 0 ? <EmptyChart>No payments yet.</EmptyChart> : <>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -773,12 +685,13 @@ const AdminDashboard = () => {
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className="text-base font-bold font-mono text-zinc-900 dark:text-white leading-none">
-                  ₹{(totalTierRevenue / 1000).toFixed(0)}k
+                  ₹{totalTierRevenue.toLocaleString("en-IN")}
                 </span>
                 <span className="text-[9px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
                   Gross
                 </span>
               </div>
+              </>}
             </div>
           </div>
 
@@ -824,7 +737,7 @@ const AdminDashboard = () => {
             </p>
 
             <div className="h-[180px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              {recentRevenue === 0 ? <EmptyChart>No payments in the last 6 months.</EmptyChart> : <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={monthlyRevenueData}
                   margin={{top: 10, right: 10, left: -20, bottom: 0}}
@@ -876,14 +789,14 @@ const AdminDashboard = () => {
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer>}
             </div>
           </div>
 
           <div className="pt-3 border-t border-zinc-100 dark:border-zinc-900 flex items-center justify-between text-[11px] font-mono text-zinc-500">
-            <span>Average: ₹48,000 / mo</span>
+            <span>6 months: ₹{recentRevenue.toLocaleString("en-IN")}</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-              +18% MoM
+              This month: ₹{thisMonthRevenue.toLocaleString("en-IN")}
             </span>
           </div>
         </div>
@@ -903,10 +816,11 @@ const AdminDashboard = () => {
               </span>
             </div>
             <p className="text-xs text-zinc-500 mb-4">
-              Active vs expired accounts and churn ratio.
+              Plans by status, including free ones given by you.
             </p>
 
             <div className="relative h-[180px] w-full flex items-center justify-center">
+              {subscriptionStatusData.length === 0 ? <EmptyChart>No subscriptions yet.</EmptyChart> : <>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -948,12 +862,13 @@ const AdminDashboard = () => {
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className="text-base font-bold font-mono text-zinc-900 dark:text-white leading-none">
-                  {stats?.subscriptions?.byStatus?.active || 84}
+                  {stats?.subscriptions?.byStatus?.active || 0}
                 </span>
                 <span className="text-[9px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
                   Active Subs
                 </span>
               </div>
+              </>}
             </div>
           </div>
 
@@ -991,12 +906,9 @@ const AdminDashboard = () => {
                 Recent Subscriptions & Paid Upgrades
               </h3>
               <p className="text-xs text-zinc-500">
-                Direct transactions across payment gateways.
+                The newest plans, including free ones given by you.
               </p>
             </div>
-            <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
-              Live Gateway Feed
-            </span>
           </div>
 
           <div className="overflow-x-auto">
@@ -1026,7 +938,7 @@ const AdminDashboard = () => {
                             {sub.userId?.name || "Subscriber"}
                           </p>
                           <p className="text-[10px] font-mono text-zinc-400 truncate">
-                            {sub.userId?.email || "candidate@smartnshine.com"}
+                            {sub.userId?.email || "Account deleted"}
                           </p>
                         </div>
                       </div>

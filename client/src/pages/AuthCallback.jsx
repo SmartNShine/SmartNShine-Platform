@@ -72,13 +72,13 @@ const AuthCallback = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-stone-50 via-white to-stone-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
       {passwordRemoved ? (
         <div role="status" className="max-w-md px-6 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-3">
             You&apos;re signed in
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-stone-600 dark:text-gray-400 mb-6">
             This account had a password that was never confirmed by email. It no
             longer works, so that only you can open the account. Keep signing in
             this way, or set a new one with &quot;Forgot password&quot;.
@@ -86,18 +86,18 @@ const AuthCallback = () => {
           <button
             type="button"
             onClick={() => navigate(takeSavedPath(), {replace: true})}
-            className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors"
+            className="px-6 py-3 rounded-xl bg-action hover:bg-action-hover text-action-fg font-semibold transition-colors"
           >
             Continue
           </button>
         </div>
       ) : (
         <div className="text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-indigo-600 dark:text-indigo-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <Loader2 className="w-16 h-16 animate-spin text-brand-700 dark:text-brand-400 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-2">
             Completing Sign In...
           </h2>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-stone-600 dark:text-gray-400">
             Please wait while we set up your account
           </p>
         </div>

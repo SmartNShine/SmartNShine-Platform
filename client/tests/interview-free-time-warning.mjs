@@ -43,6 +43,7 @@ try {
     const responses = {
       "/api/auth/me": { user },
       "/api/interview/access": access,
+      "/api/subscription/pricing": { pricing: { pro: { monthly: { amount: 199, originalAmount: 199 } }, "one-time": { amount: 49, originalAmount: 49 } } },
       "/api/interview/config": {
         interviewTypes: [{ id: "technical", name: "Technical Interview" }],
         roles: [{ id: "backend", name: "Backend Engineer" }],

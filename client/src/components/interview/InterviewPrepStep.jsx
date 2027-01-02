@@ -16,7 +16,7 @@ import {
 const Section = ({ icon: Icon, title, children }) => (
   <section className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-inset ring-white/[0.06] sm:p-5">
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/10 text-sky-300">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06]">
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <h2 className="text-[15px] font-semibold tracking-tight text-white">{title}</h2>
@@ -53,7 +53,7 @@ export const InterviewPrepStep = ({
         <button
           type="button"
           onClick={onBack}
-          className="group inline-flex w-fit items-center gap-2 rounded-full px-2 py-1.5 text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+          className="group inline-flex w-fit items-center gap-2 rounded-full px-2 py-1.5 text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-300"
         >
           <ArrowLeftIcon className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
           Back to setup
@@ -66,7 +66,7 @@ export const InterviewPrepStep = ({
 
       <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-5">
         <div className="shrink-0">
-          <div className="flex items-center gap-2 text-sm text-sky-300">
+          <div className="flex items-center gap-2 text-sm text-brand-400">
             <ShieldIcon className="h-[18px] w-[18px]" />
             {isProctored ? "Proctored interview guide" : "Practice interview guide"}
           </div>
@@ -134,26 +134,26 @@ export const InterviewPrepStep = ({
           </div>
 
           {isProctored && (
-            <div className="rounded-2xl bg-sky-400/[0.06] p-4 ring-1 ring-inset ring-sky-400/20">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sky-300/90">Quick room checklist</h2>
+            <div className="rounded-2xl bg-brand-400/[0.06] p-4 ring-1 ring-inset ring-brand-400/20">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-400/90">Quick room checklist</h2>
               <p className="mt-2 text-[12px] leading-snug text-neutral-300">
                 The camera checks that the same person stays in view during the interview.
               </p>
               <ul className="mt-2 grid gap-2 text-[12px] leading-snug text-neutral-300 sm:grid-cols-2">
                 <li className="flex items-start gap-2">
-                  <DisplaysIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/80" />
+                  <DisplaysIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400/80" />
                   One display — unplug or mirror extras
                 </li>
                 <li className="flex items-start gap-2">
-                  <ScreenShareIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/80" />
+                  <ScreenShareIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400/80" />
                   Entire screen share when asked
                 </li>
                 <li className="flex items-start gap-2">
-                  <FullscreenIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/80" />
+                  <FullscreenIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400/80" />
                   Stay in fullscreen after start
                 </li>
                 <li className="flex items-start gap-2">
-                  <TabAwayIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/80" />
+                  <TabAwayIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400/80" />
                   Stay on this tab until you finish
                 </li>
               </ul>
@@ -167,7 +167,7 @@ export const InterviewPrepStep = ({
               type="checkbox"
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/20 bg-white/5 accent-sky-400"
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/20 bg-white/5 accent-brand-400"
             />
             I have read these instructions and understand what is monitored for this interview.
           </label>
@@ -175,7 +175,7 @@ export const InterviewPrepStep = ({
             type="button"
             onClick={() => { if (accepted) onContinue?.(); }}
             disabled={!accepted}
-            className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-2xl bg-sky-400 px-6 text-sm font-semibold text-neutral-950 transition-[background-color,transform] duration-150 hover:bg-sky-300 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500 sm:w-auto sm:min-w-[240px] sm:px-8"
+            className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-400 px-6 text-sm font-semibold text-neutral-950 transition-[background-color,transform] duration-150 hover:bg-brand-600 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500 sm:w-auto sm:min-w-[240px] sm:px-8"
           >
             Continue to device checks
             <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />

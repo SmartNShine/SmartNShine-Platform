@@ -64,7 +64,7 @@ export const LimitedInput = ({
             validation.remaining < 10
               ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
               : validation.remaining < 30
-                ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400"
+                ? "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400"
                 : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
           }`}
         >
@@ -137,7 +137,7 @@ export const LimitedTextarea = ({
             validation.remaining < 20
               ? "bg-red-100/90 dark:bg-red-900/50 text-red-700 dark:text-red-400"
               : validation.remaining < 50
-                ? "bg-orange-100/90 dark:bg-orange-900/50 text-orange-700 dark:text-orange-400"
+                ? "bg-amber-100/90 dark:bg-amber-900/50 text-amber-800 dark:text-amber-400"
                 : "bg-gray-100/90 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400"
           }`}
         >
@@ -185,7 +185,7 @@ export const PageUtilizationIndicator = ({metrics, twoPageMode}) => {
           {utilizationPercent}% filled
         </span>
         {utilizationPercent > 90 && (
-          <span className="text-xs font-medium text-orange-600 dark:text-orange-400">
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
             ⚠️ Nearly full
           </span>
         )}

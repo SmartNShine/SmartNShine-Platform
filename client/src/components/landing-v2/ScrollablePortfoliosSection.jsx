@@ -19,56 +19,44 @@ const PORTFOLIOS = [
     id: "magazine",
     num: "01",
     title: "Magazine Editorial",
-    role: "Staff Product Designer & Art Director",
-    candidate: "Elena Rostova",
-    subdomain: "smartnshine.in/p/elena.design",
     image: "/img/portfolios/1.png",
     category: "Editorial Monograph",
     badge: "Signature",
-    bgAccent: "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400",
-    description: "12-column editorial grid inspired by high-fashion architectural print publications.",
-    tags: ["Asymmetric Grid", "Serif Monograph", "Case Studies", "Custom Subdomain"],
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
+    description: "Large type and wide margins, like a printed magazine.",
+    tags: ["Asymmetric Grid", "Serif Monograph", "Case Studies"],
   },
   {
     id: "cyberdev",
     num: "02",
     title: "CyberDev Terminal",
-    role: "Senior Distributed Systems Engineer",
-    candidate: "David Chen",
-    subdomain: "smartnshine.in/p/david.systems",
     image: "/img/portfolios/2.png",
     category: "Developer Matrix",
     badge: "Popular Dark",
-    bgAccent: "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-    description: "High-contrast developer terminal with live GitHub star sync and repo metrics.",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
+    description: "A terminal look for developers, with room for GitHub projects.",
     tags: ["Terminal HUD", "GitHub Stars Sync", "System Logs", "Architecture"],
   },
   {
     id: "swiss",
     num: "03",
     title: "Swiss Architectural",
-    role: "Principal Frontend Architect",
-    candidate: "Marcus Vance",
-    subdomain: "smartnshine.in/p/marcus.arch",
     image: "/img/portfolios/3.png",
     category: "Minimalist II",
     badge: "Minimalist",
-    bgAccent: "bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400",
-    description: "Monochrome paper-and-ink grid with rigid typographic index and warm accent highlights.",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
+    description: "Black and white on a strict grid, with one warm accent.",
     tags: ["Condensed Swiss", "Warm Accent", "Blueprint Rows", "High Signal"],
   },
   {
     id: "liquidglass",
     num: "04",
     title: "Liquid Glass Spatial",
-    role: "Full-Stack AI Engineer",
-    candidate: "Sophia Lin",
-    subdomain: "smartnshine.in/p/sophia.ai",
     image: "/img/portfolios/4.png",
     category: "Spatial 3D",
     badge: "Spatial 3D",
-    bgAccent: "bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400",
-    description: "Layered translucent glass surfaces floating over ambient aurora fluid lights.",
+    bgAccent: "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10",
+    description: "See-through glass panels over soft moving light.",
     tags: ["Translucent Glass", "Ambient Aurora", "Spatial UI", "Refraction"],
   },
 ];
@@ -80,7 +68,7 @@ export default function ScrollablePortfoliosSection() {
     <section
       id="portfolios-showcase"
       className={`relative py-20 sm:py-28 lg:py-36 px-4 sm:px-6 lg:px-8 overflow-visible transition-colors duration-300 ${
-        isDarkMode ? "bg-[#06070a] text-zinc-100" : "bg-[#fafbfe] text-slate-900"
+        isDarkMode ? "bg-[#0a0a0a] text-zinc-100" : "bg-[#fafaf9] text-stone-900"
       }`}
     >
       {/* Background Soft Glows */}
@@ -92,32 +80,32 @@ export default function ScrollablePortfoliosSection() {
           {/* ================= LEFT COLUMN: STICKY OVERVIEW & CONTROLS ================= */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6 sm:space-y-8">
             <div className="space-y-3 sm:space-y-4">
-              <h2 className={`text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                From ATS resume <span className="font-light text-slate-400 dark:text-zinc-500">to live web portfolio.</span>
+              <h2 className={`text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight ${isDarkMode ? "text-white" : "text-stone-900"}`}>
+                From ATS resume to live web portfolio.
               </h2>
 
-              <p className={`text-sm sm:text-base lg:text-lg font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-slate-600"}`}>
+              <p className={`text-sm sm:text-base lg:text-lg font-light leading-relaxed tracking-normal ${isDarkMode ? "text-zinc-400" : "text-stone-600"}`}>
                 Don't stop at flat PDFs. Transform your verified resume data into a responsive personal website
-                hosted on your custom subdomain with automatic GitHub project sync.
+                at your own link, and import your projects from GitHub.
               </p>
             </div>
 
             {/* Feature Checklist */}
-            <div className="space-y-2.5 sm:space-y-3 font-light text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+            <div className="space-y-2.5 sm:space-y-3 font-light text-xs sm:text-sm text-stone-700 dark:text-zinc-300">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Instant public subdomain (<span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">smartnshine.in/p/you</span>)</span>
+                <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
+                <span>Your own public link (<span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">smartnshine.in/u/you</span>)</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
                 <span>One-click GitHub repository and star synchronization</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
                 <span>100% mobile, tablet, and ultra-wide responsive</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
                 <span>Search engine (SEO) and OpenGraph social card ready</span>
               </div>
             </div>
@@ -125,20 +113,20 @@ export default function ScrollablePortfoliosSection() {
             {/* CTA Box */}
             <div
               className={`p-5 sm:p-6 rounded-2xl border space-y-3 sm:space-y-4 ${
-                isDarkMode ? "bg-[#11121d] border-zinc-800" : "bg-white border-slate-200 shadow-sm"
+                isDarkMode ? "bg-[#11121d] border-zinc-800" : "bg-white border-stone-200 shadow-sm"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Ready in 60 Seconds
+                <span className="text-xs font-mono font-medium uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+                  Start from your resume
                 </span>
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  Free Tier Included
+                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-stone-100 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
+                  Free to design
                 </span>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed font-light">
-                Choose any template below to publish your professional portfolio with zero coding or hosting fees.
+              <p className="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed font-light">
+                Choose a theme, then design and preview your portfolio for free, with no coding. Publishing it needs the 21-day pass or Pro.
               </p>
 
               <Dashboard3DButton
@@ -165,49 +153,48 @@ export default function ScrollablePortfoliosSection() {
                 className={`group rounded-2xl sm:rounded-[32px] border overflow-hidden transition-colors duration-300 shadow-xl hover:shadow-2xl text-left ${
                   isDarkMode
                     ? "bg-[#11121d] border-zinc-800 shadow-black/80 hover:border-zinc-600"
-                    : "bg-white border-slate-200 shadow-slate-200/90 hover:border-zinc-300"
+                    : "bg-white border-stone-200 shadow-stone-200/90 hover:border-zinc-300"
                 }`}
               >
                 {/* Browser Mockup Chrome Bar */}
                 <div
                   className={`px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 ${
-                    isDarkMode ? "bg-[#161827] border-zinc-800" : "bg-slate-50 border-slate-200"
+                    isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-stone-100 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-400/90" />
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400/90" />
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
                     <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400/90" />
-                    <span className="ml-1 sm:ml-2 font-mono text-[11px] sm:text-xs font-medium text-slate-400 dark:text-zinc-500">
+                    <span className="ml-1 sm:ml-2 font-mono text-[11px] sm:text-xs font-medium text-stone-400 dark:text-zinc-500">
                       /{portfolio.num}
                     </span>
                   </div>
 
                   {/* Browser URL Box */}
                   <div
-                    className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-mono flex items-center gap-1.5 sm:gap-2 max-w-[160px] sm:max-w-[280px] truncate ${
+                    className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-mono flex items-center gap-1.5 sm:gap-2 max-w-[180px] sm:max-w-[280px] truncate ${
                       isDarkMode
                         ? "bg-[#0c0e14] text-zinc-300 border border-zinc-800"
-                        : "bg-white text-slate-700 border border-slate-200 shadow-xs"
+                        : "bg-white text-stone-700 border border-stone-200 shadow-xs"
                     }`}
                   >
                     <Globe className="w-3 h-3 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                    <span className="truncate">{portfolio.subdomain}</span>
+                    <span className="truncate">smartnshine.in/u/you</span>
                   </div>
 
-                  <span className="text-[11px] sm:text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 shrink-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Live
+                  <span className="text-[11px] sm:text-xs font-mono font-medium text-stone-500 dark:text-zinc-400 shrink-0">
+                    Sample
                   </span>
                 </div>
 
                 {/* Vertical Scrollable Canvas Viewport */}
-                <div className="relative h-[260px] sm:h-[380px] md:h-[460px] w-full overflow-y-auto overflow-x-hidden bg-slate-100 dark:bg-zinc-950 scroll-smooth">
+                <div className="relative h-[260px] sm:h-[380px] md:h-[460px] w-full overflow-y-auto overflow-x-hidden bg-stone-100 dark:bg-zinc-950 scroll-smooth">
                   <picture>
                     <source srcSet={portfolio.image.replace(/\.png$/, ".webp")} type="image/webp" />
                     <img
                       src={portfolio.image}
-                      alt={`${portfolio.title} Deployed Preview`}
+                      alt={`${portfolio.title} sample portfolio`}
                       width="720"
                       height="460"
                       className="w-full object-cover object-top transition-transform duration-700"
@@ -229,18 +216,18 @@ export default function ScrollablePortfoliosSection() {
                 {/* Bottom Card Footer Info */}
                 <div
                   className={`p-4 sm:p-6 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
-                    isDarkMode ? "bg-[#131522] border-zinc-800/80" : "bg-white border-slate-100"
+                    isDarkMode ? "bg-[#131522] border-zinc-800/80" : "bg-white border-stone-100"
                   }`}
                 >
                   <div className="space-y-0.5 sm:space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white">
+                      <h3 className="text-base sm:text-lg font-medium text-stone-900 dark:text-white">
                         {portfolio.title}
                       </h3>
-                      <span className="text-[11px] sm:text-xs font-mono text-slate-400 dark:text-zinc-500">• {portfolio.category}</span>
+                      <span className="text-[11px] sm:text-xs font-mono text-stone-400 dark:text-zinc-500">• {portfolio.category}</span>
                     </div>
-                    <p className="text-[11px] sm:text-xs font-light text-slate-500 dark:text-zinc-400">
-                      {portfolio.candidate} — {portfolio.role}
+                    <p className="text-[11px] sm:text-xs font-light text-stone-500 dark:text-zinc-400">
+                      {portfolio.description}
                     </p>
                   </div>
 
@@ -252,7 +239,7 @@ export default function ScrollablePortfoliosSection() {
                           className={`text-[9px] sm:text-[10px] font-mono px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border ${
                             isDarkMode
                               ? "bg-zinc-900 text-zinc-400 border-zinc-800"
-                              : "bg-slate-50 text-slate-600 border-slate-200"
+                              : "bg-stone-100 text-stone-600 border-stone-200 dark:bg-white/[0.06] dark:border-white/10"
                           }`}
                         >
                           {tag}

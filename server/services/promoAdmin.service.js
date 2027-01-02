@@ -122,6 +122,13 @@ async function checkCollege(next, campaign, db = null) {
   }
 }
 
+/** A campaign that still needs this college: any that hasn't ended, drafts and paused ones included. */
+export const openCampaignFor = (institutionId) => PromoCampaign.findOne({
+  institutionId,
+  status: { $ne: "expired" },
+  $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
+}).select("name").lean();
+
 export async function getCampaign(id) {
   const campaign = mongoose.isValidObjectId(id) && await PromoCampaign.findById(id);
   if (!campaign) throw notFound("Campaign");

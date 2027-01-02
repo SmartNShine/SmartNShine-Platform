@@ -1,6 +1,6 @@
 import React, { forwardRef, useRef, useEffect, useMemo } from "react";
 import { getResumeSocialLinks } from "@/utils/resumeSocialLinks";
-import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText } from "./templateUtils";
+import { isDescriptionDuplicatedInBullets, formatEducationDegreeAndField, cleanBulletText, technologyList } from "./templateUtils";
 import {
   Mail,
   Phone,
@@ -10,6 +10,7 @@ import {
   Linkedin,
   ExternalLink,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * MinimalTemplate - "The Swiss Minimalist / Dieter Rams Edition"
@@ -561,9 +562,7 @@ const MinimalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
             {renderSectionHeader(getSectionTitle("projects"))}
             <div>
               {resumeData.projects.map((proj, index) => {
-                const techList = Array.isArray(proj.technologies)
-                  ? proj.technologies.join(", ")
-                  : proj.technologies;
+                const techList = technologyList(proj.technologies).join(", ");
                 const hasDuplicatedDesc = isDescriptionDuplicatedInBullets(
                   proj.description,
                   proj.bullets
@@ -1083,7 +1082,7 @@ const MinimalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
           textAlign: isCentered ? "center" : "left",
         }}
       >
-        <h1
+        <NameHeading
           style={{
             fontSize: styles.nameSize,
             fontWeight: 800,
@@ -1094,7 +1093,7 @@ const MinimalTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, ref)
           }}
         >
           {resumeData.name || "Your Name"}
-        </h1>
+        </NameHeading>
 
         {/* Candidate Professional Title / Subtitle */}
         {(resumeData.title || resumeData.headline || resumeData.targetRole) && (

@@ -159,33 +159,9 @@ export const uploadResume = async (req, res) => {
     }
     filePath = req.file.path;
 
-    // Get user and check tier for AI extraction
+    // The daily limit is checked before this, by checkUsageLimit.
     const user = req.user;
-    const userId = user._id || user.userId;
-    const tier = user?.subscription?.tier || "free";
     const isAdmin = user?.role === "admin";
-    const hasExtractionLimit = !isAdmin && tier === "pro";
-
-    // Get usage limits for response
-    let limit = null;
-    let used = null;
-
-    // If using AI extraction and not admin, check daily limit
-    if (hasExtractionLimit) {
-      limit = user.getUsageLimit("aiResumeExtractionsPerDay");
-      used = user.usage?.aiResumeExtractionsToday || 0;
-
-      if (used >= limit) {
-        return res.status(403).json({
-          success: false,
-          error: "AI Extraction Limit Reached",
-          message: `You've used all ${limit} AI resume extractions for today. Try again tomorrow or upgrade your plan!`,
-          upgradeRequired: false,
-          limit,
-          used,
-        });
-      }
-    }
 
     console.log("📄 Processing file:", req.file.originalname);
 
@@ -194,7 +170,7 @@ export const uploadResume = async (req, res) => {
 
     if (!extractedText || extractedText.length < 50) {
       throw new Error(
-        "Insufficient text extracted from resume. Please ensure the file contains readable text."
+        "We couldn't read any text in this file. It may be a scan or a photo."
       );
     }
 
@@ -225,18 +201,8 @@ export const uploadResume = async (req, res) => {
       };
     }
 
-    // Increment AI extraction counter for pro users (skip for admins)
-    if (hasExtractionLimit) {
-      await User.findByIdAndUpdate(userId, {
-        $inc: {
-          "usage.aiResumeExtractions": 1,
-          "usage.aiResumeExtractionsToday": 1,
-        },
-      });
-      console.log(`✅ AI extraction count incremented for ${tier} user`);
-    } else if (isAdmin) {
-      console.log(`✅ Admin user - AI extraction count not incremented`);
-    }
+    // Only files that were read count towards the daily limit. Admins aren't counted.
+    await user.incrementUsage("resumeUpload");
 
     // AI usage tracking is handled by openai.service.js internally
     // No need to track here as parseResumeWithAI doesn't go through aiRouter
@@ -248,7 +214,6 @@ export const uploadResume = async (req, res) => {
       message,
       data: parsedData,
       aiUsed,
-      extractionsRemaining: hasExtractionLimit ? limit - (used + 1) : null,
     });
   } catch (error) {
     logger.error("Upload error", error, {}, "RESUME");

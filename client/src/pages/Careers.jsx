@@ -16,6 +16,7 @@ import {
   CareersCTA,
   OPEN_ROLES,
 } from "../components/careers";
+import {publicPage} from "@/content/publicPages";
 
 export default function Careers() {
   const navigate = useNavigate();
@@ -62,8 +63,7 @@ export default function Careers() {
   return (
     <div className="min-h-screen bg-white dark:bg-[#070709] text-zinc-900 dark:text-white transition-colors duration-500 font-scoutie selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-950">
       <SEO
-        title="Careers at SmartNShine - Join the Founding Team"
-        description="Join our fully remote early-stage team. We are looking for passionate builders in Growth, Marketing, Community, and Business Development."
+        {...publicPage("/careers")}
         keywords="SmartNShine careers, founding team jobs, remote startup hiring, growth marketer hiring, startup business partner jobs"
         url="https://smartnshine.in/careers"
       />

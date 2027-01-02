@@ -5,6 +5,8 @@ import {Layout, AdminLayout} from "./components/layout";
 import {ScrollToTop} from "./components/common";
 import SEO from "./components/common/SEO";
 import publicSeoRoutes from "./utils/publicSeoRoutes.json";
+import {loadFeaturePage} from "./pages/loadFeaturePage";
+import {CONTENT_PAGES} from "./content/featurePages";
 import {ProtectedRoute, AdminProtectedRoute} from "./components/auth";
 
 // Critical entry page - loaded immediately
@@ -27,9 +29,9 @@ const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Templates = lazy(() => import("./pages/Templates"));
 const GitHubImport = lazy(() => import("./pages/GitHubImport"));
 const ATSAnalyzer = lazy(() => import("./pages/ATSAnalyzer"));
-const JobSearch = lazy(() => import("./pages/JobSearch"));
 const SmartJobMatchPage = lazy(() => import("./pages/SmartJobMatchPage"));
 const Contact = lazy(() => import("./pages/Contact"));
+const FeaturePage = lazy(loadFeaturePage);
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Careers = lazy(() => import("./pages/Careers"));
@@ -53,6 +55,7 @@ const PublicPortfolio = lazy(() => import("./pages/PublicPortfolio"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
 const InstitutionManagement = lazy(() => import("./pages/admin/InstitutionManagement"));
+const PricingSale = lazy(() => import("./pages/admin/PricingSale"));
 const PromoCampaigns = lazy(() => import("./pages/admin/PromoCampaigns"));
 const UserDetails = lazy(() => import("./pages/admin/UserDetails"));
 const AIAnalytics = lazy(() => import("./pages/admin/AIAnalytics"));
@@ -84,6 +87,7 @@ const AIInterviewManagement = lazy(
 );
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const Earnings = lazy(() => import("./pages/admin/Earnings"));
+const UserJourney = lazy(() => import("./pages/admin/UserJourney"));
 const AIInterview = lazy(() => import("./pages/AIInterview"));
 const InterviewHistory = lazy(() => import("./pages/InterviewHistory"));
 const InterviewResult = lazy(() => import("./pages/InterviewResult"));
@@ -117,8 +121,8 @@ import {NavigationBlockerProvider} from "./context/NavigationBlockerContext";
 const LoadingFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
     <div className="text-center">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-500"></div>
-      <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 dark:border-brand-500"></div>
+      <p className="mt-4 text-stone-600 dark:text-gray-400">Loading...</p>
     </div>
   </div>
 );
@@ -175,15 +179,18 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/landing-preview" element={<Navigate to="/" replace />} />
             <Route path="/landing-v2" element={<Navigate to="/" replace />} />
-            <Route path="/portfolio-builder" element={<Navigate to="/portfolio" replace />} />
-            <Route path="/portfolios" element={<Navigate to="/portfolio" replace />} />
-            <Route path="/ats-resume-checker" element={<Navigate to="/ats-analyzer" replace />} />
+            {CONTENT_PAGES.map(({path}) => (
+              <Route key={path} path={path} element={<FeaturePage key={path} path={path} />} />
+            ))}
+            <Route path="/portfolios" element={<Navigate to="/portfolio-builder" replace />} />
             <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
             <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
             <Route path="/portfolio/create" element={<Navigate to="/portfolio/new" replace />} />
-            <Route path="/ai-interview" element={<Navigate to="/interview/preview" replace />} />
-            <Route path="/interview/prep" element={<Navigate to="/interview/preview" replace />} />
-            <Route path="/jobs" element={<Navigate to="/job-search" replace />} />
+            <Route path="/ai-interview" element={<Navigate to="/ai-mock-interview" replace />} />
+            <Route path="/interview/prep" element={<Navigate to="/ai-mock-interview" replace />} />
+            {/* Job search is hidden while /api/jobs is off in server.js (Razorpay compliance); pages/JobSearch.jsx is kept for its return */}
+            <Route path="/jobs" element={<Navigate to="/" replace />} />
+            <Route path="/job-search" element={<Navigate to="/" replace />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/careers/apply" element={<CareerApplyPage />} />
             <Route path="/careers/apply/:jobId" element={<CareerApplyPage />} />
@@ -248,7 +255,6 @@ function App() {
               {/* Public High-SEO Routes */}
               <Route path="/templates" element={<Templates />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/job-search" element={<JobSearch />} />
               <Route
                 path="/smart-job-match"
                 element={
@@ -403,7 +409,9 @@ function App() {
             >
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="earnings" element={<Earnings />} />
+              <Route path="journey" element={<UserJourney />} />
               <Route path="institutions" element={<InstitutionManagement />} />
+              <Route path="pricing" element={<PricingSale />} />
               <Route path="campaigns" element={<PromoCampaigns />} />
               <Route path="users" element={<UserManagement />} />
               <Route path="users/:userId" element={<UserDetails />} />

@@ -80,14 +80,14 @@ const Segmented = ({label, value, options, onChange}) => (
             aria-checked={checked}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
-            className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-[background-color,color,box-shadow] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-[background-color,color,box-shadow] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 ${
               checked
                 ? "bg-white text-zinc-900 shadow-sm dark:bg-white/10 dark:text-white"
                 : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
             <OptionIcon
-              className={`h-4 w-4 shrink-0 ${checked ? "text-blue-600 dark:text-sky-300" : ""}`}
+              className={`h-4 w-4 shrink-0 ${checked ? "text-brand-700 dark:text-brand-300" : ""}`}
               aria-hidden="true"
             />
             <span className="min-w-0">
@@ -357,7 +357,7 @@ export const SetupStep = ({
                 onChange={(event) => setJobDescription(event.target.value)}
                 placeholder="Paste the responsibilities and requirements"
                 rows={4}
-                className="w-full resize-y rounded-xl border border-zinc-200 bg-white p-3 text-sm text-zinc-900 outline-none transition-[border-color,box-shadow] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
+                className="w-full resize-y rounded-xl border border-zinc-200 bg-white p-3 text-sm text-zinc-900 outline-none transition-[border-color,box-shadow] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
               />
             </div>
           )}
@@ -469,7 +469,7 @@ export const SetupStep = ({
                 type="button"
                 onClick={() => onTestVoice?.("greeting")}
                 disabled={isVoiceBusy}
-                className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-60"
+                className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-300 disabled:opacity-60"
               >
                 {isVoiceBusy ? (
                   <>
@@ -525,7 +525,7 @@ export const SetupStep = ({
               type="button"
               onClick={onStart}
               disabled={isSubmitting || !isReadyToStart}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-[background-color,transform] duration-150 hover:bg-blue-500 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-500"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-action px-6 text-sm font-semibold text-action-fg shadow-md transition-[background-color,transform] duration-150 hover:bg-action-hover active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-500"
             >
               {isSubmitting ? (
                 <>

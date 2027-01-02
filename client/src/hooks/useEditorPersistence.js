@@ -20,14 +20,17 @@ export const useEditorPersistence = ({
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState(null);
   const [autoSaving, setAutoSaving] = useState(false);
+  const unsavedImport = locationState?.unsavedImport;
 
   useEffect(() => {
     if (!resumeData || !originalResumeData) return;
 
+    // An uploaded resume that was never saved would be lost, even if nothing was edited.
+    const neverSaved = Boolean(unsavedImport && !resumeData._id);
     const hasChanges =
       JSON.stringify(resumeData) !== JSON.stringify(originalResumeData);
-    setHasUnsavedChanges(hasChanges);
-  }, [resumeData, originalResumeData]);
+    setHasUnsavedChanges(neverSaved || hasChanges);
+  }, [resumeData, originalResumeData, unsavedImport]);
 
   useEffect(() => {
     if (hasUnsavedChanges) {

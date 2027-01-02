@@ -32,6 +32,7 @@ import {
   ContactInfoSidebar,
   FeedbackTab,
 } from "@/components/contact";
+import {publicPage} from "@/content/publicPages";
 
 export default function Contact() {
   const [searchParams] = useSearchParams();
@@ -214,7 +215,7 @@ export default function Contact() {
 
     if (!isValid) {
       toast.error(Object.values(validationErrors)[0], {
-        icon: <TriangleAlert className="w-4 h-4 text-amber-600" />,
+        icon: <TriangleAlert className="w-4 h-4 text-brand-600" />,
         duration: 4000,
       });
       return;
@@ -225,7 +226,7 @@ export default function Contact() {
     try {
       await feedbackAPI.submitFeedback(feedbackForm);
       toast.success("Feedback submitted successfully! Thank you!", {
-        icon: <PartyPopper className="w-4 h-4 text-indigo-600" />,
+        icon: <PartyPopper className="w-4 h-4 text-brand-700" />,
         duration: 3000,
       });
 
@@ -276,10 +277,9 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
-        title="Contact Us & Feedback - Help Desk | SmartNShine"
-        description="Get in touch with the SmartNShine support team. Submit technical inquiries, bug reports, and product feedback directly to our developers."
+        {...publicPage("/contact")}
         keywords="contact support, customer service, feedback, help center, resume builder support"
         url="https://smartnshine.in/contact"
       />

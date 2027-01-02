@@ -3,9 +3,9 @@ import { Helmet } from "react-helmet-async";
 import PropTypes from "prop-types";
 
 const SEO = ({
-  title = "SmartNShine - #1 ATS Resume Builder, Developer Portfolio Maker & AI Interview Platform",
-  description = "Build 98%+ pass rate ATS resumes, generate stunning interactive developer portfolios from GitHub, check real-time ATS scores, and practice AI voice mock interviews. Free templates & instant export.",
-  keywords = "ATS resume builder, free developer portfolio builder, portfolio maker, ATS score checker, Taleo resume checker, Workday resume format, software engineer portfolio, modern resume templates, AI bullet optimizer, free resume maker PDF, AI mock interview, GitHub portfolio generator",
+  title = "SmartNShine: AI Resume Builder, Portfolio & Mock Interviews",
+  description = "SmartNShine helps students and job seekers build an ATS-friendly resume, check it against a job, publish a portfolio website and practise interviews with AI.",
+  keywords = "SmartNShine, AI resume builder, ATS resume checker, portfolio website builder, AI mock interview, resume builder for freshers",
   image = "https://smartnshine.in/social-preview.png",
   imageAlt = null,
   imageWidth = 1200,
@@ -98,12 +98,12 @@ const SEO = ({
         />
       )}
 
-      {/* Canonical URL */}
-      <link rel="canonical" href={normalizedUrl} />
+      {/* Canonical URL. Pages that do not exist pass url={null}. */}
+      {normalizedUrl && <link rel="canonical" href={normalizedUrl} />}
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
-      <meta property="og:url" content={normalizedUrl} />
+      {normalizedUrl && <meta property="og:url" content={normalizedUrl} />}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
@@ -139,7 +139,7 @@ const SEO = ({
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:url" content={normalizedUrl} />
+      {normalizedUrl && <meta name="twitter:url" content={normalizedUrl} />}
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />

@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -17,6 +18,7 @@ import {
   Award,
   Code2,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * NordicSplitTemplate - "Nordic Two-Column Architect" Archetype
@@ -379,7 +381,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
         }}
       >
         <div>
-          <h1
+          <NameHeading
             style={{
               fontSize: styles.nameSize,
               fontWeight: 800,
@@ -390,7 +392,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
             }}
           >
             {resumeData.name || "Candidate Name"}
-          </h1>
+          </NameHeading>
 
           {(resumeData.title || resumeData.jobTitle || resumeData.designation) && (
             <div
@@ -828,7 +830,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
                       )}
                     </div>
 
-                    {proj.technologies && (
+                    {technologyList(proj.technologies).length > 0 && (
                       <div
                         style={{
                           fontSize: "7.8pt",
@@ -837,7 +839,7 @@ const NordicSplitTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }, 
                           marginBottom: "2px",
                         }}
                       >
-                        Stack: {proj.technologies}
+                        Stack: {technologyList(proj.technologies).join(", ")}
                       </div>
                     )}
 

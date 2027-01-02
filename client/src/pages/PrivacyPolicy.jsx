@@ -6,16 +6,16 @@ const PrivacyPolicy = () => {
     <div className="min-h-screen bg-white dark:bg-black py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto pt-14">
         {/* Header */}
-        <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-gray-200 dark:border-white/10">
+        <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none p-8 mb-8 border border-stone-200 dark:border-white/10">
           <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-gray-100 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-white/10">
-              <Shield className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+            <div className="p-3 bg-stone-100 dark:bg-zinc-900 rounded-lg border border-stone-200 dark:border-white/10">
+              <Shield className="w-8 h-8 text-brand-700 dark:text-brand-400" />
             </div>
             <div>
-              <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="text-4xl font-black tracking-tight text-stone-900 dark:text-white">
                 Privacy Policy
               </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+              <p className="text-sm text-stone-600 dark:text-gray-400 mt-2">
                 Last Updated:{" "}
                 {new Date().toLocaleDateString("en-US", {
                   year: "numeric",
@@ -25,17 +25,17 @@ const PrivacyPolicy = () => {
               </p>
             </div>
           </div>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-stone-600 dark:text-gray-400">
             Your privacy is important to us. Learn how we collect, use, and
             protect your data.
           </p>
         </div>
 
         {/* Content Section */}
-        <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none border border-gray-200 dark:border-white/10 p-8 md:p-12 space-y-8">
+        <div className="bg-white dark:bg-black rounded-3xl shadow-sm dark:shadow-none border border-stone-200 dark:border-white/10 p-8 md:p-12 space-y-8">
           {/* Introduction */}
           <section>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-stone-700 dark:text-gray-300 leading-relaxed">
               Welcome to SmartNShine. This Privacy Policy explains how we
               collect, use, disclose, and safeguard your information when you
               use our AI-powered resume builder service. Please read this
@@ -47,16 +47,16 @@ const PrivacyPolicy = () => {
           {/* 1. Information We Collect */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <FileText className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 1. Information We Collect
               </h2>
             </div>
-            <div className="space-y-4 text-gray-700 dark:text-gray-300">
+            <div className="space-y-4 text-stone-700 dark:text-gray-300">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   1.1 Personal Information
                 </h3>
                 <p className="leading-relaxed">
@@ -76,7 +76,7 @@ const PrivacyPolicy = () => {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   1.2 Automatically Collected Information
                 </h3>
                 <p className="leading-relaxed">
@@ -91,7 +91,7 @@ const PrivacyPolicy = () => {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   1.3 AI-Generated Content
                 </h3>
                 <p className="leading-relaxed">
@@ -107,14 +107,14 @@ const PrivacyPolicy = () => {
           {/* 2. How We Use Your Information */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-                <Eye className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <Eye className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 2. How We Use Your Information
               </h2>
             </div>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed mb-3">
                 We use the information we collect to:
               </p>
@@ -139,16 +139,16 @@ const PrivacyPolicy = () => {
           {/* 3. Data Storage and Security */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                <Lock className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <Lock className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 3. Data Storage and Security
               </h2>
             </div>
-            <div className="space-y-4 text-gray-700 dark:text-gray-300">
+            <div className="space-y-4 text-stone-700 dark:text-gray-300">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   3.1 Data Storage
                 </h3>
                 <p className="leading-relaxed">
@@ -160,7 +160,7 @@ const PrivacyPolicy = () => {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   3.2 Security Measures
                 </h3>
                 <p className="leading-relaxed">
@@ -177,7 +177,7 @@ const PrivacyPolicy = () => {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="font-semibold text-stone-900 dark:text-white mb-2">
                   3.3 Data Retention
                 </h3>
                 <p className="leading-relaxed">
@@ -192,20 +192,20 @@ const PrivacyPolicy = () => {
           {/* 4. Third-Party Services */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded-lg">
-                <UserCheck className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <UserCheck className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 4. Third-Party Services
               </h2>
             </div>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed mb-3">
                 We use the following third-party services:
               </p>
               <div className="space-y-3">
-                <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                <div className="bg-white dark:bg-black p-5 rounded-xl border border-stone-200 dark:border-white/10">
+                  <h4 className="font-semibold text-stone-900 dark:text-white mb-1">
                     OpenAI GPT-5.4
                   </h4>
                   <p className="text-sm">
@@ -215,15 +215,15 @@ const PrivacyPolicy = () => {
                       href="https://openai.com/policies/privacy-policy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-brand-700 dark:text-brand-400 hover:underline"
                     >
                       OpenAI's Privacy Policy
                     </a>
                     .
                   </p>
                 </div>
-                <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                <div className="bg-white dark:bg-black p-5 rounded-xl border border-stone-200 dark:border-white/10">
+                  <h4 className="font-semibold text-stone-900 dark:text-white mb-1">
                     Razorpay
                   </h4>
                   <p className="text-sm">
@@ -232,15 +232,15 @@ const PrivacyPolicy = () => {
                       href="https://razorpay.com/privacy/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-brand-700 dark:text-brand-400 hover:underline"
                     >
                       Razorpay's Privacy Policy
                     </a>
                     .
                   </p>
                 </div>
-                <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                <div className="bg-white dark:bg-black p-5 rounded-xl border border-stone-200 dark:border-white/10">
+                  <h4 className="font-semibold text-stone-900 dark:text-white mb-1">
                     Google OAuth & GitHub OAuth
                   </h4>
                   <p className="text-sm">
@@ -248,8 +248,8 @@ const PrivacyPolicy = () => {
                     respective privacy policies.
                   </p>
                 </div>
-                <div className="bg-white dark:bg-black p-5 rounded-xl border border-gray-200 dark:border-white/10">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                <div className="bg-white dark:bg-black p-5 rounded-xl border border-stone-200 dark:border-white/10">
+                  <h4 className="font-semibold text-stone-900 dark:text-white mb-1">
                     Your college's placement cell
                   </h4>
                   <p className="text-sm">
@@ -269,14 +269,14 @@ const PrivacyPolicy = () => {
           {/* 5. Your Rights */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-pink-100 dark:bg-pink-900 rounded-lg">
-                <Shield className="w-6 h-6 text-pink-600 dark:text-pink-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <Shield className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 5. Your Privacy Rights
               </h2>
             </div>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed mb-3">You have the right to:</p>
               <ul className="list-disc ml-6 space-y-2">
                 <li>
@@ -308,7 +308,7 @@ const PrivacyPolicy = () => {
                 To exercise these rights, please contact us at{" "}
                 <a
                   href="mailto:contact@smartnshine.in"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-brand-700 dark:text-brand-400 hover:underline"
                 >
                   contact@smartnshine.in
                 </a>
@@ -320,14 +320,14 @@ const PrivacyPolicy = () => {
           {/* 6. Cookies */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                <Eye className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <Eye className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 6. Cookies and Tracking
               </h2>
             </div>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed mb-3">
                 We use cookies and similar technologies to:
               </p>
@@ -346,10 +346,10 @@ const PrivacyPolicy = () => {
 
           {/* 7. Children's Privacy */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               7. Children's Privacy
             </h2>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed">
                 Our service is not intended for individuals under 16 years of
                 age. We do not knowingly collect personal information from
@@ -362,10 +362,10 @@ const PrivacyPolicy = () => {
 
           {/* 8. Changes to Privacy Policy */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">
               8. Changes to This Privacy Policy
             </h2>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed">
                 We may update this Privacy Policy from time to time. We will
                 notify you of any changes by posting the new Privacy Policy on
@@ -378,27 +378,27 @@ const PrivacyPolicy = () => {
           {/* 9. Contact Us */}
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Mail className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+                <Mail className="w-6 h-6 text-brand-700 dark:text-brand-400" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
                 9. Contact Us
               </h2>
             </div>
-            <div className="text-gray-700 dark:text-gray-300">
+            <div className="text-stone-700 dark:text-gray-300">
               <p className="leading-relaxed mb-4">
                 If you have questions or concerns about this Privacy Policy or
                 our data practices, please contact us:
               </p>
-              <div className="bg-blue-50 dark:bg-blue-950/20 p-5 rounded-xl border border-blue-200 dark:border-blue-900/40 space-y-2">
-                <p className="font-semibold text-gray-900 dark:text-white">
+              <div className="bg-stone-100 dark:bg-white/[0.03] p-5 rounded-xl border border-stone-200 dark:border-white/10 space-y-2">
+                <p className="font-semibold text-stone-900 dark:text-white">
                   SmartNShine Privacy Team
                 </p>
                 <p>
                   <strong>Email:</strong>{" "}
                   <a
                     href="mailto:contact@smartnshine.in"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-brand-700 dark:text-brand-400 hover:underline"
                   >
                     contact@smartnshine.in
                   </a>
@@ -407,7 +407,7 @@ const PrivacyPolicy = () => {
                   <strong>Support:</strong>{" "}
                   <Link
                     to="/contact"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-brand-700 dark:text-brand-400 hover:underline"
                   >
                     Contact Form
                   </Link>
@@ -417,10 +417,10 @@ const PrivacyPolicy = () => {
           </section>
 
           {/* Back to Home */}
-          <div className="pt-8 border-t border-gray-200 dark:border-gray-700">
+          <div className="pt-8 border-t border-stone-200 dark:border-gray-700">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white dark:bg-white dark:text-black dark:hover:bg-gray-100 rounded-lg font-semibold transition-all duration-300 shadow-sm hover:shadow-md"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white dark:bg-white dark:text-black dark:hover:bg-gray-100 rounded-lg font-semibold transition-all duration-300 shadow-sm hover:shadow-md"
             >
               <Shield className="w-5 h-5" />
               Back to Home

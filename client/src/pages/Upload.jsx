@@ -1,13 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDropzone } from "react-dropzone";
-import toast from "react-hot-toast";
 import SEO from "@/components/common/SEO";
-import { resumeAPI } from "@/api/api";
-import { useAuth } from "@/context/AuthContext";
-import { parseValidationErrors } from "@/utils/errorHandler";
 import UpgradeRequiredModal from "@/components/common/modals/UpgradeRequiredModal";
-import { useToggle } from "@/hooks";
+import { FIRST_TEMPLATE } from "@/components/dashboard/firstResumeDraft";
+import { useOpenSavedResume, useResumeImport } from "@/hooks/useResumeImport";
+import { takeCheckedResume } from "@/utils/checkedResume";
 import {
   UploadBanner,
   UploadDropzone,
@@ -17,60 +14,24 @@ import {
 } from "@/components/upload";
 
 export default function Upload() {
-  const [uploading, , setUploadingTrue, setUploadingFalse] = useToggle(false);
-  const [error, setError] = useState("");
-  const [
-    showUpgradeModal,
-    ,
-    setShowUpgradeModalTrue,
-    setShowUpgradeModalFalse,
-  ] = useToggle(false);
-  const [upgradeMessage, setUpgradeMessage] = useState("");
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const openSaved = useOpenSavedResume();
+  const fromChecker = useRef(false);
+  const { getRootProps, getInputProps, importFile, isDragActive, uploading, error, upgradeMessage, closeUpgrade } =
+    useResumeImport((resumeData) =>
+      fromChecker.current
+        ? openSaved({ ...resumeData, startedFrom: "checker", templateId: FIRST_TEMPLATE, resumeTitle: resumeData.resumeTitle || "My resume" })
+        : navigate("/editor", { state: { resumeData, fromUpload: true, unsavedImport: true } })
+    );
 
-  const onDrop = async (acceptedFiles) => {
-    if (acceptedFiles.length === 0) return;
-
-    const file = acceptedFiles[0];
-    setError("");
-    setUploadingTrue();
-
-    try {
-      const formData = new FormData();
-      formData.append("resume", file);
-
-      const response = await resumeAPI.upload(formData);
-      const resumeData = response.data?.data;
-      if (!resumeData || typeof resumeData !== "object" || Array.isArray(resumeData)) {
-        setError("The uploaded file could not be parsed into a resume. Please try again.");
-        return;
-      }
-
-      if (response.data.aiUsed === null) {
-        toast(response.data.message);
-      }
-      navigate("/editor", { state: { resumeData, fromUpload: true } });
-    } catch (err) {
-      console.error("Upload error:", err);
-
-      // Check if it's a subscription/upgrade required error
-      if (
-        !isAdmin &&
-        (err.response?.data?.upgradeRequired || err.response?.data?.quotaExceeded)
-      ) {
-        setUpgradeMessage(
-          err.response.data.message || "Upgrade to access this premium feature!"
-        );
-        setShowUpgradeModalTrue();
-      } else {
-        setError(parseValidationErrors(err));
-      }
-    } finally {
-      setUploadingFalse();
-    }
-  };
+  // Someone who pressed "Fix it in the editor" after the free check has already chosen their file.
+  useEffect(() => {
+    const file = takeCheckedResume();
+    if (!file) return;
+    fromChecker.current = true;
+    importFile(file);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
 
   // Create blank resume and navigate to editor
   const createBlankResume = () => {
@@ -79,20 +40,8 @@ export default function Upload() {
     });
   };
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      "application/pdf": [".pdf"],
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-        [".docx"],
-      "application/msword": [".doc"],
-    },
-    multiple: false,
-    maxSize: 5 * 1024 * 1024, // 5MB
-  });
-
   return (
-    <div className="min-h-screen dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 transition-colors duration-200">
       <SEO
         title="Upload Your Resume - AI Enhancer | SmartNShine"
         description="Upload your existing resume to let our AI extract, categorize, and transform it into an ATS-optimized, recruiter-ready resume in seconds."
@@ -127,10 +76,10 @@ export default function Upload() {
       </div>
 
       {/* Upgrade Modal */}
-      {showUpgradeModal && (
+      {upgradeMessage && (
         <UpgradeRequiredModal
-          isOpen={showUpgradeModal}
-          onClose={setShowUpgradeModalFalse}
+          isOpen
+          onClose={closeUpgrade}
           message={upgradeMessage}
           title="Upgrade Required"
           feature="AI Resume Parsing"

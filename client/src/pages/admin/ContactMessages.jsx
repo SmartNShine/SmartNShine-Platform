@@ -156,7 +156,7 @@ const ContactMessages = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <span className="px-3 py-1 bg-primary-50 dark:bg-primary-500/15 border border-primary-200 dark:border-primary-500/25 rounded-full text-primary-700 dark:text-primary-300 text-xs font-medium inline-block mb-3">
+        <span className="px-3 py-1 bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 rounded-full text-stone-700 dark:text-zinc-200 text-xs font-medium inline-block mb-3">
           Messages
         </span>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
@@ -516,7 +516,7 @@ const ContactMessages = () => {
                 {/* Contact Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 bg-primary-100 dark:bg-primary-500/20 rounded-lg">
+                    <div className="p-2 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
                       <User className="w-5 h-5 text-primary-700 dark:text-primary-300" />
                     </div>
                     <div>
@@ -662,7 +662,7 @@ const ContactMessages = () => {
                       handleStatusUpdate(selectedMessage._id, "replied")
                     }
                     disabled={updating}
-                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 font-medium shadow-sm"
+                    className="px-4 py-2 bg-action hover:bg-action-hover text-action-fg rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 font-medium shadow-sm"
                   >
                     {updating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

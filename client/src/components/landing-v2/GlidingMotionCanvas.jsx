@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { getCoreEngineeringTemplate } from "@/data/coreEngineeringTemplates";
-import { getCareerExample } from "@/data/entcResumeData";
 import {
   ExternalLink,
   Github,
@@ -32,262 +31,8 @@ import {
   Check
 } from "lucide-react";
 
-// Code-split resume templates into separate chunks loaded on demand
-const ClassicTemplate = lazy(() => import("../templates/ClassicTemplate"));
-const TechTemplate = lazy(() => import("../templates/TechTemplate"));
-const ModernTemplate = lazy(() => import("../templates/ModernTemplate"));
-const ImpactProTemplate = lazy(() => import("../templates/ImpactProTemplate"));
-const MinimalTemplate = lazy(() => import("../templates/MinimalTemplate"));
-const ExecutiveTemplate = lazy(() => import("../templates/ExecutiveTemplate"));
-const SiliconValleyTemplate = lazy(() => import("../templates/SiliconValleyTemplate"));
-const LatexAcademicTemplate = lazy(() => import("../templates/LatexAcademicTemplate"));
-const NordicSplitTemplate = lazy(() => import("../templates/NordicSplitTemplate"));
-const GitHubStyleTemplate = lazy(() => import("../templates/GitHubStyleTemplate"));
-const Creative2Template = lazy(() => import("../templates/Creative2Template"));
-const StrategicLeadershipTemplate = lazy(() => import("../templates/StrategicLeadershipTemplate"));
-const Professional2Template = lazy(() => import("../templates/Professional2Template"));
-const ProfessionalV2Template = lazy(() => import("../templates/ProfessionalV2Template"));
-const StructuredPhotoTemplate = lazy(() => import("../templates/StructuredPhotoTemplate"));
-
-// ============================================================================
-// REAL ATS RESUME DATA
-// ============================================================================
-const fullResumeData1 = {
-  name: "Alex Morgan",
-  contact: {
-    email: "alex.morgan@techmail.io",
-    phone: "+1 (555) 349-2810",
-    location: "San Francisco, CA",
-    linkedin: "https://linkedin.com/in/alexmorgan-eng",
-    github: "https://github.com/alexmorgan-dev",
-    website: "https://alexmorgan.dev",
-  },
-  summary:
-    "High-impact Senior Full Stack Engineer with 6+ years of specialized experience in distributed microservices, React 19 architecture, and ultra-high-throughput PostgreSQL databases. Proven track record of scaling high-availability enterprise applications handling over 10M daily transactions with 99.999% uptime.",
-  experience: [
-    {
-      title: "Staff Software Engineer & Tech Lead",
-      company: "CloudScale Technologies",
-      location: "San Francisco, CA",
-      startDate: "03/2022",
-      endDate: "Present",
-      current: true,
-      bullets: [
-        "Architected distributed event-driven microservices processing 4.2M daily API requests with 99.99% uptime SLA.",
-        "Optimized PostgreSQL queries, indexing, and Redis cluster caching, slashing p99 latency from 340ms to 48ms.",
-        "Led a cross-functional squad of 9 engineers and spearheaded zero-downtime migration to Kubernetes & AWS ECS.",
-        "Engineered automated CI/CD deployment pipelines cutting staging-to-production deployment cycles by 65%.",
-      ],
-    },
-    {
-      title: "Senior Backend Systems Engineer",
-      company: "Stripe Infrastructure",
-      location: "San Francisco, CA",
-      startDate: "06/2019",
-      endDate: "02/2022",
-      current: false,
-      bullets: [
-        "Built mission-critical payment webhook pipelines handling $14M monthly transactional throughput with zero data loss.",
-        "Resolved connection concurrency bottlenecks using connection poolers and resilient asynchronous queue workers.",
-        "Designed and published standardized internal REST & gRPC API schemas adopted across 14 internal product squads.",
-      ],
-    },
-    {
-      title: "Full Stack Software Developer",
-      company: "Nexus Labs",
-      location: "San Jose, CA",
-      startDate: "08/2017",
-      endDate: "05/2019",
-      current: false,
-      bullets: [
-        "Developed responsive React and Node.js dashboards utilized by 85,000+ active enterprise business users.",
-        "Implemented end-to-end OAuth2 authentication, RBAC authorization, and automated regression test coverage.",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "B.S. in Computer Science & Engineering",
-      institution: "University of California, Berkeley",
-      graduationDate: "2017",
-      gpa: "3.88 / 4.0",
-    },
-  ],
-  skills: [
-    {
-      category: "Languages & Frameworks",
-      items: ["TypeScript", "JavaScript (ES6+)", "Go", "Python", "React 19", "Next.js", "Node.js", "GraphQL"],
-    },
-    {
-      category: "Cloud, DB & DevOps",
-      items: ["PostgreSQL", "Redis", "Docker", "Kubernetes", "AWS (ECS, S3, RDS)", "Terraform", "Kafka", "Prometheus"],
-    },
-    {
-      category: "Architecture & Practices",
-      items: ["Distributed Systems", "Microservices", "CI/CD Pipelines", "System Design", "Agile Leadership"],
-    },
-  ],
-  projects: [
-    {
-      name: "Distributed Raft Consensus Key-Value Store",
-      bullets: ["Engineered fault-tolerant distributed key-value storage engine in Go with Raft consensus protocol and gRPC."],
-      technologies: "Go, gRPC, Protobuf, Docker, Raft",
-    },
-    {
-      name: "Real-Time Collaborative Code Editor",
-      bullets: ["Built real-time web editor supporting multi-user simultaneous code synchronization using WebSockets and CRDTs."],
-      technologies: "React 19, Node.js, WebSockets, Redis, PostgreSQL",
-    },
-  ],
-  certifications: [
-    {
-      name: "AWS Certified Solutions Architect – Professional",
-      issuer: "Amazon Web Services",
-      date: "2023",
-    },
-    {
-      name: "Certified Kubernetes Administrator (CKA)",
-      issuer: "Linux Foundation / CNCF",
-      date: "2022",
-    },
-  ],
-  achievements: [
-    "Published peer-reviewed paper on high-throughput distributed consensus architectures (IEEE 2023).",
-    "1st Place Winner at Silicon Valley Hackathon 2022 out of 350+ competing developer teams.",
-  ],
-  customSections: [],
-  selectedTheme: "navy",
-  sectionOrder: ["summary", "skills", "experience", "education", "projects", "certifications"],
-};
-
-const fullResumeData2 = {
-  name: "David Kumar",
-  contact: {
-    email: "david.kumar@cloudscale.net",
-    phone: "+1 (555) 892-1049",
-    location: "Austin, TX",
-    linkedin: "https://linkedin.com/in/davidkumar-sre",
-    github: "https://github.com/davidkumar",
-    website: "https://davidkumar.io",
-  },
-  summary:
-    "Senior Cloud & DevOps Architect with 5+ years of experience in multi-cloud Kubernetes governance, infrastructure as code (IaC) with Terraform, and enterprise Prometheus/Grafana observability platforms. Specialized in building zero-trust cloud infrastructure and high-resilience GitOps deployment pipelines.",
-  experience: [
-    {
-      title: "Staff SRE & Infrastructure Lead",
-      company: "Enterprise Cloud Systems",
-      location: "Austin, TX",
-      startDate: "01/2021",
-      endDate: "Present",
-      current: true,
-      bullets: [
-        "Architected multi-region Kubernetes clusters across AWS and GCP, maintaining 99.999% uptime across 450+ microservices.",
-        "Automated Terraform infrastructure provisioning reducing cloud environment rollout from 3 days to 18 minutes.",
-        "Implemented Datadog and Grafana alerting suites that cut mean time to resolution (MTTR) by 54% company-wide.",
-        "Enforced zero-trust network policies and secrets rotation with HashiCorp Vault across all Kubernetes workloads.",
-      ],
-    },
-    {
-      title: "DevOps & Cloud Engineer",
-      company: "Apex Fintech Solutions",
-      location: "Austin, TX",
-      startDate: "06/2018",
-      endDate: "12/2020",
-      current: false,
-      bullets: [
-        "Led containerization initiative for 30+ monolithic Java/Node services to Docker and orchestrated migration to EKS.",
-        "Reduced monthly AWS cloud infrastructure spend by $38,000 through auto-scaling groups and Spot instance scheduling.",
-      ],
-    },
-    {
-      title: "Junior Cloud Engineer",
-      company: "Austin Tech Works",
-      location: "Austin, TX",
-      startDate: "05/2017",
-      endDate: "05/2018",
-      current: false,
-      bullets: [
-        "Configured Linux bastion hosts, VPC subnets, and automated weekly backup retention workflows.",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "B.Tech in Information Technology",
-      institution: "University of Texas, Austin",
-      graduationDate: "2017",
-      gpa: "3.92 / 4.0",
-    },
-  ],
-  skills: [
-    {
-      category: "Cloud & Container Platforms",
-      items: ["Kubernetes", "Docker", "AWS (EKS, VPC, IAM)", "GCP (GKE)", "Terraform", "ArgoCD", "Helm", "Linux Kernel"],
-    },
-    {
-      category: "Observability & Security",
-      items: ["Prometheus", "Grafana", "Datadog", "HashiCorp Vault", "Istio Service Mesh", "OpenTelemetry"],
-    },
-    {
-      category: "Automation & Languages",
-      items: ["Python", "Go", "Bash / Shell", "GitHub Actions", "GitLab CI", "Ansible"],
-    },
-  ],
-  projects: [
-    {
-      name: "Multi-Cloud Kubernetes GitOps Mesh",
-      bullets: ["Automated zero-downtime GitOps pipeline across 450+ microservices with automated canary rollbacks."],
-      technologies: "Kubernetes, Go, ArgoCD, Terraform, Helm",
-    },
-    {
-      name: "Automated Cloud Cost Optimizer Bot",
-      bullets: ["Developed an open-source Slack bot that scans underutilized cloud resources and triggers automated right-sizing."],
-      technologies: "Python, AWS Lambda, Boto3, Slack API",
-    },
-  ],
-  certifications: [
-    {
-      name: "Certified Kubernetes Administrator (CKA)",
-      issuer: "Cloud Native Computing Foundation",
-      date: "2023",
-    },
-    {
-      name: "HashiCorp Certified: Terraform Associate",
-      issuer: "HashiCorp",
-      date: "2022",
-    },
-  ],
-  achievements: [
-    "Keynote speaker at Austin Cloud & DevOps Summit 2023 on resilient multi-region infrastructure.",
-  ],
-  customSections: [],
-  selectedTheme: "cyan",
-  sectionOrder: ["summary", "skills", "experience", "education", "projects", "certifications"],
-};
-
-const fullResumeData3 = { ...fullResumeData1, selectedTheme: "emerald" };
-const fullResumeData4 = {
-  ...fullResumeData1,
-  name: "Sarah Chen",
-  contact: { ...fullResumeData1.contact, email: "sarah.chen@leadtech.org", linkedin: "https://linkedin.com/in/sarahchen-exec" },
-  selectedTheme: "purple",
-};
-const fullResumeData5 = {
-  ...fullResumeData1,
-  name: "Marcus Vance",
-  contact: { ...fullResumeData1.contact, email: "marcus.vance@enterprise-lead.com", location: "New York, NY", linkedin: "https://linkedin.com/in/marcusvance-cto" },
-  summary: "Distinguished Enterprise Technology Executive with 14+ years of cross-functional leadership spanning FinTech, distributed cloud scale, and AI enablement. Oversaw engineering organizations of 120+ developers with $80M annual P&L oversight.",
-  selectedTheme: "charcoal",
-};
-const fullResumeData6 = {
-  ...fullResumeData1,
-  name: "Priya Sharma",
-  contact: { ...fullResumeData1.contact, email: "priya.sharma@productlab.dev", location: "Seattle, WA", linkedin: "https://linkedin.com/in/priyasharma-dev" },
-  summary: "Staff Product Frontend Engineer specializing in high-performance browser rendering, accessible design systems, and WebAssembly tooling. Shipped consumer experiences enjoyed by 22M+ monthly active users across mobile and web platforms.",
-  selectedTheme: "slate",
-};
-
-// 15 Comprehensive Resume Configurations
+// Each card shows a picture of a real template, because drawing 40 whole resumes made phones slow.
+// After changing a template or the sample data, run: node scripts/hero-resumes/capture.mjs
 const allResumeTemplates = {
   siliconValley: {
     templateTitle: "Silicon Valley Tech Lead",
@@ -295,22 +40,19 @@ const allResumeTemplates = {
     badgeColor: "cyan",
     formatText: "FAANG / Staff Engineer",
     templateSlug: "silicon-valley",
-    template: SiliconValleyTemplate,
-    data: fullResumeData1,
+    image: "silicon-valley",
   },
   latexAcademic: {
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
     templateSlug: "latex-academic",
-    template: LatexAcademicTemplate,
-    data: fullResumeData2,
+    image: "latex-academic",
   },
   nordicSplit: {
     badgeText: "99% Workday",
     badgeColor: "blue",
     templateSlug: "nordic-split",
-    template: NordicSplitTemplate,
-    data: fullResumeData4,
+    image: "nordic-split",
   },
   executive: {
     templateTitle: "Wall Street / Ivy League",
@@ -318,29 +60,25 @@ const allResumeTemplates = {
     badgeColor: "amber",
     formatText: "Strategic Executive",
     templateSlug: "executive",
-    template: ExecutiveTemplate,
-    data: fullResumeData5,
+    image: "executive",
   },
   impactPro: {
     badgeText: "98% Lever / Green",
     badgeColor: "emerald",
     templateSlug: "impact-pro",
-    template: ImpactProTemplate,
-    data: fullResumeData3,
+    image: "impact-pro",
   },
   modern: {
     badgeText: "Modern ATS",
     badgeColor: "purple",
     templateSlug: "modern",
-    template: ModernTemplate,
-    data: fullResumeData4,
+    image: "modern",
   },
   minimal: {
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
     templateSlug: "minimal",
-    template: MinimalTemplate,
-    data: fullResumeData6,
+    image: "minimal",
   },
   classic: {
     templateTitle: "The Open-Source Standard",
@@ -348,8 +86,7 @@ const allResumeTemplates = {
     badgeColor: "blue",
     formatText: "Single-Column Standard",
     templateSlug: "classic",
-    template: ClassicTemplate,
-    data: fullResumeData1,
+    image: "classic",
   },
   tech: {
     templateTitle: "Tech Developer Pro",
@@ -357,24 +94,13 @@ const allResumeTemplates = {
     badgeColor: "cyan",
     formatText: "Technical Engineering",
     templateSlug: "tech",
-    template: TechTemplate,
-    data: fullResumeData2,
+    image: "tech",
   },
   githubStyle: {
     badgeText: "96% ATS Pass",
     badgeColor: "emerald",
     templateSlug: "GitHubStyle",
-    template: GitHubStyleTemplate,
-    data: fullResumeData1,
-  },
-  creative2: {
-    templateTitle: "Studio & Editorial",
-    badgeText: "98% ATS Pass",
-    badgeColor: "purple",
-    formatText: "Editorial Portfolio",
-    templateSlug: "creative2",
-    template: Creative2Template,
-    data: fullResumeData4,
+    image: "githubstyle",
   },
   strategicLeader: {
     templateTitle: "Strategic Leadership",
@@ -382,31 +108,13 @@ const allResumeTemplates = {
     badgeColor: "amber",
     formatText: "Leadership & Impact",
     templateSlug: "strategic-leader",
-    template: StrategicLeadershipTemplate,
-    data: fullResumeData5,
+    image: "strategic-leader",
   },
   professional2: {
     badgeText: "98% ATS Pass",
     badgeColor: "blue",
     templateSlug: "professional2",
-    template: Professional2Template,
-    data: fullResumeData5,
-  },
-  professionalV2: {
-    badgeText: "96% ATS Pass",
-    badgeColor: "emerald",
-    templateSlug: "professional-v2",
-    template: ProfessionalV2Template,
-    data: fullResumeData1,
-  },
-  structuredPhoto: {
-    templateTitle: "Structured Photo Pro",
-    badgeText: "95% ATS Pass",
-    badgeColor: "purple",
-    formatText: "Visual Structured",
-    templateSlug: "structured-photo",
-    template: StructuredPhotoTemplate,
-    data: fullResumeData4,
+    image: "professional2",
   },
 };
 
@@ -716,6 +424,7 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   distance = 3,
   shouldReduceMotion,
   onSelectCard,
+  loadPicture,
 }) {
   const [isCardHovered, setIsCardHovered] = useState(false);
   const engineering = getCoreEngineeringTemplate(item.templateSlug);
@@ -725,13 +434,8 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
     badgeColor,
     formatText = engineering?.features[0],
     templateSlug,
-    template: Template,
-    data: originalData,
+    image,
   } = item;
-  const data = React.useMemo(() => {
-    const example = getCareerExample(engineering?.branches[0]);
-    return example ? {...example, selectedTheme: originalData.selectedTheme} : originalData;
-  }, [engineering, originalData]);
 
   const badgeColors = {
     blue: "text-zinc-700 dark:text-zinc-300 bg-zinc-500/15 border-zinc-500/30",
@@ -757,12 +461,12 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   const isInCycle = targetIndex !== -1;
   const isFocused = distance === 0;
 
-  let animOpacity = 0.24;
+  let animOpacity = 0.7;
   let animScale = 0.96;
   let animY = 0;
 
   if (shouldReduceMotion) {
-    animOpacity = isFocused ? 1 : 0.4;
+    animOpacity = isFocused ? 1 : 0.85;
     animScale = 1;
     animY = 0;
   } else if (isFocused) {
@@ -770,11 +474,11 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
     animScale = 1.02;
     animY = -4;
   } else if (distance === 1) {
-    animOpacity = 0.44;
+    animOpacity = 0.9;
     animScale = 0.98;
     animY = 0;
   } else if (distance === 2) {
-    animOpacity = 0.28;
+    animOpacity = 0.8;
     animScale = 0.96;
     animY = 0;
   }
@@ -845,11 +549,20 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
       </div>
 
       <div className="w-full flex-1 overflow-hidden rounded-[7px] bg-white relative shadow-2xs border border-zinc-200/80" style={{ contain: "paint layout" }}>
-        <div className="absolute top-0 left-0 w-[794px] origin-top-left transform scale-[0.43] sm:scale-[0.51] xl:scale-[0.54] pointer-events-none select-none text-zinc-900 will-change-transform">
-          <Suspense fallback={<div className="w-[794px] h-[1123px] bg-white" />}>
-            <Template resumeData={data} isDarkMode={false} />
-          </Suspense>
-        </div>
+        <img
+          src={`/hero-resumes/${image}-480.webp`}
+          srcSet={`/hero-resumes/${image}-480.webp 480w, /hero-resumes/${image}-860.webp 860w`}
+          // Phones start with the small picture, then get the sharp one for the resume in focus.
+          sizes={`(min-width: 1280px) 396px, (min-width: 640px) 371px, ${isFocused && loadPicture ? "310px" : "160px"}`}
+          width="794"
+          height="1123"
+          alt=""
+          loading={isFocused || loadPicture ? "eager" : "lazy"}
+          fetchpriority={isFocused ? "high" : undefined}
+          decoding="async"
+          draggable="false"
+          className="pointer-events-none block h-auto w-full select-none"
+        />
       </div>
 
       <div
@@ -901,12 +614,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
   const isInCycle = targetIndex !== -1;
   const isFocused = distance === 0;
 
-  let animOpacity = 0.28;
+  let animOpacity = 0.7;
   let animScale = 0.96;
   let animY = 0;
 
   if (shouldReduceMotion) {
-    animOpacity = isFocused ? 1 : 0.45;
+    animOpacity = isFocused ? 1 : 0.85;
     animScale = 1;
     animY = 0;
   } else if (isFocused) {
@@ -914,11 +627,11 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
     animScale = 1.02;
     animY = -4;
   } else if (distance === 1) {
-    animOpacity = 0.48;
+    animOpacity = 0.9;
     animScale = 0.98;
     animY = 0;
   } else if (distance === 2) {
-    animOpacity = 0.32;
+    animOpacity = 0.8;
     animScale = 0.96;
     animY = 0;
   }
@@ -1062,12 +775,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                     <Sparkles className="w-3.5 h-3.5 text-blue-400" />
                     <span>Scroll × 3D Spatial Transformation × Generative Shaders</span>
                   </div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Architecting Scalable Microservices & <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300">
                       3D Spatial Web Experiences
                     </span>
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-xl">
                     Staff Full Stack Engineer with 6+ years specializing in distributed consensus, React 19 architecture, and high-throughput databases handling 10M+ daily events.
                   </p>
@@ -1175,9 +888,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                   <div className="text-[11px] text-[#2251ff] font-bold tracking-widest uppercase">
                     PRECISION × ARCHITECTURE × RIGID STRUCTURE
                   </div>
-                  <h1 className="text-3xl font-black text-white uppercase tracking-tight font-sans">
+                  <div className="text-3xl font-black text-white uppercase tracking-tight font-sans">
                     ALEX MORGAN // STAFF ARCHITECT
-                  </h1>
+                  </div>
                   <div className="text-xs font-sans text-zinc-300 max-w-xl leading-relaxed">
                     Eliminating redundant abstractions. Translating distributed systems complexity into monumental, deterministic digital tools.
                   </div>
@@ -1265,9 +978,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                   <div className="inline-block px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-sans tracking-wider uppercase">
                     FEATURED MONOGRAPH
                   </div>
-                  <h1 className="text-3xl font-serif italic text-amber-100 leading-tight">
+                  <div className="text-3xl font-serif italic text-amber-100 leading-tight">
                     "The Architecture of Scalable Software & Quiet Luxury"
-                  </h1>
+                  </div>
                   <div className="text-xs font-sans font-bold text-zinc-200">
                     A Monograph by Alex Vance • Lead Design Engineer & Architect
                   </div>
@@ -1460,12 +1173,12 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
                     <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Layered Translucent Glass Surfaces</span>
                   </div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Designing & Scaling <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400">
                       Distributed Spatial Systems
                     </span>
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-md">
                     Building next-generation enterprise interfaces with WebGL shaders, real-time WebSockets state, and high-throughput backend pipelines.
                   </p>
@@ -1551,10 +1264,10 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-7 space-y-2 text-left">
                   <div className="text-xs font-bold text-amber-400 font-mono">PHYSICAL 3D PRECISION</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Marcus Vance — Hardware & <br />
                     Software Engineering Craft
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 leading-relaxed max-w-md">
                     Tactile control surfaces with physical extruded push buttons, dual drop shadows, and precision hardware dials.
                   </p>
@@ -1700,9 +1413,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-[11px] text-amber-400 font-mono tracking-wider uppercase">CURATED PORTFOLIO</div>
-                  <h1 className="text-3xl font-serif text-white leading-tight">
+                  <div className="text-3xl font-serif text-white leading-tight">
                     Elena Rostova — Principal Systems Architect
-                  </h1>
+                  </div>
                   <p className="text-xs text-stone-300 max-w-lg leading-relaxed font-sans">
                     Quiet Luxury aesthetic with bespoke typography, editorial case studies, and zero-distraction presentation.
                   </p>
@@ -1799,9 +1512,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-cyan-400 font-mono">AMBIENT GLOWING AURORA</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Alex Morgan — Full Stack Experience Lead
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-lg leading-relaxed">
                     Ultra-modern frosted glass cards with specular highlights and vibrant backdrop filters.
                   </p>
@@ -1850,9 +1563,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-purple-400 font-mono">ASYMMETRIC GRID & BOLD ACCENTS</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Devon Ray — Creative Developer & Art Director
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-lg leading-relaxed">
                     Interactive experimental WebGL canvas, bold kinetic typography, and fluid cursor transformations.
                   </p>
@@ -1895,9 +1608,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-emerald-400 font-mono">HIGH-SIGNAL MONOSPACE ACCENTS</div>
-                  <h1 className="text-3xl font-black text-white leading-tight font-mono">
+                  <div className="text-3xl font-black text-white leading-tight font-mono">
                     David Kumar — Staff Systems Engineer
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
                     Fast, accessible, and high-density developer portfolio with GitHub contribution heatmaps and zero fluff.
                   </p>
@@ -1940,9 +1653,9 @@ const ScaledPortfolioCard = React.memo(function ScaledPortfolioCard({
               <div className="relative z-10 grid grid-cols-12 gap-6 items-center my-auto py-2">
                 <div className="col-span-8 space-y-2 text-left">
                   <div className="text-xs text-blue-400 font-mono uppercase">CLOUD ARCHITECT & FULL STACK LEAD</div>
-                  <h1 className="text-3xl font-black text-white leading-tight">
+                  <div className="text-3xl font-black text-white leading-tight">
                     Alex Morgan — Distributed Systems
-                  </h1>
+                  </div>
                   <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
                     Futuristic Glassmorphism with 3D Vectors, Server Telemetry, and Interactive Tech Stack Explorer.
                   </p>
@@ -2024,6 +1737,24 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
 
   const containerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+
+  // Phones open on the first resume. Larger screens slide down to it past the others.
+  const [startOnFirstResume] = useState(() => window.innerWidth < 640 && !shouldReduceMotion);
+
+  // The first resume loads straight away. The rest follow once the page is ready, before the display moves to them.
+  const [pageLoaded, setPageLoaded] = useState(false);
+  useEffect(() => {
+    let timer;
+    const start = () => {
+      timer = setTimeout(() => setPageLoaded(true), 1200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", start);
+    };
+  }, []);
 
   // Responsive column step calculation
   useEffect(() => {
@@ -2128,13 +1859,13 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
     >
       {/* Top & Bottom Soft Fading Masks */}
       <div
-        className={`absolute top-0 inset-x-0 h-14 z-20 pointer-events-none transition-colors duration-300 ${
-          isDarkMode ? "bg-gradient-to-b from-[#07080c] to-transparent" : "bg-gradient-to-b from-[#fbfbfa] to-transparent"
+        className={`absolute top-0 inset-x-0 h-14 z-20 lg:hidden pointer-events-none transition-colors duration-300 ${
+          isDarkMode ? "bg-gradient-to-b from-black to-transparent" : "bg-gradient-to-b from-white to-transparent"
         }`}
       />
       <div
         className={`absolute bottom-0 inset-x-0 h-14 lg:h-24 z-20 pointer-events-none transition-colors duration-300 ${
-          isDarkMode ? "bg-gradient-to-t from-[#07080c] to-transparent" : "bg-gradient-to-t from-[#fbfbfa] to-transparent"
+          isDarkMode ? "bg-gradient-to-t from-black to-transparent" : "bg-gradient-to-t from-white to-transparent"
         }`}
       />
 
@@ -2150,6 +1881,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
         {/* ========================================================= */}
         <div className="w-1/2 h-full overflow-hidden relative flex items-start justify-center">
           <motion.div
+            initial={startOnFirstResume ? { x: 0, y: currentResumeOffset.y } : undefined}
             animate={{
               x: shouldReduceMotion ? 0 : currentResumeOffset.x,
               y: shouldReduceMotion ? 0 : currentResumeOffset.y,
@@ -2175,6 +1907,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`cA-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2192,6 +1925,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c1-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2209,6 +1943,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c2-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2226,6 +1961,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`c3-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>
@@ -2243,6 +1979,7 @@ export default function GlidingMotionCanvas({ activeMode = "resumes", isDarkMode
                     distance={getResumeDistance(`cB-${idx}`, activeResumeIndex)}
                     shouldReduceMotion={shouldReduceMotion}
                     onSelectCard={setActiveResumeIndex}
+                    loadPicture={pageLoaded}
                   />
                 ))}
               </div>

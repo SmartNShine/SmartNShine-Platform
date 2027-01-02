@@ -4199,8 +4199,17 @@ paths:
                 max:
                   type: string
   /api/admin/settings/promotion:
+    get:
+      summary: Get the sale and regular prices
+      responses:
+        '200':
+          description: OK
+      tags:
+      - Admin
+      security:
+      - BearerAuth: []
     patch:
-      summary: Update promotion settings
+      summary: Save the sale
       responses:
         '200':
           description: OK
@@ -4216,22 +4225,26 @@ paths:
               type: object
               properties:
                 enabled:
-                  type: string
+                  type: boolean
                 title:
                   type: string
-                message:
+                badgeText:
                   type: string
-                discountPercent:
+                ctaText:
                   type: string
+                theme:
+                  type: string
+                proMonthlyPrice:
+                  type: integer
+                oneTimePrice:
+                  type: integer
                 startDate:
                   type: string
                 endDate:
                   type: string
-                bannerText:
-                  type: string
-  /api/admin/settings/promotion/toggle:
-    patch:
-      summary: Toggle promotion
+  /api/admin/settings/promotion/end:
+    post:
+      summary: End the sale
       responses:
         '200':
           description: OK
@@ -4239,15 +4252,6 @@ paths:
       - Admin
       security:
       - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                enabled:
-                  type: string
   /api/admin/institutions:
     post:
       summary: Create institution

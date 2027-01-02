@@ -29,6 +29,7 @@ export default function LandingNavbar() {
   }, []);
 
   return (
+    // No height of its own: it floats over the hero, and starts below the sale banner when there is one.
     <div className="sticky top-0 h-0 z-50 flex flex-col items-center px-2.5 sm:px-6 lg:px-8 pointer-events-none font-scoutie">
       <motion.header
         layout
@@ -45,8 +46,8 @@ export default function LandingNavbar() {
               : "max-w-2xl sm:max-w-3xl rounded-2xl sm:rounded-3xl bg-white/95 border border-black/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] backdrop-blur-3xl"
             : isScrolled
             ? isDarkMode
-              ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl rounded-full bg-black/80 border border-white/[0.14] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7),inset_0_1px_1.5px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150"
-              : "max-w-2xl sm:max-w-3xl lg:max-w-4xl rounded-full bg-white/85 border border-black/[0.09] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.08),inset_0_1.5px_2px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl backdrop-saturate-150"
+              ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl rounded-full bg-black/80 border border-white/[0.14] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.7),inset_0_1px_1.5px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150"
+              : "max-w-2xl sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl rounded-full bg-white/85 border border-black/[0.09] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.08),inset_0_1.5px_2px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl backdrop-saturate-150"
             : isDarkMode
             ? "max-w-6xl xl:max-w-7xl rounded-full bg-black/20 sm:bg-transparent border border-white/5 sm:border-transparent shadow-none backdrop-blur-xs sm:backdrop-blur-none"
             : "max-w-6xl xl:max-w-7xl rounded-full bg-white/30 sm:bg-transparent border border-black/5 sm:border-transparent shadow-none backdrop-blur-xs sm:backdrop-blur-none"
@@ -79,7 +80,7 @@ export default function LandingNavbar() {
                   : "text-base sm:text-xl lg:text-2xl"
               }`}
             >
-              Smart<span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">N</span>Shine
+              SmartNShine
             </span>
           </Link>
 
@@ -87,23 +88,25 @@ export default function LandingNavbar() {
           <nav
             className={`hidden lg:flex items-center transition-all duration-300 shrink-0 ${
               isScrolled
-                ? "gap-1 xl:gap-1.5"
-                : "gap-4 lg:gap-6 xl:gap-10"
+                ? "gap-0"
+                : "gap-2.5 xl:gap-7"
             }`}
           >
             {[
               { label: "Templates", to: "/templates" },
-              { label: "ATS Scanner", to: "/ats-analyzer" },
-              { label: "Careers", to: "/careers", badge: "Hiring" },
+              { label: "ATS Checker", to: "/ats-resume-checker" },
+              { label: "Portfolio", to: "/portfolio-builder" },
+              { label: "Mock Interview", to: "/ai-mock-interview" },
+              { label: "Careers", to: "/careers", wideOnly: true },
               { label: "Pricing", to: "/pricing" },
             ].map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
-                className={`font-light whitespace-nowrap transition-all duration-150 ${
+                className={`${item.wideOnly ? "hidden xl:inline" : ""} font-light whitespace-nowrap transition-all duration-150 ${
                   isScrolled
-                    ? "px-2.5 xl:px-3 py-1.5 rounded-full text-xs xl:text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08]"
-                    : "text-base xl:text-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:opacity-100 tracking-wide"
+                    ? "px-2 xl:px-2.5 py-1.5 rounded-full text-xs xl:text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08]"
+                    : "text-sm xl:text-base text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:opacity-100 tracking-wide"
                 }`}
               >
                 {item.label}
@@ -117,7 +120,7 @@ export default function LandingNavbar() {
             <button
               onClick={toggleDarkMode}
               aria-label="Toggle theme"
-              className="p-1.5 sm:p-2 transition-all cursor-pointer active:scale-90 text-zinc-600 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300 flex items-center justify-center"
+              className="p-1.5 sm:p-2 transition-all cursor-pointer active:scale-90 text-zinc-600 dark:text-brand-400 hover:text-zinc-950 dark:hover:text-brand-300 flex items-center justify-center"
             >
               {isDarkMode ? (
                 <Sun className={isScrolled ? "w-4.5 h-4.5" : "w-5 h-5"} />
@@ -153,14 +156,14 @@ export default function LandingNavbar() {
 
                   <Link
                     to="/register"
-                    className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full bg-action hover:bg-action-hover text-action-fg font-bold whitespace-nowrap transition-all shadow-md active:scale-95 cursor-pointer ${
                       isScrolled
                         ? "px-3.5 xl:px-4 py-1.5 text-xs xl:text-sm"
                         : "px-5 sm:px-6 py-2.5 text-sm sm:text-base"
                     }`}
                   >
                     <span>Start Free</span>
-                    <ArrowRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-black stroke-[2.2]" />
+                    <ArrowRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 stroke-[2.2]" />
                   </Link>
                 </>
               )}
@@ -173,7 +176,7 @@ export default function LandingNavbar() {
               className="lg:hidden p-1.5 sm:p-2 rounded-full text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 transition-all flex items-center justify-center cursor-pointer"
             >
               {isMobileMenuOpen ? (
-                <X className="w-5 h-5 text-amber-500 transition-transform" />
+                <X className="w-5 h-5 text-brand-500 transition-transform" />
               ) : (
                 <Menu className="w-5 h-5 transition-transform" />
               )}
@@ -196,10 +199,10 @@ export default function LandingNavbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-extrabold text-sm shadow-md active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-action text-action-fg font-extrabold text-sm shadow-md active:scale-95 transition-all"
                 >
                   <span>Go to Dashboard</span>
-                  <ArrowRight className="w-4 h-4 text-black stroke-[2.5]" />
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
@@ -213,7 +216,7 @@ export default function LandingNavbar() {
                   <Link
                     to="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+                    className="flex items-center justify-center py-2.5 rounded-xl bg-action text-action-fg text-xs font-extrabold shadow-sm active:scale-95 transition-all"
                   >
                     Start Free →
                   </Link>
@@ -225,7 +228,9 @@ export default function LandingNavbar() {
               {/* Nav Links */}
               {[
                 { label: "Resume Templates", to: "/templates" },
-                { label: "ATS Scanner Diagnostics", to: "/ats-analyzer" },
+                { label: "ATS Resume Checker", to: "/ats-resume-checker" },
+                { label: "Portfolio Builder", to: "/portfolio-builder" },
+                { label: "AI Mock Interview", to: "/ai-mock-interview" },
                 { label: "Careers (We're Hiring)", to: "/careers" },
                 { label: "Pricing & Plans", to: "/pricing" },
               ].map((item) => (
@@ -233,7 +238,7 @@ export default function LandingNavbar() {
                   key={item.label}
                   to={item.to}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-3.5 py-2.5 rounded-xl text-sm font-light text-zinc-700 dark:text-zinc-200 hover:bg-amber-500/10 hover:text-amber-500 transition-colors flex items-center justify-between"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-light text-zinc-700 dark:text-zinc-200 hover:bg-brand-500/10 hover:text-brand-500 transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />

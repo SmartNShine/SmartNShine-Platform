@@ -29,14 +29,14 @@ export const ProctoringBadge = ({ proctoringState, activeAlert }) => {
           : isVerified
           ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
           : isWarning
-          ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+          ? "bg-stone-100 border-stone-200 text-stone-700 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
           : "bg-neutral-800/80 border-white/[0.08] text-neutral-300"
       }`}
     >
       {isCritical ? <ShieldAlert className="w-3.5 h-3.5 text-rose-400" /> : isVerified ? (
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
       ) : isWarning ? (
-        <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+        <ShieldAlert className="w-3.5 h-3.5 text-brand-400" />
       ) : (
         <Shield className="w-3.5 h-3.5 text-neutral-400" />
       )}

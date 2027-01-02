@@ -1,5 +1,6 @@
 import React from "react";
-import { Check, ArrowRight, Sparkles } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
+import { formatRupees, planPrice } from "@/utils/planPrice";
 
 export default function PricingTierCard({
   tierKey,
@@ -7,16 +8,11 @@ export default function PricingTierCard({
   isPopular,
   elevated = false,
   isActivePlan,
+  canAddTime = false, // The customer's own Pro is running
+  priceFailed = false,
+  onReloadPrice,
   onSelectPlan,
 }) {
-  const formatPrice = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const isFree = tierKey === "free";
   const isOneTime = tierKey === "one-time";
   const isPro = tierKey === "pro";
@@ -53,7 +49,7 @@ export default function PricingTierCard({
     "one-time": [
       "1 Dedicated resume (21-day pass)",
       "OpenAI GPT-5.4 AI rewriting",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "1 Deep ATS diagnostic scan",
       "1 Live Portfolio website",
       "Full Career Q&A Studio access",
@@ -63,7 +59,7 @@ export default function PricingTierCard({
     pro: [
       "Unlimited resumes & exports",
       "OpenAI GPT-5.4 Premium AI model",
-      "All 11 ATS-Certified templates",
+      "All 16 ATS-Certified templates",
       "Unlimited ATS diagnostic scans",
       "Unlimited Public Portfolio websites",
       "Unlimited Career Q&A mock interviews",
@@ -79,16 +75,43 @@ export default function PricingTierCard({
       ? tierData.features
       : defaultFeaturesByTier[tierKey] || [];
 
-  const proAmount = tierData?.monthly?.amount || 199;
-  const proOriginalAmount = tierData?.monthly?.originalAmount || 299;
-  const isProDiscounted = isPro && proAmount < proOriginalAmount;
+  const price = planPrice(tierData, "monthly");
+  // No price is written in the code: without the server's, the card says so.
+  const hasPrice = price.amount > 0;
+
+  const priceLine = hasPrice ? (
+    <div className="flex items-baseline gap-2">
+      <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
+        {formatRupees(price.amount)}
+      </span>
+      {price.onSale && (
+        <s className="text-sm text-neutral-500 dark:text-neutral-400">
+          <span className="sr-only">Regular price </span>{formatRupees(price.regular)}
+        </s>
+      )}
+    </div>
+  ) : priceFailed ? (
+    <div className="flex h-10 items-center">
+      <button
+        type="button"
+        onClick={onReloadPrice}
+        className="text-sm font-semibold text-neutral-900 underline underline-offset-4 dark:text-white"
+      >
+        Load the price again
+      </button>
+    </div>
+  ) : (
+    <div role="status" className="h-10 w-28 animate-pulse rounded-lg bg-neutral-200 motion-reduce:animate-none dark:bg-white/10">
+      <span className="sr-only">Loading the price</span>
+    </div>
+  );
 
   return (
     <div
       className={`flex flex-col justify-between p-6 sm:p-8 h-full transition-all duration-300 ${
         elevated
-          ? "relative z-20 bg-white dark:bg-[#0c0c0c] md:-translate-y-6 md:scale-[1.04] md:rounded-2xl md:border-2 md:border-neutral-900 dark:md:border-white md:shadow-2xl dark:md:shadow-[0_24px_60px_rgba(0,0,0,0.55)] md:ring-1 md:ring-neutral-900/10 dark:md:ring-white/15 md:mx-[-2px]"
-          : "bg-white dark:bg-[#0c0c0c] md:translate-y-1 md:opacity-[0.98]"
+          ? "relative z-20 bg-white dark:bg-[#0c0c0c] md:-translate-y-6 md:scale-[1.04] md:rounded-2xl glow-card md:mx-[-2px]"
+          : `bg-white dark:bg-[#0c0c0c] md:opacity-[0.98] ${isFree ? "md:rounded-l-3xl" : "md:rounded-r-3xl"}`
       }`}
     >
       <div className="space-y-6">
@@ -103,9 +126,9 @@ export default function PricingTierCard({
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                 <Check className="w-3 h-3 stroke-[2.5]" /> Active
               </span>
-            ) : isPro && isProDiscounted ? (
+            ) : price.off > 0 ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                Save 33%
+                Save {price.off}%
               </span>
             ) : null}
           </div>
@@ -130,9 +153,7 @@ export default function PricingTierCard({
 
           {isOneTime && (
             <div className="space-y-1">
-              <div className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                ₹49
-              </div>
+              {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 / 21-day single pass
               </p>
@@ -141,18 +162,9 @@ export default function PricingTierCard({
 
           {isPro && (
             <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  {formatPrice(proAmount)}
-                </span>
-                {isProDiscounted && (
-                  <span className="text-sm text-neutral-400 line-through">
-                    {formatPrice(proOriginalAmount)}
-                  </span>
-                )}
-              </div>
+              {priceLine}
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                per month billed monthly
+                {canAddTime ? "added to the days you have left" : "for one month, no automatic renewal"}
               </p>
             </div>
           )}
@@ -185,43 +197,43 @@ export default function PricingTierCard({
         {isPro ? (
           <button
             onClick={() => onSelectPlan("pro", "monthly")}
-            disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
-              isActivePlan
+            disabled={isActivePlan && !canAddTime}
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
+              isActivePlan && !canAddTime
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black shadow-sm"
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : "Upgrade to Pro"}
+              {canAddTime ? "Add Another Month" : isActivePlan ? "Current Active Plan ✓" : "Upgrade to Pro"}
             </span>
-            {!isActivePlan && <ArrowRight className="w-4 h-4" />}
+            {(canAddTime || !isActivePlan) && <ArrowRight className="w-4 h-4" />}
           </button>
         ) : isOneTime ? (
           <button
             onClick={() =>
               onSelectPlan("one-time", tierData?.plan || "one-time")
             }
-            disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
-              isActivePlan
+            disabled={isActivePlan || canAddTime}
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
+              isActivePlan || canAddTime
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
-                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-zinc-950 dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
+                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
             }`}
           >
             <span>
-              {isActivePlan ? "Current Active Plan ✓" : "Get 21-Day Pass (₹49)"}
+              {canAddTime ? "Included in Pro" : isActivePlan ? "Current Active Plan ✓" : hasPrice ? `Get 21-Day Pass (${formatRupees(price.amount)})` : "Get 21-Day Pass"}
             </span>
-            {!isActivePlan && <ArrowRight className="w-4 h-4" />}
+            {!isActivePlan && !canAddTime && <ArrowRight className="w-4 h-4" />}
           </button>
         ) : (
           <button
             onClick={() => onSelectPlan("free")}
             disabled={isActivePlan}
-            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-150 flex items-center justify-center gap-2 enabled:cursor-pointer ${
               isActivePlan
                 ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 cursor-not-allowed"
-                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-zinc-950 dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
+                : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 dark:bg-[#1c1c1f] dark:hover:bg-[#28282c] dark:text-neutral-200 dark:border-neutral-700/60"
             }`}
           >
             <span>

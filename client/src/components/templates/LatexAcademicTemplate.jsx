@@ -4,6 +4,7 @@ import {
   isDescriptionDuplicatedInBullets,
   cleanBulletText,
   formatEducationDegreeAndField,
+  technologyList,
 } from "./templateUtils";
 import {
   Mail,
@@ -17,6 +18,7 @@ import {
   Award,
   GraduationCap,
 } from "lucide-react";
+import NameHeading from "./NameHeading";
 
 /**
  * LatexAcademicTemplate - "Stanford / LaTeX Academic & Research Pro" Archetype
@@ -368,7 +370,7 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
           paddingBottom: "8px",
         }}
       >
-        <h1
+        <NameHeading
           style={{
             fontSize: styles.nameSize,
             fontWeight: 700,
@@ -380,7 +382,7 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
           }}
         >
           {resumeData.name || "Candidate Name"}
-        </h1>
+        </NameHeading>
 
         {(resumeData.title || resumeData.jobTitle || resumeData.designation) && (
           <div
@@ -700,9 +702,9 @@ const LatexAcademicTemplate = forwardRef(({ resumeData = {}, onPageUsageChange }
                           >
                             {proj.name}
                           </span>
-                          {proj.technologies && (
+                          {technologyList(proj.technologies).length > 0 && (
                             <span style={{ fontSize: styles.metaSize, fontStyle: "italic", color: selectedTheme.textMuted }}>
-                              [{proj.technologies}]
+                              [{technologyList(proj.technologies).join(", ")}]
                             </span>
                           )}
                           {(proj.link || proj.liveUrl) && (

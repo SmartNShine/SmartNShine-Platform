@@ -23,7 +23,6 @@ const Footer = lazy(() => import("../components/layout/Footer"));
 import SmoothLandingSection from "../components/landing-v2/SmoothLandingSection";
 
 export default function LandingPage() {
-  // Stagger pre-warming of below-the-fold chunks sequentially during idle time so main thread never hitches
   useEffect(() => {
     const chunkLoaders = [
       () => import("../components/landing-v2/AIInterviewShowcase"),
@@ -39,35 +38,33 @@ export default function LandingPage() {
       () => import("../components/layout/Footer"),
     ];
 
-    let timerId;
-    let index = 0;
-
+    // Fetch the lower sections one by one after the page has loaded, so they are ready when the visitor scrolls.
+    let timer;
     const loadNext = () => {
-      if (index < chunkLoaders.length) {
-        chunkLoaders[index]();
-        index++;
-        timerId = setTimeout(loadNext, 75);
-      }
+      const load = chunkLoaders.shift();
+      if (!load) return;
+      load().catch(() => {}).finally(() => {
+        timer = setTimeout(loadNext, 150);
+      });
     };
-
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = window.requestIdleCallback(() => loadNext(), { timeout: 800 });
-      return () => {
-        window.cancelIdleCallback(handle);
-        clearTimeout(timerId);
-      };
-    } else {
-      timerId = setTimeout(loadNext, 350);
-      return () => clearTimeout(timerId);
-    }
+    const start = () => {
+      timer = setTimeout(loadNext, 1500);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      chunkLoaders.length = 0;
+      clearTimeout(timer);
+      window.removeEventListener("load", start);
+    };
   }, []);
 
   return (
     <>
       <SEO
-        title="SmartNShine - #1 ATS Resume Builder, Developer Portfolio Maker & AI Interview Platform"
-        description="Build 98%+ pass rate ATS resumes, generate stunning interactive developer portfolios from GitHub, check real-time ATS scores, and practice AI voice mock interviews. Free templates & instant export."
-        keywords="ATS resume builder, free developer portfolio builder, portfolio maker, ATS score checker, Taleo resume checker, Workday resume format, software engineer portfolio, modern resume templates, AI bullet optimizer, free resume maker PDF, AI mock interview, GitHub portfolio generator"
+        title="SmartNShine: AI Resume Builder, Portfolio & Mock Interviews"
+        description="SmartNShine helps students and job seekers build an ATS-friendly resume, check it against a job, publish a portfolio website and practise interviews with AI."
+        keywords="SmartNShine, AI resume builder, ATS resume checker, portfolio website builder, AI mock interview, resume builder for freshers"
         url="https://smartnshine.in/"
       />
       <FAQSchema faqs={SYSTEM_FAQS} />

@@ -8,24 +8,9 @@ import {
   useMemo,
 } from "react";
 import { useReactToPrint } from "react-to-print";
-import { Palette, Type, Check, Maximize2, ZoomIn, ZoomOut, Sparkles } from "lucide-react";
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { useToggle, useMediaQuery } from "@/hooks";
-import ClassicTemplate from "@/components/templates/ClassicTemplate";
-import ModernTemplate from "@/components/templates/ModernTemplate";
-import MinimalTemplate from "@/components/templates/MinimalTemplate";
-import ProfessionalTemplate from "@/components/templates/ProfessionalTemplate";
-import ProfessionalV2Template from "@/components/templates/ProfessionalV2Template";
-import ExecutiveTemplate from "@/components/templates/ExecutiveTemplate";
-import TechTemplate from "@/components/templates/TechTemplate";
-import Creative2Template from "@/components/templates/Creative2Template";
-import StrategicLeadershipTemplate from "@/components/templates/StrategicLeadershipTemplate";
-import ImpactProTemplate from "@/components/templates/ImpactProTemplate";
-import GitHubStyleTemplate from "@/components/templates/GitHubStyleTemplate";
-import StructuredPhotoTemplate from "@/components/templates/StructuredPhotoTemplate";
-import SiliconValleyTemplate from "@/components/templates/SiliconValleyTemplate";
-import LatexAcademicTemplate from "@/components/templates/LatexAcademicTemplate";
-import NordicSplitTemplate from "@/components/templates/NordicSplitTemplate";
-import Professional2Template from "@/components/templates/Professional2Template";
+import { getResumeTemplate } from "./resumeTemplates";
 import FullPreviewModal from "./FullPreviewModal";
 import ResumeWatermark from "./ResumeWatermark";
 import { TEMPLATE_COLOR_THEMES } from "../templateConfig";
@@ -39,18 +24,6 @@ import {
   normalizeFontScale,
   resolveEffectiveLayoutScale,
 } from "../utils/resumeLayoutUtils";
-
-const PREVIEW_DENSITIES = [
-  { id: "compact", label: "Smart 1-Page" },
-  { id: "medium", label: "Balanced" },
-  { id: "spacious", label: "Spacious" },
-];
-
-const PREVIEW_FONTS = [
-  { id: "modernSans", label: "Modern Sans" },
-  { id: "editorialSerif", label: "Editorial Serif" },
-  { id: "techMono", label: "Tech Mono" },
-];
 
 const PAGE_HEIGHT_PX = RESUME_PAGE_HEIGHT_PX;
 // Minimum px of content before allowing a page break (avoids near-empty pages)
@@ -128,13 +101,13 @@ const ResumePreview = forwardRef(
     }, [template]);
 
     const defaultThemeId = templateThemes[0]?.id || "teakWood";
-    const [localTheme, setLocalTheme] = useState(
+    const [localTheme] = useState(
       resumeData?.selectedTheme || resumeData?.colorTheme || defaultThemeId
     );
     const [localDensity, setLocalDensity] = useState(
       resumeData?.density || "medium"
     );
-    const [localFont, setLocalFont] = useState(
+    const [localFont] = useState(
       resumeData?.fontPairing || "modernSans"
     );
 
@@ -181,18 +154,6 @@ const ResumePreview = forwardRef(
       fontPairing: activeFont,
     }), [resumeData, activeTheme, activeDensity, activeFont]);
 
-    const handleThemeChange = (themeId) => {
-      setLocalTheme(themeId);
-      if (resumeData) {
-        resumeData.selectedTheme = themeId;
-        resumeData.colorTheme = themeId;
-      }
-      if (onUpdateField) {
-        onUpdateField("selectedTheme", themeId);
-        onUpdateField("colorTheme", themeId);
-      }
-    };
-
     const handleDensityChange = (densityId) => {
       setLocalDensity(densityId);
       const mergedLayout = mergeDensityLayoutSettings(
@@ -206,23 +167,6 @@ const ResumePreview = forwardRef(
       if (onUpdateField) {
         onUpdateField("density", densityId);
         onUpdateField("layoutSettings", mergedLayout);
-      }
-    };
-
-    const handleFontChange = (fontId) => {
-      setLocalFont(fontId);
-      const fontFam = FONT_MAP[fontId] || fontId;
-      if (resumeData) {
-        resumeData.fontPairing = fontId;
-        if (!resumeData.layoutSettings) resumeData.layoutSettings = {};
-        resumeData.layoutSettings.fontFamily = fontFam;
-      }
-      if (onUpdateField) {
-        onUpdateField("fontPairing", fontId);
-        onUpdateField("layoutSettings", {
-          ...(resumeData?.layoutSettings || {}),
-          fontFamily: fontFam,
-        });
       }
     };
 
@@ -411,34 +355,7 @@ const ResumePreview = forwardRef(
       contentAreaHeightPx,
     ]);
 
-    const templates = {
-      classic: ClassicTemplate,
-      modern: ModernTemplate,
-      minimal: MinimalTemplate,
-      professional: ProfessionalTemplate,
-      "professional-v2": ProfessionalV2Template,
-      "professional-2": Professional2Template,
-      professional2: Professional2Template,
-      executive: ExecutiveTemplate,
-      tech: TechTemplate,
-      GitHubStyle: GitHubStyleTemplate,
-      "github-style": GitHubStyleTemplate,
-      creative2: Creative2Template,
-      "creative-2": Creative2Template,
-      "strategic-leader": StrategicLeadershipTemplate,
-      "strategic-leadership": StrategicLeadershipTemplate,
-      "stratergic-leader": StrategicLeadershipTemplate,
-      "impact-pro": ImpactProTemplate,
-      "structured-photo": StructuredPhotoTemplate,
-      "silicon-valley": SiliconValleyTemplate,
-      siliconValley: SiliconValleyTemplate,
-      "latex-academic": LatexAcademicTemplate,
-      latexAcademic: LatexAcademicTemplate,
-      "nordic-split": NordicSplitTemplate,
-      nordicSplit: NordicSplitTemplate,
-    };
-
-    const SelectedTemplate = templates[template] || ClassicTemplate;
+    const SelectedTemplate = getResumeTemplate(template);
     const twoPageMode = numberOfPages > 1;
 
     const finalScale = useAutoFitScale
@@ -626,9 +543,25 @@ const ResumePreview = forwardRef(
       downloadPDF,
     }), [downloadPDF]);
 
+
+
+    const panelRef = useRef(null);
+    const [fitScale, setFitScale] = useState(0.75);
+    useEffect(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const observer = new ResizeObserver(([entry]) => {
+        if (entry.contentRect.width > 0) {
+          setFitScale(entry.contentRect.width / (210 * 96 / 25.4));
+        }
+      });
+      observer.observe(panel);
+      return () => observer.disconnect();
+    }, [Boolean(resumeData)]);
+
     if (!resumeData) return null;
 
-    const scaleFactor = isMobile ? 0.38 : zoomFactor;
+    const scaleFactor = isMobile ? Math.min(1, fitScale) : Math.min(0.75, fitScale) * zoomFactor / 0.75;
     const scaleTemplatePx = (templatePx, extraFudge = 0) =>
       Math.ceil(templatePx * scaleFactor) + extraFudge;
     const scaledPageHeightPx = scaleTemplatePx(PAGE_HEIGHT_PX, PREVIEW_CLIP_BUFFER_PX);
@@ -639,94 +572,15 @@ const ResumePreview = forwardRef(
         <div className="flex min-w-0 max-w-full flex-col resume-preview items-center w-full min-h-0">
           {/* Sleek Professional Studio Toolbar */}
           <div
-            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 no-print w-full sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md py-1.5 px-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 shadow-xs"
+            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 no-print w-full sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md py-1.5 px-2 rounded-xl border border-stone-200/80 dark:border-zinc-800 shadow-xs"
             style={{ width: "100%", maxWidth: "100%" }}
           >
-            {/* Left: Styling Controls (Palette, Density, Font) */}
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
-              {/* Color Themes */}
-              <div className="flex items-center gap-1.5 pr-2 border-r border-gray-200 dark:border-zinc-800 shrink-0">
-                <span className="text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                  <Palette className="w-3 h-3 text-gray-400" />
-                  <span className="hidden md:inline">Theme</span>
-                </span>
-                <div className="flex items-center gap-1">
-                  {templateThemes.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => handleThemeChange(t.id)}
-                      title={`Theme: ${t.name}`}
-                      type="button"
-                      className={`relative flex h-4.5 w-4.5 items-center justify-center rounded-full transition-all duration-150 cursor-pointer ${
-                        activeTheme === t.id
-                          ? "ring-2 ring-blue-500 ring-offset-1 scale-110 shadow-xs"
-                          : "opacity-75 hover:opacity-100 hover:scale-105"
-                      }`}
-                      style={{ backgroundColor: t.color }}
-                    >
-                      {activeTheme === t.id && (
-                        <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Density / Spacing Toggle (Segmented Mini Pills) */}
-              <div className="flex items-center bg-gray-100/90 dark:bg-zinc-900 p-0.5 rounded-lg border border-gray-200/60 dark:border-zinc-800/80 shrink-0">
-                {PREVIEW_DENSITIES.map((d) => {
-                  const isSelected = activeDensity === d.id;
-                  const isOnePage = d.id === "compact";
-                  return (
-                    <button
-                      key={d.id}
-                      onClick={() => handleDensityChange(d.id)}
-                      type="button"
-                      title={
-                        isOnePage
-                          ? "Smart 1-Page: Automatically fit resume cleanly onto 1 page"
-                          : d.id === "spacious"
-                          ? "Spacious: Relaxed spacing for shorter resumes"
-                          : "Balanced: Standard ATS-friendly spacing"
-                      }
-                      className={`px-2 py-0.5 text-[10.5px] font-semibold rounded-md transition-all flex items-center gap-1 cursor-pointer ${
-                        isSelected
-                          ? isOnePage
-                            ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-600 dark:text-white"
-                            : "bg-white text-gray-900 shadow-xs dark:bg-zinc-800 dark:text-white"
-                          : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                      }`}
-                    >
-                      {isOnePage && <Sparkles className="w-2.5 h-2.5" />}
-                      <span>{d.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Font Dropdown */}
-              <div className="flex items-center gap-1 shrink-0">
-                <Type className="w-3 h-3 text-gray-400" />
-                <select
-                  value={activeFont}
-                  onChange={(e) => handleFontChange(e.target.value)}
-                  title="Font typography style"
-                  className="rounded-lg border border-gray-200/80 bg-gray-50/80 px-2 py-0.5 text-[10.5px] font-medium text-gray-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-                >
-                  {PREVIEW_FONTS.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
+            <span className="text-sm font-semibold">Preview</span>
             {/* Right: Page Count, Zoom, Fullscreen */}
             <div className="flex items-center justify-end gap-1.5 shrink-0 ml-auto">
               {/* Page Status Indicator */}
               <div
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-gray-100/70 dark:bg-zinc-900 border border-gray-200/60 dark:border-zinc-800 text-[10.5px] font-medium"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-stone-100/70 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 text-[10.5px] font-medium"
                 title={
                   numberOfPages === 1
                     ? "Ideal 1-Page ATS length"
@@ -735,10 +589,10 @@ const ResumePreview = forwardRef(
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    numberOfPages === 1 ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                    numberOfPages === 1 ? "bg-emerald-500 animate-pulse" : "bg-brand-500"
                   }`}
                 />
-                <span className="text-gray-600 dark:text-gray-300 font-semibold">
+                <span className="text-stone-600 dark:text-gray-300 font-semibold">
                   {numberOfPages} {numberOfPages === 1 ? "Page" : "Pages"}
                 </span>
                 {numberOfPages > 1 && (
@@ -755,7 +609,7 @@ const ResumePreview = forwardRef(
 
               {/* Zoom Controls (Desktop) */}
               {!isMobile && (
-                <div className="hidden sm:inline-flex items-center rounded-lg border border-gray-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 px-1 py-0.5 text-xs shadow-xs gap-0.5">
+                <div className="hidden sm:inline-flex items-center rounded-lg border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 px-1 py-0.5 text-xs shadow-xs gap-0.5">
                   <button
                     onClick={() =>
                       setZoomFactor((z) =>
@@ -764,17 +618,17 @@ const ResumePreview = forwardRef(
                     }
                     type="button"
                     title="Zoom out"
-                    className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-300 cursor-pointer transition-colors"
+                    className="p-1 rounded hover:bg-stone-100 dark:hover:bg-zinc-900 text-stone-600 dark:text-gray-300 cursor-pointer transition-colors"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setZoomFactor(0.75)}
                     type="button"
-                    title="Reset zoom (75%)"
-                    className="px-1.5 py-0.5 font-semibold text-[11px] text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors"
+                    title="Reset zoom"
+                    className="px-1.5 py-0.5 font-semibold text-[11px] text-stone-700 dark:text-gray-300 hover:text-brand-700 dark:hover:text-brand-400 cursor-pointer transition-colors"
                   >
-                    {Math.round(zoomFactor * 100)}%
+                    {Math.round(scaleFactor * 100)}%
                   </button>
                   <button
                     onClick={() =>
@@ -784,7 +638,7 @@ const ResumePreview = forwardRef(
                     }
                     type="button"
                     title="Zoom in"
-                    className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-300 cursor-pointer transition-colors"
+                    className="p-1 rounded hover:bg-stone-100 dark:hover:bg-zinc-900 text-stone-600 dark:text-gray-300 cursor-pointer transition-colors"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
                   </button>
@@ -796,7 +650,7 @@ const ResumePreview = forwardRef(
                 onClick={setShowFullPreviewTrue}
                 title="Fullscreen Preview Modal"
                 type="button"
-                className="p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-gray-300 dark:hover:bg-zinc-900 cursor-pointer shadow-xs transition-colors"
+                className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-brand-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-gray-300 dark:hover:bg-zinc-900 cursor-pointer shadow-xs transition-colors"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
@@ -805,6 +659,7 @@ const ResumePreview = forwardRef(
 
           {/* Full document view (Entire screen scrollable) */}
           <div
+            ref={panelRef}
             className="min-w-0 max-w-full rounded-xl bg-zinc-100/90 dark:bg-zinc-900/90 overflow-x-auto overflow-y-visible w-full flex flex-col items-center"
             style={{
               padding: isMobile ? "0.75rem 0.5rem 3rem" : "1rem 1rem 2.5rem",
@@ -908,7 +763,7 @@ const ResumePreview = forwardRef(
                     {/* Page number badge */}
                     {numberOfPages > 1 && (
                       <div className="absolute bottom-2 right-2 no-print pointer-events-none z-10">
-                        <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-white/70 dark:bg-gray-100/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-gray-200 dark:border-gray-300">
+                        <span className="text-xs font-medium text-stone-400 dark:text-gray-500 bg-white/70 dark:bg-gray-100/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-stone-200 dark:border-gray-300">
                           {pageIndex + 1} / {numberOfPages}
                         </span>
                       </div>

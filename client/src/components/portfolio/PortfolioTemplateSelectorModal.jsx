@@ -117,22 +117,22 @@ export default function PortfolioTemplateSelectorModal({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-zinc-950 rounded-none sm:rounded-2xl w-full max-w-7xl h-full sm:h-[95vh] max-h-none sm:max-h-[920px] overflow-hidden border-0 sm:border border-gray-200/90 dark:border-white/[0.08] shadow-2xl flex flex-col"
+        className="bg-white dark:bg-zinc-950 rounded-none sm:rounded-2xl w-full max-w-7xl h-full sm:h-[95vh] max-h-none sm:max-h-[920px] overflow-hidden border-0 sm:border border-stone-200/90 dark:border-white/[0.08] shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-white dark:bg-zinc-950 p-3.5 sm:p-6 border-b border-gray-200 dark:border-zinc-800 shrink-0">
+        <div className="bg-white dark:bg-zinc-950 p-3.5 sm:p-6 border-b border-stone-200 dark:border-zinc-800 shrink-0">
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 xs:gap-2.5 min-w-0">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center text-stone-700 dark:text-zinc-200 shrink-0">
                   <LayoutTemplate className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-base xs:text-lg sm:text-2xl font-black tracking-tight text-gray-950 dark:text-white truncate">
+                  <h2 className="text-base xs:text-lg sm:text-2xl font-black tracking-tight text-stone-950 dark:text-white truncate">
                     Choose Portfolio Template
                   </h2>
-                  <p className="text-[11px] sm:text-sm text-gray-500 dark:text-zinc-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+                  <p className="text-[11px] sm:text-sm text-stone-500 dark:text-zinc-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
                     Preview both Light and Dark mode portfolios live with your actual content. Zero data loss.
                   </p>
                 </div>
@@ -141,7 +141,7 @@ export default function PortfolioTemplateSelectorModal({
 
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-900 p-1.5 sm:p-2 rounded-xl transition-colors cursor-pointer shrink-0"
+              className="text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-900 p-1.5 sm:p-2 rounded-xl transition-colors cursor-pointer shrink-0"
               title="Close modal"
             >
               <X className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -152,17 +152,17 @@ export default function PortfolioTemplateSelectorModal({
           <div className="mt-3 sm:mt-5 space-y-2.5 sm:space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
               <div className="relative flex-1 max-w-none sm:max-w-md">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search themes by name, role, style..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/80 text-xs sm:text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-zinc-900"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-900/80 text-xs sm:text-sm text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-zinc-900"
                 />
               </div>
 
               {/* Global Preview Mode Segmented Control */}
-              <div className="flex items-center gap-1.5 p-1 bg-gray-100 dark:bg-zinc-900 rounded-xl border border-gray-200/80 dark:border-white/5 shrink-0 self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 p-1 bg-stone-100 dark:bg-zinc-900 rounded-xl border border-stone-200/80 dark:border-white/5 shrink-0 self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -171,12 +171,12 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     modeFilter === "signature"
-                      ? "bg-white dark:bg-zinc-800 text-gray-950 dark:text-white shadow-xs"
-                      : "text-gray-600 dark:text-zinc-400 hover:text-gray-950 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-stone-950 dark:text-white shadow-xs"
+                      : "text-stone-600 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-white"
                   }`}
                   title="Show each theme's signature light or dark design"
                 >
-                  <Compass className="w-3.5 h-3.5 text-emerald-500" />
+                  <Compass className="w-3.5 h-3.5 text-brand-600" />
                   <span className="hidden xs:inline">Signature</span>
                 </button>
                 <button
@@ -187,12 +187,12 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     modeFilter === "light"
-                      ? "bg-white dark:bg-zinc-800 text-amber-600 dark:text-amber-400 shadow-xs"
-                      : "text-gray-600 dark:text-zinc-400 hover:text-gray-950 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-brand-600 dark:text-brand-400 shadow-xs"
+                      : "text-stone-600 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-white"
                   }`}
                   title="Force all themes to Light Mode"
                 >
-                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  <Sun className="w-3.5 h-3.5 text-brand-500" />
                   <span>Light</span>
                 </button>
                 <button
@@ -203,21 +203,21 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     modeFilter === "dark"
-                      ? "bg-white dark:bg-zinc-800 text-sky-600 dark:text-sky-400 shadow-xs"
-                      : "text-gray-600 dark:text-zinc-400 hover:text-gray-950 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-brand-700 dark:text-brand-400 shadow-xs"
+                      : "text-stone-600 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-white"
                   }`}
                   title="Force all themes to Dark Mode"
                 >
-                  <Moon className="w-3.5 h-3.5 text-sky-400" />
+                  <Moon className="w-3.5 h-3.5 text-brand-500" />
                   <span>Dark</span>
                 </button>
               </div>
 
               <div className="hidden lg:flex items-center gap-2 shrink-0">
-                <span className="text-xs text-gray-500 dark:text-zinc-400">
+                <span className="text-xs text-stone-500 dark:text-zinc-400">
                   Current:
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-[11px] sm:text-xs font-bold text-stone-700 dark:text-zinc-200">
                   <Check className="w-3.5 h-3.5" />
                   {portfolioThemeList.find((t) => t.id === selectedThemeId)?.name || "SmartNShine Editorial"}
                 </span>
@@ -232,8 +232,8 @@ export default function PortfolioTemplateSelectorModal({
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     categoryFilter === cat
-                      ? "bg-gray-950 dark:bg-white text-white dark:text-gray-950 shadow-sm"
-                      : "bg-gray-100 hover:bg-gray-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-gray-200/60 dark:border-white/5"
+                      ? "bg-stone-950 dark:bg-white text-white dark:text-gray-950 shadow-sm"
+                      : "bg-stone-100 hover:bg-stone-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-stone-600 dark:text-zinc-400 border border-stone-200/60 dark:border-white/5"
                   }`}
                 >
                   {cat}
@@ -244,12 +244,12 @@ export default function PortfolioTemplateSelectorModal({
         </div>
 
         {/* Template Cards Grid */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 bg-gray-50/50 dark:bg-zinc-950/50">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 bg-stone-100 dark:bg-zinc-950/50">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500">
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500">
               {filteredThemes.length} {filteredThemes.length === 1 ? "Template Available" : "Templates Available"}
             </p>
-            <span className="text-[11px] text-gray-500 dark:text-zinc-400 hidden xs:inline">
+            <span className="text-[11px] text-stone-500 dark:text-zinc-400 hidden xs:inline">
               Tip: Click the ☀️/🌙 toggle on any card to flip its preview
             </span>
           </div>
@@ -271,18 +271,18 @@ export default function PortfolioTemplateSelectorModal({
                   }}
                   className={`group relative rounded-2xl transition-all duration-200 overflow-hidden flex flex-col bg-white dark:bg-zinc-900 border-2 cursor-pointer shadow-sm hover:shadow-xl ${
                     isDraft
-                      ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-emerald-500/10"
+                      ? "border-brand-500 ring-2 ring-brand-500/20 shadow-brand-500/10"
                       : isCurrent
-                        ? "border-emerald-500/50 hover:border-emerald-500 dark:border-emerald-500/40"
-                        : "border-gray-200/90 dark:border-zinc-800 hover:border-gray-400 dark:hover:border-zinc-600"
+                        ? "border-brand-500/50 hover:border-brand-500 dark:border-brand-500/40"
+                        : "border-stone-200/90 dark:border-zinc-800 hover:border-stone-400 dark:hover:border-zinc-600"
                   } ${!allowed ? "opacity-70 cursor-not-allowed" : ""}`}
                 >
                   {/* Top Mockup Browser Tab Bar */}
-                  <div className="h-8 bg-gray-100 dark:bg-zinc-950 border-b border-gray-200 dark:border-zinc-800/80 px-3 flex items-center justify-between shrink-0">
+                  <div className="h-8 bg-stone-100 dark:bg-zinc-950 border-b border-stone-200 dark:border-zinc-800/80 px-3 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-stone-100 dark:bg-white/[0.06]" />
                     </div>
 
                     {/* Mode Tag + Quick Switcher */}
@@ -291,7 +291,7 @@ export default function PortfolioTemplateSelectorModal({
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           cardIsDark
                             ? "bg-zinc-800 text-zinc-300 border border-zinc-700"
-                            : "bg-amber-100/80 text-amber-800 border border-amber-300/60"
+                            : "bg-stone-100 text-stone-700 border border-stone-200 dark:text-zinc-200 dark:bg-white/[0.06] dark:border-white/10"
                         }`}
                       >
                         {cardIsDark ? "🌙 Dark" : "☀️ Light"}
@@ -304,25 +304,25 @@ export default function PortfolioTemplateSelectorModal({
                           e.stopPropagation();
                           toggleCardMode(theme.id, cardIsDark);
                         }}
-                        className="p-1 rounded-md bg-white dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 border border-gray-200 dark:border-zinc-700 transition-colors cursor-pointer"
+                        className="p-1 rounded-md bg-white dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 transition-colors cursor-pointer"
                         title={`Switch ${theme.name} to ${cardIsDark ? "Light Mode" : "Dark Mode"}`}
                       >
                         {cardIsDark ? (
-                          <Sun className="w-3 h-3 text-amber-500" />
+                          <Sun className="w-3 h-3 text-brand-500" />
                         ) : (
-                          <Moon className="w-3 h-3 text-sky-500" />
+                          <Moon className="w-3 h-3 text-brand-600" />
                         )}
                       </button>
                     </div>
 
                     <div className="flex items-center gap-1">
                       {isCurrent && (
-                        <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-action text-action-fg text-[10px] font-bold px-2 py-0.5 rounded-full">
                           Active
                         </span>
                       )}
                       {!allowed && (
-                        <span className="inline-flex items-center gap-1 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 bg-stone-100 text-stone-700 dark:text-zinc-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-stone-200 dark:bg-white/[0.06] dark:border-white/10">
                           <Crown className="w-3 h-3" /> Pro
                         </span>
                       )}
@@ -331,7 +331,7 @@ export default function PortfolioTemplateSelectorModal({
 
                   {/* Scaled Live Preview Thumbnail Viewport */}
                   <div className={`relative h-48 xs:h-52 sm:h-56 w-full overflow-hidden ${
-                    cardIsDark ? "bg-gray-950" : "bg-stone-100"
+                    cardIsDark ? "bg-stone-950" : "bg-stone-100"
                   }`}>
                     <PortfolioTemplateThumbnail
                       theme={theme}
@@ -347,7 +347,7 @@ export default function PortfolioTemplateSelectorModal({
                         isDraft ? "opacity-0" : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-gray-950 font-bold text-xs shadow-lg transform group-hover:scale-105 transition-transform">
+                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-stone-950 font-bold text-xs shadow-lg transform group-hover:scale-105 transition-transform">
                         <Eye className="w-3.5 h-3.5" />
                         <span>Click to Select</span>
                       </span>
@@ -355,7 +355,7 @@ export default function PortfolioTemplateSelectorModal({
 
                     {/* Selected Checkmark Badge */}
                     {isDraft && (
-                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
+                      <div className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-action text-action-fg flex items-center justify-center shadow-md animate-in zoom-in-50 duration-150">
                         <Check className="w-4 h-4 stroke-[3]" />
                       </div>
                     )}
@@ -365,28 +365,28 @@ export default function PortfolioTemplateSelectorModal({
                   <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between bg-white dark:bg-zinc-900">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="font-black text-sm sm:text-base text-gray-950 dark:text-white leading-tight">
+                        <h3 className="font-black text-sm sm:text-base text-stone-950 dark:text-white leading-tight">
                           {theme.name}
                         </h3>
                         {theme.badge && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-white/5 shrink-0">
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200 dark:border-white/5 shrink-0">
                             {theme.badge}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-gray-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-stone-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                         {theme.subtitle || theme.description}
                       </p>
                     </div>
 
                     {/* Tags & Accent Swatches */}
-                    <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                    <div className="mt-3.5 pt-3 border-t border-stone-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1">
                         {(theme.tags || [theme.category]).slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] font-semibold text-gray-600 dark:text-zinc-400 bg-gray-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-md"
+                            className="text-[10px] font-semibold text-stone-600 dark:text-zinc-400 bg-stone-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-md"
                           >
                             {tag}
                           </span>
@@ -412,9 +412,9 @@ export default function PortfolioTemplateSelectorModal({
         </div>
 
         {/* Modal Bottom Action Footer */}
-        <div className="p-3.5 sm:p-5 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="text-[11px] sm:text-xs text-gray-500 dark:text-zinc-400 text-center sm:text-left flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 hidden xs:inline-block" />
+        <div className="p-3.5 sm:p-5 bg-white dark:bg-zinc-950 border-t border-stone-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+          <div className="text-[11px] sm:text-xs text-stone-500 dark:text-zinc-400 text-center sm:text-left flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-brand-600 shrink-0 hidden xs:inline-block" />
             <span>
               Applying a template updates your live preview immediately with zero data loss.
             </span>
@@ -424,7 +424,7 @@ export default function PortfolioTemplateSelectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -432,7 +432,7 @@ export default function PortfolioTemplateSelectorModal({
               type="button"
               onClick={handleApply}
               disabled={!draftSelection}
-              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               Apply "{selectedThemeObj?.name || "Template"}"
             </button>

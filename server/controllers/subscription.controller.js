@@ -3,6 +3,7 @@ import { campusAccess, CAMPUS_FEATURES } from "../utils/campusSubscription.js";
 import { campusPlanSummary } from "../services/campusEntitlement.service.js";
 import { promoPlanSummary } from "../services/promoCampaign.service.js";
 import { PROMO_SOURCE, promoCap } from "../config/plans.js";
+import { hasOwnPro } from "../utils/planPeriod.js";
 import { countInstitutionStudentSeats } from "../utils/institutionStudentLimit.js";
 import {OPENAI_STANDARD_MODEL} from "../config/openaiModels.js";
 import * as paymentService from "../services/payment.service.js";
@@ -63,7 +64,8 @@ export async function createPaymentOrder(req, res) {
     logger.error("Create payment order error", error, {}, "SUBSCRIPTION");
     const statusCode = error.message?.includes("Invalid subscription") ||
       error.message?.includes("select a resume") ||
-      error.message?.includes("Selected resume")
+      error.message?.includes("Selected resume") ||
+      error.message?.includes("already includes")
       ? 400
       : 500;
     res.status(statusCode).json({
@@ -258,10 +260,13 @@ export async function getSubscriptionStatus(req, res) {
     console.log("📊 Getting subscription status for user:", userId);
 
     // Get active subscription from database (not cached req.user)
-    const subscription = await Subscription.getActiveSubscription(userId);
+    const activeSubscription = await Subscription.getActiveSubscription(userId);
 
     // Also get fresh user data from database
     const user = await User.findById(userId);
+    // A cancelled Pro plan runs until its end date, so an older purchase must not show in its place.
+    const cancelledPro = user?.subscription?.status === "cancelled" && hasOwnPro(user.subscription);
+    const subscription = cancelledPro ? null : activeSubscription;
 
     console.log("📊 Active subscription from DB:", subscription);
     console.log("📊 User subscription from DB:", user?.subscription);
@@ -283,6 +288,8 @@ export async function getSubscriptionStatus(req, res) {
         endDate: subscriptionData?.endDate,
         daysRemaining: subscription ? subscription.daysRemaining() : null,
         autoRenew: subscriptionData?.autoRenew || false,
+        // Their own Pro is running: buying it again adds to it, and the pass would give nothing more.
+        canAddTime: Boolean(hasOwnPro(user?.subscription) && user.subscription.endDate),
         features:
           paymentService.PRICING[tier]?.features || [],
         // Access provided by the student's college (trial or paid), if any.

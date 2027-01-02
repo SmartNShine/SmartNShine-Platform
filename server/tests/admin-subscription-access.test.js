@@ -207,7 +207,6 @@ test("admins can upload, save, edit and export without a paid resume entitlement
   const draft = await uploaded.json();
   assert.equal(draft.aiUsed, null);
   assert.equal(draft.upgradeRequired, undefined);
-  assert.equal(draft.extractionsRemaining, null);
   assert.match(draft.data.customSections[0].items[0].description, /Built reliable software services/);
 
   const saved = await request(admin, "save", draft.data);

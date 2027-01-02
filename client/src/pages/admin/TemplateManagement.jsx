@@ -245,7 +245,7 @@ export default function TemplateManagement() {
     freeTier: 0,
     oneTimeTier: 0,
     proTier: 0,
-    averageAtsScore: 95,
+    averageAtsScore: null,
     byCategory: {},
   });
   const [loading, setLoading] = useState(true);
@@ -770,14 +770,11 @@ export default function TemplateManagement() {
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              {stats.averageAtsScore || 96}%
-            </span>
-            <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
-              Grade A+
+              {stats.averageAtsScore ? `${stats.averageAtsScore}%` : "—"}
             </span>
           </div>
           <p className="text-[11px] text-zinc-400 mt-1">
-            Across standard resume models
+            Average of the ratings you set
           </p>
         </div>
 

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { BlockableLink } from "@/components/auth";
-import { DarkModeToggle, FestiveSaleBanner } from "@/components/common";
+import { DarkModeToggle } from "@/components/common";
 import Logo from "@/components/common/Logo";
 import { useEffect, useMemo } from "react";
 import { useToggle } from "@/hooks";
@@ -26,7 +26,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
+const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -61,37 +61,37 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
   const activeWorkspace = useMemo(() => {
     const path = location.pathname;
     if (path.startsWith("/dashboard")) {
-      return { title: "Dashboard", icon: LayoutDashboard, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Dashboard", icon: LayoutDashboard, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/templates")) {
-      return { title: "Resume Templates", icon: Palette, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Resume Templates", icon: Palette, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/upload")) {
-      return { title: "AI Enhancer", icon: Wand2, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "AI Enhancer", icon: Wand2, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/ats-analyzer")) {
-      return { title: "ATS Diagnostics", icon: Target, color: "text-emerald-600 dark:text-emerald-400" };
+      return { title: "ATS Diagnostics", icon: Target, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/interview/history") || path.startsWith("/interview/result")) {
-      return { title: "Interview History & Reports", icon: History, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Interview History & Reports", icon: History, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/interview")) {
-      return { title: "AI Interview Studio", icon: Mic, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "AI Interview Studio", icon: Mic, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/my-resumes")) {
-      return { title: "My Resumes", icon: FileText, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "My Resumes", icon: FileText, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/career-profile")) {
-      return { title: "Career Profile", icon: UserCircle, color: "text-amber-600 dark:text-amber-400" };
+      return { title: "Career Profile", icon: UserCircle, color: "text-brand-600 dark:text-brand-400" };
     }
     if (path.startsWith("/career-qa")) {
-      return { title: "Career Q&A", icon: Mic, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Career Q&A", icon: Mic, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/portfolio")) {
-      return { title: "Professional Portfolios", icon: Globe2, color: "text-cyan-600 dark:text-cyan-400" };
+      return { title: "Professional Portfolios", icon: Globe2, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/pricing")) {
-      return { title: "Pricing & Plans", icon: Tag, color: "text-blue-600 dark:text-blue-400" };
+      return { title: "Pricing & Plans", icon: Tag, color: "text-brand-700 dark:text-brand-400" };
     }
     if (path.startsWith("/admin")) {
       return { title: "Admin Console", icon: Shield, color: "text-zinc-600 dark:text-zinc-400" };
@@ -110,7 +110,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
         isSidebarOpen ? "left-0 lg:left-64" : "left-0 lg:left-20"
       } ${
         isScrolled
-          ? "bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-b border-gray-200/80 dark:border-white/10 shadow-xs"
+          ? "bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-b border-stone-200/80 dark:border-white/10 shadow-xs"
           : "bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-transparent"
       }`}
     >
@@ -160,10 +160,10 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
                 {user?.role === "tpo" && (
                   <BlockableLink
                     to="/tpo/dashboard"
-                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-white rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 transition-colors"
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-stone-700 dark:text-zinc-200 hover:text-stone-700 dark:hover:text-white rounded-lg bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 transition-colors"
                     title="TPO Institutional Portal"
                   >
-                    <GraduationCap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <GraduationCap className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
                     <span>TPO Portal</span>
                   </BlockableLink>
                 )}
@@ -208,7 +208,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
                 {/* Login Button */}
                 <BlockableLink
                   to="/login"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-gray-700 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-stone-700 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-xl transition-all duration-200"
                   title="Login"
                 >
                   <User className="w-3.5 h-3.5" />
@@ -218,7 +218,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen, promotion }) => {
                 {/* CTA: Build Resume */}
                 <BlockableLink
                   to="/upload"
-                  className="group inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="group inline-flex items-center gap-2 px-4 py-2 bg-action hover:bg-action-hover text-action-fg text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
                   title="Build My Resume"
                 >
                   <Sparkles className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform duration-300" />

@@ -13,10 +13,10 @@ export default function TestimonialsHomeSection() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="mx-auto max-w-2xl text-center space-y-4"
       >
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-gray-900 dark:text-white tracking-tight leading-tight">
-          Loved by Engineers & Leaders <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500">Worldwide</span>
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-900 dark:text-white tracking-tight leading-tight">
+          Loved by Engineers & Leaders Worldwide
         </h2>
-        <p className="text-base sm:text-lg text-gray-500 dark:text-zinc-400 leading-relaxed font-light">
+        <p className="text-base sm:text-lg text-stone-500 dark:text-zinc-400 leading-relaxed font-light">
           Real reviews from developers and job seekers who unlocked dream interviews and accelerated offers with SmartNShine.
         </p>
       </motion.div>

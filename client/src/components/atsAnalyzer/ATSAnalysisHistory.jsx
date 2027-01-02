@@ -6,7 +6,7 @@ import { getScoreTierMeta } from "@/utils/scorePresentation";
 import ATSResultsBreakdown from "./ATSResultsBreakdown";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-const actionClass = "rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10";
+const actionClass = "rounded-lg px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 disabled:opacity-50 dark:text-brand-300 dark:hover:bg-brand-500/10";
 
 function HistoryReport({ report }) {
   const [expandedSections, setExpandedSections] = useState({ recommendations: false, strengths: false, keywords: true });
@@ -16,7 +16,7 @@ function HistoryReport({ report }) {
   return (
     <div className="space-y-4 px-3 pb-3 sm:px-4 sm:pb-4">
       {report.partial && (
-        <p className="text-xs text-gray-600 dark:text-zinc-400">
+        <p className="text-xs text-stone-600 dark:text-zinc-400">
           This older scan retained the job description and keywords only.
         </p>
       )}
@@ -125,7 +125,7 @@ export default function ATSAnalysisHistory({ unarchivedScan }) {
           dialogRef.current.showModal();
           void loadPage();
         }}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-800 transition-colors hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/10 dark:text-zinc-100 dark:hover:bg-white/[0.06]"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-800 transition-colors hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:text-zinc-100 dark:hover:bg-white/[0.06]"
       >
         <History className="h-4 w-4 shrink-0" aria-hidden="true" />
         Analysis History
@@ -151,7 +151,7 @@ export default function ATSAnalysisHistory({ unarchivedScan }) {
             type="button"
             aria-label="Close analysis history"
             onClick={() => dialogRef.current.close()}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -178,7 +178,7 @@ export default function ATSAnalysisHistory({ unarchivedScan }) {
                           setSelection(null);
                         }
                       }}
-                      className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/[0.04] sm:px-4"
+                      className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/[0.04] sm:px-4"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{entry.jobDescriptionPreview}</span>

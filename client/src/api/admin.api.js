@@ -206,10 +206,11 @@ export const toggleFeature = (feature, enabled) =>
   adminAPI.patch(`/settings/features/${feature}`, {enabled});
 export const updateRateLimits = (data) =>
   adminAPI.patch("/settings/rate-limits", data);
-export const updatePromotionSettings = (data) =>
-  adminAPI.patch("/settings/promotion", data);
-export const togglePromotion = (enabled) =>
-  adminAPI.patch("/settings/promotion/toggle", {enabled});
+export const saleAPI = {
+  get: () => adminAPI.get("/settings/promotion"),
+  save: (sale) => adminAPI.patch("/settings/promotion", sale),
+  end: () => adminAPI.post("/settings/promotion/end"),
+};
 
 // Question Bank Management
 export const getAllAdminQuestions = (params) =>
@@ -246,6 +247,9 @@ export const updatePaymentSettings = updateSettings;
 
 export default adminAPI;
 
+
+/** How far people get after signing up. `days` is "30", "90" or "all". */
+export const getUserJourney = (days) => adminAPI.get("/journey", { params: { days } });
 
 // Institutional TPO Management
 // College promotional campaigns

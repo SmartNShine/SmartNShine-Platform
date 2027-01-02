@@ -27,7 +27,7 @@ export default function CareerContextFields({
         displayRoleTitle={selectedRoleName || selectedRole}
         onSelect={(role) => set("targetJobRole", role)}
       />
-      <label className="text-xs text-gray-600 dark:text-zinc-400">
+      <label className="text-xs text-stone-600 dark:text-zinc-400">
         Professional domain (optional)
         <input
           aria-label="Professional domain (optional)"
@@ -38,7 +38,7 @@ export default function CareerContextFields({
           className="input-field mt-1.5"
         />
       </label>
-      <label className="text-xs text-gray-600 dark:text-zinc-400">
+      <label className="text-xs text-stone-600 dark:text-zinc-400">
         Experience level
         <select
           aria-label="Experience level"
@@ -56,7 +56,7 @@ export default function CareerContextFields({
       </label>
       {preparation && (
         <>
-          <label className="text-xs text-gray-600 dark:text-zinc-400">
+          <label className="text-xs text-stone-600 dark:text-zinc-400">
             Target company (optional)
             <input
               maxLength={160}
@@ -67,7 +67,7 @@ export default function CareerContextFields({
           </label>
         </>
       )}
-      <p className="text-xs text-gray-500 dark:text-zinc-400 sm:col-span-2">
+      <p className="text-xs text-stone-500 dark:text-zinc-400 sm:col-span-2">
         Suggested roles match your selected background. Type a custom role and
         press Enter to use any career objective, including another profession.
       </p>

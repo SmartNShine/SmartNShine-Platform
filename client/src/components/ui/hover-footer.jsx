@@ -47,11 +47,11 @@ export const TextHoverEffect = ({
         >
           {hovered && (
             <>
-              <stop offset="0%" stopColor="#5d8ff0" />
-              <stop offset="25%" stopColor="#6f7fe4" />
-              <stop offset="50%" stopColor="#8b67df" />
-              <stop offset="75%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#60a5fa" />
+              <stop offset="0%" stopColor="#bd5730" />
+              <stop offset="25%" stopColor="#de8a5f" />
+              <stop offset="50%" stopColor="#a94b28" />
+              <stop offset="75%" stopColor="#dcb89c" />
+              <stop offset="100%" stopColor="#bd5730" />
             </>
           )}
         </linearGradient>
@@ -86,7 +86,7 @@ export const TextHoverEffect = ({
         textAnchor="middle"
         dominantBaseline="middle"
         strokeWidth="0.6"
-        className="fill-transparent stroke-gray-300/80 dark:stroke-zinc-700/60 font-black tracking-tight text-[54px] sm:text-[58px]"
+        className="fill-transparent stroke-stone-300/80 dark:stroke-zinc-700/60 font-black tracking-tight text-[54px] sm:text-[58px]"
         style={{ opacity: hovered ? 0.6 : 0.35 }}
       >
         {text}
@@ -103,18 +103,18 @@ export const TextHoverEffect = ({
         initial={{
           strokeDashoffset: 1000,
           strokeDasharray: 350,
-          stroke: "#5d8ff0",
+          stroke: "#bd5730",
         }}
         animate={{
           strokeDashoffset: [1000, 0, -1000],
           strokeDasharray: [350, 650, 350],
           stroke: [
-            "#5d8ff0",
-            "#6f7fe4",
-            "#8b67df",
-            "#38bdf8",
-            "#60a5fa",
-            "#5d8ff0",
+            "#bd5730",
+            "#de8a5f",
+            "#a94b28",
+            "#dcb89c",
+            "#bd5730",
+            "#bd5730",
           ],
         }}
         transition={{
@@ -149,7 +149,7 @@ export const FooterBackgroundGradient = () => {
       className="absolute inset-0 z-0 pointer-events-none opacity-25 dark:opacity-50 overflow-hidden"
       style={{
         background:
-          "radial-gradient(100% 100% at 50% 0%, rgba(93, 143, 240, 0.12) 0%, rgba(15, 23, 42, 0) 100%)",
+          "radial-gradient(100% 100% at 50% 0%, rgba(189,87,48, 0.12) 0%, rgba(15, 23, 42, 0) 100%)",
       }}
     />
   );

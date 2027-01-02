@@ -18,6 +18,10 @@ import { getPlanAmount, PLAN_DURATIONS } from "../services/payment.service.js";
 import * as openaiService from "../services/openai.service.js";
 import * as openaiCreditService from "../services/openaiCredit.service.js";
 import { sendCustomAdminTemplateEmail } from "../services/email.service.js";
+import { REGULAR_PRICES } from "../config/plans.js";
+import { uploadsToday, uploadSummary } from "../services/uploadUsage.service.js";
+import { normalizeIp } from "../utils/clientIp.js";
+import { adminSale, validateSale } from "../utils/sale.js";
 
 const ACTIVE_SUBSCRIPTION_TIERS = ["free", "one-time", "pro"];
 const MANAGEABLE_SUBSCRIPTION_TIERS = ["one-time", "pro"];
@@ -179,39 +183,7 @@ export const getDashboardStats = async (req, res) => {
       },
     ]);
 
-    // Get AI extraction statistics
-    const aiExtractionStats = await User.aggregate([
-      {
-        $group: {
-          _id: null,
-          totalExtractionsToday: { $sum: "$usage.aiResumeExtractionsToday" },
-          totalExtractionUsers: {
-            $sum: {
-              $cond: [{ $gt: ["$usage.aiResumeExtractionsToday", 0] }, 1, 0],
-            },
-          },
-        },
-      },
-    ]);
-
-    // Get users who hit extraction limit today
-    const usersAtExtractionLimit = await User.countDocuments({
-      $expr: {
-        $gte: [
-          "$usage.aiResumeExtractionsToday",
-          {
-            $switch: {
-              branches: [
-                { case: { $eq: ["$subscription.tier", "free"] }, then: 1 },
-                { case: { $eq: ["$subscription.tier", "one-time"] }, then: 0 },
-                { case: { $eq: ["$subscription.tier", "pro"] }, then: 2 },
-              ],
-              default: 1,
-            },
-          },
-        ],
-      },
-    });
+    const uploads = uploadSummary(await uploadsToday());
 
     // Get subscription earnings statistics (excluding manual admin grants)
     const paidSubscriptionMatch = {
@@ -307,9 +279,9 @@ export const getDashboardStats = async (req, res) => {
           disabledUsers,
           totalAICost: totalAICost[0]?.total || 0,
           aiExtractions: {
-            today: aiExtractionStats[0]?.totalExtractionsToday || 0,
-            activeUsers: aiExtractionStats[0]?.totalExtractionUsers || 0,
-            usersAtLimit: usersAtExtractionLimit,
+            today: uploads.uploads,
+            activeUsers: uploads.people,
+            usersAtLimit: uploads.atLimit,
           },
           earnings: {
             totalRevenue: totalEarnings[0]?.totalRevenue || 0,
@@ -1942,7 +1914,7 @@ export const getTemplateStats = async (req, res) => {
       oneTimeTier: allTemplates.filter((t) => t.tier === "one-time").length,
       proTier: allTemplates.filter((t) => t.tier === "pro").length,
       averageAtsScore: Math.round(
-        allTemplates.reduce((acc, t) => acc + (t.atsScore || 95), 0) /
+        allTemplates.reduce((acc, t) => acc + (t.atsScore || 0), 0) /
         (allTemplates.length || 1)
       ),
       byCategory: {},
@@ -3277,7 +3249,8 @@ export const updateSettings = async (req, res) => {
 
     // Update settings with provided data
     Object.keys(updates).forEach((key) => {
-      if (key !== "_id" && key !== "createdAt" && key !== "updatedAt") {
+      // The sale has its own checked endpoint, so a stale settings page can't change prices.
+      if (!["_id", "createdAt", "updatedAt", "promotion"].includes(key)) {
         if (typeof updates[key] === "object" && !Array.isArray(updates[key])) {
           // Handle nested objects
           settings[key] = { ...settings[key], ...updates[key] };
@@ -3290,7 +3263,6 @@ export const updateSettings = async (req, res) => {
     if (adminId) {
       settings.lastUpdatedBy = adminId;
     }
-    settings.markModified("promotion");
     settings.markModified("features");
     settings.markModified("aiQuota");
     settings.markModified("rateLimits");
@@ -3314,11 +3286,13 @@ export const resetSettings = async (req, res) => {
   try {
     const adminId = req.user?.userId || req.user?._id || req.user?.id;
 
-    // Delete existing settings
+    // The sale has its own page, so resetting the rest must not end it.
+    const { promotion } = (await Settings.getSettings()).toObject();
     await Settings.deleteMany({});
 
     // Create new default settings
     const settings = await Settings.create({
+      promotion,
       ...(adminId && { lastUpdatedBy: adminId }),
     });
 
@@ -3524,125 +3498,16 @@ export const updateRateLimits = async (req, res) => {
 };
 
 /**
- * Get AI Resume Extraction Usage Overview
+ * People who uploaded resume files today, with their plan's daily limit
  * GET /api/admin/ai-extraction-usage
  */
 export const getAIExtractionUsage = async (req, res) => {
   try {
-    const {
-      page = 1,
-      limit = 20,
-      tier = "all",
-      search = "",
-      sortBy = "usage",
-    } = req.query;
-
-    const query = { isActive: true };
-    if (tier !== "all") {
-      query.tier = tier;
-    }
-    if (search) {
-      query.$or = [
-        { email: { $regex: search, $options: "i" } },
-        { name: { $regex: search, $options: "i" } },
-      ];
-    }
-
-    const total = await User.countDocuments(query);
-    const users = await User.find(query)
-      .select("name email tier usage createdAt lastLoginAt")
-      .sort(
-        sortBy === "usage"
-          ? { "usage.aiResumeExtractionsToday": -1 }
-          : sortBy === "total"
-            ? { "usage.aiResumeExtractions": -1 }
-            : { createdAt: -1 }
-      )
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
-
-    // Get quota limits from system settings
-    const settings = await Settings.getSettings();
-    const quotaLimits = {
-      free: settings?.aiQuota?.free?.daily || 10,
-      "one-time": settings?.aiQuota?.["one-time"]?.daily || 150,
-      pro: settings?.aiQuota?.pro?.daily || 1000,
-    };
-
-    const usersWithLimits = users.map((user) => {
-      const userTier = user.tier || "free";
-      const dailyLimit = quotaLimits[userTier] || 10;
-      const extractionsToday = user.usage?.aiResumeExtractionsToday || 0;
-      const remainingToday = Math.max(0, dailyLimit - extractionsToday);
-      const isAtLimit = extractionsToday >= dailyLimit;
-
-      return {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        tier: userTier,
-        extractionsToday,
-        totalExtractions: user.usage?.aiResumeExtractions || 0,
-        dailyLimit,
-        remainingToday,
-        isAtLimit,
-        lastDailyReset: user.usage?.lastDailyReset || user.createdAt,
-        lastLoginAt: user.lastLoginAt,
-      };
-    });
-
-    // Aggregate statistics
-    const allActiveUsers = await User.find({ isActive: true }).select(
-      "tier usage"
-    );
-    const overview = {
-      totalUsers: allActiveUsers.length,
-      totalExtractionsToday: 0,
-      totalUsersAtLimit: 0,
-      byTier: {
-        free: { count: 0, totalExtractions: 0, atLimit: 0 },
-        "one-time": { count: 0, totalExtractions: 0, atLimit: 0 },
-        pro: { count: 0, totalExtractions: 0, atLimit: 0 },
-      },
-    };
-
-    allActiveUsers.forEach((u) => {
-      const tier = u.tier || "free";
-      const used = u.usage?.aiResumeExtractionsToday || 0;
-      const limit = quotaLimits[tier] || 10;
-      const isAtLimit = used >= limit;
-
-      if (overview.byTier[tier]) {
-        overview.byTier[tier].count++;
-        overview.byTier[tier].totalExtractions += used;
-        if (isAtLimit) {
-          overview.byTier[tier].atLimit++;
-          overview.totalUsersAtLimit++;
-        }
-      }
-      overview.totalExtractionsToday += used;
-    });
-
-    res.json({
-      success: true,
-      data: {
-        users: usersWithLimits,
-        overview,
-        pagination: {
-          total,
-          page: parseInt(page),
-          limit: parseInt(limit),
-          totalPages: Math.ceil(total / parseInt(limit)),
-        },
-      },
-    });
+    const users = await uploadsToday();
+    res.json({ success: true, data: { summary: uploadSummary(users), users } });
   } catch (error) {
     logger.error("Get AI extraction usage error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch AI extraction usage",
-      error: error.message,
-    });
+    res.status(500).json({ success: false, message: "Couldn't load today's uploads. Please try again." });
   }
 };
 
@@ -3700,78 +3565,75 @@ export const resetUserExtractionCounter = async (req, res) => {
   }
 };
 
+const saleResponse = (settings) => ({
+  success: true,
+  sale: adminSale(settings.promotion),
+  regularPrices: REGULAR_PRICES,
+});
+
+/** The sale is already saved by now, so a failed log entry must not be reported as a failed save. */
+const logSaleChange = (req, description, metadata) =>
+  AdminLog.create({
+    adminId: req.adminUser._id,
+    action: "settings_updated",
+    targetType: "system",
+    description,
+    metadata,
+    ipAddress: normalizeIp(req.ip),
+  }).catch((error) => logger.error("Sale change not logged", error, { description }, "ADMIN"));
+
 /**
- * Update promotion / festive sale settings
- * PATCH /api/admin/settings/promotion
+ * The limited-time sale and the regular prices
+ * GET /api/admin/settings/promotion
  */
-export const updatePromotionSettings = async (req, res) => {
+export const getPromotionSettings = async (req, res) => {
   try {
-    const promotionUpdates = req.body;
-    const adminId = req.user?.userId || req.user?._id || req.user?.id;
-
-    const settings = await Settings.getSettings();
-    if (!settings.promotion) {
-      settings.promotion = {};
-    }
-
-    // Merge updates into settings.promotion
-    Object.assign(settings.promotion, promotionUpdates);
-    if (adminId) {
-      settings.lastUpdatedBy = adminId;
-    }
-    settings.markModified("promotion");
-    await settings.save();
-
-    res.json({
-      success: true,
-      message: "Promotion settings updated successfully",
-      promotion: settings.promotion,
-    });
+    res.json(saleResponse(await Settings.getSettings()));
   } catch (error) {
-    logger.error("Update promotion settings error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      error: "Failed to update promotion settings",
-      details: error.message,
-    });
+    logger.error("Get sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't load the sale. Please try again." });
   }
 };
 
 /**
- * Quick toggle promotion on/off
- * PATCH /api/admin/settings/promotion/toggle
+ * Save the whole sale. `enabled: true` starts it (or schedules it, with a later start).
+ * PATCH /api/admin/settings/promotion
  */
-export const togglePromotion = async (req, res) => {
+export const updatePromotionSettings = async (req, res) => {
   try {
-    const { enabled } = req.body;
-    const adminId = req.user?.userId || req.user?._id || req.user?.id;
+    const { value, errors } = validateSale(req.body);
+    if (errors) {
+      return res.status(400).json({ success: false, message: "Check the highlighted fields.", errors });
+    }
 
     const settings = await Settings.getSettings();
-    if (!settings.promotion) {
-      settings.promotion = {};
-    }
-
-    settings.promotion.enabled =
-      typeof enabled === "boolean" ? enabled : !settings.promotion.enabled;
-    if (adminId) {
-      settings.lastUpdatedBy = adminId;
-    }
-    settings.markModified("promotion");
+    settings.set({ promotion: value, lastUpdatedBy: req.adminUser._id });
     await settings.save();
 
-    res.json({
-      success: true,
-      message: `Promotion ${settings.promotion.enabled ? "enabled" : "disabled"} successfully`,
-      enabled: settings.promotion.enabled,
-      promotion: settings.promotion,
-    });
+    const result = saleResponse(settings);
+    await logSaleChange(req, `Saved the sale "${value.title}" (${result.sale.state})`, value);
+    res.json(result);
   } catch (error) {
-    logger.error("Toggle promotion error", error, {}, "ADMIN");
-    res.status(500).json({
-      success: false,
-      error: "Failed to toggle promotion",
-      details: error.message,
-    });
+    logger.error("Update sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't save the sale. Please try again." });
+  }
+};
+
+/**
+ * End the sale now. Regular prices apply from the next order.
+ * POST /api/admin/settings/promotion/end
+ */
+export const endPromotion = async (req, res) => {
+  try {
+    const settings = await Settings.getSettings();
+    settings.set({ "promotion.enabled": false, lastUpdatedBy: req.adminUser._id });
+    await settings.save();
+
+    await logSaleChange(req, `Ended the sale "${settings.promotion.title}"`);
+    res.json(saleResponse(settings));
+  } catch (error) {
+    logger.error("End sale error", error, {}, "ADMIN");
+    res.status(500).json({ success: false, message: "Couldn't end the sale. Please try again." });
   }
 };
 

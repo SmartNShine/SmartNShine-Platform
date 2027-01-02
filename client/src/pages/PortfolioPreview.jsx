@@ -87,13 +87,13 @@ export default function PortfolioPreview() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] flex items-center justify-center">
+      <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="relative w-16 h-16 mx-auto">
-            <div className="absolute inset-0 border-3 border-gray-200 dark:border-zinc-800 border-t-emerald-600 dark:border-t-emerald-500 rounded-full animate-spin"></div>
-            <Globe2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute inset-0 border-3 border-stone-200 dark:border-zinc-800 border-t-brand-500 dark:border-t-brand-500 rounded-full animate-spin"></div>
+            <Globe2 className="w-6 h-6 text-brand-700 dark:text-brand-400 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
           </div>
-          <p className="text-xs text-gray-500 dark:text-zinc-400 font-semibold tracking-wide uppercase">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 font-semibold tracking-wide uppercase">
             Loading Live Preview...
           </p>
         </div>
@@ -102,7 +102,7 @@ export default function PortfolioPreview() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-[#09090b] text-gray-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-stone-100 dark:bg-[#09090b] text-stone-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <SEO
         title={`Preview: ${portfolio?.title || "Portfolio"} | SmartNShine`}
         description="Live preview of your interactive developer portfolio website."
@@ -114,14 +114,14 @@ export default function PortfolioPreview() {
         badgeText="Live Preview"
         actionButton={
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-xl bg-gray-100 dark:bg-zinc-900 border border-gray-200/80 dark:border-white/[0.08] p-1">
+            <div className="inline-flex rounded-xl bg-stone-100 dark:bg-zinc-900 border border-stone-200/80 dark:border-white/[0.08] p-1">
               <button
                 type="button"
                 onClick={() => setViewport("desktop")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewport === "desktop"
-                    ? "bg-white text-gray-900 shadow-sm dark:bg-zinc-800 dark:text-white"
-                    : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white"
+                    ? "bg-white text-stone-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                    : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -132,8 +132,8 @@ export default function PortfolioPreview() {
                 onClick={() => setViewport("mobile")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewport === "mobile"
-                    ? "bg-white text-gray-900 shadow-sm dark:bg-zinc-800 dark:text-white"
-                    : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white"
+                    ? "bg-white text-stone-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                    : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ export default function PortfolioPreview() {
 
             <Link
               to={`/portfolio/${id}/edit`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-action-fg text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit Portfolio</span>
@@ -165,7 +165,7 @@ export default function PortfolioPreview() {
               />
             </PreviewIframe>
           ) : (
-            <div className="w-full max-w-6xl rounded-3xl overflow-hidden shadow-xl border border-gray-200/80 dark:border-white/[0.08] bg-white">
+            <div className="w-full max-w-6xl rounded-3xl overflow-hidden shadow-xl border border-stone-200/80 dark:border-white/[0.08] bg-white">
               <PortfolioThemeRenderer
                 portfolio={portfolio}
                 resume={resume}

@@ -56,6 +56,7 @@ export async function checkSubscription(req, res, next) {
         };
         user.getUsageLimit = () => Infinity;
         user.hasReachedLimit = () => false;
+        user.incrementUsage = async () => {}; // officers have no limits to count towards
         user.isPremiumUser = () => true;
         user.canAccessFeature = () => true;
       }
@@ -304,26 +305,11 @@ export function checkUsageLimit(limitType) {
               action: "Upgrade to Pro",
             },
           },
-          aiResumeExtractionsPerDay: {
-            free: {
-              title: "Daily AI Extraction Limit Reached",
-              message:
-                "You've used your 1 free AI resume extraction for today. Upgrade to extract more resumes!",
-              action: "Upgrade Now",
-            },
-            "one-time": {
-              title: "Daily AI Extraction Limit Reached",
-              message:
-                "You've used your 10 AI resume extractions for today. Try again tomorrow or upgrade to Pro!",
-              action: "Upgrade to Pro",
-            },
-            pro: {
-              title: "Daily AI Extraction Limit Reached",
-              message:
-                "You've used your 2 AI resume extractions for today. This limit resets at midnight!",
-              action: "Try Tomorrow",
-            },
-          },
+          aiResumeExtractionsPerDay: Object.fromEntries(["free", "one-time"].map((plan) => [plan, {
+            title: "Daily upload limit reached",
+            message: `You've uploaded ${limit} resumes today, which is your plan's daily limit. Try again tomorrow, or upgrade to Pro to keep uploading.`,
+            action: "Upgrade to Pro",
+          }])),
         };
 
         const defaultMessage = {

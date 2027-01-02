@@ -83,6 +83,11 @@ api.interceptors.response.use(
           "/templates",
           "/ats-analyzer",
           "/ats-resume-checker",
+          "/resume-builder",
+          "/portfolio-builder",
+          "/ai-mock-interview",
+          "/guides/",
+          "/interview/preview",
           "/pricing",
           "/contact",
           "/careers",
@@ -345,6 +350,13 @@ export const resumeAPI = {
         "Content-Type": "multipart/form-data",
       },
     });
+  },
+
+  /** The free check on /ats-resume-checker. Works signed out. */
+  quickCheck: (file) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+    return api.post("/ats/quick-check", formData, { quietErrors: true, headers: { "Content-Type": "multipart/form-data" } });
   },
 
   tailorScannedResume: (scanId, { signal } = {}) =>

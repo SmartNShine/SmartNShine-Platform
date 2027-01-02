@@ -1,11 +1,7 @@
 {
   "/interview/preview": {
-    "title": "AI Mock Interview Preview | SmartNShine",
-    "description": "Explore SmartNShine’s AI mock interview experience and see how to prepare for a role with practice questions and feedback."
-  },
-  "/job-search": {
-    "title": "Job Search in India | SmartNShine",
-    "description": "Search jobs in India by title, location, and work preferences. Explore relevant openings and find links to apply."
+    "title": "Interview Screen Preview | SmartNShine",
+    "description": "See the screen you will use in a SmartNShine AI mock interview: the timer, the steps and the microphone controls."
   },
   "/privacy-policy": {
     "title": "Privacy Policy | SmartNShine",

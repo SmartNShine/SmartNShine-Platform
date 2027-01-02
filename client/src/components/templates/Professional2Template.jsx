@@ -4,7 +4,9 @@ import {
   isDescriptionDuplicatedInBullets,
   formatEducationDegreeAndField,
   cleanBulletText,
+  technologyList,
 } from "./templateUtils";
+import NameHeading from "./NameHeading";
 
 /**
  * Professional2Template - Premium ATS-Optimized Resume Template
@@ -754,7 +756,7 @@ const Professional2Template = forwardRef((props, ref) => {
               </div>
 
               {/* Technologies */}
-              {project.technologies && (
+              {technologyList(project.technologies).length > 0 && (
                 <div
                   style={{
                     fontSize: dynamicStyles.projectTechSize,
@@ -764,9 +766,7 @@ const Professional2Template = forwardRef((props, ref) => {
                   }}
                 >
                   <strong>Technologies:</strong>{" "}
-                  {Array.isArray(project.technologies)
-                    ? project.technologies.join(" • ")
-                    : project.technologies}
+                  {technologyList(project.technologies).join(" • ")}
                 </div>
               )}
 
@@ -1405,7 +1405,7 @@ const Professional2Template = forwardRef((props, ref) => {
           {/* Header */}
           <header style={{ marginBottom: dynamicStyles.contactMarginBottom }}>
             {/* Name */}
-            <h1
+            <NameHeading
               style={{
                 fontSize: dynamicStyles.nameSize,
                 fontWeight: "800",
@@ -1416,7 +1416,7 @@ const Professional2Template = forwardRef((props, ref) => {
               }}
             >
               {resumeData?.name || "Your Name"}
-            </h1>
+            </NameHeading>
 
             {/* Contact Information */}
             {resumeData?.contact && (

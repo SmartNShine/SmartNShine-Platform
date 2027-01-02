@@ -203,7 +203,7 @@ async function main() {
     console.log("\n==================================================");
     console.log("🎉 TPO ACCESS READY!");
     console.log(
-      `URL: http://localhost:5173/tpo/login (or https://smartnshine.app/tpo/login)`,
+      `URL: http://localhost:5173/tpo/login (or https://smartnshine.in/tpo/login)`,
     );
     console.log(`Email: ${tpo.email}`);
     console.log(`Role: ${tpo.role}`);
