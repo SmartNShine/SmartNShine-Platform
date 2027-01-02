@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { getCoreEngineeringTemplate } from "@/data/coreEngineeringTemplates";
+import { getCareerExample } from "@/data/entcResumeData";
 import {
   ExternalLink,
   Github,
@@ -297,19 +299,15 @@ const allResumeTemplates = {
     data: fullResumeData1,
   },
   latexAcademic: {
-    templateTitle: "Stanford LaTeX Academic",
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
-    formatText: "LaTeX Typographic Pro",
     templateSlug: "latex-academic",
     template: LatexAcademicTemplate,
     data: fullResumeData2,
   },
   nordicSplit: {
-    templateTitle: "Nordic Split Architect",
     badgeText: "99% Workday",
     badgeColor: "blue",
-    formatText: "Two-Column Executive",
     templateSlug: "nordic-split",
     template: NordicSplitTemplate,
     data: fullResumeData4,
@@ -324,28 +322,22 @@ const allResumeTemplates = {
     data: fullResumeData5,
   },
   impactPro: {
-    templateTitle: "Impact Pro STAR Layout",
     badgeText: "98% Lever / Green",
     badgeColor: "emerald",
-    formatText: "STAR Metrics Layout",
     templateSlug: "impact-pro",
     template: ImpactProTemplate,
     data: fullResumeData3,
   },
   modern: {
-    templateTitle: "Linear / Vercel Modern",
     badgeText: "Modern ATS",
     badgeColor: "purple",
-    formatText: "Modern Tech Layout",
     templateSlug: "modern",
     template: ModernTemplate,
     data: fullResumeData4,
   },
   minimal: {
-    templateTitle: "The Swiss Minimalist",
     badgeText: "98% ATS Pass",
     badgeColor: "indigo",
-    formatText: "Swiss Precision Grid",
     templateSlug: "minimal",
     template: MinimalTemplate,
     data: fullResumeData6,
@@ -369,10 +361,8 @@ const allResumeTemplates = {
     data: fullResumeData2,
   },
   githubStyle: {
-    templateTitle: "Metro Grid Narrative",
     badgeText: "96% ATS Pass",
     badgeColor: "emerald",
-    formatText: "GitHub / Developer Grid",
     templateSlug: "GitHubStyle",
     template: GitHubStyleTemplate,
     data: fullResumeData1,
@@ -396,19 +386,15 @@ const allResumeTemplates = {
     data: fullResumeData5,
   },
   professional2: {
-    templateTitle: "Professional Elite",
     badgeText: "98% ATS Pass",
     badgeColor: "blue",
-    formatText: "Executive Standard",
     templateSlug: "professional2",
     template: Professional2Template,
     data: fullResumeData5,
   },
   professionalV2: {
-    templateTitle: "Professional V2",
     badgeText: "96% ATS Pass",
     badgeColor: "emerald",
-    formatText: "Corporate Layout",
     templateSlug: "professional-v2",
     template: ProfessionalV2Template,
     data: fullResumeData1,
@@ -732,15 +718,20 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
   onSelectCard,
 }) {
   const [isCardHovered, setIsCardHovered] = useState(false);
+  const engineering = getCoreEngineeringTemplate(item.templateSlug);
   const {
-    templateTitle,
+    templateTitle = engineering?.name,
     badgeText,
     badgeColor,
-    formatText,
+    formatText = engineering?.features[0],
     templateSlug,
     template: Template,
-    data,
+    data: originalData,
   } = item;
+  const data = React.useMemo(() => {
+    const example = getCareerExample(engineering?.branches[0]);
+    return example ? {...example, selectedTheme: originalData.selectedTheme} : originalData;
+  }, [engineering, originalData]);
 
   const badgeColors = {
     blue: "text-zinc-700 dark:text-zinc-300 bg-zinc-500/15 border-zinc-500/30",
@@ -840,8 +831,9 @@ const ScaledResumeCard = React.memo(function ScaledResumeCard({
           isDarkMode ? "text-zinc-300" : "text-zinc-800 font-semibold"
         }`}
       >
-        <span className="font-bold flex items-center gap-1.5 truncate max-w-[200px]">
-          <span className={dotColors[badgeColor] || "text-zinc-500"}>⸎</span> {templateTitle}
+        <span className="font-bold flex items-center gap-1.5 min-w-0 mr-1">
+          <span className={dotColors[badgeColor] || "text-zinc-500"}>⸎</span>
+          <span className="truncate">{templateTitle}</span>
         </span>
         <span
           className={`font-bold px-1.5 py-0.5 rounded-full border text-[8.5px] sm:text-[9.5px] whitespace-nowrap leading-tight ${

@@ -148,9 +148,8 @@ try {
         element.value === "Electronics and Telecommunication Engineering"
     )
   );
-  await page
-    .getByText("Fictional preview examples adapt", {exact: false})
-    .waitFor();
+  const firstTemplate = page.locator("h3").first();
+  assert.equal(await firstTemplate.textContent(), "Electronics & Telecom Engineering");
   assert.ok(
     (await page
       .getByText("Wireless Sensor Monitoring Prototype", {exact: true})
@@ -165,6 +164,13 @@ try {
   assert.deepEqual(draft.projects, []);
   assert.deepEqual(draft.experience, []);
   assert.ok(draft.skills.every((group) => group.items.length === 0));
+
+  await page.getByRole("button", {name: "Change resume template"}).click();
+  await page.getByRole("button", {name: "Core Engineering", exact: true}).click();
+  await page.getByPlaceholder("Search templates").fill("entc");
+  await page.getByText("Showing 1 template", {exact: true}).waitFor();
+  await page.getByRole("heading", {name: "Electronics & Telecom Engineering", exact: true}).waitFor();
+  await page.getByText(/Embedded and RF Test Intern/).waitFor();
 
   await page.goto(`${origin}/interview`);
   const branch = page.getByRole("combobox", {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   ArrowRight,
@@ -15,6 +16,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks";
+import { CORE_ENGINEERING_CATEGORY } from "@/data/coreEngineeringTemplates";
 
 const A4_WIDTH_PX = 794; // 210mm @ 96dpi
 const A4_HEIGHT_PX = 1123; // 297mm @ 96dpi
@@ -104,8 +106,13 @@ export default function TemplatePreviewModal({
 
   const TemplateComponent = template.component;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 lg:p-6 overflow-hidden animate-in fade-in duration-200">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-template-preview-title"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 lg:p-6 overflow-hidden animate-in fade-in duration-200"
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
@@ -142,9 +149,9 @@ export default function TemplatePreviewModal({
               <span>Back</span>
             </button>
             <span className="shrink-0 px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-cyan-400 text-[10px] sm:text-xs font-bold border border-blue-500/20 uppercase tracking-wide">
-              {template.category}
+              {template.branches ? CORE_ENGINEERING_CATEGORY : template.category}
             </span>
-            <h2 className="text-sm lg:text-base font-black text-gray-900 dark:text-white truncate">
+            <h2 id="resume-template-preview-title" className="text-sm lg:text-base font-black text-gray-900 dark:text-white truncate">
               {template.name}
             </h2>
             {template.badge && (
@@ -405,6 +412,7 @@ export default function TemplatePreviewModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,9 +1,15 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Check, Sparkles} from "lucide-react";
 import {useBodyScrollLock} from "@/hooks";
+import {CORE_ENGINEERING_CATEGORY} from "@/data/coreEngineeringTemplates";
+import {getCareerExample} from "@/data/entcResumeData";
+import {getCareerDomain} from "@/utils/careerBranches";
 import {getTemplatePreviewData, isResumeDataEmpty} from "./constants/demoResumeData";
+import {TEMPLATE_COMPONENTS} from "./templateConfig";
 
 const THUMBNAIL_BASE_WIDTH_PX = 793.7; // 210mm at 96dpi
+const isSameTemplate = (id, otherId) =>
+  id === otherId || Boolean(TEMPLATE_COMPONENTS[id] && TEMPLATE_COMPONENTS[id] === TEMPLATE_COMPONENTS[otherId]);
 
 const TemplateThumbnail = ({TemplateComponent, resumeData}) => {
   const wrapperRef = useRef(null);
@@ -58,7 +64,7 @@ const TemplateSelectorModal = ({
   onApplyTemplate,
   lockedTemplateIds = [],
 }) => {
-  const isLocked = (id) => lockedTemplateIds.includes(id);
+  const isLocked = (id) => lockedTemplateIds.some((lockedId) => isSameTemplate(id, lockedId));
   useBodyScrollLock(isOpen);
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [templateCategoryFilter, setTemplateCategoryFilter] = useState("All");
@@ -79,33 +85,37 @@ const TemplateSelectorModal = ({
   }, [isOpen, selectedTemplate]);
 
   const templateCategories = useMemo(() => {
-    return ["All", ...new Set(templates.map((template) => template.category))];
+    const categories = [...new Set(templates.map((template) => template.category))];
+    return templates.some((template) => template.branches)
+      ? ["All", CORE_ENGINEERING_CATEGORY, ...categories]
+      : ["All", ...categories];
   }, [templates]);
 
   const filteredTemplateOptions = useMemo(() => {
     const query = templateSearchQuery.trim().toLowerCase();
 
-    let filtered = templates.filter((template) => {
+    return templates.filter((template) => {
       const matchCategory =
         templateCategoryFilter === "All" ||
-        template.category === templateCategoryFilter;
+        (templateCategoryFilter === CORE_ENGINEERING_CATEGORY
+          ? Boolean(template.branches)
+          : template.category === templateCategoryFilter);
       const matchQuery =
         !query ||
         template.name.toLowerCase().includes(query) ||
-        template.category.toLowerCase().includes(query);
+        template.category.toLowerCase().includes(query) ||
+        (template.branches && (
+          CORE_ENGINEERING_CATEGORY.toLowerCase().includes(query) ||
+          template.branches.some((branch) => branch.includes(query) || getCareerDomain(branch)?.name.toLowerCase().includes(query))
+        ));
 
       return matchCategory && matchQuery;
-    });
-
-    filtered = [...filtered].sort((a, b) => b.atsScore - a.atsScore);
-
-    return filtered;
-  }, [templates, templateSearchQuery, templateCategoryFilter]);
-
-  const draftTemplateName = useMemo(() => {
-    return templates.find((template) => template.id === templateDraftSelection)
-      ?.name;
-  }, [templates, templateDraftSelection]);
+    }).sort((a, b) =>
+      Number(b.branches?.includes(resumeData?.branch) || false) -
+      Number(a.branches?.includes(resumeData?.branch) || false) ||
+      b.atsScore - a.atsScore
+    );
+  }, [templates, templateSearchQuery, templateCategoryFilter, resumeData?.branch]);
 
   const applyAndClose = () => {
     if (templateDraftSelection) {
@@ -185,6 +195,7 @@ const TemplateSelectorModal = ({
               {templateCategories.map((category) => (
                 <button
                   key={category}
+                  aria-pressed={templateCategoryFilter === category}
                   onClick={() => setTemplateCategoryFilter(category)}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
                     templateCategoryFilter === category
@@ -206,15 +217,18 @@ const TemplateSelectorModal = ({
               {filteredTemplateOptions.length === 1 ? "" : "s"}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-500">
-              Current: {templates.find((t) => t.id === selectedTemplate)?.name}
+              Current: {templates.find((template) => isSameTemplate(template.id, selectedTemplate))?.name}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {filteredTemplateOptions.map((template) => {
-              const isCurrent = selectedTemplate === template.id;
-              const isDraft = templateDraftSelection === template.id;
+              const isCurrent = isSameTemplate(selectedTemplate, template.id);
+              const isDraft = isSameTemplate(templateDraftSelection, template.id);
               const TemplateComponent = template.component;
+              const templatePreview = isScratchMode && !resumeData?.branch && template.branches
+                ? getCareerExample(template.branches[0]) || previewResumeData
+                : previewResumeData;
 
               return (
                 <div
@@ -260,7 +274,7 @@ const TemplateSelectorModal = ({
                   <div className="relative h-56 overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 dark:from-zinc-800 dark:to-zinc-900">
                     <TemplateThumbnail
                       TemplateComponent={TemplateComponent}
-                      resumeData={previewResumeData}
+                      resumeData={templatePreview}
                     />
 
                     <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-center pb-4">
@@ -278,10 +292,10 @@ const TemplateSelectorModal = ({
                       {isDraft && <Check className="w-4 h-4 text-green-500" />}
                     </div>
                     <span className="inline-block text-[11px] bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-gray-300 px-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-700">
-                      {template.category}
+                      {template.branches ? CORE_ENGINEERING_CATEGORY : template.category}
                     </span>
                     <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
-                      Optimized for {template.category.toLowerCase()} roles.
+                      {template.description || `Optimized for ${template.category.toLowerCase()} roles.`}
                     </p>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import { useEffect, lazy } from "react";
 import SEO from "../components/common/SEO";
+import SaleBanner from "../components/common/SaleBanner";
 import LandingNavbar from "../components/landing-v2/LandingNavbar";
 import EvilChartsLandingMatrix from "../components/landing-v2/EvilChartsLandingMatrix";
 import CompanyLogoMarquee from "../components/landing-v2/CompanyLogoMarquee";
@@ -70,6 +71,8 @@ export default function LandingPage() {
         url="https://smartnshine.in/"
       />
       <FAQSchema faqs={SYSTEM_FAQS} />
+
+      <SaleBanner blendIntoPage />
 
       {/* 0. Sleek Floating Glassmorphic Top Navbar (Above the fold - Instant) */}
       <LandingNavbar />

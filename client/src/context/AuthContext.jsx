@@ -1,111 +1,79 @@
-import {createContext, useContext, useState, useEffect} from "react";
-import {authAPI} from "@/api/api";
+import {createContext, useContext, useState, useEffect, useRef} from "react";
+import {authAPI, isSessionRejected, SESSION_REJECTED_EVENT} from "@/api/api";
 import {authStorage} from "@/utils/storage";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({children}) => {
-  const [user, setUser] = useState(() => {
-    try {
-      return authStorage.getUser();
-    } catch {
-      return null;
-    }
-  });
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() => Boolean(authStorage.getToken()));
+  const sessionCheck = useRef(null);
 
-  const checkAuth = async () => {
+  useEffect(() => {
+    const onSessionRejected = () => {
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener(SESSION_REJECTED_EVENT, onSessionRejected);
+    return () => window.removeEventListener(SESSION_REJECTED_EVENT, onSessionRejected);
+  }, []);
+
+  useEffect(() => {
     const token = authStorage.getToken();
-    if (token) {
+    if (!token) return;
+
+    let active = true;
+    // StrictMode can run the effect twice while the same session check is pending.
+    if (sessionCheck.current?.token !== token) {
+      sessionCheck.current = {token, request: authAPI.getCurrentUser()};
+    }
+    const request = sessionCheck.current.request;
+    const restoreSession = async () => {
       try {
-        const response = await authAPI.getCurrentUser();
-        setUser(response.data.user);
-        authStorage.setUser(response.data.user);
+        const {data} = await request;
+        if (active && authStorage.getToken() === token) {
+          authStorage.setUser(data.user);
+          setUser(data.user);
+        }
       } catch (error) {
-        console.error("Auth check failed:", error);
-        const cachedUser = authStorage.getUser();
-        if (import.meta.env.DEV && cachedUser) {
-          setUser(cachedUser);
-        } else {
+        if (
+          active && authStorage.getToken() === token &&
+          (isSessionRejected(error) || error.response?.status === 404)
+        ) {
           authStorage.clearAuth();
         }
+      } finally {
+        if (active) setLoading(false);
       }
-    }
+    };
+    restoreSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // OAuth callbacks have already stored their session when they set the user.
+  const setUserData = (userData) => {
+    setUser(userData);
     setLoading(false);
   };
 
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const login = async (email, password) => {
-    try {
-      const response = await authAPI.login({email, password});
-      authStorage.setToken(response.data.token);
-      authStorage.setUser(response.data.user);
-      setUser(response.data.user);
-      return response.data;
-    } catch (error) {
-      if (
-        import.meta.env.DEV &&
-        (!error.response ||
-          error.code === "ERR_NETWORK" ||
-          error.message?.includes("Network Error"))
-      ) {
-        console.warn("Dev mode offline auth fallback active");
-        const mockUser = {
-          _id: "dev_offline_user_1",
-          name: email.split("@")[0] || "Dev User",
-          email,
-          subscription: { tier: "pro", status: "active" },
-        };
-        authStorage.setToken("dev_offline_token");
-        authStorage.setUser(mockUser);
-        setUser(mockUser);
-        return { user: mockUser, token: "dev_offline_token" };
-      }
-      throw error;
-    }
+  const startSession = ({data}) => {
+    authStorage.setToken(data.token);
+    authStorage.setUser(data.user);
+    setUserData(data.user);
+    return data;
   };
 
-  const register = async (name, email, password) => {
-    try {
-      const response = await authAPI.register({name, email, password});
-      authStorage.setToken(response.data.token);
-      authStorage.setUser(response.data.user);
-      setUser(response.data.user);
-      return response.data;
-    } catch (error) {
-      if (
-        import.meta.env.DEV &&
-        (!error.response ||
-          error.code === "ERR_NETWORK" ||
-          error.message?.includes("Network Error"))
-      ) {
-        console.warn("Dev mode offline auth fallback active");
-        const mockUser = {
-          _id: "dev_offline_user_1",
-          name,
-          email,
-          subscription: { tier: "pro", status: "active" },
-        };
-        authStorage.setToken("dev_offline_token");
-        authStorage.setUser(mockUser);
-        setUser(mockUser);
-        return { user: mockUser, token: "dev_offline_token" };
-      }
-      throw error;
-    }
-  };
+  const login = async (email, password) =>
+    startSession(await authAPI.login({email, password}));
+
+  const register = async (name, email, password) =>
+    startSession(await authAPI.register({name, email, password}));
 
   const logout = () => {
     authStorage.clearAuth();
-    setUser(null);
-  };
-
-  // Set user directly (for OAuth callbacks)
-  const setUserData = (userData) => {
-    setUser(userData);
+    setUserData(null);
   };
 
   return (

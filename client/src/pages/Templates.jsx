@@ -1,4 +1,5 @@
 import { getCareerExample, createResumeStarter } from "@/data/entcResumeData";
+import { CORE_ENGINEERING_CATEGORY, withCoreEngineeringDetails } from "@/data/coreEngineeringTemplates";
 import { useCareerBranch } from "@/hooks/useCareerBranch";
 import CareerBranchSelect from "@/components/common/CareerBranchSelect";
 import { useState, useEffect } from "react";
@@ -6,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import SEO from "@/components/common/SEO";
 import TemplateSchema from "@/components/common/TemplateSchema";
 import {
-  TEMPLATES,
+  TEMPLATE_COMPONENTS,
   TEMPLATE_COLOR_THEMES,
 } from "@/components/editor/templateConfig";
 import ExecutiveTemplate from "@/components/templates/ExecutiveTemplate";
@@ -170,34 +171,6 @@ const sampleResumeData = {
   ],
 };
 
-const TEMPLATE_COMPONENTS = {
-  "silicon-valley": SiliconValleyTemplate,
-  siliconValley: SiliconValleyTemplate,
-  "latex-academic": LatexAcademicTemplate,
-  latexAcademic: LatexAcademicTemplate,
-  "nordic-split": NordicSplitTemplate,
-  nordicSplit: NordicSplitTemplate,
-  executive: ExecutiveTemplate,
-  classic: ClassicTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  professional: ProfessionalTemplate,
-  "professional-v2": ProfessionalV2Template,
-  professionalV2: ProfessionalV2Template,
-  "professional-2": Professional2Template,
-  professional2: Professional2Template,
-  tech: TechTemplate,
-  "creative-2": Creative2Template,
-  creative2: Creative2Template,
-  "strategic-leader": StrategicLeadershipTemplate,
-  "strategic-leadership": StrategicLeadershipTemplate,
-  "impact-pro": ImpactProTemplate,
-  "github-style": GitHubStyleTemplate,
-  githubstyle: GitHubStyleTemplate,
-  GitHubStyle: GitHubStyleTemplate,
-  "structured-photo": StructuredPhotoTemplate,
-};
-
 const BASE_TEMPLATE_LIST = [
   {
     id: "silicon-valley",
@@ -213,26 +186,18 @@ const BASE_TEMPLATE_LIST = [
   },
   {
     id: "latex-academic",
-    name: "Stanford / LaTeX Academic Pro",
     component: LatexAcademicTemplate,
     category: "Academic",
     atsScore: 99,
     badge: "98% ATS GRADE",
-    description:
-      "Mathematical precision with classic academic serif typography, fine hairline rules, and publication metrics.",
-    features: ["LaTeX Typography", "Hairline Rules", "Research Metrics", "1-Page Fit"],
     colors: ["#002147", "#8c1515", "#005a9c", "#065f46"],
   },
   {
     id: "nordic-split",
-    name: "Nordic Two-Column Architect",
     component: NordicSplitTemplate,
     category: "Leadership",
     atsScore: 99,
     badge: "NEW FLAGSHIP",
-    description:
-      "Asymmetric 32/68 split layout with stylish left sidebar rail for skills & credentials and spacious right body.",
-    features: ["Split-Rail Layout", "Skills Pills", "Impact Metrics", "Single-Flow ATS"],
     colors: ["#1d4ed8", "#047857", "#1e293b", "#0f766e"],
   },
   {
@@ -261,60 +226,40 @@ const BASE_TEMPLATE_LIST = [
   },
   {
     id: "modern",
-    name: "Linear / Vercel Minimalist",
     component: ModernTemplate,
     category: "Tech",
     atsScore: 98,
     badge: "MINIMALIST",
-    description:
-      "Precision engineering aesthetic with monospaced metadata, sleek timeline rail, and inline tech pills.",
-    features: ["Monospaced Meta", "Timeline Rail", "Tech Pills", "1-Page Fit"],
     colors: ["#5e6ad2", "#059669", "#334155", "#000000"],
   },
   {
     id: "minimal",
-    name: "The Swiss Minimalist",
     component: MinimalTemplate,
     category: "Minimal",
     atsScore: 99,
     badge: "SWISS CLEAN",
-    description:
-      "Ultra-clean Swiss typography, hairline dividers, space-efficient 2-line metadata, and guaranteed 1-page fit.",
-    features: ["Swiss Typography", "Hairline Dividers", "Deduplicated Bullets", "1-Page Fit"],
     colors: ["#4338ca", "#047857", "#1e293b", "#09090b"],
   },
   {
     id: "professional",
-    name: "Professional Elite",
     component: ProfessionalTemplate,
     category: "Professional",
     atsScore: 97,
-    description:
-      "Balanced and structured layout ideal for corporate, consulting, and enterprise roles.",
-    features: ["Corporate Standard", "Clean Sections", "Balanced Spacing"],
     colors: ["#0284c7", "#0d9488", "#4f46e5", "#be185d"],
   },
   {
     id: "professional-v2",
-    name: "Professional V2",
     component: ProfessionalV2Template,
     category: "Professional",
     atsScore: 96,
     badge: "TRENDING",
-    description:
-      "Refined modern professional format with structured metric callouts, KPI highlights, and project grids.",
-    features: ["Metric Callouts", "KPI Cards", "Structured Projects", "High ATS"],
     colors: ["#1d4ed8", "#047857", "#831843", "#1e293b"],
   },
   {
     id: "professional-2",
-    name: "Executive Minimalist",
     component: Professional2Template,
     category: "Professional",
     atsScore: 96,
-    description:
-      "Clean single-column executive design focusing on career milestones and leadership highlights.",
-    features: ["Executive Format", "Single Column", "Timeline Highlights"],
     colors: ["#1e293b", "#0f766e", "#1d4ed8", "#991b1b"],
   },
   {
@@ -352,25 +297,17 @@ const BASE_TEMPLATE_LIST = [
   },
   {
     id: "impact-pro",
-    name: "Impact Pro",
     component: ImpactProTemplate,
     category: "Professional",
     atsScore: 98,
     badge: "TOP RATED",
-    description:
-      "Bold results-driven template highlighting quantifiable revenue growth and ROI metrics.",
-    features: ["Metrics-First", "Bold Design", "Results-Focused"],
     colors: ["#047857", "#1e40af", "#7e22ce", "#c2410c"],
   },
   {
     id: "github-style",
-    name: "GitHub Style",
     component: GitHubStyleTemplate,
     category: "Tech",
     atsScore: 92,
-    description:
-      "Clean GitHub-style resume optimized for open-source contributors, tech leads, and developers.",
-    features: ["GitHub Format", "Developer Friendly", "Clean Layout"],
     colors: ["#000000", "#1a237e", "#ff9933", "#1b5e20"],
   },
   {
@@ -384,9 +321,9 @@ const BASE_TEMPLATE_LIST = [
     features: ["Dual Column", "Elegant", "Modern Typography"],
     colors: ["#2f678e", "#e05c5c", "#ffffff"],
   },
-];
+].map(withCoreEngineeringDetails);
 
-const CATEGORIES = ["All", "Professional", "Tech", "Leadership", "Academic", "Creative", "Minimal"];
+const CATEGORIES = ["All", CORE_ENGINEERING_CATEGORY, "Professional", "Tech", "Leadership", "Academic", "Creative", "Minimal"];
 
 const normalizeTplId = (id) =>
   (id || "")
@@ -395,28 +332,19 @@ const normalizeTplId = (id) =>
 
 export default function Templates() {
   const [branch, setBranch] = useCareerBranch();
-  const previewResumeData = getCareerExample(branch) || sampleResumeData;
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get("category");
   const templateParam = searchParams.get("template");
 
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [activePreviewTemplate, setActivePreviewTemplate] = useState(null);
+  const selectedCategory = CATEGORIES.find(
+    (category) => category.toLowerCase() === categoryParam?.toLowerCase()
+  ) || "All";
+  const [previewTemplateId, setPreviewTemplateId] = useState(null);
   const [selectedColorTheme, setSelectedColorTheme] = useState(null);
   const [templatesList, setTemplatesList] = useState(BASE_TEMPLATE_LIST);
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
-
-  // Sync category param
-  useEffect(() => {
-    if (categoryParam) {
-      const matched = CATEGORIES.find(
-        (c) => c.toLowerCase() === categoryParam.toLowerCase()
-      );
-      if (matched) setSelectedCategory(matched);
-    }
-  }, [categoryParam]);
 
   // Fetch dynamic templates & SEO from backend with safe merge
   useEffect(() => {
@@ -428,9 +356,9 @@ export default function Templates() {
           // Merge server metadata with complete client template components
           const merged = BASE_TEMPLATE_LIST.map((clientBase) => {
             const serverMatch = serverTemplates.find(
-              (st) =>
-                normalizeTplId(st.templateId) === normalizeTplId(clientBase.id) ||
-                st.name?.toLowerCase().trim() === clientBase.name.toLowerCase().trim()
+              (st) => normalizeTplId(st.templateId) === normalizeTplId(clientBase.id)
+            ) || serverTemplates.find(
+              (st) => st.name?.toLowerCase().trim() === clientBase.name.toLowerCase().trim()
             );
 
             if (!serverMatch) return clientBase;
@@ -440,8 +368,8 @@ export default function Templates() {
               atsScore: serverMatch.atsScore ?? clientBase.atsScore,
               tier: serverMatch.tier || clientBase.tier || "free",
               badge: serverMatch.badge || clientBase.badge,
-              description: serverMatch.description || clientBase.description,
-              features: serverMatch.tags || clientBase.features,
+              description: clientBase.branches ? clientBase.description : serverMatch.description || clientBase.description,
+              features: clientBase.branches ? clientBase.features : serverMatch.tags || clientBase.features,
               seo: serverMatch.seo || {},
             };
           });
@@ -475,17 +403,6 @@ export default function Templates() {
           });
 
           setTemplatesList(merged);
-
-          // Handle query param for template
-          if (templateParam) {
-            const target = merged.find(
-              (m) =>
-                normalizeTplId(m.id) === normalizeTplId(templateParam)
-            );
-            if (target) {
-              setActivePreviewTemplate(target);
-            }
-          }
         }
       } catch (err) {
         console.warn("Using baseline template catalog:", err.message);
@@ -493,19 +410,25 @@ export default function Templates() {
     };
 
     fetchTemplates();
-  }, [templateParam]);
+  }, []);
 
-
-  const filteredTemplates =
-    selectedCategory === "All"
-      ? templatesList
-      : templatesList.filter(
-          (t) =>
-            t.category?.toLowerCase() === selectedCategory.toLowerCase()
-        );
+  const filteredTemplates = templatesList.filter((template) =>
+    selectedCategory === "All" ||
+    (selectedCategory === CORE_ENGINEERING_CATEGORY
+      ? Boolean(template.branches)
+      : template.category?.toLowerCase() === selectedCategory.toLowerCase())
+  ).sort((a, b) =>
+    Number(b.branches?.includes(branch) || false) - Number(a.branches?.includes(branch) || false)
+  );
+  const activePreviewTemplate = templatesList.find(
+    (template) => normalizeTplId(template.id) === normalizeTplId(previewTemplateId || templateParam)
+  );
+  const branchPreview = getCareerExample(branch);
+  const getPreviewData = (template) =>
+    branchPreview || getCareerExample(template?.branches?.[0]) || sampleResumeData;
 
   const handleOpenPreview = (template, initialColorTheme = null) => {
-    setActivePreviewTemplate(template);
+    setPreviewTemplateId(template.id);
     const themes =
       TEMPLATE_COLOR_THEMES[template.id] ||
       TEMPLATE_COLOR_THEMES[normalizeTplId(template.id)];
@@ -519,7 +442,7 @@ export default function Templates() {
   };
 
   const handleUseTemplate = (templateId, colorTheme = null) => {
-    const themeToSave = colorTheme || selectedColorTheme;
+    const themeToSave = colorTheme || selectedColorTheme || TEMPLATE_COLOR_THEMES[templateId]?.[0]?.id;
     const editorState = {
       resumeData: {
         ...createResumeStarter(branch),
@@ -551,27 +474,18 @@ export default function Templates() {
     navigate("/editor", { state: editorState });
   };
 
-  // Check if a specific template is currently previewed or requested via URL
-  const currentTemplate =
-    activePreviewTemplate ||
-    (templateParam
-      ? templatesList.find(
-          (m) =>
-            m.id === templateParam ||
-            m.id.toLowerCase() === templateParam.toLowerCase()
-        )
-      : null);
+  const currentTemplate = activePreviewTemplate;
 
   // Dynamic High-CTR Meta Tags tailored for top Google Ranking
   const dynamicMetaTitle = currentTemplate
-    ? currentTemplate.seo?.title ||
+    ? (!currentTemplate.branches && currentTemplate.seo?.title) ||
       `${currentTemplate.name} ATS Resume Template (${currentTemplate.atsScore || 98}% Pass Rate) | SmartNShine`
     : selectedCategory === "All"
     ? "Professional Resume Templates (98% ATS Pass Rate) | Free & Pro | SmartNShine"
     : `${selectedCategory} Resume Templates - ATS-Optimized Professional Format | SmartNShine`;
 
   const dynamicMetaDescription = currentTemplate
-    ? currentTemplate.seo?.description ||
+    ? (currentTemplate.branches ? currentTemplate.description : currentTemplate.seo?.description) ||
       `Preview and use the ${currentTemplate.name} ATS resume template. Designed for ${currentTemplate.category} roles with 1-click PDF export.`
     : selectedCategory === "All"
     ? "Build an interview-ready resume with 12+ top-rated ATS resume templates. Engineered for Taleo, Workday & Greenhouse. Instant PDF download & real-time ATS scoring."
@@ -603,12 +517,17 @@ export default function Templates() {
     {
       question: "Is there a free resume template available for freshers?",
       answer:
-        "Yes, our Classic and Minimal Starter templates are 100% free with unlimited edits, AI assistance, and instant high-resolution PDF downloads.",
+        "Yes, the Classic template is free and works for freshers who want to highlight education, skills, and projects.",
     },
     {
       question: "Which resume format is best for senior professionals and tech roles?",
       answer:
-        "For Tech roles, the Developer Tech and GitHub Style templates highlight repositories and skills matrices. For leadership roles, Strategic Leadership and Impact Pro focus on quantifiable metrics and revenue achievements.",
+        "Developer Tech Stack highlights repositories and technical skills. Strategic Leadership makes room for team leadership and measurable business results.",
+    },
+    {
+      question: "Which resume template should I choose for core engineering?",
+      answer:
+        "Open Core Engineering and select your branch to bring the matching layout to the top. The examples show how to describe design work, tools, test methods, and results.",
     },
   ];
 
@@ -638,7 +557,6 @@ export default function Templates() {
           categories={CATEGORIES}
           selectedCategory={selectedCategory}
           setSelectedCategory={(cat) => {
-            setSelectedCategory(cat);
             if (cat === "All") {
               searchParams.delete("category");
             } else {
@@ -652,7 +570,7 @@ export default function Templates() {
         <div className="max-w-md space-y-2">
           <CareerBranchSelect value={branch} onChange={setBranch} label="Resume examples for your branch" />
           <p className="text-xs text-gray-500 dark:text-zinc-400">
-            Fictional preview examples adapt to your selected background. Every layout remains available; new drafts contain no example achievements.
+            Choose your branch to see relevant project examples and find a matching layout.
           </p>
         </div>
 
@@ -662,7 +580,7 @@ export default function Templates() {
             <TemplateCard
               key={template.id}
               template={template}
-              sampleResumeData={previewResumeData}
+              sampleResumeData={getPreviewData(template)}
               onOpenPreview={handleOpenPreview}
               onUseTemplate={handleUseTemplate}
             />
@@ -773,15 +691,22 @@ export default function Templates() {
       {/* Fullscreen Interactive Preview Modal */}
       <TemplatePreviewModal
         template={activePreviewTemplate}
-        sampleResumeData={previewResumeData}
-        selectedColorTheme={selectedColorTheme}
+        sampleResumeData={getPreviewData(activePreviewTemplate)}
+        selectedColorTheme={selectedColorTheme || TEMPLATE_COLOR_THEMES[activePreviewTemplate?.id]?.[0]?.id}
         setSelectedColorTheme={setSelectedColorTheme}
         colorThemes={
           activePreviewTemplate
             ? TEMPLATE_COLOR_THEMES[activePreviewTemplate.id] || []
             : []
         }
-        onClose={() => setActivePreviewTemplate(null)}
+        onClose={() => {
+          setPreviewTemplateId(null);
+          setSelectedColorTheme(null);
+          if (templateParam) {
+            searchParams.delete("template");
+            setSearchParams(searchParams, { replace: true });
+          }
+        }}
         onApply={handleUseTemplate}
       />
     </div>

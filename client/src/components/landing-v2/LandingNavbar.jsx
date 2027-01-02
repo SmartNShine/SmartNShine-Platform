@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Sun, Moon, ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,7 +29,7 @@ export default function LandingNavbar() {
   }, []);
 
   return (
-    <div className="fixed top-2 sm:top-5 inset-x-0 z-50 flex flex-col items-center px-2.5 sm:px-6 lg:px-8 pointer-events-none font-scoutie">
+    <div className="sticky top-0 h-0 z-50 flex flex-col items-center px-2.5 sm:px-6 lg:px-8 pointer-events-none font-scoutie">
       <motion.header
         layout
         initial={{ opacity: 0, y: -25 }}
@@ -38,7 +38,7 @@ export default function LandingNavbar() {
           layout: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
           opacity: { duration: 0.6, ease: "easeOut" },
         }}
-        className={`pointer-events-auto relative w-full transition-all duration-300 overflow-hidden ${
+        className={`pointer-events-auto relative mt-2 sm:mt-5 w-full shrink-0 transition-all duration-300 overflow-hidden ${
           isMobileMenuOpen
             ? isDarkMode
               ? "max-w-2xl sm:max-w-3xl rounded-2xl sm:rounded-3xl bg-zinc-950/95 border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-3xl"

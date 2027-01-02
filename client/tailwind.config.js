@@ -69,6 +69,8 @@ export default {
         "slide-up": "slideUp 0.5s ease-out",
         "slide-down": "slideDown 0.5s ease-out",
         "scale-in": "scaleIn 0.3s ease-out",
+        "sale-sheen": "saleSheen 7s ease-in-out infinite",
+        "sale-twinkle": "saleTwinkle 3s ease-in-out infinite",
         "marquee": "marquee 40s linear infinite",
         "glidetop": "glidetop 35s linear infinite",
         "glidebottom": "glidebottom 38s linear infinite",
@@ -89,6 +91,14 @@ export default {
         scaleIn: {
           "0%": {transform: "scale(0.95)", opacity: "0"},
           "100%": {transform: "scale(1)", opacity: "1"},
+        },
+        saleSheen: {
+          "0%, 55%": {transform: "translateX(-100%) skewX(-20deg)"},
+          "100%": {transform: "translateX(500%) skewX(-20deg)"},
+        },
+        saleTwinkle: {
+          "0%, 100%": {opacity: "0.15", transform: "scale(0.7)"},
+          "50%": {opacity: "1", transform: "scale(1.4)"},
         },
         marquee: {
           "0%": { transform: "translateX(0%)" },

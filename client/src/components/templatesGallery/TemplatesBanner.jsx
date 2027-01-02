@@ -37,6 +37,7 @@ export default function TemplatesBanner({
           {categories.map((category) => (
             <button
               key={category}
+              aria-pressed={selectedCategory === category}
               onClick={() => setSelectedCategory(category)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
                 selectedCategory === category

@@ -24,6 +24,13 @@ import toast from "react-hot-toast";
 
 const API_BASE_URL = config.apiUrl;
 
+export const SESSION_REJECTED_EVENT = "smartnshine:session-rejected";
+
+export function isSessionRejected(error) {
+  const {status, data} = error.response || {};
+  return status === 401 || (status === 403 && data?.code === "INVALID_TOKEN");
+}
+
 /**
  * Axios instance with default configuration
  * Base URL and headers are automatically applied to all requests
@@ -60,15 +67,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.config?.quietErrors && error.response?.status !== 401) {
+    if (error.config?.checkingSession) {
       return Promise.reject(error);
     }
-    // Handle specific error status codes
-    handleErrorByStatus(error, {
-      401: () => {
-        // Token is invalid or expired - clear auth
-        console.warn("Authentication failed or session expired");
+
+    if (isSessionRejected(error)) {
+      const token = authStorage.getToken();
+      // A response from an earlier request must not clear a newer session.
+      if (token && error.config?.headers?.Authorization === `Bearer ${token}`) {
         authStorage.clearAuth();
+        window.dispatchEvent(new Event(SESSION_REJECTED_EVENT));
 
         const publicPaths = [
           "/",
@@ -105,7 +113,15 @@ api.interceptors.response.use(
           toast.error("Session expired. Please login again.");
           window.location.href = "/login";
         }
-      },
+      }
+      return Promise.reject(error);
+    }
+
+    if (error.config?.quietErrors) {
+      return Promise.reject(error);
+    }
+
+    handleErrorByStatus(error, {
       403: () => {
         // Permission denied
         toast.error("You don't have permission to perform this action");
@@ -177,7 +193,7 @@ export const authAPI = {
    * Requires valid JWT token in storage
    * @returns {Promise} Axios response with user profile data
    */
-  getCurrentUser: () => api.get("/auth/me"),
+  getCurrentUser: () => api.get("/auth/me", {checkingSession: true}),
 };
 
 /**
